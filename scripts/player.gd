@@ -65,6 +65,20 @@ func _ready() -> void:
 		model = ModelUtil.placeholder(Color(0.25, 0.55, 0.85))
 	model_holder.add_child(model)
 	ModelUtil.play(model, "Idle")
+	# A cyan guard panel shows while blocking, until the model has its own guard animation.
+	_shield = MeshInstance3D.new()
+	var sq := QuadMesh.new()
+	sq.size = Vector2(1.0, 1.25)
+	_shield.mesh = sq
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.albedo_color = Color(0.25, 0.85, 1.0, 0.28)
+	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_shield.material_override = sm
+	_shield.position = Vector3(0, 1.1, 0.6)
+	_shield.visible = false
+	model_holder.add_child(_shield)
 
 	cam_pivot = Node3D.new()
 	cam_pivot.position.y = 1.55
@@ -109,6 +123,7 @@ func set_weapon(w_name: String, dmg: float) -> void:
 # with the grip at the origin. In the body's rest pose the right hand points along -X with the thumb toward +Z,
 # so the weapon is turned to lie across the fist with its business end past the thumb.
 var _weapon_node: BoneAttachment3D
+var _shield: MeshInstance3D
 const WEAPON_POS := Vector3(-0.05, 0.0, 0.0)
 const WEAPON_ROT_DEG := Vector3(90.0, 0.0, 0.0)
 
@@ -175,8 +190,64 @@ func _shove_people() -> void:
 		var dir: Vector3 = d / dist if dist > 0.01 else Vector3(-sin(yaw), 0.0, -cos(yaw))
 		n.shove(dir * min(reach - dist, 0.12))
 
+# True when the player is pressed against a wall they may climb (buildings and rock, not trees).
+var _wall_normal := Vector3.ZERO
+func _climbable_wall() -> bool:
+	if not is_on_wall():
+		return false
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var n := c.get_normal()
+		if abs(n.y) > 0.3:
+			continue
+		var col := c.get_collider()
+		if col is Node and (col as Node).is_in_group("no_climb"):
+			continue
+		_wall_normal = n
+		return true
+	return false
+
+# Pulls the player up and over a ledge or roof edge when the top is within reach and there is room to stand.
+var _mantling := false
+func _try_mantle() -> void:
+	if _mantling:
+		return
+	var fwd := Vector3(-_wall_normal.x, 0.0, -_wall_normal.z).normalized()
+	if fwd.length() < 0.5:
+		return
+	var space := get_world_3d().direct_space_state
+	for d in [0.45, 0.8, 1.15, 1.5]:       # looks past a small overhang (eaves) for the top surface
+		var top: Vector3 = global_position + fwd * d + Vector3.UP * 2.6
+		var q := PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 2.9)
+		q.exclude = [get_rid()]
+		q.collision_mask = 1
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			continue
+		var col = hit["collider"]
+		if col is Node and ((col as Node).is_in_group("terrain") or (col as Node).is_in_group("no_climb")):
+			continue
+		var p: Vector3 = hit["position"]
+		var rise := p.y - global_position.y
+		if hit["normal"].y < 0.8 or rise < 0.7 or rise > 2.3:
+			continue
+		var head := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.1, p + Vector3.UP * 1.9)
+		head.exclude = [get_rid()]
+		head.collision_mask = 1
+		if not space.intersect_ray(head).is_empty():
+			continue
+		_mantling = true
+		_lock = 0.5
+		velocity = Vector3.ZERO
+		var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(self, "global_position", p + Vector3.UP * 0.06 + fwd * 0.1, 0.45)
+		tw.finished.connect(func(): _mantling = false)
+		return
+
 func _physics_process(delta: float) -> void:
 	cam_pivot.rotation = Vector3(pitch, yaw, 0.0)
+	if _mantling:
+		return
 	attack_cooldown = max(attack_cooldown - delta, 0.0)
 	attack_flash = max(attack_flash - delta, 0.0)
 	_update_oxygen(delta)
@@ -218,10 +289,11 @@ func _physics_process(delta: float) -> void:
 	velocity.z = dir.z * speed
 	var climbing := false
 	if not is_on_floor():
-		if is_on_wall() and forward_held and stamina > 0.0 and not frozen and not dead:
+		if _climbable_wall() and forward_held and stamina > 0.0 and not frozen and not dead:
 			climbing = true
 			velocity.y = CLIMB_SPEED
 			stamina = max(stamina - 3.0 * delta, 0.0)
+			_try_mantle()
 		else:
 			velocity.y -= GRAVITY * delta
 	elif Input.is_action_just_pressed("jump") and not frozen and not dead and stamina >= 5.0:
@@ -248,8 +320,10 @@ func _physics_process(delta: float) -> void:
 	var k := sin((1.0 - _swing_t / 0.4) * PI) if _swing_t > 0.0 else 0.0
 	model.position.z = lerp(model.position.z, k * 0.7, 20.0 * delta)
 	var lean := k * 0.45
+	if _shield != null:
+		_shield.visible = blocking and not dead
 	if blocking and not _has_guard_clip:
-		lean = -0.3
+		lean = 0.12
 	model.rotation.x = lerp(model.rotation.x, lean, 20.0 * delta)
 	model.rotation.z = lerp(model.rotation.z, k * 0.25 * _swing_hand, 20.0 * delta)
 	_lock = max(_lock - delta, 0.0)
@@ -261,7 +335,7 @@ func _physics_process(delta: float) -> void:
 		elif blocking:
 			_has_guard_clip = ModelUtil.play(model, "FistsUp")
 			if not _has_guard_clip:
-				ModelUtil.play(model, "Crouch")
+				ModelUtil.play(model, "Walk" if dir.length() > 0.1 else "Idle")
 		elif crouching:
 			ModelUtil.play(model, "CrouchWalk" if dir.length() > 0.1 else "Crouch")
 		elif dir.length() > 0.1:

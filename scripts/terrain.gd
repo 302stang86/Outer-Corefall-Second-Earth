@@ -165,6 +165,7 @@ func _add_mesh() -> void:
 
 func _add_collision() -> void:
 	var body := StaticBody3D.new()
+	body.add_to_group("terrain")
 	var shape := HeightMapShape3D.new()
 	shape.map_width = GRID
 	shape.map_depth = GRID

@@ -397,6 +397,7 @@ func _build_trees() -> void:
 		spots.append(p)
 	var xforms: Array[Transform3D] = []
 	var body := StaticBody3D.new()
+	body.add_to_group("no_climb")      # trees cannot be climbed
 	for p in spots:
 		var m := p * FT
 		var y := terrain.height_at(m.x, m.y)
