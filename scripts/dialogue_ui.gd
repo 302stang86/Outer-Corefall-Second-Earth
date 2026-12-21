@@ -43,6 +43,7 @@ func _ready() -> void:
 	visible = false
 
 	subtitle = CyberPanel.new(16)
+	subtitle.custom_minimum_size = Vector2(760, 0)
 	UITheme.anchor(subtitle, Control.PRESET_BOTTOM_WIDE, 160, -190, -160, -34)
 	subtitle_label = Label.new()
 	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -106,6 +107,7 @@ func start(p: Player, n: Npc, npc_id: String, scene_name: String = "") -> void:
 	_busy = false
 	_allowed_next = []
 	visible = true
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_begin_camera()
 	if scene_name != "" and data.get("scenes", {}).has(scene_name):
