@@ -224,15 +224,15 @@ func say(speaker: String, text: String, hold: float = -1.0) -> void:
 	_sub.visible = true
 	_plate.visible = true
 	_advance = false
-	var total := hold if hold > 0.0 else 1.8 + 0.05 * text.length()
+	var total := hold if hold > 0.0 else 0.9 + 0.028 * text.length()
 	var t := 0.0
-	while t < total and not _ended and not (_advance and t > 0.4):
+	while t < total and not _ended and not (_advance and t > 0.25):
 		t += await _step()
 	if _ended:
 		return
 	_sub.visible = false
 	_plate.visible = false
-	await wait(0.25)
+	await wait(0.1)
 
 func title_card(text: String, seconds: float) -> void:
 	if _ended:
