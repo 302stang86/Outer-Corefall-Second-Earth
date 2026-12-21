@@ -123,9 +123,9 @@ func _physics_process(delta: float) -> void:
 	elif running:
 		speed = WorldData.RUN_SPEED
 	if running:
-		stamina = max(stamina - 12.0 * delta, 0.0)
+		stamina = max(stamina - 3.5 * delta, 0.0)
 	elif not (is_on_wall() and forward_held and not is_on_floor()):
-		stamina = min(stamina + 10.0 * delta, max_stamina)
+		stamina = min(stamina + 18.0 * delta, max_stamina)
 
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
@@ -134,12 +134,12 @@ func _physics_process(delta: float) -> void:
 		if is_on_wall() and forward_held and stamina > 0.0 and not frozen and not dead:
 			climbing = true
 			velocity.y = CLIMB_SPEED
-			stamina = max(stamina - 8.0 * delta, 0.0)
+			stamina = max(stamina - 3.0 * delta, 0.0)
 		else:
 			velocity.y -= GRAVITY * delta
-	elif Input.is_action_just_pressed("jump") and not frozen and not dead and stamina >= 10.0:
+	elif Input.is_action_just_pressed("jump") and not frozen and not dead and stamina >= 5.0:
 		velocity.y = JUMP_SPEED
-		stamina -= 10.0
+		stamina -= 5.0
 		_jump_playing = 0.6
 	move_and_slide()
 
@@ -185,11 +185,11 @@ func _update_oxygen(delta: float) -> void:
 
 # Called by main when the attack button is pressed. Returns the list of things in reach.
 func try_attack(targets: Array) -> void:
-	if frozen or dead or attack_cooldown > 0.0 or stamina < 8.0:
+	if frozen or dead or attack_cooldown > 0.0 or stamina < 5.0:
 		return
 	attack_cooldown = 0.6
 	attack_flash = 0.2
-	stamina -= 8.0
+	stamina -= 4.0
 	var fwd := Vector3(sin(model_holder.rotation.y), 0.0, cos(model_holder.rotation.y))
 	ModelUtil.play(model, "MeleeSwing")
 	_lock = 0.5
