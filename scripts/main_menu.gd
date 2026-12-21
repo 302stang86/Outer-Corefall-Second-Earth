@@ -11,6 +11,7 @@ var _page_main: Control
 var _page_char: Control
 var _page_set: Control
 var _start_btn: Button
+var _name_edit: LineEdit
 var _male_btn: Button
 var _female_btn: Button
 var _models: Dictionary = {}
@@ -165,20 +166,35 @@ func _build_character() -> void:
 	v.add_theme_constant_override("separation", 10)
 	p.add_child(v)
 	v.add_child(_label("Choose your character", 22, CyberDraw.ACCENT))
+	v.add_child(_label("Your name", 16, CyberDraw.DIM))
+	_name_edit = LineEdit.new()
+	_name_edit.max_length = 16
+	_name_edit.placeholder_text = "Type a name"
+	_name_edit.custom_minimum_size = Vector2(300, 34)
+	_name_edit.add_theme_font_size_override("font_size", 20)
+	_name_edit.text_changed.connect(func(_t): _refresh_start())
+	v.add_child(_name_edit)
 	_male_btn = _button(v, "Male", func(): _pick("male"))
 	_female_btn = _button(v, "Female", func(): _pick("female"))
-	_start_btn = _button(v, "Start Game", func(): start_game.emit(gender))
+	_start_btn = _button(v, "Start Game", func(): _begin())
 	_start_btn.disabled = true
 	_button(v, "Back", func(): _show("main"))
-	v.add_child(_label("You pick your name when you meet Shela.", 14, CyberDraw.DIM))
+	v.add_child(_label("Pick a name and a character to start.", 14, CyberDraw.DIM))
 
 func _pick(g: String) -> void:
 	gender = g
-	_start_btn.disabled = false
+	_refresh_start()
 	_male_btn.text = ("> Male" if g == "male" else "Male")
 	_female_btn.text = ("> Female" if g == "female" else "Female")
 	_male_btn.add_theme_color_override("font_color", CyberDraw.GOLD if g == "male" else CyberDraw.TEXT)
 	_female_btn.add_theme_color_override("font_color", CyberDraw.GOLD if g == "female" else CyberDraw.TEXT)
+
+func _refresh_start() -> void:
+	_start_btn.disabled = gender == "" or _name_edit.text.strip_edges() == ""
+
+func _begin() -> void:
+	GameState.player_name = _name_edit.text.strip_edges()
+	start_game.emit(gender)
 
 func _process(delta: float) -> void:
 	if not _page_char.visible:

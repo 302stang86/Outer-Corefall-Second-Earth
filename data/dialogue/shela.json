@@ -96,8 +96,7 @@
       },
       {
         "s": "You",
-        "t": "My name is...",
-        "ask_name": true
+        "t": "My name is [player name]."
       },
       {
         "s": "Shela",

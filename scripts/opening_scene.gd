@@ -60,8 +60,8 @@ func _play() -> void:
 	move(w(MC_EYE), w(E1_POS), 3.0)
 	await wait(3.0)
 	# The long metal case under the MC's seat. No explanation.
-	shot(w(Vector3(-0.9, 0.95, 1.55)), w(Vector3(-0.9, 0.12, 0.8)), 52.0)
-	move(w(Vector3(-0.9, 0.8, 1.35)), w(Vector3(-0.9, 0.14, 0.7)), 2.0)
+	shot(w(Vector3(-0.78, 0.3, -0.2)), w(Vector3(-0.9, 0.14, 0.5)), 55.0)
+	move(w(Vector3(-0.8, 0.25, 0.15)), w(Vector3(-0.9, 0.14, 0.7)), 2.0)
 	await wait(2.0)
 	shot(w(MC_EYE), w(_hale_head), 48.0)
 	await say("Hale", "Everyone clear on the plan? We test it, we approve it, we go home. Nobody says the word weapon.")
@@ -137,7 +137,9 @@ func _build() -> void:
 	# Seats: two rows, aisle in the middle. Hale front right, Park rear right, the MC rear left.
 	for row_z in [-1.0, 0.8]:
 		for sx in [-0.9, 0.9]:
-			_box(st, Vector3(sx, 0.28, row_z), Vector3(0.55, 0.5, 0.55), Color(0.14, 0.22, 0.36))
+			_box(st, Vector3(sx, 0.5, row_z), Vector3(0.55, 0.12, 0.55), Color(0.14, 0.22, 0.36))          # cushion
+			_box(st, Vector3(sx - 0.24, 0.24, row_z), Vector3(0.07, 0.48, 0.5), Color(0.1, 0.16, 0.26))   # legs, open underneath
+			_box(st, Vector3(sx + 0.24, 0.24, row_z), Vector3(0.07, 0.48, 0.5), Color(0.1, 0.16, 0.26))
 			_box(st, Vector3(sx, 0.85, row_z + 0.3), Vector3(0.55, 0.8, 0.1), Color(0.14, 0.22, 0.36))
 	_box(st, Vector3(0, 0.28, -3.0), Vector3(0.6, 0.5, 0.6), Color(0.14, 0.22, 0.36))
 	_box(st, Vector3(0, 0.85, -2.7), Vector3(0.6, 0.8, 0.1), Color(0.14, 0.22, 0.36))

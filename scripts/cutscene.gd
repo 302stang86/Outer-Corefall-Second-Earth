@@ -219,10 +219,16 @@ func say(speaker: String, text: String, hold: float = -1.0) -> void:
 		return
 	_plate_label.text = speaker
 	_sub_label.text = text
+	var vp_w := _root.get_viewport_rect().size.x
+	_sub.custom_minimum_size.x = max(760.0, vp_w - 440.0)
 	_plate.reset_size()
 	_sub.reset_size()
 	_sub.visible = true
 	_plate.visible = true
+	await get_tree().process_frame      # let the panel lay out before the first line, or it shows empty
+	if _ended:
+		return
+	_sub.reset_size()
 	_advance = false
 	var total := hold if hold > 0.0 else 0.9 + 0.028 * text.length()
 	var t := 0.0

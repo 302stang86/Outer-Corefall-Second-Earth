@@ -179,6 +179,7 @@ func _ask_name() -> void:
 	var ok := Button.new()
 	ok.text = "OK"
 	ok.focus_mode = Control.FOCUS_NONE
+	ok.set_meta("keep", true)
 	ok.pressed.connect(func(): _name_entered(le.text, le))
 	list_box.add_child(ok)
 	_layout()
@@ -308,7 +309,9 @@ func _hover(i: int) -> void:
 
 func _style_rows() -> void:
 	for i in list_box.get_child_count():
-		var b: Button = list_box.get_child(i)
+		var b := list_box.get_child(i) as Button
+		if b == null or b.has_meta("keep"):
+			continue
 		var on := i == _sel
 		var s := StyleBoxFlat.new()
 		s.bg_color = Color(CyberDraw.ACCENT, 0.16) if on else Color(0, 0, 0, 0)
