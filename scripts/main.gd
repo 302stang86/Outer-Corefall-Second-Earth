@@ -14,6 +14,7 @@ var env: Environment
 var sky_mat: ProceduralSkyMaterial
 var haze: Haze
 var wake: WakeUp
+var opening: OpeningScene
 
 var hour := WorldData.START_HOUR
 var day := WorldData.START_DAY
@@ -58,7 +59,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_refresh_slots()
 	crater.door_note.on_interact = func(_p): _say("The door is stuck. Shela wants to talk before you go outside.", 4.0)
-	_start_intro()
+	_start_opening()
 
 func load_crater(id: String) -> void:
 	# Only one crater is ever loaded. A ship jump calls this after unloading the old one.
@@ -149,6 +150,9 @@ func _update_time(delta: float) -> void:
 	sky_mat.ground_horizon_color = sky_mat.sky_horizon_color
 	sky_mat.ground_bottom_color = Color(0.02, 0.02, 0.03).lerp(Color(0.2, 0.17, 0.14), k)
 	env.ambient_light_energy = 0.15 + 0.65 * k
+	if opening != null and is_instance_valid(opening) and opening.running:
+		env.ambient_light_energy = 0.1      # the shuttle cabin is lit by its own lights
+		sun.light_energy = 0.0
 
 # ---------------------------------------------------------------- input
 func _unhandled_input(event: InputEvent) -> void:
@@ -261,6 +265,20 @@ func _on_dialogue_finished() -> void:
 	_freeze(false)
 
 # ---------------------------------------------------------------- quest
+func _start_opening() -> void:
+	# Act 1, Scene 0: the shuttle descent and crash, then the wake-up.
+	hud.game_hud.visible = false
+	hud.compass.visible = false
+	player.frozen = true
+	opening = OpeningScene.new()
+	add_child(opening)
+	opening.finished.connect(_opening_done, CONNECT_ONE_SHOT)
+	opening.start()
+
+func _opening_done() -> void:
+	hud.compass.visible = true
+	_start_intro()
+
 func _start_intro() -> void:
 	# Black screen, slow fade into haze looking at the ceiling, then the camera swings to third person.
 	wake = WakeUp.new()
@@ -425,6 +443,8 @@ func _finish_quest() -> void:
 func _on_test_jump(where: String) -> void:
 	if player == null or player.dead:
 		return
+	if opening != null and is_instance_valid(opening) and opening.running:
+		opening.skip()
 	if hud.dialogue_open:
 		hud.dialogue._end()
 	if wake != null and is_instance_valid(wake):
