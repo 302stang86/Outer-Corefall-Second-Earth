@@ -40,6 +40,7 @@ func _ready() -> void:
 	hud = HUD.new()
 	add_child(hud)
 	hud.dialogue_finished.connect(_on_dialogue_finished)
+	hud.test_jump.connect(_on_test_jump)
 	player.block_changed.connect(hud.set_block)
 	hud.compass.player = player
 	haze = Haze.new()
@@ -151,7 +152,11 @@ func _update_time(delta: float) -> void:
 # ---------------------------------------------------------------- input
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F3:
+		if event.keycode == KEY_F6:
+			_on_test_jump("wreck")
+		elif event.keycode == KEY_F7:
+			_on_test_jump("shed")
+		elif event.keycode == KEY_F3:
 			hud.debug_label.visible = not hud.debug_label.visible
 		elif event.keycode >= KEY_1 and event.keycode <= KEY_6 and not hud.dialogue_open:
 			_use_slot(event.keycode - KEY_1)
@@ -407,6 +412,50 @@ func _finish_quest() -> void:
 	stage = Stage.DONE
 	_update_objective()
 	_say("Quest complete: Black Box", 6.0)
+
+# ---------------------------------------------------------------- test shortcuts
+# F6 or the pause menu: skip to the wreck. F7: skip to the shed with every item found. Remove before sharing the game.
+func _on_test_jump(where: String) -> void:
+	if player == null or player.dead:
+		return
+	if hud.dialogue_open:
+		hud.dialogue._end()
+	if wake != null and is_instance_valid(wake):
+		wake.skip_now()
+	haze.set_strength(0.0, 0.5)
+	if stage == Stage.INTRO:
+		stage = Stage.TO_WRECK
+		GameState.set_flag("black_box", "to_wreck")
+		_give_bat()
+		_wire_wreck_items()
+	match where:
+		"wreck":
+			_teleport(crater.ground(WorldData.WRECK_FT + Vector2(10, 70)))
+			_update_objective()
+		"shed":
+			if stage == Stage.TO_WRECK or stage == Stage.SEARCH:
+				for key in ["kit", "radio", "device", "ration"]:
+					var it: Interactable = crater.wreck_items[key]
+					it.visible = false
+					it.remove_from_group("interactable")
+					found[key] = true
+				inventory["kit"] = max(inventory["kit"], 1)
+				inventory["ration"] = max(inventory["ration"], 1)
+				inventory["knife"] = true
+				inventory["radio"] = true
+				inventory["device"] = true
+				rook_resolved = true
+				crater.rook.gone = true
+				crater.rook.visible = false
+				crater.rook.remove_from_group("npc")
+				_sync_flags()
+				_refresh_slots()
+				_update_objective()
+			_teleport(crater.shed_center + Vector3(0, 0, -6.5))
+
+func _teleport(p: Vector3) -> void:
+	player.global_position = p + Vector3(0, 0.6, 0)
+	player.velocity = Vector3.ZERO
 
 # ---------------------------------------------------------------- death
 func _on_player_died() -> void:

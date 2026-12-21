@@ -53,6 +53,11 @@ func begin(p: Player, h: Haze, hd: HUD, look_dir: Vector3) -> void:
 	_cam.global_transform = _lying
 	_cam.make_current()
 
+# Jumps to the end of the scene (used by the test shortcuts).
+func skip_now() -> void:
+	if _running:
+		_t = PAN_END
+
 func _input(event: InputEvent) -> void:
 	if not _running:
 		return

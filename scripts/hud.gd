@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal dialogue_finished
 signal restart_requested
+signal test_jump(where: String)
 
 var game_hud: Control                  # hidden during conversations
 var compass: Compass
@@ -168,7 +169,7 @@ func _ready() -> void:
 	pause_dim.visible = false
 	root.add_child(pause_dim)
 	pause_panel = CyberPanel.new(20)
-	UITheme.anchor(pause_panel, Control.PRESET_CENTER, -170, -130, 170, 130)
+	UITheme.anchor(pause_panel, Control.PRESET_CENTER, -200, -190, 200, 190)
 	pause_panel.visible = false
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 12)
@@ -180,6 +181,8 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", CyberDraw.ACCENT)
 	pv.add_child(title)
 	_menu_button(pv, "Resume", func(): _set_paused(false))
+	_menu_button(pv, "Test: skip to the wreck (F6)", func(): _set_paused(false); test_jump.emit("wreck"))
+	_menu_button(pv, "Test: skip to the shed (F7)", func(): _set_paused(false); test_jump.emit("shed"))
 	_menu_button(pv, "Restart the test", func(): _ask("Restart the test from the beginning?", func(): get_tree().paused = false; get_tree().reload_current_scene()))
 	_menu_button(pv, "Quit game", func(): _ask("Do you want to quit the game?", func(): get_tree().quit()))
 	root.add_child(pause_panel)
