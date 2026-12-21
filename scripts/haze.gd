@@ -28,8 +28,10 @@ void fragment() {
 
 var _rect: ColorRect
 var _mat: ShaderMaterial
-var _strength := 0.0
+var _base := 0.0
+var _bump := 0.0
 var _tween: Tween
+var _pulse_tween: Tween
 
 func _ready() -> void:
 	layer = 5
@@ -45,15 +47,29 @@ func _ready() -> void:
 	_rect.visible = false
 	add_child(_rect)
 
+# The slow, main haze: fades the base strength to a target over some seconds.
 func set_strength(target: float, seconds: float = 1.0) -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
-	_rect.visible = true
 	_tween = create_tween()
-	_tween.tween_method(_apply, _strength, target, max(seconds, 0.01))
-	if target <= 0.001:
-		_tween.tween_callback(func(): _rect.visible = false)
+	_tween.tween_method(_set_base, _base, target, max(seconds, 0.01))
 
-func _apply(v: float) -> void:
-	_strength = v
+# A short wave on top of the main haze that dies away (used by conversation lines).
+func pulse(amount: float, seconds: float = 2.5) -> void:
+	if _pulse_tween != null and _pulse_tween.is_valid():
+		_pulse_tween.kill()
+	_pulse_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_pulse_tween.tween_method(_set_bump, amount, 0.0, max(seconds, 0.1))
+
+func _set_base(v: float) -> void:
+	_base = v
+	_refresh()
+
+func _set_bump(v: float) -> void:
+	_bump = v
+	_refresh()
+
+func _refresh() -> void:
+	var v: float = clamp(_base + _bump, 0.0, 1.0)
 	_mat.set_shader_parameter("strength", v)
+	_rect.visible = v > 0.001

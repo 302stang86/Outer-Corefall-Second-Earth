@@ -15,3 +15,6 @@ Edit the text any time. No game code needs to change.
 Conditions are story flags, for example {"black_box": "return"} or {"black_box": ["to_wreck", "search"]}.
 Actions are names, with an optional value after a colon. Join several with |.
 Available now: GIVE_BAT, FINISH_QUEST, ROOK_LEAVES, ROOK_FIGHTS, SET_FLAG:name=true, OPEN_VENDOR:shopname.
+
+## Haze on a line
+A scene line may carry "haze": 0.3. That adds a short wave of groggy vision (0 to 1) on top of the main haze, and it dies away in about two and a half seconds. The main haze belongs to the wake-up scene (scripts/wake_up.gd) and clears by itself over about a minute.

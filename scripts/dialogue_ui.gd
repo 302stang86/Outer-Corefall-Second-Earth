@@ -24,7 +24,6 @@ var _sel := 0
 var _allowed_next: Array = []
 var _used := {}
 var _busy := false
-var _hazy := false
 var _cam: Camera3D
 var _orig_cam: Camera3D
 var _cache := {}
@@ -80,6 +79,7 @@ func _ready() -> void:
 	UITheme.anchor(chevrons, Control.PRESET_BOTTOM_RIGHT, -552, -258, -506, -206)
 	chevrons.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(chevrons)
+	get_viewport().size_changed.connect(_layout)
 
 # ------------------------------------------------------------------ data
 func _load(npc_id: String) -> Dictionary:
@@ -106,6 +106,7 @@ func start(p: Player, n: Npc, npc_id: String, scene_name: String = "") -> void:
 	active = true
 	_busy = false
 	_allowed_next = []
+	npc.in_talk = true
 	visible = true
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -141,8 +142,7 @@ func _show_scene_line() -> void:
 	var line: Dictionary = _scene[_scene_idx]
 	_set_line(line.get("s", ""), line.get("t", ""))
 	if line.has("haze"):
-		_hazy = true
-		haze_requested.emit(float(line["haze"]), 0.01 if _scene_idx == 0 else 1.2)
+		haze_requested.emit(float(line["haze"]), 2.5)
 	if line.has("action"):
 		_run_actions(line["action"])
 	var opts: Array = []
@@ -244,9 +244,22 @@ func _set_options(opts: Array) -> void:
 		b.pressed.connect(_choose.bind(i))
 		list_box.add_child(b)
 	_style_rows()
-	# Shrink back to the content size.
+	_layout()
+	await get_tree().process_frame
+	_layout()
+
+# Keeps the topic list, the name plate and the arrows sitting just above the subtitle box.
+func _layout() -> void:
+	if not is_inside_tree() or list_panel == null:
+		return
+	var vp := get_viewport_rect().size
 	list_panel.reset_size()
 	plate.reset_size()
+	var ls := list_panel.size
+	var top := vp.y - 190.0 - 14.0 - ls.y
+	list_panel.position = Vector2(vp.x - 50.0 - ls.x, top)
+	plate.position = Vector2(list_panel.position.x - 70.0 - plate.size.x, top)
+	chevrons.position = Vector2(list_panel.position.x - 58.0, top + 2.0)
 
 func _hover(i: int) -> void:
 	_sel = i
@@ -330,9 +343,8 @@ func _end() -> void:
 	active = false
 	visible = false
 	_busy = false
-	if _hazy:
-		_hazy = false
-		haze_requested.emit(0.0, 4.0)
+	if npc != null and is_instance_valid(npc):
+		npc.in_talk = false
 	if _cam != null and _orig_cam != null and is_instance_valid(_cam) and is_instance_valid(_orig_cam):
 		var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tw.tween_property(_cam, "global_transform", _orig_cam.global_transform, 0.35)

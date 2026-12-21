@@ -12,6 +12,8 @@ var hud: HUD
 var sun: DirectionalLight3D
 var env: Environment
 var sky_mat: ProceduralSkyMaterial
+var haze: Haze
+var wake: WakeUp
 
 var hour := WorldData.START_HOUR
 var day := WorldData.START_DAY
@@ -35,9 +37,9 @@ func _ready() -> void:
 	hud.dialogue_finished.connect(_on_dialogue_finished)
 	player.block_changed.connect(hud.set_block)
 	hud.compass.player = player
-	var haze := Haze.new()
+	haze = Haze.new()
 	add_child(haze)
-	hud.dialogue.haze_requested.connect(haze.set_strength)
+	hud.dialogue.haze_requested.connect(haze.pulse)
 	hud.dialogue.actions = {
 		"GIVE_BAT": func(_a): _give_bat(),
 		"FINISH_QUEST": func(_a): _finish_quest(),
@@ -48,7 +50,6 @@ func _ready() -> void:
 	}
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_refresh_slots()
-	await get_tree().process_frame
 	_start_intro()
 
 func load_crater(id: String) -> void:
@@ -223,9 +224,11 @@ func _interact() -> void:
 		t.interact(player)
 
 func _talk_to(n: Npc) -> void:
-	if n == crater.shela and stage == Stage.INTRO:
-		return
 	_freeze(true)
+	if n == crater.shela and stage == Stage.INTRO:
+		hud.dialogue_finished.connect(_intro_done, CONNECT_ONE_SHOT)
+		hud.start_conversation(player, n, "shela", "intro")
+		return
 	hud.start_conversation(player, n, n.npc_name.to_lower())
 
 func _freeze(v: bool) -> void:
@@ -236,9 +239,12 @@ func _on_dialogue_finished() -> void:
 
 # ---------------------------------------------------------------- quest
 func _start_intro() -> void:
-	_freeze(true)
-	hud.dialogue_finished.connect(_intro_done, CONNECT_ONE_SHOT)
-	hud.start_conversation(player, crater.shela, "shela", "intro")
+	# Black screen, slow fade into haze looking at the ceiling, then the camera swings to third person.
+	wake = WakeUp.new()
+	add_child(wake)
+	wake.finished.connect(_update_objective)
+	wake.begin(player, haze, hud, Vector3(1, 0, 0))
+	_update_objective()
 
 func _give_bat() -> void:
 	inventory["bat"] = true
@@ -302,7 +308,7 @@ func _update_objective() -> void:
 	var t := ""
 	match stage:
 		Stage.INTRO:
-			t = ""
+			t = "Talk to Shela."
 		Stage.TO_WRECK, Stage.SEARCH:
 			var need := ["kit", "radio", "device"]
 			var n := 0
@@ -323,7 +329,9 @@ func _update_objective() -> void:
 	var names := {Stage.INTRO: "intro", Stage.TO_WRECK: "to_wreck", Stage.SEARCH: "search", Stage.RETURN: "return", Stage.DONE: "done"}
 	GameState.set_flag("black_box", names[stage])
 	var marks: Array = []
-	if stage == Stage.TO_WRECK or stage == Stage.SEARCH:
+	if stage == Stage.INTRO:
+		marks.append({"pos": crater.house_center, "kind": "main"})
+	elif stage == Stage.TO_WRECK or stage == Stage.SEARCH:
 		marks.append({"pos": crater.ground(WorldData.WRECK_FT), "kind": "main"})
 	elif stage == Stage.RETURN:
 		marks.append({"pos": crater.shela.global_position, "kind": "main"})

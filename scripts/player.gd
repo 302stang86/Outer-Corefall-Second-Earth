@@ -81,6 +81,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		yaw -= event.relative.x * mouse_sensitivity
 		pitch = clamp(pitch - event.relative.y * mouse_sensitivity, -1.2, 0.6)
 
+# Plays a clip for a set time (scenes use this); normal animation resumes afterwards.
+func pose(clip: String, seconds: float) -> void:
+	ModelUtil.play(model, clip)
+	_lock = seconds
+
 func set_weapon(w_name: String, dmg: float) -> void:
 	weapon_name = w_name
 	weapon_damage = dmg

@@ -25,6 +25,12 @@ var _flee_timer := 0.0
 var _swing_lock := 0.0
 var _label: Label3D
 var _wander_origin := Vector3.ZERO
+var wander_points: Array = []        # world positions to stroll between (Shela inside her house)
+var in_talk := false                 # true during a conversation: stops walking
+var _w_target := -1
+var _w_wait := 1.5
+var _w_stuck := 0.0
+const WANDER_SPEED := 1.3
 
 func setup(n: String, r: String, file: String, c: Color) -> Npc:
 	npc_name = n
@@ -129,6 +135,9 @@ func _physics_process(delta: float) -> void:
 					_swing_lock = 0.6
 					target.take_damage(attack_damage, global_position)
 			face(target.global_position)
+	if target == null and not wander_points.is_empty() and not hostile:
+		move = _wander_step(delta)
+		speed = WANDER_SPEED
 	velocity.x = move.x * speed
 	velocity.z = move.z * speed
 	move_and_slide()
@@ -139,3 +148,21 @@ func _physics_process(delta: float) -> void:
 		_swing_lock = max(_swing_lock - delta, 0.0)
 		if _swing_lock <= 0.0:
 			ModelUtil.play(model, "Idle")
+
+func _wander_step(delta: float) -> Vector3:
+	if in_talk:
+		return Vector3.ZERO
+	if _w_target < 0:
+		_w_wait -= delta
+		if _w_wait > 0.0:
+			return Vector3.ZERO
+		_w_target = randi() % wander_points.size()
+		_w_stuck = 0.0
+	var to: Vector3 = wander_points[_w_target] - global_position
+	to.y = 0.0
+	_w_stuck = _w_stuck + delta if get_real_velocity().length() < 0.15 else 0.0
+	if to.length() < 0.3 or _w_stuck > 2.5:
+		_w_target = -1
+		_w_wait = randf_range(2.5, 6.0)
+		return Vector3.ZERO
+	return to.normalized()

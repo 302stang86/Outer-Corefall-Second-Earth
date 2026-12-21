@@ -221,6 +221,9 @@ func _spawn_npc(n: String, role: String, file: String, color: Color, p_ft: Vecto
 
 func _build_people() -> void:
 	shela = _spawn_npc("Shela", "Farmer", "shela-npc", Color(0.85, 0.55, 0.4), WorldData.SHELA_HOUSE_FT + Vector2(10, 8), spawn_point)
+	var hc := house_center
+	shela.wander_points = [hc + Vector3(2.0, 0, 1.5), hc + Vector3(4.0, 0, -2.5), hc + Vector3(0.5, 0, -3.0),
+		hc + Vector3(-0.5, 0, 2.5), hc + Vector3(3.5, 0, 3.0), hc + Vector3(-3.5, 0, 3.0)]
 	rook = _spawn_npc("Rook", "Scavenger", "rook", Color(0.55, 0.4, 0.25), WorldData.WRECK_FT + Vector2(-25, 30))
 	rook.attackable = true
 	rook.invulnerable_to_death = true
