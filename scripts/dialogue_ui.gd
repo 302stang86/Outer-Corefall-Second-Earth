@@ -24,6 +24,7 @@ var _sel := 0
 var _allowed_next: Array = []
 var _used := {}
 var _busy := false
+var _entering_name := false
 var _cam: Camera3D
 var _orig_cam: Camera3D
 var _cache := {}
@@ -126,7 +127,7 @@ func _pick_greeting() -> String:
 
 func _set_line(speaker: String, text: String) -> void:
 	plate_label.text = speaker
-	subtitle_label.text = text
+	subtitle_label.text = text.replace("[player name]", GameState.player_name if GameState.player_name != "" else "stranger")
 
 # ------------------------------------------------------------------ scenes
 func _play_scene(scene_name: String) -> void:
@@ -145,6 +146,9 @@ func _show_scene_line() -> void:
 		haze_requested.emit(float(line["haze"]), 2.5)
 	if line.has("action"):
 		_run_actions(line["action"])
+	if line.get("ask_name", false) and GameState.player_name == "":
+		_ask_name()
+		return
 	var opts: Array = []
 	if line.has("choices"):
 		for c in line["choices"]:
@@ -154,6 +158,36 @@ func _show_scene_line() -> void:
 	else:
 		opts.append({"label": "Continue", "payload": {"next": true}})
 	_set_options(opts)
+
+# Shows a text box in place of the options so the player can type their name.
+func _ask_name() -> void:
+	_entering_name = true
+	_set_options([])
+	list_panel.visible = true
+	chevrons.visible = true
+	var hint := Label.new()
+	hint.text = "Type your name, then press Enter"
+	hint.add_theme_color_override("font_color", CyberDraw.DIM)
+	list_box.add_child(hint)
+	var le := LineEdit.new()
+	le.max_length = 16
+	le.placeholder_text = "Your name"
+	le.custom_minimum_size = Vector2(390, 34)
+	le.add_theme_font_size_override("font_size", 22)
+	list_box.add_child(le)
+	le.text_submitted.connect(_name_entered.bind(le))
+	_layout()
+	le.grab_focus.call_deferred()
+
+func _name_entered(txt: String, le: LineEdit) -> void:
+	var n := txt.strip_edges()
+	if n == "":
+		return
+	GameState.player_name = n
+	_entering_name = false
+	le.release_focus()
+	_scene[_scene_idx]["t"] = _scene[_scene_idx]["t"].replace("...", n + ".")
+	_show_scene_line()
 
 func _after_scene() -> void:
 	if _scene_then_topics:
@@ -287,7 +321,7 @@ func _style_rows() -> void:
 			b.add_theme_color_override(c, col)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not active or _busy or get_tree().paused:
+	if not active or _busy or _entering_name or get_tree().paused:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var handled := true

@@ -90,8 +90,21 @@
         "t": "Cleared? By who? Nobody has come from E1 in over a month. Ever since the… Never mind. You're in Vespera Basin. This is my farm. My name is Shela."
       },
       {
+        "s": "You",
+        "t": "Thank you for rescuing me."
+      },
+      {
+        "s": "You",
+        "t": "My name is...",
+        "ask_name": true
+      },
+      {
         "s": "Shela",
-        "t": "The wreck is north, past the old fence line. Whatever survived is still out there. Take this bat. Scavengers pick that site over.",
+        "t": "[player name]. Good name for someone who just walked out of a crash. Take it easy."
+      },
+      {
+        "s": "Shela",
+        "t": "The wreck is north, past the old fence line, [player name]. Whatever survived is still out there. Take this bat. Scavengers pick that site over.",
         "action": "GIVE_BAT"
       },
       {

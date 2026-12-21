@@ -4,6 +4,7 @@ extends RefCounted
 # A condition value can also be a list: {"black_box": ["to_wreck", "search"]} means any of them.
 
 static var flags: Dictionary = {}
+static var player_name: String = ""   # chosen in the first conversation with Shela
 
 static func reset() -> void:
 	flags.clear()
