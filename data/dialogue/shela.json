@@ -87,7 +87,8 @@
       },
       {
         "s": "Shela",
-        "t": "Cleared? By who? Nobody has come from E1 in over a month. Ever since the… Never mind. You're in Vespera Basin. This is my farm. My name is Shela."
+        "t": "Cleared? By who? Nobody has come from E1 in over a month. Ever since the… Never mind. You're in Vespera Basin. This is my farm. My name is Shela.",
+        "action": "REVEAL_NAME"
       },
       {
         "s": "You",

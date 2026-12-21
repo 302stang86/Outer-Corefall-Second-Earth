@@ -176,6 +176,11 @@ func _ask_name() -> void:
 	le.add_theme_font_size_override("font_size", 22)
 	list_box.add_child(le)
 	le.text_submitted.connect(_name_entered.bind(le))
+	var ok := Button.new()
+	ok.text = "OK"
+	ok.focus_mode = Control.FOCUS_NONE
+	ok.pressed.connect(func(): _name_entered(le.text, le))
+	list_box.add_child(ok)
 	_layout()
 	le.grab_focus.call_deferred()
 
@@ -187,7 +192,7 @@ func _name_entered(txt: String, le: LineEdit) -> void:
 	_entering_name = false
 	le.release_focus()
 	_scene[_scene_idx]["t"] = _scene[_scene_idx]["t"].replace("...", n + ".")
-	_show_scene_line()
+	_show_scene_line.call_deferred()
 
 func _after_scene() -> void:
 	if _scene_then_topics:

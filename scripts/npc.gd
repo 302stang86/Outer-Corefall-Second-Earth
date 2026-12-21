@@ -7,6 +7,7 @@ signal talked(npc: Npc)
 signal fled(npc: Npc)
 
 var npc_name := "Stranger"
+var shown_name := ""          # when set, shown above the head and in prompts instead of npc_name (e.g. "Unknown")
 var role := ""
 var model_file := ""
 var color := Color(0.6, 0.6, 0.6)
@@ -81,10 +82,18 @@ func leave(seconds: float = 12.0) -> void:
 	flee_speed = 1.8
 	_flee_timer = seconds
 	remove_from_group("hostile")
-	_label.text = npc_name
+	_label.text = tag_name()
+
+func tag_name() -> String:
+	return shown_name if shown_name != "" else npc_name
+
+func set_shown_name(n: String) -> void:
+	shown_name = n
+	if _label != null:
+		_label.text = tag_name()
 
 func get_prompt() -> String:
-	return "Talk to %s" % npc_name
+	return "Talk to %s" % tag_name()
 
 func face(point: Vector3) -> void:
 	var d := point - global_position
@@ -95,7 +104,7 @@ func make_hostile(p: Player) -> void:
 	hostile = true
 	target = p
 	add_to_group("hostile")
-	_label.text = npc_name + " (hostile)"
+	_label.text = tag_name() + " (hostile)"
 
 func take_hit(amount: float, from: Vector3) -> void:
 	if gone:
@@ -113,7 +122,7 @@ func take_hit(amount: float, from: Vector3) -> void:
 		fleeing = true
 		_flee_timer = 9.0
 		remove_from_group("hostile")
-		_label.text = npc_name
+		_label.text = tag_name()
 	if health <= 0.0 and not invulnerable_to_death:
 		gone = true
 		visible = false

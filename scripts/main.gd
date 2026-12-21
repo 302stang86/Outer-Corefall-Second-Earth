@@ -51,6 +51,7 @@ func _ready() -> void:
 	hud.dialogue.haze_requested.connect(haze.pulse)
 	hud.dialogue.actions = {
 		"GIVE_BAT": func(_a): _give_bat(),
+		"REVEAL_NAME": func(_a): crater.shela.set_shown_name(""),
 		"FINISH_QUEST": func(_a): _finish_quest(),
 		"ROOK_LEAVES": func(_a): _rook_leaves(),
 		"TRADE_RATION": func(_a): _trade_ration(),
@@ -60,6 +61,7 @@ func _ready() -> void:
 	}
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_refresh_slots()
+	crater.shela.set_shown_name("Unknown")
 	crater.door_note.on_interact = func(_p): _say("The door is stuck. Shela wants to talk before you go outside.", 4.0)
 	if GameState.skip_menu:
 		GameState.skip_menu = false
@@ -480,6 +482,7 @@ func _on_test_jump(where: String) -> void:
 	if wake != null and is_instance_valid(wake):
 		wake.skip_now()
 	haze.set_strength(0.0, 0.5)
+	crater.shela.set_shown_name("")
 	crater.open_house_door()
 	if stage == Stage.INTRO:
 		stage = Stage.TO_WRECK
