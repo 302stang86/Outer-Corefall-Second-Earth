@@ -169,8 +169,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif event.button_index == MOUSE_BUTTON_LEFT and not hud.dialogue_open:
-			# Clicking next to a peaceful person talks to them (same as E). Otherwise it attacks.
-			if _nearest_target() is Npc and not player.dead:
+			# Clicking next to anything with an [E] prompt (a peaceful person, a search spot, a door) does the same as E. Otherwise it attacks.
+			if _nearest_target() != null and not player.dead:
 				_interact()
 			else:
 				_attack()
@@ -490,7 +490,7 @@ func _process(delta: float) -> void:
 		elif t is Npc:
 			hud.set_prompt("[E or click] " + t.get_prompt())
 		else:
-			hud.set_prompt("[E] " + t.get_prompt())
+			hud.set_prompt("[E or click] " + t.get_prompt())
 	_update_barks(delta)
 	_wreck_hints()
 	if player.in_thin_air and player.oxygen < 0.7:
