@@ -6,6 +6,7 @@ extends Node3D
 const FT := 0.3048
 
 var terrain: Terrain
+var grass: GrassField
 var shela: Npc
 var rook: Npc
 var survivors: Array = []
@@ -17,6 +18,9 @@ func build(heightmap_path: String) -> void:
 	terrain = Terrain.new()
 	add_child(terrain)
 	terrain.build(heightmap_path)
+	grass = GrassField.new()
+	grass.terrain = terrain
+	add_child(grass)
 	_build_water()
 	_build_house()
 	_build_survivor_houses()

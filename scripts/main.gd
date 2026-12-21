@@ -53,6 +53,7 @@ func _setup_player() -> void:
 	player.position = crater.spawn_point
 	player.yaw = 0.0
 	player.died.connect(_on_player_died)
+	crater.grass.target = player
 	crater.rook.target = player
 	crater.rook.fled.connect(_on_rook_fled)
 

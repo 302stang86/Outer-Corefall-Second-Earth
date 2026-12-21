@@ -109,13 +109,17 @@ func _color_at(gx: int, gz: int, slope: float) -> Color:
 	col = col.lerp(rock, clamp((slope - 0.5) * 1.5, 0.0, 1.0))
 	# Roads, field, pond
 	var road: float = min(_dist_to_polyline_ft(p, WorldData.MAIN_ROAD_FT), min(_dist_to_polyline_ft(p, WorldData.SURVIVOR_ROAD_FT), _dist_to_polyline_ft(p, WorldData.RUINS_ROAD_FT)))
+	var road_w := 0.0
 	if road < 7.0:
 		col = col.lerp(Color(0.50, 0.40, 0.28), 1.0 - road / 7.0)
+		road_w = 1.0 - road / 7.0
 	var fd := (p - WorldData.FIELD_FT).abs()
 	if fd.x < WorldData.FIELD_SIZE_FT.x * 0.5 and fd.y < WorldData.FIELD_SIZE_FT.y * 0.5:
 		col = Color(0.27, 0.20, 0.14)
 	if p.distance_to(WorldData.POND_FT) < 55.0 or p.distance_to(WorldData.DRY_POND_FT) < 70.0:
 		col = Color(0.25, 0.22, 0.18)
+		road_w = max(road_w, 0.6)
+	col.a = road_w
 	return col
 
 func _add_mesh() -> void:
@@ -154,10 +158,7 @@ func _add_mesh() -> void:
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 1.0
-	mesh.surface_set_material(0, mat)
+	mesh.surface_set_material(0, GroundLook.ground_material())
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	add_child(mi)
@@ -173,3 +174,33 @@ func _add_collision() -> void:
 	cs.scale = Vector3(cell, 1.0, cell)
 	body.add_child(cs)
 	add_child(body)
+
+
+# ---- grass helpers (used by GrassField). x and z are in meters.
+func grass_ok(x: float, z: float) -> bool:
+	var p := Vector2(x, z) / FT
+	if p.length() > WorldData.FLOOR_RADIUS_FT - 60.0:
+		return false
+	if p.distance_to(WorldData.POND_FT) < 60.0 or p.distance_to(WorldData.DRY_POND_FT) < 75.0:
+		return false
+	var fd := (p - WorldData.FIELD_FT).abs()
+	if fd.x < WorldData.FIELD_SIZE_FT.x * 0.5 + 6.0 and fd.y < WorldData.FIELD_SIZE_FT.y * 0.5 + 6.0:
+		return false
+	var road: float = min(_dist_to_polyline_ft(p, WorldData.MAIN_ROAD_FT), min(_dist_to_polyline_ft(p, WorldData.SURVIVOR_ROAD_FT), _dist_to_polyline_ft(p, WorldData.RUINS_ROAD_FT)))
+	if road < 9.0:
+		return false
+	var hx := (x / cell) + (GRID - 1) * 0.5
+	var hz := (z / cell) + (GRID - 1) * 0.5
+	var gx: int = clamp(int(hx), 1, GRID - 2)
+	var gz: int = clamp(int(hz), 1, GRID - 2)
+	var steep: float = abs(heights[gz * GRID + gx + 1] - heights[gz * GRID + gx - 1]) / (2.0 * cell)
+	return steep < 0.45
+
+var _patch_noise: FastNoiseLite
+
+func grass_patch(x: float, z: float) -> float:
+	if _patch_noise == null:
+		_patch_noise = FastNoiseLite.new()
+		_patch_noise.seed = 77
+		_patch_noise.frequency = 0.02
+	return clamp(_patch_noise.get_noise_2d(x, z) * 1.6 + 0.5, 0.0, 1.0)
