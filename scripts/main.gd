@@ -35,6 +35,9 @@ func _ready() -> void:
 	hud.dialogue_finished.connect(_on_dialogue_finished)
 	player.block_changed.connect(hud.set_block)
 	hud.compass.player = player
+	var haze := Haze.new()
+	add_child(haze)
+	hud.dialogue.haze_requested.connect(haze.set_strength)
 	hud.dialogue.actions = {
 		"GIVE_BAT": func(_a): _give_bat(),
 		"FINISH_QUEST": func(_a): _finish_quest(),

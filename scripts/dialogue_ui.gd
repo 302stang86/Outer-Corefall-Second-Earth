@@ -5,6 +5,7 @@ extends Control
 # Conversations live in res://data/dialogue/<npc>.json (see docs/DIALOGUE_FORMAT.md).
 
 signal finished
+signal haze_requested(strength: float, seconds: float)
 
 const DATA_DIR := "res://data/dialogue/"
 
@@ -23,6 +24,7 @@ var _sel := 0
 var _allowed_next: Array = []
 var _used := {}
 var _busy := false
+var _hazy := false
 var _cam: Camera3D
 var _orig_cam: Camera3D
 var _cache := {}
@@ -136,6 +138,9 @@ func _show_scene_line() -> void:
 		return
 	var line: Dictionary = _scene[_scene_idx]
 	_set_line(line.get("s", ""), line.get("t", ""))
+	if line.has("haze"):
+		_hazy = true
+		haze_requested.emit(float(line["haze"]), 0.01 if _scene_idx == 0 else 1.2)
 	if line.has("action"):
 		_run_actions(line["action"])
 	var opts: Array = []
@@ -323,6 +328,9 @@ func _end() -> void:
 	active = false
 	visible = false
 	_busy = false
+	if _hazy:
+		_hazy = false
+		haze_requested.emit(0.0, 4.0)
 	if _cam != null and _orig_cam != null and is_instance_valid(_cam) and is_instance_valid(_orig_cam):
 		var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tw.tween_property(_cam, "global_transform", _orig_cam.global_transform, 0.35)

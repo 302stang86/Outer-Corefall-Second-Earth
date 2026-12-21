@@ -53,11 +53,13 @@
     "intro": [
       {
         "s": "You",
-        "t": "(You wake on a cot. Your head is pounding.)"
+        "t": "(You wake on a cot. Your head is pounding.)",
+        "haze": 1.0
       },
       {
         "s": "Shela",
-        "t": "Easy. You've been out cold for two days. Your transport came down hard north of here."
+        "t": "Easy. You've been out cold for two days. Your transport came down hard north of here.",
+        "haze": 0.95
       },
       {
         "s": "You",
@@ -71,11 +73,13 @@
             "t": "Where is my team?",
             "goto": 3
           }
-        ]
+        ],
+        "haze": 0.9
       },
       {
         "s": "Shela",
-        "t": "I'm sorry. You're the only one who made it out. I went back for the others, but the fire was too hot."
+        "t": "I'm sorry. You're the only one who made it out. I went back for the others, but the fire was too hot.",
+        "haze": 0.85
       },
       {
         "s": "Shela",
@@ -93,21 +97,25 @@
             "t": "Where are we, exactly?",
             "goto": 5
           }
-        ]
+        ],
+        "haze": 0.7
       },
       {
         "s": "Shela",
-        "t": "Clear? By who? Nobody has come from E1 in over a month. Never mind. You're in Vespera Basin. This is my farm."
+        "t": "Clear? By who? Nobody has come from E1 in over a month. Never mind. You're in Vespera Basin. This is my farm.",
+        "haze": 0.55
       },
       {
         "s": "Shela",
         "t": "The wreck is north, past the old fence line. Whatever survived is still out there. Take this bat. Scavengers pick that site over.",
-        "action": "GIVE_BAT"
+        "action": "GIVE_BAT",
+        "haze": 0.4
       },
       {
         "s": "Shela",
         "t": "Follow the road north. The air gets thin around the wreck, so don't linger. I'll stay and keep the farm. Come back when you have what you need.",
-        "end": true
+        "end": true,
+        "haze": 0.3
       }
     ],
     "return": [
