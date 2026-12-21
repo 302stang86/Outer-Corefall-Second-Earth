@@ -50,6 +50,7 @@ static func _prepare(root: Node) -> void:
 	if _skin_shader == null:
 		_skin_shader = Shader.new()
 		_skin_shader.code = SKIN_SHADER
+	var skinned := root.find_children("*", "Skeleton3D", true, false).size() > 0      # only bodies get the skin fix, never props
 	# Paint colors on hair and clothing use vertex colors.
 	for item in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh: Mesh = item.mesh
@@ -57,7 +58,7 @@ static func _prepare(root: Node) -> void:
 			continue
 		for s in mesh.get_surface_count():
 			var mat = item.get_active_material(s)
-			if mat is BaseMaterial3D and _is_bare_skin(mat):
+			if skinned and mat is BaseMaterial3D and _is_bare_skin(mat):
 				var sm := ShaderMaterial.new()
 				sm.shader = _skin_shader
 				sm.set_shader_parameter("albedo", mat.albedo_color)

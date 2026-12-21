@@ -88,6 +88,7 @@ func set_gender(g: String) -> void:
 	model = fresh
 	model_holder.add_child(model)
 	ModelUtil.play(model, "Idle")
+	_attach_weapon()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not frozen:
@@ -102,6 +103,34 @@ func pose(clip: String, seconds: float) -> void:
 func set_weapon(w_name: String, dmg: float) -> void:
 	weapon_name = w_name
 	weapon_damage = dmg
+	_attach_weapon()
+
+# Shows the weapon in the right hand. Weapon files are assets/models/weapon_<name>.glb, modeled along their own Y axis
+# with the grip at the origin. In the body's rest pose the right hand points along -X with the thumb toward +Z,
+# so the weapon is turned to lie across the fist with its business end past the thumb.
+var _weapon_node: BoneAttachment3D
+const WEAPON_POS := Vector3(-0.05, 0.0, 0.0)
+const WEAPON_ROT_DEG := Vector3(90.0, 0.0, 0.0)
+
+func _attach_weapon() -> void:
+	if _weapon_node != null and is_instance_valid(_weapon_node):
+		_weapon_node.queue_free()
+	_weapon_node = null
+	if model == null or weapon_name == "Fists":
+		return
+	var skels := model.find_children("*", "Skeleton3D", true, false)
+	if skels.is_empty():
+		return
+	var item: Node3D = ModelUtil.spawn("weapon_" + weapon_name.to_lower())
+	if item == null:
+		return
+	var att := BoneAttachment3D.new()
+	att.bone_name = "Hand_R"
+	skels[0].add_child(att)
+	item.position = WEAPON_POS
+	item.rotation_degrees = WEAPON_ROT_DEG
+	att.add_child(item)
+	_weapon_node = att
 
 func take_damage(amount: float, from: Vector3) -> void:
 	if dead:
