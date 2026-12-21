@@ -45,6 +45,8 @@ func setup(n: String, r: String, file: String, c: Color) -> Npc:
 
 func _ready() -> void:
 	add_to_group("npc")
+	collision_layer = 4      # the player (layer 2) never collides with people or animals; they still stand on layer 1
+	collision_mask = 1
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.35

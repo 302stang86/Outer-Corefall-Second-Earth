@@ -52,6 +52,9 @@ func _ready() -> void:
 	cs.shape = cap
 	cs.position.y = 0.9
 	add_child(cs)
+	# The player walks straight through people and animals so nothing can trap them. They still collide with the ground and buildings.
+	collision_layer = 2
+	collision_mask = 1
 	floor_max_angle = deg_to_rad(50.0)
 	floor_snap_length = 0.4
 
