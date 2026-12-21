@@ -15,6 +15,7 @@ var health := WorldData.BASE_HEALTH
 var max_health := WorldData.BASE_HEALTH
 var exhausted := false
 var blocking := false
+var _has_guard_clip := false
 var _swing_t := 0.0
 var _swing_hand := 1.0
 var stamina := WorldData.BASE_STAMINA
@@ -185,7 +186,7 @@ func _physics_process(delta: float) -> void:
 	var k := sin((1.0 - _swing_t / 0.4) * PI) if _swing_t > 0.0 else 0.0
 	model.position.z = lerp(model.position.z, k * 0.7, 20.0 * delta)
 	var lean := k * 0.45
-	if blocking:
+	if blocking and not _has_guard_clip:
 		lean = -0.3
 	model.rotation.x = lerp(model.rotation.x, lean, 20.0 * delta)
 	model.rotation.z = lerp(model.rotation.z, k * 0.25 * _swing_hand, 20.0 * delta)
@@ -196,7 +197,9 @@ func _physics_process(delta: float) -> void:
 		elif _jump_playing > 0.0 or not is_on_floor():
 			ModelUtil.play(model, "Jump")
 		elif blocking:
-			ModelUtil.play(model, "Crouch")
+			_has_guard_clip = ModelUtil.play(model, "FistsUp")
+			if not _has_guard_clip:
+				ModelUtil.play(model, "Crouch")
 		elif crouching:
 			ModelUtil.play(model, "CrouchWalk" if dir.length() > 0.1 else "Crouch")
 		elif dir.length() > 0.1:
@@ -241,12 +244,13 @@ func try_attack(targets: Array) -> void:
 		fwd = fwd.normalized()
 	model_holder.rotation.y = atan2(fwd.x, fwd.z)
 	_swing_hand = -_swing_hand
-	var wanted := "Jab" if weapon_name == "Fists" else "MeleeSwing"
-	if not ModelUtil.play(model, wanted):
-		ModelUtil.play(model, "MeleeSwing")
-	_swing_t = 0.4
+	var wanted := ("Jab" if _swing_hand > 0.0 else "Cross") if weapon_name == "Fists" else "MeleeSwing"
+	var has_clip := ModelUtil.play(model, wanted)
 	_lock = 0.5
-	_spawn_swing_flash(fwd)
+	if not has_clip:
+		# Stand-in until the model is re-exported with combat animations.
+		_swing_t = 0.4
+		_spawn_swing_flash(fwd)
 	for t in targets:
 		var to: Vector3 = t.global_position - global_position
 		to.y = 0.0

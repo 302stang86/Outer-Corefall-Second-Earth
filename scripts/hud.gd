@@ -223,7 +223,7 @@ func set_objective(t: String) -> void:
 	objective_label.text = t
 
 func set_block(on: bool) -> void:
-	block_label.text = "BLOCKING" if on else ""
+	pass
 
 func toast(t: String, seconds: float = 3.5) -> void:
 	toast_label.text = t
