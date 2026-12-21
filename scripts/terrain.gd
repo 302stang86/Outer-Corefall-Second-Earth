@@ -113,13 +113,6 @@ func _color_at(gx: int, gz: int, slope: float) -> Color:
 	if road < 7.0:
 		col = col.lerp(Color(0.50, 0.40, 0.28), 1.0 - road / 7.0)
 		road_w = 1.0 - road / 7.0
-	# No grass inside or right around Shela's house and the shed.
-	var hd := (p - WorldData.SHELA_HOUSE_FT).abs()
-	if hd.x < 26.0 and hd.y < 21.0:
-		return false
-	var sd := (p - (WorldData.SHELA_HOUSE_FT + Vector2(70.0, 50.0))).abs()
-	if sd.x < 13.0 and sd.y < 12.0:
-		return false
 	var fd := (p - WorldData.FIELD_FT).abs()
 	if fd.x < WorldData.FIELD_SIZE_FT.x * 0.5 and fd.y < WorldData.FIELD_SIZE_FT.y * 0.5:
 		col = Color(0.27, 0.20, 0.14)
@@ -189,6 +182,13 @@ func grass_ok(x: float, z: float) -> bool:
 	if p.length() > WorldData.FLOOR_RADIUS_FT - 60.0:
 		return false
 	if p.distance_to(WorldData.POND_FT) < 60.0 or p.distance_to(WorldData.DRY_POND_FT) < 75.0:
+		return false
+	# No grass inside or right around Shela's house and the shed.
+	var hd := (p - WorldData.SHELA_HOUSE_FT).abs()
+	if hd.x < 26.0 and hd.y < 21.0:
+		return false
+	var sd := (p - (WorldData.SHELA_HOUSE_FT + Vector2(70.0, 50.0))).abs()
+	if sd.x < 13.0 and sd.y < 12.0:
 		return false
 	var fd := (p - WorldData.FIELD_FT).abs()
 	if fd.x < WorldData.FIELD_SIZE_FT.x * 0.5 + 6.0 and fd.y < WorldData.FIELD_SIZE_FT.y * 0.5 + 6.0:
