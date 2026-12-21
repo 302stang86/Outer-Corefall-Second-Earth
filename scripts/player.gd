@@ -12,6 +12,7 @@ signal died
 
 var health := WorldData.BASE_HEALTH
 var max_health := WorldData.BASE_HEALTH
+var exhausted := false
 var stamina := WorldData.BASE_STAMINA
 var max_stamina := WorldData.BASE_STAMINA
 var oxygen := 1.0                      # 1.0 full, 0.0 empty
@@ -116,7 +117,12 @@ func _physics_process(delta: float) -> void:
 		var basis_yaw := Basis(Vector3.UP, yaw)
 		dir = (basis_yaw * Vector3(iv.x, 0.0, iv.y)).normalized() * iv.length()
 		crouching = Input.is_action_pressed("crouch")
-	var running := Input.is_action_pressed("run") and not crouching and dir.length() > 0.1 and stamina > 0.0 and not frozen
+	# Out of stamina: walk until it has recovered to 25 percent, so running does not flicker on and off.
+	if stamina <= 0.0:
+		exhausted = true
+	elif stamina >= 25.0:
+		exhausted = false
+	var running := Input.is_action_pressed("run") and not crouching and dir.length() > 0.1 and not exhausted and not frozen
 	var speed := WorldData.WALK_SPEED
 	if crouching:
 		speed = WorldData.CROUCH_SPEED
@@ -185,16 +191,29 @@ func _update_oxygen(delta: float) -> void:
 
 # Called by main when the attack button is pressed. Returns the list of things in reach.
 func try_attack(targets: Array) -> void:
-	if frozen or dead or attack_cooldown > 0.0 or stamina < 5.0:
+	if frozen or dead or attack_cooldown > 0.0:
 		return
 	attack_cooldown = 0.6
 	attack_flash = 0.2
-	stamina -= 4.0
-	var fwd := Vector3(sin(model_holder.rotation.y), 0.0, cos(model_holder.rotation.y))
+	stamina = max(stamina - 4.0, 0.0)
+	# Aim at the closest target within reach (swinging works even when standing still), else along the camera.
+	var best = null
+	var best_d := 3.6
+	for t in targets:
+		var d: float = (t.global_position - global_position).length()
+		if d < best_d:
+			best_d = d
+			best = t
+	var fwd := Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)
+	if best != null:
+		fwd = best.global_position - global_position
+		fwd.y = 0.0
+		fwd = fwd.normalized()
+	model_holder.rotation.y = atan2(fwd.x, fwd.z)
 	ModelUtil.play(model, "MeleeSwing")
 	_lock = 0.5
 	for t in targets:
 		var to: Vector3 = t.global_position - global_position
 		to.y = 0.0
-		if to.length() < 2.4 and to.normalized().dot(fwd) > 0.2:
+		if to.length() < 3.4 and to.normalized().dot(fwd) > 0.2:
 			t.take_hit(weapon_damage, global_position)
