@@ -182,10 +182,10 @@ func _build_wreck() -> void:
 	# Fallen team members: brief and respectful, shown as covered shapes.
 	for off in [Vector3(-4.0, 0, 6.5), Vector3(-2.5, 0, 7.4), Vector3(5.0, 0, 6.0)]:
 		_box(g + off, Vector3(1.8, 0.3, 0.6), Color(0.45, 0.44, 0.42), false, 0.5)
-	# Searchable items (E to search).
-	_add_item("kit", "Search wreck: first aid kit", g + Vector3(-3.0, 0.4, 3.5), Color(0.85, 0.15, 0.15))
+	# Searchable items (E to search). Each sits outside the hull so it can be seen, with a small colored glow.
+	_add_item("kit", "Search wreck: first aid kit", g + Vector3(-1.7, 0.4, 4.96), Color(0.85, 0.15, 0.15))
 	_add_item("knife", "Search wreck: weapon", g + Vector3(3.0, 0.4, 4.0), Color(0.7, 0.7, 0.75))
-	_add_item("radio", "Search cockpit: radio", g + Vector3(7.0, 1.2, -1.0), Color(0.2, 0.6, 0.3))
+	_add_item("radio", "Search wreck: radio", g + Vector3(7.74, 0.4, -1.97), Color(0.2, 0.6, 0.3))
 	_add_item("device", "Search wreck: damaged device", g + Vector3(-6.0, 0.4, -2.5), Color(0.3, 0.9, 0.5))
 	# Warning light for the thin-air pocket.
 	var lamp := OmniLight3D.new()
@@ -201,13 +201,19 @@ func _add_item(key: String, prompt_text: String, pos: Vector3, color: Color) -> 
 	it.position = pos
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(0.45, 0.3, 0.3)
+	bm.size = Vector3(0.6, 0.36, 0.42)
 	mi.mesh = bm
 	var m := _mat(color)
 	m.emission_enabled = true
 	m.emission = color * 0.4
 	mi.material_override = m
 	it.add_child(mi)
+	var glow := OmniLight3D.new()
+	glow.position.y = 0.5
+	glow.omni_range = 4.0
+	glow.light_energy = 0.9
+	glow.light_color = color
+	it.add_child(glow)
 	add_child(it)
 	wreck_items[key] = it
 
