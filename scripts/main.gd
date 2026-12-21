@@ -121,9 +121,7 @@ func _update_time(delta: float) -> void:
 # ---------------------------------------------------------------- input
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
-		elif event.keycode == KEY_F3:
+		if event.keycode == KEY_F3:
 			hud.debug_label.visible = not hud.debug_label.visible
 		elif event.keycode >= KEY_1 and event.keycode <= KEY_6 and not hud.dialogue_open:
 			_use_slot(event.keycode - KEY_1)

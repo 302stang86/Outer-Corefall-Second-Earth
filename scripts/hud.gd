@@ -3,6 +3,7 @@ extends CanvasLayer
 # Health, stamina, oxygen, six quick slots, interact prompt, dialogue box, objective, clock.
 
 signal dialogue_finished
+signal restart_requested
 
 var health_bar: ProgressBar
 var stamina_bar: ProgressBar
@@ -21,6 +22,7 @@ var dialogue_text: Label
 var dialogue_choices: Label
 var defeat_overlay: ColorRect
 var help_label: Label
+var pause_panel: PanelContainer
 
 var _lines: Array = []
 var _idx := 0
@@ -30,6 +32,7 @@ var dialogue_open := false
 
 func _ready() -> void:
 	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -91,7 +94,7 @@ func _ready() -> void:
 
 	help_label = Label.new()
 	_anchor(help_label, Control.PRESET_BOTTOM_RIGHT, -430, -110, -16, -16)
-	help_label.text = "WASD move   Shift run   Ctrl crouch   Space jump\nE talk/search   Left click attack   1-6 slots\nHold W against a wall to climb (uses stamina)\nF3 debug   Esc free mouse"
+	help_label.text = "WASD move   Shift run   Ctrl crouch   Space jump\nE talk/search   Left click attack   1-6 slots\nHold W against a wall to climb (uses stamina)\nF3 debug   Esc menu (quit)"
 	help_label.modulate = Color(1, 1, 1, 0.7)
 	root.add_child(help_label)
 
@@ -113,6 +116,31 @@ func _ready() -> void:
 	dialogue_choices.add_theme_color_override("font_color", Color(0.6, 0.9, 1.0))
 	dv.add_child(dialogue_choices)
 	root.add_child(dialogue_panel)
+
+	pause_panel = PanelContainer.new()
+	_anchor(pause_panel, Control.PRESET_CENTER, -150, -120, 150, 120)
+	pause_panel.visible = false
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 12)
+	pause_panel.add_child(pv)
+	var title := Label.new()
+	title.text = "Paused"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 26)
+	pv.add_child(title)
+	var resume := Button.new()
+	resume.text = "Resume"
+	resume.pressed.connect(_set_paused.bind(false))
+	pv.add_child(resume)
+	var restart := Button.new()
+	restart.text = "Restart the test"
+	restart.pressed.connect(func(): get_tree().paused = false; get_tree().reload_current_scene())
+	pv.add_child(restart)
+	var quit := Button.new()
+	quit.text = "Quit game"
+	quit.pressed.connect(func(): get_tree().quit())
+	pv.add_child(quit)
+	root.add_child(pause_panel)
 
 	defeat_overlay = ColorRect.new()
 	defeat_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -224,6 +252,11 @@ func _show_line() -> void:
 		txt = "[E] continue"
 	dialogue_choices.text = txt
 
+func _set_paused(v: bool) -> void:
+	get_tree().paused = v
+	pause_panel.visible = v
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if v else Input.MOUSE_MODE_CAPTURED
+
 func _advance() -> void:
 	if _idx >= 0 and _idx < _lines.size() and _lines[_idx].get("end", false):
 		_end()
@@ -237,7 +270,11 @@ func _end() -> void:
 	dialogue_finished.emit()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not dialogue_open:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		_set_paused(not get_tree().paused)
+		get_viewport().set_input_as_handled()
+		return
+	if not dialogue_open or get_tree().paused:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if _choice_map.size() > 0:

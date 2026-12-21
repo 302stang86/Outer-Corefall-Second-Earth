@@ -7,15 +7,13 @@ extends RefCounted
 const MODEL_DIR := "res://assets/models/"
 const LOOPING := ["idle", "walk", "run", "crouch", "crouchwalk", "climb", "talk", "sitidle", "meleeready", "aimidle", "push"]
 
-static func spawn(model_name: String, prefer_lod: bool = true) -> Node3D:
-	var candidates: Array = []
+static func spawn(model_name: String, prefer_lod: bool = false) -> Node3D:
+	# Characters use the full-detail file (the light copy can show holes in clothing).
+	# Animals and crowds can pass prefer_lod = true. A missing file falls back to the other kind.
 	var alt := model_name.replace("-", "_")
-	if prefer_lod:
-		candidates.append(MODEL_DIR + alt + "_lod1.glb")
-		candidates.append(MODEL_DIR + model_name + "_lod1.glb")
-	candidates.append(MODEL_DIR + model_name + ".glb")
-	candidates.append(MODEL_DIR + alt + ".glb")
-	candidates.append(MODEL_DIR + model_name.capitalize() + ".glb")
+	var full: Array = [MODEL_DIR + model_name + ".glb", MODEL_DIR + alt + ".glb", MODEL_DIR + model_name.capitalize() + ".glb"]
+	var light: Array = [MODEL_DIR + alt + "_lod1.glb", MODEL_DIR + model_name + "_lod1.glb"]
+	var candidates: Array = (light + full) if prefer_lod else (full + light)
 	for path in candidates:
 		if ResourceLoader.exists(path):
 			var res = load(path)
@@ -36,9 +34,11 @@ static func _prepare(root: Node) -> void:
 		for s in mesh.get_surface_count():
 			var mat = item.get_active_material(s)
 			if mat is BaseMaterial3D:
-				var copy: BaseMaterial3D = mat.duplicate()
-				copy.vertex_color_use_as_albedo = true
-				item.set_surface_override_material(s, copy)
+				var arrays: Array = mesh.surface_get_arrays(s)
+				if arrays[Mesh.ARRAY_COLOR] != null:
+					var copy: BaseMaterial3D = mat.duplicate()
+					copy.vertex_color_use_as_albedo = true
+					item.set_surface_override_material(s, copy)
 	# Make looping clips repeat.
 	for ap in root.find_children("*", "AnimationPlayer", true, false):
 		for clip in ap.get_animation_list():
