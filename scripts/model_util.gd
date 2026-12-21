@@ -32,8 +32,12 @@ uniform vec4 albedo : source_color = vec4(0.55, 0.3, 0.2, 1.0);
 uniform float push = 0.006;
 uniform float neck_y = 1.5;
 uniform float neck_fade = 0.07;
-void vertex() { VERTEX -= NORMAL * push * (1.0 - smoothstep(neck_y, neck_y + neck_fade, VERTEX.y)); }
-void fragment() { ALBEDO = albedo.rgb; ROUGHNESS = 0.75; }
+varying vec3 vcol;
+void vertex() {
+	vcol = COLOR.rgb;
+	VERTEX -= NORMAL * push * (1.0 - smoothstep(neck_y, neck_y + neck_fade, VERTEX.y));
+}
+void fragment() { ALBEDO = albedo.rgb * vcol; ROUGHNESS = 0.75; }
 "
 static var _skin_shader: Shader
 
@@ -60,8 +64,8 @@ static func _prepare(root: Node) -> void:
 				# Only the body is pushed in. The head stays untouched so eyes and lips keep their shape.
 				var box: AABB = item.get_aabb()
 				sm.set_shader_parameter("push", box.size.y * 0.0033)
-				sm.set_shader_parameter("neck_y", box.position.y + box.size.y * 0.88)
-				sm.set_shader_parameter("neck_fade", box.size.y * 0.04)
+				sm.set_shader_parameter("neck_y", box.position.y + box.size.y * 0.80)
+				sm.set_shader_parameter("neck_fade", box.size.y * 0.035)
 				item.set_surface_override_material(s, sm)
 				continue
 			if mat is BaseMaterial3D:
