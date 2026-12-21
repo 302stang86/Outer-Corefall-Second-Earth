@@ -33,7 +33,7 @@ var attack_flash := 0.0
 
 var yaw := 0.0
 var pitch := -0.25
-var mouse_sensitivity := 0.003
+var mouse_sensitivity := GameSettings.mouse_sensitivity
 
 var model: Node3D
 var model_holder: Node3D
@@ -72,14 +72,24 @@ func _ready() -> void:
 	arm.add_excluded_object(get_rid())
 	cam_pivot.add_child(arm)
 	camera = Camera3D.new()
-	camera.fov = 70.0
+	camera.fov = GameSettings.fov
 	camera.far = 6000.0
 	arm.add_child(camera)
+
+# Swaps the body for the character chosen on the title screen ("male" or "female").
+func set_gender(g: String) -> void:
+	var fresh: Node3D = ModelUtil.spawn("main-" + g)
+	if fresh == null:
+		return
+	model.queue_free()
+	model = fresh
+	model_holder.add_child(model)
+	ModelUtil.play(model, "Idle")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not frozen:
 		yaw -= event.relative.x * mouse_sensitivity
-		pitch = clamp(pitch - event.relative.y * mouse_sensitivity, -1.2, 0.6)
+		pitch = clamp(pitch - event.relative.y * mouse_sensitivity * (-1.0 if GameSettings.invert_y else 1.0), -1.2, 0.6)
 
 # Plays a clip for a set time (scenes use this); normal animation resumes afterwards.
 func pose(clip: String, seconds: float) -> void:

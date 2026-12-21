@@ -12,6 +12,7 @@ var hud: HUD
 var sun: DirectionalLight3D
 var env: Environment
 var sky_mat: ProceduralSkyMaterial
+var menu: MainMenu
 var haze: Haze
 var wake: WakeUp
 var opening: OpeningScene
@@ -32,6 +33,7 @@ var _death_timer := 0.0
 var _slots := ["Fists", "", "", "", "", ""]
 
 func _ready() -> void:
+	GameSettings.load_settings()
 	GameState.reset()
 	GameState.set_flag("black_box", "intro")
 	_setup_input()
@@ -59,6 +61,32 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_refresh_slots()
 	crater.door_note.on_interact = func(_p): _say("The door is stuck. Shela wants to talk before you go outside.", 4.0)
+	if GameState.skip_menu:
+		GameState.skip_menu = false
+		_start_opening()
+	else:
+		_show_menu()
+
+# Title screen. The 3D world stays hidden and switched off until Start Game.
+func _show_menu() -> void:
+	player.frozen = true
+	hud.set_process_unhandled_input(false)
+	get_viewport().disable_3d = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menu = MainMenu.new()
+	add_child(menu)
+	menu.start_game.connect(_on_start_game)
+
+func _on_start_game(g: String) -> void:
+	GameState.gender = g
+	player.set_gender(g)
+	player.mouse_sensitivity = GameSettings.mouse_sensitivity
+	player.camera.fov = GameSettings.fov
+	menu.queue_free()
+	menu = null
+	get_viewport().disable_3d = false
+	hud.set_process_unhandled_input(true)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_start_opening()
 
 func load_crater(id: String) -> void:
@@ -156,6 +184,8 @@ func _update_time(delta: float) -> void:
 
 # ---------------------------------------------------------------- input
 func _unhandled_input(event: InputEvent) -> void:
+	if menu != null:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F6:
 			_on_test_jump("wreck")

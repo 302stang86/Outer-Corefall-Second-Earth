@@ -1,0 +1,237 @@
+class_name MainMenu
+extends CanvasLayer
+# Title screen: New Game (pick a character), Continue (greyed until saving exists), Settings, Quit.
+# Same cyan panels and fonts as the in-game interface.
+
+signal start_game(gender: String)
+
+var gender := ""
+var _root: Control
+var _page_main: Control
+var _page_char: Control
+var _page_set: Control
+var _start_btn: Button
+var _male_btn: Button
+var _female_btn: Button
+var _models: Dictionary = {}
+var _spin: Array = []
+
+func _ready() -> void:
+	layer = 30
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.theme = UITheme.make()
+	add_child(_root)
+
+	var bg := TextureRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.texture = load("res://assets/ui/menu_background.jpg")
+	_root.add_child(bg)
+	var shade := ColorRect.new()          # darkens the left side so the text reads
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0, 0.02, 0.04, 0.82))
+	grad.set_color(1, Color(0, 0.02, 0.04, 0.0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.fill_from = Vector2(0, 0.5)
+	gt.fill_to = Vector2(0.65, 0.5)
+	var shade_tex := TextureRect.new()
+	shade_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade_tex.texture = gt
+	_root.add_child(shade_tex)
+
+	var title := VBoxContainer.new()
+	title.position = Vector2(70, 60)
+	_root.add_child(title)
+	var t1 := Label.new()
+	t1.text = "OUTER WORLD"
+	t1.add_theme_font_size_override("font_size", 64)
+	t1.add_theme_color_override("font_color", CyberDraw.ACCENT)
+	title.add_child(t1)
+	var t2 := Label.new()
+	t2.text = "S E C O N D   E A R T H"
+	t2.add_theme_font_size_override("font_size", 26)
+	t2.add_theme_color_override("font_color", CyberDraw.TEXT)
+	title.add_child(t2)
+
+	_build_main()
+	_build_character()
+	_build_settings()
+	_show("main")
+
+func _panel(w: float, h: float, parent: Node = null) -> CyberPanel:
+	var p := CyberPanel.new(22)
+	p.position = Vector2(70, 240)
+	p.custom_minimum_size = Vector2(w, h)
+	(parent if parent != null else _root).add_child(p)
+	return p
+
+func _label(text: String, size: int = 18, color: Color = CyberDraw.TEXT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+func _button(parent: Node, text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+func _show(page: String) -> void:
+	_page_main.visible = page == "main"
+	_page_char.visible = page == "char"
+	_page_set.visible = page == "set"
+
+# ------------------------------------------------------------------ main page
+func _build_main() -> void:
+	var p := _panel(340, 0)
+	_page_main = p
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	_button(v, "New Game", func(): _show("char"))
+	var cont := _button(v, "Continue / Load", func(): pass)
+	cont.disabled = true
+	cont.tooltip_text = "Saving and loading is built in the next step."
+	_button(v, "Settings", func(): _show("set"))
+	_button(v, "Quit", func(): get_tree().quit())
+	v.add_child(_label("Save and load is coming soon.", 14, CyberDraw.DIM))
+
+# ------------------------------------------------------------------ character page
+func _build_character() -> void:
+	_page_char = Control.new()
+	_page_char.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_page_char.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_page_char)
+
+	var svc := SubViewportContainer.new()
+	svc.stretch = true
+	svc.position = Vector2(450, 120)
+	svc.size = Vector2(1000, 640)
+	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_page_char.add_child(svc)
+	var sv := SubViewport.new()
+	sv.own_world_3d = true
+	sv.transparent_bg = true
+	sv.msaa_3d = Viewport.MSAA_4X
+	sv.size = Vector2i(1000, 640)
+	svc.add_child(sv)
+	var cam := Camera3D.new()
+	cam.fov = 32.0
+	cam.position = Vector3(0, 1.05, 5.4)
+	sv.add_child(cam)
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-30, 25, 0)
+	key.light_color = Color(0.85, 0.95, 1.0)
+	key.light_energy = 1.4
+	sv.add_child(key)
+	var rim := DirectionalLight3D.new()
+	rim.rotation_degrees = Vector3(-15, 200, 0)
+	rim.light_color = Color(0.3, 0.9, 1.0)
+	rim.light_energy = 1.0
+	sv.add_child(rim)
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_CLEAR_COLOR
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.5, 0.6, 0.7)
+	e.ambient_light_energy = 0.5
+	env.environment = e
+	sv.add_child(env)
+	for g in ["male", "female"]:
+		var holder := Node3D.new()
+		holder.position = Vector3(-1.15 if g == "male" else 1.15, 0, 0)
+		sv.add_child(holder)
+		var m: Node3D = ModelUtil.spawn("main-" + g)
+		if m == null:
+			m = ModelUtil.placeholder(Color(0.25, 0.55, 0.85) if g == "male" else Color(0.85, 0.4, 0.6))
+		holder.add_child(m)
+		ModelUtil.play(m, "Idle")
+		_models[g] = holder
+		_spin.append(holder)
+
+	var p := _panel(340, 0, _page_char)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	v.add_child(_label("Choose your character", 22, CyberDraw.ACCENT))
+	_male_btn = _button(v, "Male", func(): _pick("male"))
+	_female_btn = _button(v, "Female", func(): _pick("female"))
+	_start_btn = _button(v, "Start Game", func(): start_game.emit(gender))
+	_start_btn.disabled = true
+	_button(v, "Back", func(): _show("main"))
+	v.add_child(_label("You pick your name when you meet Shela.", 14, CyberDraw.DIM))
+
+func _pick(g: String) -> void:
+	gender = g
+	_start_btn.disabled = false
+	_male_btn.text = ("> Male" if g == "male" else "Male")
+	_female_btn.text = ("> Female" if g == "female" else "Female")
+	_male_btn.add_theme_color_override("font_color", CyberDraw.GOLD if g == "male" else CyberDraw.TEXT)
+	_female_btn.add_theme_color_override("font_color", CyberDraw.GOLD if g == "female" else CyberDraw.TEXT)
+
+func _process(delta: float) -> void:
+	if not _page_char.visible:
+		return
+	for g in _models:
+		var h: Node3D = _models[g]
+		var active := (gender == g)
+		h.rotation.y += delta * (0.8 if active else 0.3)
+		var s: float = lerp(h.scale.x, 1.08 if active else (0.94 if gender != "" else 1.0), 8.0 * delta)
+		h.scale = Vector3(s, s, s)
+
+# ------------------------------------------------------------------ settings page
+func _build_settings() -> void:
+	var p := _panel(620, 0)
+	_page_set = p
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	v.add_child(_label("Settings", 24, CyberDraw.ACCENT))
+	_slider(v, "Volume", 0.0, 1.0, 0.01, GameSettings.volume, func(x): GameSettings.volume = x; GameSettings.apply())
+	_slider(v, "Mouse sensitivity", 0.0015, 0.008, 0.0001, GameSettings.mouse_sensitivity, func(x): GameSettings.mouse_sensitivity = x)
+	_slider(v, "Field of view", 60.0, 100.0, 1.0, GameSettings.fov, func(x): GameSettings.fov = x)
+	var inv := CheckButton.new()
+	inv.text = "Invert mouse up/down"
+	inv.focus_mode = Control.FOCUS_NONE
+	inv.button_pressed = GameSettings.invert_y
+	inv.toggled.connect(func(on): GameSettings.invert_y = on)
+	v.add_child(inv)
+	var fs := CheckButton.new()
+	fs.text = "Fullscreen"
+	fs.focus_mode = Control.FOCUS_NONE
+	fs.button_pressed = GameSettings.fullscreen
+	fs.toggled.connect(func(on): GameSettings.fullscreen = on; GameSettings.apply())
+	v.add_child(fs)
+	v.add_child(_label("Controls", 20, CyberDraw.ACCENT))
+	var keys := _label("W A S D  walk      Shift  run      Ctrl or C  crouch      Space  jump\nE (or click when a prompt shows)  talk, search, open\nLeft click  attack      Right click or Q  block\n1 to 6  quick slots      Esc  pause menu", 16, CyberDraw.DIM)
+	v.add_child(keys)
+	_button(v, "Back", func(): GameSettings.save_settings(); _show("main"))
+
+func _slider(parent: Node, text: String, lo: float, hi: float, step: float, val: float, cb: Callable) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var l := _label(text)
+	l.custom_minimum_size = Vector2(190, 0)
+	row.add_child(l)
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = step
+	s.value = val
+	s.focus_mode = Control.FOCUS_NONE
+	s.custom_minimum_size = Vector2(340, 24)
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.value_changed.connect(cb)
+	row.add_child(s)
+	parent.add_child(row)
