@@ -21,7 +21,7 @@ func _ready() -> void:
 	_mm_near = MultiMeshInstance3D.new()
 	_mm_near.multimesh = mm
 	_mm_near.material_override = GroundLook.grass_material()
-	_mm_near.cast_shadow = GeometryInstance3D.SHADOW_CASTING_MODE_OFF
+	_mm_near.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_mm_near)
 
 func _hash(x: int, z: int, salt: int) -> float:
