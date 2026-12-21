@@ -8,11 +8,15 @@ const CLIMB_SPEED := 2.0
 const MODEL_FACING_OFFSET := 0.0   # change to PI if the model walks backward
 
 signal attacked(damage: float, from: Vector3)
+signal block_changed(on: bool)
 signal died
 
 var health := WorldData.BASE_HEALTH
 var max_health := WorldData.BASE_HEALTH
 var exhausted := false
+var blocking := false
+var _swing_t := 0.0
+var _swing_hand := 1.0
 var stamina := WorldData.BASE_STAMINA
 var max_stamina := WorldData.BASE_STAMINA
 var oxygen := 1.0                      # 1.0 full, 0.0 empty
@@ -83,9 +87,15 @@ func set_weapon(w_name: String, dmg: float) -> void:
 func take_damage(amount: float, from: Vector3) -> void:
 	if dead:
 		return
+	if blocking and stamina > 0.0:
+		# A held block takes most of the hit and costs stamina; a guard break happens at zero.
+		amount *= 0.2
+		stamina = max(stamina - 6.0, 0.0)
+		_lock = 0.15
+	else:
+		ModelUtil.play(model, "Hit")
+		_lock = 0.35
 	health = max(health - amount, 0.0)
-	ModelUtil.play(model, "Hit")
-	_lock = 0.35
 	attacked.emit(amount, from)
 	if health <= 0.0:
 		dead = true
@@ -108,6 +118,12 @@ func _physics_process(delta: float) -> void:
 	attack_cooldown = max(attack_cooldown - delta, 0.0)
 	attack_flash = max(attack_flash - delta, 0.0)
 	_update_oxygen(delta)
+	var want_block := Input.is_action_pressed("block") and not frozen and not dead and not exhausted
+	if want_block != blocking:
+		blocking = want_block
+		block_changed.emit(blocking)
+	if blocking:
+		stamina = max(stamina - 2.0 * delta, 0.0)
 
 	var dir := Vector3.ZERO
 	var forward_held := false
@@ -128,6 +144,9 @@ func _physics_process(delta: float) -> void:
 		speed = WorldData.CROUCH_SPEED
 	elif running:
 		speed = WorldData.RUN_SPEED
+	if blocking:
+		speed = WorldData.CROUCH_SPEED
+		running = false
 	if running:
 		stamina = max(stamina - 3.5 * delta, 0.0)
 	elif not (is_on_wall() and forward_held and not is_on_floor()):
@@ -161,12 +180,23 @@ func _physics_process(delta: float) -> void:
 		var target := atan2(dir.x, dir.z) + MODEL_FACING_OFFSET
 		model_holder.rotation.y = lerp_angle(model_holder.rotation.y, target, 12.0 * delta)
 	_jump_playing = max(_jump_playing - delta, 0.0)
+	_swing_t = max(_swing_t - delta, 0.0)
+	# Body motion that always shows an attack or a block, even when the model has no punch clip.
+	var k := sin((1.0 - _swing_t / 0.4) * PI) if _swing_t > 0.0 else 0.0
+	model.position.z = lerp(model.position.z, k * 0.7, 20.0 * delta)
+	var lean := k * 0.45
+	if blocking:
+		lean = -0.3
+	model.rotation.x = lerp(model.rotation.x, lean, 20.0 * delta)
+	model.rotation.z = lerp(model.rotation.z, k * 0.25 * _swing_hand, 20.0 * delta)
 	_lock = max(_lock - delta, 0.0)
 	if not dead and _lock <= 0.0:
 		if climbing:
 			ModelUtil.play(model, "Climb")
 		elif _jump_playing > 0.0 or not is_on_floor():
 			ModelUtil.play(model, "Jump")
+		elif blocking:
+			ModelUtil.play(model, "Crouch")
 		elif crouching:
 			ModelUtil.play(model, "CrouchWalk" if dir.length() > 0.1 else "Crouch")
 		elif dir.length() > 0.1:
@@ -210,10 +240,36 @@ func try_attack(targets: Array) -> void:
 		fwd.y = 0.0
 		fwd = fwd.normalized()
 	model_holder.rotation.y = atan2(fwd.x, fwd.z)
-	ModelUtil.play(model, "MeleeSwing")
+	_swing_hand = -_swing_hand
+	var wanted := "Jab" if weapon_name == "Fists" else "MeleeSwing"
+	if not ModelUtil.play(model, wanted):
+		ModelUtil.play(model, "MeleeSwing")
+	_swing_t = 0.4
 	_lock = 0.5
+	_spawn_swing_flash(fwd)
 	for t in targets:
 		var to: Vector3 = t.global_position - global_position
 		to.y = 0.0
 		if to.length() < 3.4 and to.normalized().dot(fwd) > 0.2:
 			t.take_hit(weapon_damage, global_position)
+
+func _spawn_swing_flash(fwd: Vector3) -> void:
+	var m := MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 0.28
+	sph.height = 0.56
+	m.mesh = sph
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.95, 0.7, 0.8)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.85, 0.4)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.material_override = mat
+	get_parent().add_child(m)
+	m.global_position = global_position + Vector3(0, 1.3, 0) + fwd * 1.1
+	var tw := m.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(m, "scale", Vector3(2.2, 2.2, 2.2), 0.18)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.18)
+	tw.chain().tween_callback(m.queue_free)

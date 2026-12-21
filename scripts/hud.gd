@@ -15,6 +15,7 @@ var prompt_label: Label
 var objective_label: Label
 var clock_label: Label
 var toast_label: Label
+var block_label: Label
 var debug_label: Label
 var dialogue_panel: PanelContainer
 var dialogue_speaker: Label
@@ -86,6 +87,13 @@ func _ready() -> void:
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.add_theme_font_size_override("font_size", 22)
 	root.add_child(toast_label)
+	block_label = Label.new()
+	_anchor(block_label, Control.PRESET_CENTER_BOTTOM, -100, -200, 100, -170)
+	block_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	block_label.add_theme_font_size_override("font_size", 22)
+	block_label.add_theme_color_override("font_color", Color(0.6, 0.85, 1.0))
+	block_label.text = ""
+	root.add_child(block_label)
 
 	debug_label = Label.new()
 	_anchor(debug_label, Control.PRESET_BOTTOM_LEFT, 16, -110, 600, -20)
@@ -94,7 +102,7 @@ func _ready() -> void:
 
 	help_label = Label.new()
 	_anchor(help_label, Control.PRESET_BOTTOM_RIGHT, -430, -110, -16, -16)
-	help_label.text = "WASD move   Shift run   Ctrl crouch   Space jump\nE talk/search   Left click attack   1-6 slots\nHold W against a wall to climb (uses stamina)\nF3 debug   Esc menu (quit)"
+	help_label.text = "WASD move   Shift run   Ctrl crouch   Space jump\nE talk/search   Left click attack   Right click or Q block   1-6 slots\nHold W against a wall to climb (uses stamina)\nF3 debug   Esc menu (quit)"
 	help_label.modulate = Color(1, 1, 1, 0.7)
 	root.add_child(help_label)
 
@@ -213,6 +221,9 @@ func set_prompt(t: String) -> void:
 
 func set_objective(t: String) -> void:
 	objective_label.text = t
+
+func set_block(on: bool) -> void:
+	block_label.text = "BLOCKING" if on else ""
 
 func toast(t: String, seconds: float = 3.5) -> void:
 	toast_label.text = t

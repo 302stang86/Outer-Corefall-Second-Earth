@@ -31,6 +31,7 @@ func _ready() -> void:
 	hud = HUD.new()
 	add_child(hud)
 	hud.dialogue_finished.connect(_on_dialogue_finished)
+	player.block_changed.connect(hud.set_block)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_refresh_slots()
 	await get_tree().process_frame
@@ -85,6 +86,14 @@ func _setup_input() -> void:
 	var c := InputEventKey.new()
 	c.physical_keycode = KEY_C
 	InputMap.action_add_event("crouch", c)
+	if not InputMap.has_action("block"):
+		InputMap.add_action("block")
+		var rb := InputEventMouseButton.new()
+		rb.button_index = MOUSE_BUTTON_RIGHT
+		InputMap.action_add_event("block", rb)
+		var qk := InputEventKey.new()
+		qk.physical_keycode = KEY_Q
+		InputMap.action_add_event("block", qk)
 	if not InputMap.has_action("attack"):
 		InputMap.add_action("attack")
 	var m := InputEventMouseButton.new()

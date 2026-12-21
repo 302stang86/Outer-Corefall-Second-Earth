@@ -54,12 +54,12 @@ static func find_player(root: Node) -> AnimationPlayer:
 	return null
 
 # Plays the clip for an action. Exact name match comes first so "Walk" never picks "Crouch walk".
-static func play(root: Node, wanted: String, speed: float = 1.0) -> void:
+static func play(root: Node, wanted: String, speed: float = 1.0) -> bool:
 	if root == null:
-		return
+		return false
 	var ap := find_player(root)
 	if ap == null:
-		return
+		return false
 	var w := wanted.to_lower().replace("_", "").replace(" ", "")
 	var names: Array = [w]
 	if w == "crouch":
@@ -78,6 +78,7 @@ static func play(root: Node, wanted: String, speed: float = 1.0) -> void:
 				break
 	if found != "" and ap.current_animation != found:
 		ap.play(found, 0.15, speed)
+	return found != ""
 
 static func placeholder(color: Color, height: float = 1.8) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
