@@ -1,0 +1,231 @@
+class_name Crater
+extends Node3D
+# Vespera Basin (Act 1). Only the crater the player is in is loaded. Call unload() when jumping away.
+# Everything is placed from Map Vespera Basin v3 positions (feet).
+
+const FT := 0.3048
+
+var terrain: Terrain
+var shela: Npc
+var rook: Npc
+var survivors: Array = []
+var wreck_items: Dictionary = {}       # key -> Interactable
+var spawn_point := Vector3.ZERO
+var house_center := Vector3.ZERO
+
+func build(heightmap_path: String) -> void:
+	terrain = Terrain.new()
+	add_child(terrain)
+	terrain.build(heightmap_path)
+	_build_water()
+	_build_house()
+	_build_survivor_houses()
+	_build_ruins()
+	_build_fence()
+	_build_crops()
+	_build_wreck()
+	_build_people()
+
+func unload() -> void:
+	queue_free()
+
+func ground(p_ft: Vector2) -> Vector3:
+	var m := p_ft * FT
+	return Vector3(m.x, terrain.height_at(m.x, m.y), m.y)
+
+func _mat(c: Color, rough: float = 0.9) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	return m
+
+func _box(pos: Vector3, size: Vector3, color: Color, solid: bool = true, rot_y: float = 0.0, rot_x: float = 0.0) -> Node3D:
+	# pos is the bottom center of the box.
+	var holder: Node3D
+	if solid:
+		holder = StaticBody3D.new()
+	else:
+		holder = Node3D.new()
+	holder.position = pos + Vector3(0, size.y * 0.5, 0)
+	holder.rotation = Vector3(rot_x, rot_y, 0)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = _mat(color)
+	holder.add_child(mi)
+	if solid:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = size
+		cs.shape = bs
+		holder.add_child(cs)
+	add_child(holder)
+	return holder
+
+func _build_water() -> void:
+	var c := WorldData.POND_FT
+	var base := terrain.height_at((c.x + 80.0) * FT, c.y * FT)
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 50.0 * FT
+	cm.bottom_radius = 50.0 * FT
+	cm.height = 0.05
+	mi.mesh = cm
+	var m := _mat(Color(0.12, 0.3, 0.45, 0.85), 0.1)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mi.material_override = m
+	mi.position = Vector3(c.x * FT, base - 0.25, c.y * FT)
+	add_child(mi)
+
+func _build_house() -> void:
+	# Shela's house: 40 by 30 ft, door on the south wall, worn walls, boarded windows.
+	var c := WorldData.SHELA_HOUSE_FT
+	var g := ground(c)
+	house_center = g
+	var w := 40.0 * FT
+	var d := 30.0 * FT
+	var h := 3.0
+	var t := 0.25
+	var wall := Color(0.45, 0.38, 0.3)
+	_box(g + Vector3(0, 0, -d * 0.5), Vector3(w, h, t), wall)                       # north
+	_box(g + Vector3(-w * 0.5, 0, 0), Vector3(t, h, d), wall)                       # west
+	_box(g + Vector3(w * 0.5, 0, 0), Vector3(t, h, d), wall)                        # east
+	var door := 1.5
+	var seg := (w - door) * 0.5
+	_box(g + Vector3(-(door * 0.5 + seg * 0.5), 0, d * 0.5), Vector3(seg, h, t), wall)   # south left
+	_box(g + Vector3((door * 0.5 + seg * 0.5), 0, d * 0.5), Vector3(seg, h, t), wall)    # south right
+	_box(g + Vector3(0, h, 0), Vector3(w + 0.6, 0.2, d + 0.6), Color(0.3, 0.26, 0.22))   # roof
+	_box(g + Vector3(0, 0, 0), Vector3(w - 0.5, 0.05, d - 0.5), Color(0.28, 0.2, 0.14), false)  # floor boards
+	_box(g + Vector3(-w * 0.3, 0, -d * 0.3), Vector3(2.0, 0.5, 0.9), Color(0.5, 0.4, 0.35))    # the bed
+	var lamp := OmniLight3D.new()
+	lamp.position = g + Vector3(0, 2.4, 0)
+	lamp.omni_range = 14.0
+	lamp.light_energy = 1.2
+	lamp.light_color = Color(1.0, 0.8, 0.5)
+	add_child(lamp)
+	spawn_point = g + Vector3(-w * 0.3 + 0.0, 0.4, -d * 0.1)
+
+func _build_survivor_houses() -> void:
+	var c := WorldData.SURVIVORS_FT
+	for off in [Vector2(-60, 70), Vector2(0, 80), Vector2(60, 70)]:
+		var g := ground(c + off)
+		_box(g, Vector3(6.0, 2.8, 5.0), Color(0.42, 0.36, 0.3))
+		_box(g + Vector3(0, 2.8, 0), Vector3(6.6, 0.15, 5.6), Color(0.3, 0.26, 0.22))
+
+func _build_ruins() -> void:
+	# Ruined houses fill the east: broken wall pieces.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1203
+	for i in 7:
+		var p := Vector2(230.0 + rng.randf() * 320.0, 120.0 + rng.randf() * 200.0)
+		var g := ground(p)
+		var rot := rng.randf() * PI
+		_box(g, Vector3(5.0, 1.0 + rng.randf() * 1.8, 0.3), Color(0.38, 0.33, 0.28), true, rot)
+		_box(g + Vector3(2.0, 0, 2.0), Vector3(0.3, 0.8 + rng.randf() * 1.5, 4.0), Color(0.38, 0.33, 0.28), true, rot)
+
+func _build_fence() -> void:
+	# Old fence line: 900 ft east to west with one gap where the road passes. Low enough to jump.
+	var z := WorldData.FENCE_Z_FT
+	var gap_x := 60.0
+	for seg in [[-450.0, gap_x - 8.0], [gap_x + 8.0, 450.0]]:
+		var a: float = seg[0]
+		var b: float = seg[1]
+		var mid := (a + b) * 0.5
+		var len_m := (b - a) * FT
+		var n := int((b - a) / 10.0)
+		var g := ground(Vector2(mid, z))
+		_box(g + Vector3(0, 0.6, 0), Vector3(len_m, 0.12, 0.08), Color(0.35, 0.28, 0.2), true)
+		for i in n + 1:
+			var px := a + (b - a) * float(i) / float(max(n, 1))
+			_box(ground(Vector2(px, z)), Vector3(0.12, 0.95, 0.12), Color(0.3, 0.24, 0.17), false)
+
+func _build_crops() -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.08, 0.6, 0.08)
+	mm.mesh = bm
+	var rows := 14
+	var per := 40
+	mm.instance_count = rows * per
+	var i := 0
+	var c := WorldData.FIELD_FT
+	var size := WorldData.FIELD_SIZE_FT
+	for r in rows:
+		for k in per:
+			var p := Vector2(c.x - size.x * 0.5 + 4.0 + float(k) * (size.x - 8.0) / per, c.y - size.y * 0.5 + 4.0 + float(r) * (size.y - 8.0) / rows)
+			var g := ground(p)
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(i) * 0.7), g + Vector3(0, 0.3, 0)))
+			i += 1
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.material_override = _mat(Color(0.3, 0.24, 0.14))
+	add_child(mi)
+
+func _build_wreck() -> void:
+	var c := WorldData.WRECK_FT
+	var g := ground(c)
+	var metal := Color(0.32, 0.34, 0.37)
+	var burnt := Color(0.12, 0.11, 0.1)
+	_box(g + Vector3(0, 0.3, 0), Vector3(14.0, 3.2, 5.0), metal, true, 0.4, 0.06)         # fuselage
+	_box(g + Vector3(-9.0, 0, 3.0), Vector3(6.0, 0.5, 3.0), burnt, true, 0.9)               # torn wing
+	_box(g + Vector3(8.0, 0, -4.0), Vector3(3.0, 2.0, 2.0), burnt, true, 0.2)
+	for i in 9:
+		var a := float(i) * 0.7
+		_box(g + Vector3(cos(a) * (6.0 + float(i % 3) * 3.0), 0, sin(a) * (5.0 + float(i % 4) * 3.0)), Vector3(1.0 + float(i % 3), 0.4 + float(i % 2) * 0.5, 1.2), metal if i % 2 == 0 else burnt, true, a)
+	# Fallen team members: brief and respectful, shown as covered shapes.
+	for off in [Vector3(-4.0, 0, 6.5), Vector3(-2.5, 0, 7.4), Vector3(5.0, 0, 6.0)]:
+		_box(g + off, Vector3(1.8, 0.3, 0.6), Color(0.45, 0.44, 0.42), false, 0.5)
+	# Searchable items (E to search).
+	_add_item("kit", "Search wreck: first aid kit", g + Vector3(-3.0, 0.4, 3.5), Color(0.85, 0.15, 0.15))
+	_add_item("knife", "Search wreck: weapon", g + Vector3(3.0, 0.4, 4.0), Color(0.7, 0.7, 0.75))
+	_add_item("radio", "Search cockpit: radio", g + Vector3(7.0, 1.2, -1.0), Color(0.2, 0.6, 0.3))
+	_add_item("device", "Search wreck: damaged device", g + Vector3(-6.0, 0.4, -2.5), Color(0.3, 0.9, 0.5))
+	# Warning light for the thin-air pocket.
+	var lamp := OmniLight3D.new()
+	lamp.position = g + Vector3(0, 4.0, 0)
+	lamp.omni_range = 30.0
+	lamp.light_color = Color(1.0, 0.4, 0.2)
+	lamp.light_energy = 0.6
+	add_child(lamp)
+
+func _add_item(key: String, prompt_text: String, pos: Vector3, color: Color) -> void:
+	var it := Interactable.new()
+	it.prompt = prompt_text
+	it.position = pos
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.45, 0.3, 0.3)
+	mi.mesh = bm
+	var m := _mat(color)
+	m.emission_enabled = true
+	m.emission = color * 0.4
+	mi.material_override = m
+	it.add_child(mi)
+	add_child(it)
+	wreck_items[key] = it
+
+func _spawn_npc(n: String, role: String, file: String, color: Color, p_ft: Vector2, face_pt: Vector3 = Vector3.ZERO) -> Npc:
+	var npc := Npc.new().setup(n, role, file, color)
+	npc.position = ground(p_ft) + Vector3(0, 0.1, 0)
+	add_child(npc)
+	if face_pt != Vector3.ZERO:
+		npc.call_deferred("face", face_pt)
+	return npc
+
+func _build_people() -> void:
+	shela = _spawn_npc("Shela", "Farmer", "shela-npc", Color(0.85, 0.55, 0.4), WorldData.SHELA_HOUSE_FT + Vector2(10, 8), spawn_point)
+	rook = _spawn_npc("Rook", "Scavenger", "rook", Color(0.55, 0.4, 0.25), WorldData.WRECK_FT + Vector2(-25, 30))
+	rook.attackable = true
+	rook.invulnerable_to_death = true
+	rook.health = 60.0
+	rook.max_health = 60.0
+	var s := WorldData.SURVIVORS_FT
+	survivors = [
+		_spawn_npc("Hollis", "Older farmer", "hollis", Color(0.6, 0.55, 0.4), s + Vector2(-30, 30)),
+		_spawn_npc("Brenna", "Builder", "brenna", Color(0.5, 0.5, 0.55), s + Vector2(0, 40)),
+		_spawn_npc("Tobias", "Water keeper", "tobias", Color(0.35, 0.5, 0.6), WorldData.POND_FT + Vector2(65, 5)),
+		_spawn_npc("Wren", "Former medic", "wren", Color(0.8, 0.8, 0.75), s + Vector2(35, 35)),
+		_spawn_npc("Cade", "Night lookout", "cade", Color(0.2, 0.28, 0.22), s + Vector2(70, 20))
+	]

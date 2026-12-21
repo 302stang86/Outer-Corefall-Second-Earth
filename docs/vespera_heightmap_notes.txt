@@ -1,0 +1,18 @@
+Vespera Basin heightmap (starter terrain)
+
+Files
+  Vespera_Basin_heightmap_16bit.png   16-bit grayscale, 4096 x 4096
+  Vespera_Basin_heightmap_4096.r16    same data as RAW, 16-bit little-endian, no header
+
+Scale
+  1 pixel = 1 foot horizontally. The map covers 4,096 ft by 4,096 ft, crater centered.
+  Black = 0 ft, white = 1,300 ft. Vertical scale in meters = 396.24 m.
+  Floor about 3 ft. Floor radius 1,400 ft. Wall rises to 1,200 ft at radius 1,722.5 ft. Rim plateau outside that.
+  Oxygen line (1,561 ft radius) lands at about 600 ft up the wall, the halfway point.
+
+In TerreSculptor
+  File > Open the PNG (or the .r16 as RAW, 16-bit, 4096 x 4096).
+  Keep the size and the 1,300 ft (396.24 m) maximum height when you save.
+  Sculpt rock detail on the wall and light erosion. Keep the floor inside radius 1,400 ft flat
+  (the farm, road and wreck are placed on it) and do not move the rim.
+  Save/Export as 16-bit PNG, same size.

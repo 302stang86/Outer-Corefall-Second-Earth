@@ -1,0 +1,141 @@
+class_name Npc
+extends CharacterBody3D
+# A person in the world. Uses your GLB if it is in assets/models/, otherwise a colored capsule.
+# Rook can be made hostile: he chases and swings, flees at low health, and never dies.
+
+signal talked(npc: Npc)
+signal fled(npc: Npc)
+
+var npc_name := "Stranger"
+var role := ""
+var model_file := ""
+var color := Color(0.6, 0.6, 0.6)
+var model: Node3D
+var hostile := false
+var attackable := false              # true for people the player may fight (Rook)
+var invulnerable_to_death := false   # Rook does not die
+var health := 40.0
+var max_health := 40.0
+var attack_damage := 10.0
+var fleeing := false
+var gone := false
+var target: Player
+var _attack_timer := 0.0
+var _flee_timer := 0.0
+var _swing_lock := 0.0
+var _label: Label3D
+var _wander_origin := Vector3.ZERO
+
+func setup(n: String, r: String, file: String, c: Color) -> Npc:
+	npc_name = n
+	role = r
+	model_file = file
+	color = c
+	return self
+
+func _ready() -> void:
+	add_to_group("npc")
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.35
+	cap.height = 1.8
+	cs.shape = cap
+	cs.position.y = 0.9
+	add_child(cs)
+	if model_file != "":
+		model = ModelUtil.spawn(model_file)
+	if model == null:
+		model = ModelUtil.placeholder(color)
+	add_child(model)
+	ModelUtil.play(model, "Idle")
+	_label = Label3D.new()
+	_label.text = npc_name
+	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.position.y = 2.2
+	_label.pixel_size = 0.006
+	_label.no_depth_test = true
+	_label.outline_size = 8
+	add_child(_label)
+	_wander_origin = global_position
+
+func get_prompt() -> String:
+	return "Talk to %s" % npc_name
+
+func face(point: Vector3) -> void:
+	var d := point - global_position
+	if d.length() > 0.01:
+		model.rotation.y = atan2(d.x, d.z)
+
+func make_hostile(p: Player) -> void:
+	hostile = true
+	target = p
+	add_to_group("hostile")
+	_label.text = npc_name + " (hostile)"
+
+func take_hit(amount: float, from: Vector3) -> void:
+	if gone:
+		return
+	if not hostile:
+		# Hitting a peaceful person makes them fight back (Rook) or ignore it for now.
+		if invulnerable_to_death and target != null:
+			make_hostile(target)
+	health -= amount
+	if invulnerable_to_death:
+		health = max(health, 1.0)
+	ModelUtil.play(model, "Hit")
+	_swing_lock = 0.4
+	if health <= max_health * 0.25 and not fleeing and invulnerable_to_death:
+		fleeing = true
+		_flee_timer = 9.0
+		remove_from_group("hostile")
+		_label.text = npc_name
+	if health <= 0.0 and not invulnerable_to_death:
+		gone = true
+		visible = false
+		remove_from_group("hostile")
+		remove_from_group("npc")
+
+func _physics_process(delta: float) -> void:
+	if gone:
+		return
+	if not is_on_floor():
+		velocity.y -= 18.0 * delta
+	else:
+		velocity.y = 0.0
+	var move := Vector3.ZERO
+	var speed := 0.0
+	if target != null and not target.dead:
+		var to := target.global_position - global_position
+		to.y = 0.0
+		var dist := to.length()
+		if fleeing:
+			move = -to.normalized()
+			speed = 5.0
+			_flee_timer -= delta
+			if _flee_timer <= 0.0 or dist > 60.0:
+				gone = true
+				visible = false
+				remove_from_group("npc")
+				fled.emit(self)
+		elif hostile:
+			if dist > 1.7:
+				move = to.normalized()
+				speed = 4.0
+			else:
+				_attack_timer -= delta
+				if _attack_timer <= 0.0:
+					_attack_timer = 1.4
+					ModelUtil.play(model, "MeleeSwing")
+					_swing_lock = 0.6
+					target.take_damage(attack_damage, global_position)
+			face(target.global_position)
+	velocity.x = move.x * speed
+	velocity.z = move.z * speed
+	move_and_slide()
+	if move.length() > 0.1:
+		model.rotation.y = lerp_angle(model.rotation.y, atan2(move.x, move.z), 10.0 * delta)
+		ModelUtil.play(model, "Run" if speed > 4.5 else "Walk")
+	else:
+		_swing_lock = max(_swing_lock - delta, 0.0)
+		if _swing_lock <= 0.0:
+			ModelUtil.play(model, "Idle")
