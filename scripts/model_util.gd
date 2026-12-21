@@ -9,9 +9,13 @@ const LOOPING := ["idle", "walk", "run", "crouch", "crouchwalk", "climb", "talk"
 
 static func spawn(model_name: String, prefer_lod: bool = true) -> Node3D:
 	var candidates: Array = []
+	var alt := model_name.replace("-", "_")
 	if prefer_lod:
+		candidates.append(MODEL_DIR + alt + "_lod1.glb")
 		candidates.append(MODEL_DIR + model_name + "_lod1.glb")
 	candidates.append(MODEL_DIR + model_name + ".glb")
+	candidates.append(MODEL_DIR + alt + ".glb")
+	candidates.append(MODEL_DIR + model_name.capitalize() + ".glb")
 	for path in candidates:
 		if ResourceLoader.exists(path):
 			var res = load(path)

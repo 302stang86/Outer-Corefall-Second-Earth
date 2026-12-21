@@ -10,7 +10,7 @@ You do not need to know Godot. Follow these steps in order.
 1. Open the project folder and double-click `copy_models.bat`. It copies your GLB files into `assets\models`.
    - If a folder name is different on your computer, right-click the file, choose Edit, fix the two paths at the top, save, and run it again.
 2. Model names the game looks for (without `.glb`): `main-male`, `shela-npc`, and later `rook`, `hollis`, `brenna`, `tobias`, `wren`, `cade`.
-   - The game tries a `_lod1` copy first (for example `shela-npc_lod1.glb`), then the full file.
+   - The game tries the light copy first (for example `shela_npc_lod1.glb`), then the full file.
    - Any model that is missing shows as a colored capsule with the name above it. The test still runs.
    - To use a different model name for a person, change the name in quotes in `scripts/crater.gd`, in `_build_people`.
 
