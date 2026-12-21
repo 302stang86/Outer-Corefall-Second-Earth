@@ -14,6 +14,10 @@ var wreck_items: Dictionary = {}       # key -> Interactable
 var spawn_point := Vector3.ZERO
 var house_center := Vector3.ZERO
 var shed_center := Vector3.ZERO
+var door_hinge: Node3D
+var door_body: StaticBody3D
+var door_note: Interactable
+var door_open := false
 var shed_route: Array = []            # Shela's walk from her house to the workbench
 var shed_spots: Array = []            # where she stands or paces once she is in the shed
 var wreck_center := Vector3.ZERO
@@ -115,6 +119,7 @@ func _build_house() -> void:
 	lamp.light_color = Color(1.0, 0.8, 0.5)
 	add_child(lamp)
 	spawn_point = g + Vector3(-w * 0.3 + 0.0, 0.4, -d * 0.1)
+	_build_house_door(g, d, h)
 
 func _build_shed() -> void:
 	# Hurley's shed: 14 by 12 ft, door on the north side facing the house. Cracked workbench, half-built machines.
@@ -152,6 +157,44 @@ func _build_shed() -> void:
 	var hc := house_center
 	shed_route = [hc + Vector3(0, 0, 3.2), hc + Vector3(0, 0, 6.2), Vector3(g.x, hc.y, g.z - 4.5), Vector3(g.x, g.y, g.z - 0.8), g + Vector3(0.7, 0.0, -0.1)]
 	shed_spots = [g + Vector3(0.7, 0.0, -0.1), g + Vector3(-0.2, 0.0, -0.5)]
+
+func _build_house_door(g: Vector3, d: float, h: float) -> void:
+	# A wooden door in the doorway. It stays shut until Shela and the player have talked.
+	var width := 1.5
+	door_hinge = Node3D.new()
+	door_hinge.position = g + Vector3(-width * 0.5, 0, d * 0.5)
+	add_child(door_hinge)
+	door_body = StaticBody3D.new()
+	door_body.position = Vector3(width * 0.5, h * 0.5, 0)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(width, h, 0.12)
+	mi.mesh = bm
+	mi.material_override = _mat(Color(0.35, 0.24, 0.15))
+	door_body.add_child(mi)
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(width, h, 0.3)
+	cs.shape = bs
+	door_body.add_child(cs)
+	door_hinge.add_child(door_body)
+	door_note = Interactable.new()
+	door_note.prompt = "Door (talk to Shela first)"
+	door_note.one_shot = false
+	door_note.position = g + Vector3(0, 1.0, d * 0.5 - 0.9)
+	add_child(door_note)
+
+func open_house_door() -> void:
+	if door_open or door_hinge == null:
+		return
+	door_open = true
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(door_hinge, "rotation:y", deg_to_rad(-100.0), 1.2)
+	tw.tween_callback(func(): door_body.get_child(1).set_deferred("disabled", true))
+	if door_note != null:
+		door_note.remove_from_group("interactable")
+		door_note.queue_free()
+		door_note = null
 
 func _build_survivor_houses() -> void:
 	var c := WorldData.SURVIVORS_FT

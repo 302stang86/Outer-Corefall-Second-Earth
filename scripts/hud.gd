@@ -148,7 +148,7 @@ func _ready() -> void:
 
 	help_label = Label.new()
 	UITheme.anchor(help_label, Control.PRESET_BOTTOM_RIGHT, -470, -110, -16, -16)
-	help_label.text = "WASD move   Shift run   Ctrl crouch   Space jump\nE talk/search   Left click attack   Right click or Q block   1-6 slots\nHold W against a wall to climb (uses stamina)\nF3 debug   Esc menu"
+	help_label.text = "WASD move   Shift run   Ctrl crouch   Space jump\nE (or click on a person) talk/search   Left click attack   Right click or Q block   1-6 slots\nHold W against a wall to climb (uses stamina)\nF3 debug   Esc menu"
 	help_label.add_theme_font_size_override("font_size", 14)
 	help_label.modulate = Color(1, 1, 1, 0.65)
 	game_hud.add_child(help_label)

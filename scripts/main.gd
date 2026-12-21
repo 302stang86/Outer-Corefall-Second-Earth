@@ -57,6 +57,7 @@ func _ready() -> void:
 	}
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_refresh_slots()
+	crater.door_note.on_interact = func(_p): _say("The door is stuck. Shela wants to talk before you go outside.", 4.0)
 	_start_intro()
 
 func load_crater(id: String) -> void:
@@ -168,7 +169,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif event.button_index == MOUSE_BUTTON_LEFT and not hud.dialogue_open:
-			_attack()
+			# Clicking next to a peaceful person talks to them (same as E). Otherwise it attacks.
+			if _nearest_target() is Npc and not player.dead:
+				_interact()
+			else:
+				_attack()
 
 func _attack() -> void:
 	var targets: Array = []
@@ -271,6 +276,8 @@ func _give_bat() -> void:
 	_say("Received: Bat (slot 1)")
 
 func _intro_done() -> void:
+	crater.open_house_door()
+	_say("The door swings open.", 3.0)
 	stage = Stage.TO_WRECK
 	_wire_wreck_items()
 	_update_objective()
@@ -423,6 +430,7 @@ func _on_test_jump(where: String) -> void:
 	if wake != null and is_instance_valid(wake):
 		wake.skip_now()
 	haze.set_strength(0.0, 0.5)
+	crater.open_house_door()
 	if stage == Stage.INTRO:
 		stage = Stage.TO_WRECK
 		GameState.set_flag("black_box", "to_wreck")
@@ -480,7 +488,7 @@ func _process(delta: float) -> void:
 		if t == null:
 			hud.set_prompt("")
 		elif t is Npc:
-			hud.set_prompt("[E] " + t.get_prompt())
+			hud.set_prompt("[E or click] " + t.get_prompt())
 		else:
 			hud.set_prompt("[E] " + t.get_prompt())
 	_update_barks(delta)
