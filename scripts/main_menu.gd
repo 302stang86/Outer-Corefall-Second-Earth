@@ -185,7 +185,7 @@ func _process(delta: float) -> void:
 		return
 	for g in _models:
 		var h: Node3D = _models[g]
-		var active := (gender == g)
+		var active: bool = (gender == g)
 		h.rotation.y += delta * (0.8 if active else 0.3)
 		var s: float = lerp(h.scale.x, 1.08 if active else (0.94 if gender != "" else 1.0), 8.0 * delta)
 		h.scale = Vector3(s, s, s)
