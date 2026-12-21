@@ -111,19 +111,95 @@
     "return": [
       {
         "s": "Shela",
-        "t": "You made it back. Let me see what you found."
+        "t": "That's what you were looking for. It's ugly. I like it."
       },
       {
         "s": "You",
-        "t": "A first aid kit, a radio, and this damaged mining device. One vial is cracked."
+        "t": "(You point to the cracked white plates around the barrels.)"
       },
       {
         "s": "Shela",
-        "t": "Keep that device out of sight. People here would take it from you. We'll fix it, one thing at a time."
+        "t": "Scuffs from the crash. Those plates are tough. The leaking tube worries me more."
+      },
+      {
+        "s": "You",
+        "t": "What is it?",
+        "choices": [
+          {
+            "t": "It's a mining device. That's all.",
+            "goto": 4
+          },
+          {
+            "t": "It cuts rock. Even Astrinium, given enough time. It was built on E1 and I was sent to test it.",
+            "goto": 5
+          },
+          {
+            "t": "It can also cut people. That's the part I'm supposed to say it won't.",
+            "goto": 6
+          }
+        ]
       },
       {
         "s": "Shela",
-        "t": "Quest complete. Next comes making do: a workbench, seeds, and a goat. We'll start tomorrow.",
+        "t": "Short and not very helpful. I'll take it.",
+        "goto": 7
+      },
+      {
+        "s": "Shela",
+        "t": "Astrinium. Slowly, but it still cuts it. Hurley would have wanted to take that apart.",
+        "goto": 7
+      },
+      {
+        "s": "Shela",
+        "t": "(Shela is very quiet for a moment.)"
+      },
+      {
+        "s": "Shela",
+        "t": "(She walks to the door and looks outside before she speaks.)"
+      },
+      {
+        "s": "Shela",
+        "t": "Listen to me. If someone shot your ship down, you've got something they want, or I'm wrong and they just hate flying objects. Either way, don't tell anyone you have it. Not even in a joke."
+      },
+      {
+        "s": "You",
+        "t": "Agreed?",
+        "choices": [
+          {
+            "t": "I don't like hiding it. But fine.",
+            "goto": 10
+          },
+          {
+            "t": "Agreed. It stays between us.",
+            "goto": 10
+          },
+          {
+            "t": "(Nod.)",
+            "goto": 10
+          }
+        ]
+      },
+      {
+        "s": "Shela",
+        "t": "Good. Now I have a question, and I don't mean it as an accusation. Do you think that's why they shot you down? The device? Or was it just them, and the people who took mine?"
+      },
+      {
+        "s": "You",
+        "t": "...",
+        "choices": [
+          {
+            "t": "I don't know.",
+            "goto": 12
+          }
+        ]
+      },
+      {
+        "s": "Shela",
+        "t": "No. Neither do I. Let's leave it for now."
+      },
+      {
+        "s": "Shela",
+        "t": "Right. If you want this thing fixed, or anything else, we start with this bench.",
         "action": "FINISH_QUEST",
         "end": true
       }

@@ -3,30 +3,65 @@
   "name": "Rook",
   "greetings": [
     {
-      "text": "Easy, friend. Just picking through the scrap. Nobody is using it.",
+      "text": "Easy. Easy! Salvage claim. I got here first, and the dead don't file paperwork.",
       "conditions": {}
     }
   ],
   "barks": [
-    "Easy, friend. Just picking through the scrap."
+    "Where did I put that wrench.",
+    "Come on, you stubborn panel.",
+    "Easy. Just picking through the scrap."
   ],
   "topics": [
     {
-      "id": "back_off",
-      "prompt": "Back off. This was my team's ship.",
+      "id": "ship",
+      "prompt": "This was my ship.",
       "conditions": {},
-      "response": "...Fine. Take what's left. I'm gone.",
-      "action": "ROOK_LEAVES",
+      "once": true,
+      "response": "Oh. Condolences. Still, I'm keeping the seat cushions. They're very comfortable.",
+      "next_topics": [
+        "radio",
+        "attack",
+        "bye"
+      ]
+    },
+    {
+      "id": "radio",
+      "prompt": "Where's the radio?",
+      "conditions": {},
+      "once": true,
+      "response": "Cockpit. Won't work without parts, but I'm not stupid enough to fix things for free. You can have it. Give me a ration and we'll call it a trade.",
+      "next_topics": [
+        "trade",
+        "no_ration",
+        "attack",
+        "bye"
+      ],
+      "action": "SET_FLAG:rook_offer=true"
+    },
+    {
+      "id": "trade",
+      "prompt": "Deal. Here is a ration.",
+      "conditions": {
+        "has_ration": true,
+        "rook_offer": true
+      },
+      "response": "Pleasure doing business. I'll take my cushions and be on my way.",
+      "action": "TRADE_RATION",
       "ends_dialogue": true
     },
     {
-      "id": "taking",
-      "prompt": "What are you taking?",
-      "conditions": {},
-      "response": "Wire, plating, anything that holds weight. Take whatever you like from the cockpit, I have no use for it.",
+      "id": "no_ration",
+      "prompt": "I don't have a ration yet.",
+      "conditions": {
+        "has_ration": false,
+        "rook_offer": true
+      },
+      "response": "Then find one. There's food scattered through the wreck. I'm not going anywhere.",
       "next_topics": [
-        "back_off",
-        "attack"
+        "radio",
+        "attack",
+        "bye"
       ]
     },
     {
@@ -35,6 +70,13 @@
       "conditions": {},
       "response": "Then we do it the hard way.",
       "action": "ROOK_FIGHTS",
+      "ends_dialogue": true
+    },
+    {
+      "id": "bye",
+      "prompt": "Never mind.",
+      "conditions": {},
+      "response": "Suit yourself.",
       "ends_dialogue": true
     }
   ],

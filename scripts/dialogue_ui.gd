@@ -149,6 +149,8 @@ func _show_scene_line() -> void:
 	if line.has("choices"):
 		for c in line["choices"]:
 			opts.append({"label": c["t"], "payload": {"goto": int(c.get("goto", -1))}})
+	elif line.has("goto"):
+		opts.append({"label": "Continue", "payload": {"goto": int(line["goto"])}})
 	else:
 		opts.append({"label": "Continue", "payload": {"next": true}})
 	_set_options(opts)

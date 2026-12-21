@@ -22,10 +22,13 @@ var gone := false
 var target: Player
 var _attack_timer := 0.0
 var _flee_timer := 0.0
+var flee_speed := 5.0
 var _swing_lock := 0.0
 var _label: Label3D
 var _wander_origin := Vector3.ZERO
 var wander_points: Array = []        # world positions to stroll between (Shela inside her house)
+var route: Array = []                # one-time walk: points visited in order, then she stays near the last ones
+var after_route: Array = []          # wander points to use once the route is finished
 var in_talk := false                 # true during a conversation: stops walking
 var _w_target := -1
 var _w_wait := 1.5
@@ -63,6 +66,22 @@ func _ready() -> void:
 	_label.outline_size = 8
 	add_child(_label)
 	_wander_origin = global_position
+
+# A one-time walk along some points; afterward she wanders between the "then" points.
+func walk_route(points: Array, then: Array) -> void:
+	route = points.duplicate()
+	after_route = then.duplicate()
+	_w_target = -1
+	_w_stuck = 0.0
+
+# Walks off at a stroll for a while, then is gone (Rook after a trade).
+func leave(seconds: float = 12.0) -> void:
+	fleeing = true
+	hostile = false
+	flee_speed = 1.8
+	_flee_timer = seconds
+	remove_from_group("hostile")
+	_label.text = npc_name
 
 func get_prompt() -> String:
 	return "Talk to %s" % npc_name
@@ -116,7 +135,7 @@ func _physics_process(delta: float) -> void:
 		var dist := to.length()
 		if fleeing:
 			move = -to.normalized()
-			speed = 5.0
+			speed = flee_speed
 			_flee_timer -= delta
 			if _flee_timer <= 0.0 or dist > 60.0:
 				gone = true
@@ -135,7 +154,7 @@ func _physics_process(delta: float) -> void:
 					_swing_lock = 0.6
 					target.take_damage(attack_damage, global_position)
 			face(target.global_position)
-	if target == null and not wander_points.is_empty() and not hostile:
+	if target == null and (not wander_points.is_empty() or not route.is_empty()) and not hostile:
 		move = _wander_step(delta)
 		speed = WANDER_SPEED
 	velocity.x = move.x * speed
@@ -152,9 +171,24 @@ func _physics_process(delta: float) -> void:
 func _wander_step(delta: float) -> Vector3:
 	if in_talk:
 		return Vector3.ZERO
+	if not route.is_empty():
+		var rt: Vector3 = route[0] - global_position
+		rt.y = 0.0
+		_w_stuck = _w_stuck + delta if get_real_velocity().length() < 0.15 else 0.0
+		if rt.length() < 0.35 or _w_stuck > 3.0:
+			route.remove_at(0)
+			_w_stuck = 0.0
+			if route.is_empty():
+				wander_points = after_route
+				_w_target = -1
+				_w_wait = 1.0
+			return Vector3.ZERO
+		return rt.normalized()
 	if _w_target < 0:
 		_w_wait -= delta
 		if _w_wait > 0.0:
+			return Vector3.ZERO
+		if wander_points.is_empty():
 			return Vector3.ZERO
 		_w_target = randi() % wander_points.size()
 		_w_stuck = 0.0

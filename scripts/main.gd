@@ -19,9 +19,14 @@ var hour := WorldData.START_HOUR
 var day := WorldData.START_DAY
 var stage := Stage.INTRO
 var found: Dictionary = {}
-var inventory := {"bat": false, "knife": false, "kit": 0, "device": false, "radio": false}
+var inventory := {"bat": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false}
 var selected_slot := 0
 var rook_resolved := false
+var rook_path := ""                  # talk, sneak or fight
+var _o2_warned := false
+var _hint_device := false
+var _been_at_wreck := false
+var _shela_at_shed := false
 var _death_timer := 0.0
 var _slots := ["Fists", "", "", "", "", ""]
 
@@ -44,6 +49,7 @@ func _ready() -> void:
 		"GIVE_BAT": func(_a): _give_bat(),
 		"FINISH_QUEST": func(_a): _finish_quest(),
 		"ROOK_LEAVES": func(_a): _rook_leaves(),
+		"TRADE_RATION": func(_a): _trade_ration(),
 		"ROOK_FIGHTS": func(_a): _rook_fights(),
 		"SET_FLAG": func(a): _set_flag_action(a),
 		"OPEN_VENDOR": func(_a): _say("Shops open in a later phase."),
@@ -179,6 +185,13 @@ func _use_slot(i: int) -> void:
 			if inventory["knife"]:
 				selected_slot = 1
 				player.set_weapon("Knife", 12.0)
+		2:
+			if inventory["ration"] > 0:
+				inventory["ration"] -= 1
+				player.heal(15.0)
+				player.stamina = player.max_stamina
+				_say("Ate a ration.")
+				_sync_flags()
 		3:
 			if inventory["kit"] > 0:
 				inventory["kit"] -= 1
@@ -190,7 +203,7 @@ func _use_slot(i: int) -> void:
 	_refresh_slots()
 
 func _refresh_slots() -> void:
-	_slots = ["Bat" if inventory["bat"] else "Fists", "Knife" if inventory["knife"] else "", "", ("First aid x%d" % inventory["kit"]) if inventory["kit"] > 0 else "", "", "Device (damaged)" if inventory["device"] else ""]
+	_slots = ["Bat" if inventory["bat"] else "Fists", "Knife" if inventory["knife"] else "", ("Rations x%d" % inventory["ration"]) if inventory["ration"] > 0 else "", ("First aid x%d" % inventory["kit"]) if inventory["kit"] > 0 else "", "", "Device (damaged)" if inventory["device"] else ""]
 	hud.set_slots(_slots, selected_slot)
 
 func _say(t: String, seconds: float = 3.5) -> void:
@@ -263,27 +276,52 @@ func _wire_wreck_items() -> void:
 		it.on_interact = _on_item.bind(key)
 
 func _on_item(_p: Player, key: String) -> void:
-	# Searching near Rook before dealing with him alerts him.
-	if not rook_resolved and not crater.rook.hostile and not crater.rook.gone:
-		if crater.rook.global_position.distance_to(player.global_position) < 22.0:
-			crater.rook.make_hostile(player)
-			hud.bark("Rook", "Hey! That's mine. Get away from there!", 5.0)
 	match key:
+		"hale":
+			_say("Hale. Burned beyond recognition. His badge is scorched but readable.", 6.0)
+			var badge: Interactable = crater._add_spot("badge", "Take Hale's badge", crater.wreck_items["hale"].position + Vector3(0.5, 0.0, 0.5))
+			badge.on_interact = _on_item.bind("badge")
+			return
+		"park":
+			_say("Park. Burned beyond recognition. Nobody speaks.", 5.0)
+			return
+		"badge":
+			inventory["badge"] = true
+			_say("Took Hale's badge.")
+			return
+		"radio":
+			# Taking the radio while Rook is watching starts the fight. Crouch and stay far from him to slip past.
+			if not rook_resolved and rook_path == "" and not crater.rook.gone and not crater.rook.hostile:
+				var d := crater.rook.global_position.distance_to(player.global_position)
+				var notice := 5.5 if player.crouching else 12.0
+				if d < notice:
+					_rook_fights()
+					hud.bark("Rook", "Hey! That's mine. Get away from there!", 5.0)
+				else:
+					rook_path = "sneak"
+					GameState.set_flag("rook_path", "sneak")
+					_say("You slipped the radio out while Rook argued with a panel.", 5.0)
+			inventory["radio"] = true
+			_say("Found: the radio")
 		"kit":
 			inventory["kit"] += 1
 			_say("Found: first aid kit")
 		"knife":
 			inventory["knife"] = true
 			_say("Found: knife (slot 2)")
-		"radio":
-			inventory["radio"] = true
-			_say("Found: the radio")
+		"ration":
+			inventory["ration"] += 2
+			_say("Found: two rations (slot 3)")
 		"device":
 			inventory["device"] = true
-			_say("Found: mining device (damaged)")
+			_say("Aether Bore. One vial is full and one is leaking and needs repair. It hangs on its strap.", 8.0)
 	found[key] = true
+	_sync_flags()
 	_refresh_slots()
 	_update_objective()
+
+func _sync_flags() -> void:
+	GameState.set_flag("has_ration", inventory["ration"] > 0)
 
 func _set_flag_action(arg: String) -> void:
 	var bits := arg.split("=", true, 1)
@@ -291,18 +329,39 @@ func _set_flag_action(arg: String) -> void:
 
 func _rook_leaves() -> void:
 	rook_resolved = true
+	if rook_path == "":
+		rook_path = "talk"
 	GameState.set_flag("rook_resolved", true)
+	GameState.set_flag("rook_path", rook_path)
 	crater.rook.target = player
-	crater.rook.fleeing = true
-	crater.rook._flee_timer = 6.0
+	crater.rook.leave(14.0)
+
+func _trade_ration() -> void:
+	# Talk path: a ration for the radio, and Rook wanders off with his cushions.
+	rook_path = "talk"
+	inventory["ration"] = max(inventory["ration"] - 1, 0)
+	var radio: Interactable = crater.wreck_items["radio"]
+	radio.visible = false
+	radio.remove_from_group("interactable")
+	inventory["radio"] = true
+	found["radio"] = true
+	_say("Traded a ration for the radio.")
+	_sync_flags()
+	_refresh_slots()
+	_update_objective()
+	_rook_leaves()
 
 func _rook_fights() -> void:
+	if rook_path == "":
+		rook_path = "fight"
+		GameState.set_flag("rook_path", "fight")
 	crater.rook.make_hostile(player)
 
 func _on_rook_fled(_n: Npc) -> void:
 	rook_resolved = true
 	GameState.set_flag("rook_resolved", true)
-	_say("The scavenger ran off.")
+	if rook_path == "fight":
+		_say("The scavenger ran off.")
 
 func _update_objective() -> void:
 	var t := ""
@@ -322,9 +381,10 @@ func _update_objective() -> void:
 			stage = Stage.SEARCH if n > 0 else Stage.TO_WRECK
 			t = "Quest 1: Black Box\nWalk north to the wreck and search it (%d of 3 found: first aid kit, radio, device)." % n
 		Stage.RETURN:
-			t = "Quest 1: Black Box\nReturn to Shela's house."
+			t = "Quest 1: Black Box\nBring what you found to Shela. She is waiting in the shed."
+			_send_shela_to_shed()
 		Stage.DONE:
-			t = "Quest 1 complete. (End of the first test.)"
+			t = "Quest 1 complete. Quest 2, Making Do, is built in the next step."
 	hud.set_objective(t)
 	var names := {Stage.INTRO: "intro", Stage.TO_WRECK: "to_wreck", Stage.SEARCH: "search", Stage.RETURN: "return", Stage.DONE: "done"}
 	GameState.set_flag("black_box", names[stage])
@@ -334,8 +394,14 @@ func _update_objective() -> void:
 	elif stage == Stage.TO_WRECK or stage == Stage.SEARCH:
 		marks.append({"pos": crater.ground(WorldData.WRECK_FT), "kind": "main"})
 	elif stage == Stage.RETURN:
-		marks.append({"pos": crater.shela.global_position, "kind": "main"})
+		marks.append({"pos": crater.shed_center, "kind": "main"})
 	hud.compass.markers = marks
+
+func _send_shela_to_shed() -> void:
+	if _shela_at_shed:
+		return
+	_shela_at_shed = true
+	crater.shela.walk_route(crater.shed_route, crater.shed_spots)
 
 func _finish_quest() -> void:
 	stage = Stage.DONE
@@ -369,12 +435,28 @@ func _process(delta: float) -> void:
 		else:
 			hud.set_prompt("[E] " + t.get_prompt())
 	_update_barks(delta)
+	_wreck_hints()
 	if player.in_thin_air and player.oxygen < 0.7:
 		hud.set_prompt("Thin air! Oxygen is dropping. Move away from the wreck.")
 	if hud.debug_label.visible:
 		var ft := Vector2(player.global_position.x, player.global_position.z) / WorldData.FT
 		hud.debug_label.text = "FPS %d   pos %d, %d ft   height %d ft\nterrain: %s\nradius %d ft   oxygen line %d ft" % [Engine.get_frames_per_second(), ft.x, ft.y, int(player.global_position.y / WorldData.FT), crater.terrain.source_note, ft.length(), WorldData.OXYGEN_LINE_FT]
 
+
+func _wreck_hints() -> void:
+	if crater.rook.hostile and rook_path == "":
+		rook_path = "fight"
+		GameState.set_flag("rook_path", "fight")
+	if player.in_pocket and not _o2_warned:
+		_o2_warned = true
+		_say("The air is thin here. Your oxygen meter is falling. Step out of the pocket to recover. Nothing here is urgent.", 9.0)
+	var flat := Vector2(player.global_position.x, player.global_position.z) / WorldData.FT
+	var d := flat.distance_to(WorldData.WRECK_FT)
+	if d < 80.0:
+		_been_at_wreck = true
+	elif d > 140.0 and _been_at_wreck and not _hint_device and not found.has("device") and found.size() > 0 and (stage == Stage.TO_WRECK or stage == Stage.SEARCH):
+		_hint_device = true
+		_say("Something heavy is still buried in the rear hold.", 6.0)
 
 # ---------------------------------------------------------------- barks
 var _bark_cooldown := {}
