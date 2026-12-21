@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 // Wind-swayed grass blades. Adapted from Stronghold Architect 3D grass.gdshader (weather inputs removed).
 uniform vec2 wind_dir = vec2(0.86, 0.5);
-uniform float wind_strength = 0.35;
+uniform float wind_strength = 0.08;
 uniform vec3 walker_pos = vec3(0.0);
 varying float h;
 varying float tone;

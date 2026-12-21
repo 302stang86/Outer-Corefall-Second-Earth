@@ -28,6 +28,7 @@ func build(heightmap_path: String) -> void:
 	_build_fence()
 	_build_crops()
 	_build_wreck()
+	_build_trees()
 	_build_people()
 
 func unload() -> void:
@@ -233,3 +234,52 @@ func _build_people() -> void:
 		_spawn_npc("Wren", "Former medic", "wren", Color(0.8, 0.8, 0.75), s + Vector2(35, 35)),
 		_spawn_npc("Cade", "Night lookout", "cade", Color(0.2, 0.28, 0.22), s + Vector2(70, 20))
 	]
+
+
+func _build_trees() -> void:
+	# Scattered oak-style trees on the crater floor, a few more around the farm pond.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2204
+	var keep_clear: Array = [[WorldData.SHELA_HOUSE_FT, 90.0], [WorldData.SURVIVORS_FT, 110.0], [WorldData.WRECK_FT, 160.0], [WorldData.SHELA_HOUSE_FT + Vector2(80, 0), 60.0]]
+	var spots: Array[Vector2] = []
+	var tries := 0
+	while spots.size() < 150 and tries < 3000:
+		tries += 1
+		var p: Vector2
+		if spots.size() < 30:
+			p = WorldData.POND_FT + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(70.0, 220.0)
+		else:
+			p = Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * (WorldData.FLOOR_RADIUS_FT - 120.0)
+		if not terrain.grass_ok(p.x * FT, p.y * FT):
+			continue
+		var blocked := false
+		for k in keep_clear:
+			if p.distance_to(k[0]) < k[1]:
+				blocked = true
+				break
+		for q in spots:
+			if p.distance_to(q) < 28.0:
+				blocked = true
+				break
+		if blocked:
+			continue
+		spots.append(p)
+	var xforms: Array[Transform3D] = []
+	var body := StaticBody3D.new()
+	for p in spots:
+		var m := p * FT
+		var y := terrain.height_at(m.x, m.y)
+		var sc := rng.randf_range(0.7, 1.25)
+		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc, sc))
+		xforms.append(Transform3D(b, Vector3(m.x, y, m.y)))
+		var cs := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = 0.4 * sc
+		cyl.height = 3.0
+		cs.shape = cyl
+		cs.position = Vector3(m.x, y + 1.5, m.y)
+		body.add_child(cs)
+	add_child(body)
+	var holder := Node3D.new()
+	add_child(holder)
+	TreeMaker.plant(holder, xforms)

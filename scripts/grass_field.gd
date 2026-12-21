@@ -3,9 +3,9 @@ extends Node3D
 # Grass clumps drawn around the player only (keeps the frame rate up). Each clump position comes from a
 # hash of its grid cell, so the grass stays in the same place and does not pop when the patch moves.
 
-const RADIUS_M := 42.0
-const SPACING_M := 0.95
-const REBUILD_DIST_M := 10.0
+const RADIUS_M := 30.0
+const SPACING_M := 0.42
+const REBUILD_DIST_M := 7.0
 
 var terrain: Terrain
 var target: Node3D
@@ -16,7 +16,7 @@ func _ready() -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
-	mm.mesh = GroundLook.clump(8, 2, 0.02)
+	mm.mesh = GroundLook.clump(6, 2, 0.012)
 	mm.instance_count = 0
 	_mm_near = MultiMeshInstance3D.new()
 	_mm_near.multimesh = mm
@@ -61,7 +61,7 @@ func _rebuild(center: Vector3) -> void:
 			if not terrain.grass_ok(x, z):
 				continue
 			var y := terrain.height_at(x, z) - 0.03
-			var tall := (0.28 + 0.5 * _hash(gx, gz, 4)) * (0.6 + 0.8 * terrain.grass_patch(x, z))
+			var tall := (0.10 + 0.17 * _hash(gx, gz, 4)) * (0.6 + 0.8 * terrain.grass_patch(x, z))
 			var yaw := _hash(gx, gz, 5) * TAU
 			var b := Basis(Vector3.UP, yaw).scaled(Vector3(0.9, tall, 0.9))
 			data.append_array(PackedFloat32Array([
