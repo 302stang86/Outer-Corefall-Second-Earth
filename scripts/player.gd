@@ -16,6 +16,7 @@ var stamina := WorldData.BASE_STAMINA
 var max_stamina := WorldData.BASE_STAMINA
 var oxygen := 1.0                      # 1.0 full, 0.0 empty
 var in_thin_air := false
+var in_pocket := false                 # the wreck's local thin-air pocket (never deadly)
 var crouching := false
 var frozen := false                    # true during dialogue and cutscenes
 var dead := false
@@ -169,14 +170,16 @@ func _physics_process(delta: float) -> void:
 
 func _update_oxygen(delta: float) -> void:
 	var flat := Vector2(global_position.x, global_position.z) / WorldData.FT
-	var thin := flat.length() > WorldData.OXYGEN_LINE_FT
-	if flat.distance_to(WorldData.WRECK_FT) < WorldData.WRECK_POCKET_RADIUS_FT:
-		thin = true
-	in_thin_air = thin
-	if thin:
+	var rim_thin := flat.length() > WorldData.OXYGEN_LINE_FT
+	in_pocket = flat.distance_to(WorldData.WRECK_FT) < WorldData.WRECK_POCKET_RADIUS_FT
+	in_thin_air = rim_thin or in_pocket
+	if rim_thin:
 		oxygen = max(oxygen - delta / WorldData.OXYGEN_SECONDS, 0.0)
 		if oxygen <= 0.0 and not dead:
 			take_damage(6.0 * delta, global_position)
+	elif in_pocket:
+		# Teaches the warning without punishing a search: slow drain, never below 25 percent, no damage.
+		oxygen = max(oxygen - delta / WorldData.POCKET_OXYGEN_SECONDS, WorldData.POCKET_OXYGEN_FLOOR)
 	else:
 		oxygen = min(oxygen + delta / 8.0, 1.0)
 

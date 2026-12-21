@@ -24,7 +24,9 @@ const RUN_SPEED := 5.0
 const CROUCH_SPEED := 1.75
 const BASE_HEALTH := 100.0
 const BASE_STAMINA := 100.0
-const OXYGEN_SECONDS := 60.0
+const OXYGEN_SECONDS := 60.0            # on the crater wall, above the oxygen line
+const POCKET_OXYGEN_SECONDS := 180.0    # inside the wreck's pocket (gentler, never deadly)
+const POCKET_OXYGEN_FLOOR := 0.25
 
 const SHELA_HOUSE_FT := Vector2(-200, 1050)
 const SURVIVORS_FT := Vector2(500, 900)

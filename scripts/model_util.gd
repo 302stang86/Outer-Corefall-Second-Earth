@@ -53,7 +53,7 @@ static func find_player(root: Node) -> AnimationPlayer:
 		return list[0]
 	return null
 
-# Plays the clip whose name ends with the wanted name (for example "Walk" finds "FDFD_Walk").
+# Plays the clip for an action. Exact name match comes first so "Walk" never picks "Crouch walk".
 static func play(root: Node, wanted: String, speed: float = 1.0) -> void:
 	if root == null:
 		return
@@ -61,12 +61,23 @@ static func play(root: Node, wanted: String, speed: float = 1.0) -> void:
 	if ap == null:
 		return
 	var w := wanted.to_lower().replace("_", "").replace(" ", "")
+	var names: Array = [w]
+	if w == "crouch":
+		names.append("crouchidle")
+	var found := ""
 	for clip in ap.get_animation_list():
 		var key := String(clip).to_lower().replace("_", "").replace(" ", "")
-		if key == w or key.ends_with(w):
-			if ap.current_animation != String(clip):
-				ap.play(clip, 0.15, speed)
-			return
+		if key in names:
+			found = String(clip)
+			break
+	if found == "":
+		for clip in ap.get_animation_list():
+			var key2 := String(clip).to_lower().replace("_", "").replace(" ", "")
+			if key2.ends_with(w) and (w.begins_with("crouch") or not key2.contains("crouch")):
+				found = String(clip)
+				break
+	if found != "" and ap.current_animation != found:
+		ap.play(found, 0.15, speed)
 
 static func placeholder(color: Color, height: float = 1.8) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
