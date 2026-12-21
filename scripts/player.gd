@@ -132,6 +132,20 @@ func respawn(at: Vector3) -> void:
 	stamina = max_stamina
 	oxygen = 1.0
 
+# Walking into a person or animal nudges them aside, so nobody can block the way. They slide off at about walking speed.
+func _shove_people() -> void:
+	for n in get_tree().get_nodes_in_group("npc"):
+		if not (n is Npc) or n.gone or n.in_talk or n.hostile:
+			continue
+		var d: Vector3 = n.global_position - global_position
+		d.y = 0.0
+		var dist := d.length()
+		var reach := 0.85
+		if dist >= reach:
+			continue
+		var dir: Vector3 = d / dist if dist > 0.01 else Vector3(-sin(yaw), 0.0, -cos(yaw))
+		n.shove(dir * min(reach - dist, 0.12))
+
 func _physics_process(delta: float) -> void:
 	cam_pivot.rotation = Vector3(pitch, yaw, 0.0)
 	attack_cooldown = max(attack_cooldown - delta, 0.0)
@@ -186,6 +200,7 @@ func _physics_process(delta: float) -> void:
 		stamina -= 5.0
 		_jump_playing = 0.6
 	move_and_slide()
+	_shove_people()
 
 	# Rim limit: the top of the wall cannot be crossed.
 	var flat := Vector2(global_position.x, global_position.z) / WorldData.FT

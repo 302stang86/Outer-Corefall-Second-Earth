@@ -86,6 +86,10 @@ func leave(seconds: float = 12.0) -> void:
 	remove_from_group("hostile")
 	_label.text = tag_name()
 
+# Called by the player when they walk into this person. Moves them aside but never through walls.
+func shove(v: Vector3) -> void:
+	move_and_collide(v)
+
 func tag_name() -> String:
 	return shown_name if shown_name != "" else npc_name
 
