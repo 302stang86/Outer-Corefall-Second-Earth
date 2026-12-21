@@ -1,0 +1,134 @@
+{
+  "npc_id": "shela",
+  "name": "Shela",
+  "greetings": [
+    {
+      "text": "You made it back. Let me see what you found.",
+      "conditions": {
+        "black_box": "return"
+      }
+    },
+    {
+      "text": "Get some rest. Tomorrow we start making this farm work again.",
+      "conditions": {
+        "black_box": "done"
+      }
+    },
+    {
+      "text": "The wreck is north along the road, past the old fence. Be careful, and watch the air near the ship.",
+      "conditions": {}
+    }
+  ],
+  "barks": [],
+  "topics": [
+    {
+      "id": "turn_in",
+      "prompt": "I found what was in the wreck.",
+      "conditions": {
+        "black_box": "return"
+      },
+      "scene": "return",
+      "ends_dialogue": true
+    },
+    {
+      "id": "wreck",
+      "prompt": "Where is the wreck again?",
+      "conditions": {
+        "black_box": [
+          "to_wreck",
+          "search"
+        ]
+      },
+      "response": "North along the road, past the old fence. The air gets thin around the wreck, so don't linger."
+    },
+    {
+      "id": "bye",
+      "prompt": "I need to get going.",
+      "conditions": {},
+      "ends_dialogue": true,
+      "response": "Be careful."
+    }
+  ],
+  "scenes": {
+    "intro": [
+      {
+        "s": "You",
+        "t": "(You wake on a cot. Your head is pounding.)"
+      },
+      {
+        "s": "Shela",
+        "t": "Easy. You've been out cold for two days. Your transport came down hard north of here."
+      },
+      {
+        "s": "You",
+        "t": "Where is my team?",
+        "choices": [
+          {
+            "t": "What happened? I remember alarms, then nothing.",
+            "goto": 3
+          },
+          {
+            "t": "Where is my team?",
+            "goto": 3
+          }
+        ]
+      },
+      {
+        "s": "Shela",
+        "t": "I'm sorry. You're the only one who made it out. I went back for the others, but the fire was too hot."
+      },
+      {
+        "s": "Shela",
+        "t": "I think the Dustborn shot you down. You flew right over their territory. Who was flying that thing?",
+        "choices": [
+          {
+            "t": "I operate equipment. I wasn't flying.",
+            "goto": 5
+          },
+          {
+            "t": "We were told the route was clear.",
+            "goto": 5
+          },
+          {
+            "t": "Where are we, exactly?",
+            "goto": 5
+          }
+        ]
+      },
+      {
+        "s": "Shela",
+        "t": "Clear? By who? Nobody has come from E1 in over a month. Never mind. You're in Vespera Basin. This is my farm."
+      },
+      {
+        "s": "Shela",
+        "t": "The wreck is north, past the old fence line. Whatever survived is still out there. Take this bat. Scavengers pick that site over.",
+        "action": "GIVE_BAT"
+      },
+      {
+        "s": "Shela",
+        "t": "Follow the road north. The air gets thin around the wreck, so don't linger. I'll stay and keep the farm. Come back when you have what you need.",
+        "end": true
+      }
+    ],
+    "return": [
+      {
+        "s": "Shela",
+        "t": "You made it back. Let me see what you found."
+      },
+      {
+        "s": "You",
+        "t": "A first aid kit, a radio, and this damaged mining device. One vial is cracked."
+      },
+      {
+        "s": "Shela",
+        "t": "Keep that device out of sight. People here would take it from you. We'll fix it, one thing at a time."
+      },
+      {
+        "s": "Shela",
+        "t": "Quest complete. Next comes making do: a workbench, seeds, and a goat. We'll start tomorrow.",
+        "action": "FINISH_QUEST",
+        "end": true
+      }
+    ]
+  }
+}

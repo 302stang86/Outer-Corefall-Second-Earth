@@ -1,132 +1,174 @@
 class_name HUD
 extends CanvasLayer
-# Health, stamina, oxygen, six quick slots, interact prompt, dialogue box, objective, clock.
+# Cyan sci-fi interface: compass, bars, quick slots, prompts, barks, conversations, pause menu.
 
 signal dialogue_finished
 signal restart_requested
 
-var health_bar: ProgressBar
-var stamina_bar: ProgressBar
-var oxygen_bar: ProgressBar
+var game_hud: Control                  # hidden during conversations
+var compass: Compass
+var dialogue: DialogueUI
+var health_bar: CyberBar
+var stamina_bar: CyberBar
+var oxygen_bar: CyberBar
+var oxygen_row: Control
 var oxygen_label: Label
 var slot_panels: Array = []
 var slot_labels: Array = []
+var prompt_panel: CyberPanel
 var prompt_label: Label
+var objective_panel: CyberPanel
 var objective_label: Label
 var clock_label: Label
+var toast_panel: CyberPanel
 var toast_label: Label
-var block_label: Label
+var bark_panel: CyberPanel
+var bark_label: Label
 var debug_label: Label
-var dialogue_panel: PanelContainer
-var dialogue_speaker: Label
-var dialogue_text: Label
-var dialogue_choices: Label
-var defeat_overlay: ColorRect
 var help_label: Label
-var pause_panel: PanelContainer
+var pause_dim: ColorRect
+var pause_panel: CyberPanel
+var confirm_dim: ColorRect
+var confirm_panel: CyberPanel
+var confirm_label: Label
+var defeat_overlay: ColorRect
 
-var _lines: Array = []
-var _idx := 0
-var _choice_map: Array = []
 var _toast_time := 0.0
+var _bark_time := 0.0
+var _confirm_yes := Callable()
 var dialogue_open := false
 
 func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var root := Control.new()
+	root.theme = UITheme.make()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
+	game_hud = Control.new()
+	game_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	game_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(game_hud)
+
 	# Bars, top left
+	var bars := CyberPanel.new(10)
+	bars.position = Vector2(20, 60)
+	game_hud.add_child(bars)
 	var box := VBoxContainer.new()
-	box.position = Vector2(20, 16)
-	box.custom_minimum_size = Vector2(260, 0)
-	root.add_child(box)
-	health_bar = _bar(box, Color(0.85, 0.15, 0.15), "Health")
-	stamina_bar = _bar(box, Color(0.25, 0.75, 0.3), "Stamina")
-	oxygen_bar = _bar(box, Color(0.25, 0.55, 0.95), "Oxygen")
+	box.add_theme_constant_override("separation", 5)
+	bars.add_child(box)
+	health_bar = _bar(box, Color(0.9, 0.22, 0.25), "Health")
+	stamina_bar = _bar(box, Color(0.3, 0.85, 0.45), "Stamina")
+	oxygen_bar = _bar(box, Color(0.3, 0.6, 1.0), "Oxygen")
 	oxygen_label = oxygen_bar.get_meta("label")
+	oxygen_row = oxygen_bar.get_meta("row")
 	clock_label = Label.new()
+	clock_label.add_theme_color_override("font_color", CyberDraw.DIM)
 	box.add_child(clock_label)
 
 	# Objective, top right
+	objective_panel = CyberPanel.new(10)
+	UITheme.anchor(objective_panel, Control.PRESET_TOP_RIGHT, -440, 60, -20, 110)
+	objective_panel.visible = false
 	objective_label = Label.new()
-	_anchor(objective_label, Control.PRESET_TOP_RIGHT, -460, 16, -20, 120)
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	root.add_child(objective_label)
+	objective_label.custom_minimum_size = Vector2(380, 0)
+	objective_panel.add_child(objective_label)
+	game_hud.add_child(objective_panel)
 
 	# Quick slots, bottom center
 	var slots := HBoxContainer.new()
-	_anchor(slots, Control.PRESET_CENTER_BOTTOM, -270, -80, 270, -20)
+	UITheme.anchor(slots, Control.PRESET_CENTER_BOTTOM, -290, -84, 290, -20)
 	slots.add_theme_constant_override("separation", 6)
-	root.add_child(slots)
+	game_hud.add_child(slots)
 	for i in 6:
-		var p := PanelContainer.new()
-		p.custom_minimum_size = Vector2(84, 56)
+		var p := CyberPanel.new(6)
+		p.chamfer = 8.0
+		p.traces = false
+		p.custom_minimum_size = Vector2(90, 58)
 		var l := Label.new()
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", 15)
 		l.text = "%d" % (i + 1)
 		p.add_child(l)
 		slots.add_child(p)
 		slot_panels.append(p)
 		slot_labels.append(l)
 
+	# Interact prompt
+	prompt_panel = CyberPanel.new(8)
+	prompt_panel.chamfer = 8.0
+	prompt_panel.traces = false
+	UITheme.anchor(prompt_panel, Control.PRESET_CENTER, -170, 130, 170, 180)
+	prompt_panel.visible = false
 	prompt_label = Label.new()
-	_anchor(prompt_label, Control.PRESET_CENTER, -300, 140, 300, 180)
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_label.add_theme_font_size_override("font_size", 20)
-	root.add_child(prompt_label)
+	prompt_panel.add_child(prompt_label)
+	game_hud.add_child(prompt_panel)
 
+	# Toast (pickups, quest messages)
+	toast_panel = CyberPanel.new(8)
+	toast_panel.chamfer = 8.0
+	toast_panel.traces = false
+	UITheme.anchor(toast_panel, Control.PRESET_CENTER_TOP, -260, 100, 260, 140)
+	toast_panel.visible = false
+	toast_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	toast_label = Label.new()
-	_anchor(toast_label, Control.PRESET_CENTER_TOP, -300, 90, 300, 130)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast_label.add_theme_font_size_override("font_size", 22)
-	root.add_child(toast_label)
-	block_label = Label.new()
-	_anchor(block_label, Control.PRESET_CENTER_BOTTOM, -100, -200, 100, -170)
-	block_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	block_label.add_theme_font_size_override("font_size", 22)
-	block_label.add_theme_color_override("font_color", Color(0.6, 0.85, 1.0))
-	block_label.text = ""
-	root.add_child(block_label)
+	toast_label.add_theme_font_size_override("font_size", 20)
+	toast_panel.add_child(toast_label)
+	game_hud.add_child(toast_panel)
+
+	# Barks (short lines people call out as you pass)
+	bark_panel = CyberPanel.new(10)
+	bark_panel.chamfer = 8.0
+	bark_panel.traces = false
+	UITheme.anchor(bark_panel, Control.PRESET_CENTER_BOTTOM, -300, -170, 300, -120)
+	bark_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bark_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bark_panel.visible = false
+	bark_label = Label.new()
+	bark_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bark_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bark_label.custom_minimum_size = Vector2(560, 0)
+	bark_label.add_theme_font_size_override("font_size", 20)
+	bark_panel.add_child(bark_label)
+	game_hud.add_child(bark_panel)
 
 	debug_label = Label.new()
-	_anchor(debug_label, Control.PRESET_BOTTOM_LEFT, 16, -110, 600, -20)
+	UITheme.anchor(debug_label, Control.PRESET_BOTTOM_LEFT, 16, -110, 600, -20)
 	debug_label.visible = false
-	root.add_child(debug_label)
+	game_hud.add_child(debug_label)
 
 	help_label = Label.new()
-	_anchor(help_label, Control.PRESET_BOTTOM_RIGHT, -430, -110, -16, -16)
-	help_label.text = "WASD move   Shift run   Ctrl crouch   Space jump\nE talk/search   Left click attack   Right click or Q block   1-6 slots\nHold W against a wall to climb (uses stamina)\nF3 debug   Esc menu (quit)"
-	help_label.modulate = Color(1, 1, 1, 0.7)
-	root.add_child(help_label)
+	UITheme.anchor(help_label, Control.PRESET_BOTTOM_RIGHT, -470, -110, -16, -16)
+	help_label.text = "WASD move   Shift run   Ctrl crouch   Space jump\nE talk/search   Left click attack   Right click or Q block   1-6 slots\nHold W against a wall to climb (uses stamina)\nF3 debug   Esc menu"
+	help_label.add_theme_font_size_override("font_size", 14)
+	help_label.modulate = Color(1, 1, 1, 0.65)
+	game_hud.add_child(help_label)
 
-	# Dialogue
-	dialogue_panel = PanelContainer.new()
-	_anchor(dialogue_panel, Control.PRESET_CENTER_BOTTOM, -380, -270, 380, -100)
-	dialogue_panel.visible = false
-	var dv := VBoxContainer.new()
-	dialogue_panel.add_child(dv)
-	dialogue_speaker = Label.new()
-	dialogue_speaker.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	dv.add_child(dialogue_speaker)
-	dialogue_text = Label.new()
-	dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_text.custom_minimum_size = Vector2(740, 60)
-	dialogue_text.add_theme_font_size_override("font_size", 18)
-	dv.add_child(dialogue_text)
-	dialogue_choices = Label.new()
-	dialogue_choices.add_theme_color_override("font_color", Color(0.6, 0.9, 1.0))
-	dv.add_child(dialogue_choices)
-	root.add_child(dialogue_panel)
+	# Compass stays visible in conversations
+	compass = Compass.new()
+	UITheme.anchor(compass, Control.PRESET_CENTER_TOP, -310, 12, 310, 52)
+	root.add_child(compass)
 
-	pause_panel = PanelContainer.new()
-	_anchor(pause_panel, Control.PRESET_CENTER, -150, -120, 150, 120)
+	dialogue = DialogueUI.new()
+	dialogue.finished.connect(_on_conversation_finished)
+	root.add_child(dialogue)
+
+	# Pause menu
+	pause_dim = ColorRect.new()
+	pause_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pause_dim.color = Color(0, 0.02, 0.04, 0.6)
+	pause_dim.visible = false
+	root.add_child(pause_dim)
+	pause_panel = CyberPanel.new(20)
+	UITheme.anchor(pause_panel, Control.PRESET_CENTER, -170, -130, 170, 130)
 	pause_panel.visible = false
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 12)
@@ -134,75 +176,93 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = "Paused"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", CyberDraw.ACCENT)
 	pv.add_child(title)
-	var resume := Button.new()
-	resume.text = "Resume"
-	resume.pressed.connect(_set_paused.bind(false))
-	pv.add_child(resume)
-	var restart := Button.new()
-	restart.text = "Restart the test"
-	restart.pressed.connect(func(): get_tree().paused = false; get_tree().reload_current_scene())
-	pv.add_child(restart)
-	var quit := Button.new()
-	quit.text = "Quit game"
-	quit.pressed.connect(func(): get_tree().quit())
-	pv.add_child(quit)
+	_menu_button(pv, "Resume", func(): _set_paused(false))
+	_menu_button(pv, "Restart the test", func(): _ask("Restart the test from the beginning?", func(): get_tree().paused = false; get_tree().reload_current_scene()))
+	_menu_button(pv, "Quit game", func(): _ask("Do you want to quit the game?", func(): get_tree().quit()))
 	root.add_child(pause_panel)
+
+	# Yes / No confirmation box
+	confirm_dim = ColorRect.new()
+	confirm_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	confirm_dim.color = Color(0, 0, 0, 0.35)
+	confirm_dim.visible = false
+	root.add_child(confirm_dim)
+	confirm_panel = CyberPanel.new(20)
+	UITheme.anchor(confirm_panel, Control.PRESET_CENTER, -230, -70, 230, 70)
+	confirm_panel.visible = false
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 16)
+	confirm_panel.add_child(cv)
+	confirm_label = Label.new()
+	confirm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	confirm_label.add_theme_font_size_override("font_size", 22)
+	cv.add_child(confirm_label)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 30)
+	cv.add_child(row)
+	_menu_button(row, "Yes", func(): _confirm(true))
+	_menu_button(row, "No", func(): _confirm(false))
+	root.add_child(confirm_panel)
 
 	defeat_overlay = ColorRect.new()
 	defeat_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	defeat_overlay.color = Color(0, 0, 0, 0.75)
+	defeat_overlay.color = Color(0, 0.02, 0.04, 0.8)
 	defeat_overlay.visible = false
 	var dl := Label.new()
 	dl.text = "You were knocked out.\nWaking up at Shela's house..."
-	_anchor(dl, Control.PRESET_CENTER, -200, -40, 200, 40)
+	dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UITheme.anchor(dl, Control.PRESET_CENTER, -300, -40, 300, 40)
 	dl.add_theme_font_size_override("font_size", 28)
 	defeat_overlay.add_child(dl)
 	root.add_child(defeat_overlay)
 
-func _anchor(c: Control, preset: int, l: float, t: float, r: float, b: float) -> void:
-	c.set_anchors_preset(preset)
-	c.offset_left = l
-	c.offset_top = t
-	c.offset_right = r
-	c.offset_bottom = b
+func _menu_button(parent: Control, text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(120, 40)
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
 
-func _bar(parent: Control, color: Color, label_text: String) -> ProgressBar:
+func _bar(parent: Control, color: Color, label_text: String) -> CyberBar:
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
 	var l := Label.new()
 	l.text = label_text
-	l.custom_minimum_size = Vector2(70, 0)
+	l.add_theme_font_size_override("font_size", 15)
+	l.custom_minimum_size = Vector2(72, 0)
 	row.add_child(l)
-	var b := ProgressBar.new()
-	b.custom_minimum_size = Vector2(190, 18)
-	b.max_value = 100.0
-	b.show_percentage = false
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	b.add_theme_stylebox_override("fill", fill)
+	var b := CyberBar.new(color, 190.0, 16.0)
 	row.add_child(b)
 	parent.add_child(row)
 	b.set_meta("label", l)
 	b.set_meta("row", row)
 	return b
 
+# ------------------------------------------------------------------ per-frame
 func update_stats(p: Player, hour: float, day: int) -> void:
 	health_bar.value = p.health / p.max_health * 100.0
 	stamina_bar.value = p.stamina / p.max_stamina * 100.0
 	oxygen_bar.value = p.oxygen * 100.0
-	oxygen_bar.get_meta("row").visible = p.in_thin_air or p.oxygen < 0.99
-	if p.in_thin_air:
-		oxygen_label.text = "Thin air!"
-	else:
-		oxygen_label.text = "Oxygen"
+	oxygen_row.visible = p.in_thin_air or p.oxygen < 0.99
+	oxygen_label.text = "Thin air!" if p.in_thin_air else "Oxygen"
 	var hh := int(hour)
 	var mm := int((hour - hh) * 60.0)
 	clock_label.text = "Day %d   %02d:%02d" % [day, hh, mm]
+	var dt := get_process_delta_time()
 	if _toast_time > 0.0:
-		_toast_time -= get_process_delta_time()
+		_toast_time -= dt
 		if _toast_time <= 0.0:
 			toast_label.text = ""
+			toast_panel.visible = false
+	if _bark_time > 0.0:
+		_bark_time -= dt
+		if _bark_time <= 0.0:
+			bark_panel.visible = false
 
 func set_slots(items: Array, selected: int) -> void:
 	for i in 6:
@@ -210,97 +270,83 @@ func set_slots(items: Array, selected: int) -> void:
 		if i < items.size() and items[i] != "":
 			label_text += "\n" + items[i]
 		slot_labels[i].text = label_text
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.1, 0.1, 0.12, 0.85)
-		style.border_color = Color(1, 0.85, 0.3) if i == selected else Color(0.4, 0.4, 0.45)
-		style.set_border_width_all(3 if i == selected else 1)
-		slot_panels[i].add_theme_stylebox_override("panel", style)
+		var panel: CyberPanel = slot_panels[i]
+		panel.set_accent(CyberDraw.GOLD if i == selected else CyberDraw.ACCENT)
 
 func set_prompt(t: String) -> void:
 	prompt_label.text = t
+	prompt_panel.visible = t != ""
 
 func set_objective(t: String) -> void:
 	objective_label.text = t
+	objective_panel.visible = t != ""
+	objective_panel.reset_size()
 
-func set_block(on: bool) -> void:
+func set_block(_on: bool) -> void:
 	pass
 
 func toast(t: String, seconds: float = 3.5) -> void:
 	toast_label.text = t
+	toast_panel.visible = true
+	toast_panel.reset_size()
 	_toast_time = seconds
+
+func bark(speaker: String, text: String, seconds: float = 4.5) -> void:
+	if dialogue_open:
+		return
+	bark_label.text = "%s: %s" % [speaker, text]
+	bark_panel.visible = true
+	bark_panel.reset_size()
+	_bark_time = seconds
 
 func show_defeat(v: bool) -> void:
 	defeat_overlay.visible = v
 
-# lines: [{ "s": speaker, "t": text, "choices": [{"t": text, "goto": index}] }]
-# A choice with goto -1 ends the dialogue. Lines may also carry "set": a Callable run when shown.
-func start_dialogue(lines: Array) -> void:
-	_lines = lines
-	_idx = 0
-	dialogue_open = true
-	dialogue_panel.visible = true
-	prompt_label.text = ""
-	_show_line()
-
-func _show_line() -> void:
-	if _idx < 0 or _idx >= _lines.size():
-		_end()
+# ------------------------------------------------------------------ conversations
+func start_conversation(p: Player, n: Npc, npc_id: String, scene_name: String = "") -> void:
+	if dialogue_open:
 		return
-	var line: Dictionary = _lines[_idx]
-	dialogue_speaker.text = line.get("s", "")
-	dialogue_text.text = line.get("t", "")
-	if line.has("run") and line["run"] is Callable:
-		line["run"].call()
-	_choice_map.clear()
-	var txt := ""
-	if line.has("choices"):
-		var n := 1
-		for c in line["choices"]:
-			txt += "%d. %s\n" % [n, c["t"]]
-			_choice_map.append(c)
-			n += 1
-	else:
-		txt = "[E] continue"
-	dialogue_choices.text = txt
+	dialogue_open = true
+	game_hud.visible = false
+	bark_panel.visible = false
+	dialogue.start(p, n, npc_id, scene_name)
 
+func _on_conversation_finished() -> void:
+	dialogue_open = false
+	game_hud.visible = true
+	dialogue_finished.emit()
+
+# ------------------------------------------------------------------ pause and confirm
 func _set_paused(v: bool) -> void:
 	get_tree().paused = v
 	pause_panel.visible = v
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if v else Input.MOUSE_MODE_CAPTURED
-
-func _advance() -> void:
-	if _idx >= 0 and _idx < _lines.size() and _lines[_idx].get("end", false):
-		_end()
+	pause_dim.visible = v
+	if not v:
+		confirm_panel.visible = false
+		confirm_dim.visible = false
+	if v:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif dialogue_open:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
-		_idx += 1
-		_show_line()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-func _end() -> void:
-	dialogue_open = false
-	dialogue_panel.visible = false
-	dialogue_finished.emit()
+func _ask(text: String, on_yes: Callable) -> void:
+	confirm_label.text = text
+	_confirm_yes = on_yes
+	confirm_panel.visible = true
+	confirm_dim.visible = true
+
+func _confirm(yes: bool) -> void:
+	confirm_panel.visible = false
+	confirm_dim.visible = false
+	if yes and _confirm_yes.is_valid():
+		_confirm_yes.call()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		_set_paused(not get_tree().paused)
-		get_viewport().set_input_as_handled()
-		return
-	if not dialogue_open or get_tree().paused:
-		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		if _choice_map.size() > 0:
-			var k: int = event.keycode - KEY_1
-			if k >= 0 and k < _choice_map.size():
-				var c: Dictionary = _choice_map[k]
-				if c.has("run") and c["run"] is Callable:
-					c["run"].call()
-				_idx = c.get("goto", -1)
-				_show_line()
-				get_viewport().set_input_as_handled()
-			return
-		if event.keycode == KEY_E or event.keycode == KEY_SPACE or event.keycode == KEY_ENTER:
-			_advance()
-			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.pressed and _choice_map.size() == 0:
-		_advance()
+		if confirm_panel.visible:
+			_confirm(false)
+		else:
+			_set_paused(not get_tree().paused)
 		get_viewport().set_input_as_handled()

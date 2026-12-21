@@ -1,0 +1,42 @@
+{
+  "npc_id": "rook",
+  "name": "Rook",
+  "greetings": [
+    {
+      "text": "Easy, friend. Just picking through the scrap. Nobody is using it.",
+      "conditions": {}
+    }
+  ],
+  "barks": [
+    "Easy, friend. Just picking through the scrap."
+  ],
+  "topics": [
+    {
+      "id": "back_off",
+      "prompt": "Back off. This was my team's ship.",
+      "conditions": {},
+      "response": "...Fine. Take what's left. I'm gone.",
+      "action": "ROOK_LEAVES",
+      "ends_dialogue": true
+    },
+    {
+      "id": "taking",
+      "prompt": "What are you taking?",
+      "conditions": {},
+      "response": "Wire, plating, anything that holds weight. Take whatever you like from the cockpit, I have no use for it.",
+      "next_topics": [
+        "back_off",
+        "attack"
+      ]
+    },
+    {
+      "id": "attack",
+      "prompt": "(Attack)",
+      "conditions": {},
+      "response": "Then we do it the hard way.",
+      "action": "ROOK_FIGHTS",
+      "ends_dialogue": true
+    }
+  ],
+  "scenes": {}
+}

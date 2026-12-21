@@ -1,0 +1,22 @@
+{
+  "npc_id": "hollis",
+  "name": "Hollis",
+  "greetings": [
+    {
+      "text": "Seeds don't keep forever. If you find any, tell Shela before the next frost.",
+      "conditions": {}
+    }
+  ],
+  "barks": [
+    "Seeds don't keep forever."
+  ],
+  "topics": [
+    {
+      "id": "bye",
+      "prompt": "Take care.",
+      "conditions": {},
+      "ends_dialogue": true
+    }
+  ],
+  "scenes": {}
+}

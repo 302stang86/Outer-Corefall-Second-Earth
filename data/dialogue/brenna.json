@@ -1,0 +1,22 @@
+{
+  "npc_id": "brenna",
+  "name": "Brenna",
+  "greetings": [
+    {
+      "text": "Roofs, walls, gates. I fix what I can with scrap. There is always more scrap than time.",
+      "conditions": {}
+    }
+  ],
+  "barks": [
+    "There is always more scrap than time."
+  ],
+  "topics": [
+    {
+      "id": "bye",
+      "prompt": "Take care.",
+      "conditions": {},
+      "ends_dialogue": true
+    }
+  ],
+  "scenes": {}
+}

@@ -1,0 +1,22 @@
+{
+  "npc_id": "tobias",
+  "name": "Tobias",
+  "greetings": [
+    {
+      "text": "The pond is low and the pump squeaks. Water first, everything else after.",
+      "conditions": {}
+    }
+  ],
+  "barks": [
+    "Water first, everything else after."
+  ],
+  "topics": [
+    {
+      "id": "bye",
+      "prompt": "Take care.",
+      "conditions": {},
+      "ends_dialogue": true
+    }
+  ],
+  "scenes": {}
+}

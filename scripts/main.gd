@@ -24,6 +24,8 @@ var _death_timer := 0.0
 var _slots := ["Fists", "", "", "", "", ""]
 
 func _ready() -> void:
+	GameState.reset()
+	GameState.set_flag("black_box", "intro")
 	_setup_input()
 	_setup_environment()
 	load_crater("vespera")
@@ -32,10 +34,18 @@ func _ready() -> void:
 	add_child(hud)
 	hud.dialogue_finished.connect(_on_dialogue_finished)
 	player.block_changed.connect(hud.set_block)
+	hud.compass.player = player
+	hud.dialogue.actions = {
+		"GIVE_BAT": func(_a): _give_bat(),
+		"FINISH_QUEST": func(_a): _finish_quest(),
+		"ROOK_LEAVES": func(_a): _rook_leaves(),
+		"ROOK_FIGHTS": func(_a): _rook_fights(),
+		"SET_FLAG": func(a): _set_flag_action(a),
+		"OPEN_VENDOR": func(_a): _say("Shops open in a later phase."),
+	}
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_refresh_slots()
 	await get_tree().process_frame
-	_say("Wake up. Press E to continue.", 4.0)
 	_start_intro()
 
 func load_crater(id: String) -> void:
@@ -138,7 +148,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("interact") and not hud.dialogue_open and not player.dead:
 			_interact()
 	if event is InputEventMouseButton and event.pressed:
-		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		if hud.dialogue_open or get_tree().paused:
+			pass
+		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif event.button_index == MOUSE_BUTTON_LEFT and not hud.dialogue_open:
 			_attack()
@@ -208,23 +220,10 @@ func _interact() -> void:
 		t.interact(player)
 
 func _talk_to(n: Npc) -> void:
-	n.face(player.global_position)
-	var lines: Array
-	if n == crater.shela:
-		if stage == Stage.RETURN:
-			lines = DialogueData.shela_return(_finish_quest)
-		elif stage == Stage.INTRO:
-			return
-		elif stage == Stage.DONE:
-			lines = [{"s": "Shela", "t": "Get some rest. Tomorrow we start making this farm work again."}]
-		else:
-			lines = DialogueData.shela_waiting()
-	elif n == crater.rook:
-		lines = DialogueData.rook_talk(_rook_leaves, _rook_fights)
-	else:
-		lines = DialogueData.survivor(n.npc_name)
+	if n == crater.shela and stage == Stage.INTRO:
+		return
 	_freeze(true)
-	hud.start_dialogue(lines)
+	hud.start_conversation(player, n, n.npc_name.to_lower())
 
 func _freeze(v: bool) -> void:
 	player.frozen = v
@@ -235,8 +234,8 @@ func _on_dialogue_finished() -> void:
 # ---------------------------------------------------------------- quest
 func _start_intro() -> void:
 	_freeze(true)
-	hud.start_dialogue(DialogueData.shela_intro(_give_bat))
 	hud.dialogue_finished.connect(_intro_done, CONNECT_ONE_SHOT)
+	hud.start_conversation(player, crater.shela, "shela", "intro")
 
 func _give_bat() -> void:
 	inventory["bat"] = true
@@ -259,8 +258,7 @@ func _on_item(_p: Player, key: String) -> void:
 	if not rook_resolved and not crater.rook.hostile and not crater.rook.gone:
 		if crater.rook.global_position.distance_to(player.global_position) < 22.0:
 			crater.rook.make_hostile(player)
-			_freeze(true)
-			hud.start_dialogue(DialogueData.rook_alert(func(): pass))
+			hud.bark("Rook", "Hey! That's mine. Get away from there!", 5.0)
 	match key:
 		"kit":
 			inventory["kit"] += 1
@@ -278,8 +276,13 @@ func _on_item(_p: Player, key: String) -> void:
 	_refresh_slots()
 	_update_objective()
 
+func _set_flag_action(arg: String) -> void:
+	var bits := arg.split("=", true, 1)
+	GameState.set_flag(bits[0], (bits[1] if bits.size() > 1 else "true") == "true")
+
 func _rook_leaves() -> void:
 	rook_resolved = true
+	GameState.set_flag("rook_resolved", true)
 	crater.rook.target = player
 	crater.rook.fleeing = true
 	crater.rook._flee_timer = 6.0
@@ -289,6 +292,7 @@ func _rook_fights() -> void:
 
 func _on_rook_fled(_n: Npc) -> void:
 	rook_resolved = true
+	GameState.set_flag("rook_resolved", true)
 	_say("The scavenger ran off.")
 
 func _update_objective() -> void:
@@ -313,6 +317,14 @@ func _update_objective() -> void:
 		Stage.DONE:
 			t = "Quest 1 complete. (End of the first test.)"
 	hud.set_objective(t)
+	var names := {Stage.INTRO: "intro", Stage.TO_WRECK: "to_wreck", Stage.SEARCH: "search", Stage.RETURN: "return", Stage.DONE: "done"}
+	GameState.set_flag("black_box", names[stage])
+	var marks: Array = []
+	if stage == Stage.TO_WRECK or stage == Stage.SEARCH:
+		marks.append({"pos": crater.ground(WorldData.WRECK_FT), "kind": "main"})
+	elif stage == Stage.RETURN:
+		marks.append({"pos": crater.shela.global_position, "kind": "main"})
+	hud.compass.markers = marks
 
 func _finish_quest() -> void:
 	stage = Stage.DONE
@@ -345,8 +357,48 @@ func _process(delta: float) -> void:
 			hud.set_prompt("[E] " + t.get_prompt())
 		else:
 			hud.set_prompt("[E] " + t.get_prompt())
+	_update_barks(delta)
 	if player.in_thin_air and player.oxygen < 0.7:
 		hud.set_prompt("Thin air! Oxygen is dropping. Move away from the wreck.")
 	if hud.debug_label.visible:
 		var ft := Vector2(player.global_position.x, player.global_position.z) / WorldData.FT
 		hud.debug_label.text = "FPS %d   pos %d, %d ft   height %d ft\nterrain: %s\nradius %d ft   oxygen line %d ft" % [Engine.get_frames_per_second(), ft.x, ft.y, int(player.global_position.y / WorldData.FT), crater.terrain.source_note, ft.length(), WorldData.OXYGEN_LINE_FT]
+
+
+# ---------------------------------------------------------------- barks
+var _bark_cooldown := {}
+
+func _update_barks(delta: float) -> void:
+	for k in _bark_cooldown.keys():
+		_bark_cooldown[k] -= delta
+		if _bark_cooldown[k] <= 0.0:
+			_bark_cooldown.erase(k)
+	if hud.dialogue_open or player.dead:
+		return
+	for n in get_tree().get_nodes_in_group("npc"):
+		if not (n is Npc) or n.gone or n.hostile or n.fleeing:
+			continue
+		var key: String = n.npc_name
+		if _bark_cooldown.has(key):
+			continue
+		if n.global_position.distance_to(player.global_position) > 9.0:
+			continue
+		var lines: Array = _bark_lines(key.to_lower())
+		if lines.is_empty():
+			_bark_cooldown[key] = 600.0
+			continue
+		hud.bark(key, lines[randi() % lines.size()])
+		_bark_cooldown[key] = 60.0
+
+var _bark_data := {}
+
+func _bark_lines(npc_id: String) -> Array:
+	if not _bark_data.has(npc_id):
+		var path := "res://data/dialogue/%s.json" % npc_id
+		var arr: Array = []
+		if FileAccess.file_exists(path):
+			var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if d is Dictionary:
+				arr = d.get("barks", [])
+		_bark_data[npc_id] = arr
+	return _bark_data[npc_id]

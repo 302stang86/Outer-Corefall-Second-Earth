@@ -1,0 +1,22 @@
+{
+  "npc_id": "wren",
+  "name": "Wren",
+  "greetings": [
+    {
+      "text": "I was a medic once. Now I count bandages and run out of patience. If you find a kit, you know where I am.",
+      "conditions": {}
+    }
+  ],
+  "barks": [
+    "I count bandages and run out of patience."
+  ],
+  "topics": [
+    {
+      "id": "bye",
+      "prompt": "Take care.",
+      "conditions": {},
+      "ends_dialogue": true
+    }
+  ],
+  "scenes": {}
+}

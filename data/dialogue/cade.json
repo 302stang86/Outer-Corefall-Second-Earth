@@ -1,0 +1,22 @@
+{
+  "npc_id": "cade",
+  "name": "Cade",
+  "greetings": [
+    {
+      "text": "I watch the rim at night. Lately the dark has been quieter than I like.",
+      "conditions": {}
+    }
+  ],
+  "barks": [
+    "Quieter than I like, lately."
+  ],
+  "topics": [
+    {
+      "id": "bye",
+      "prompt": "Take care.",
+      "conditions": {},
+      "ends_dialogue": true
+    }
+  ],
+  "scenes": {}
+}
