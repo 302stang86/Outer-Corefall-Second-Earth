@@ -8,17 +8,17 @@
     }
   ],
   "barks": [
-    "Where did I put that wrench.",
-    "Come on, you stubborn panel.",
-    "Easy. Just picking through the scrap."
+    "Damn it… I lost my channy’s.",
+    "Come on, you stubborn whore.",
+    "Oh… I like these."
   ],
   "topics": [
     {
       "id": "ship",
-      "prompt": "This was my ship.",
+      "prompt": "This was my ship. Back off!",
       "conditions": {},
       "once": true,
-      "response": "Oh. Condolences. Still, I'm keeping the seat cushions. They're very comfortable.",
+      "response": "You survived this…. well, I'm keeping the seat cushions.",
       "next_topics": [
         "radio",
         "attack",
@@ -41,7 +41,7 @@
     },
     {
       "id": "trade",
-      "prompt": "Deal. Here is a ration.",
+      "prompt": "Deal.",
       "conditions": {
         "has_ration": true,
         "rook_offer": true
@@ -68,7 +68,7 @@
       "id": "attack",
       "prompt": "(Attack)",
       "conditions": {},
-      "response": "Then we do it the hard way.",
+      "response": "Alright then, bring it on.",
       "action": "ROOK_FIGHTS",
       "ends_dialogue": true
     },

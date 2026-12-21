@@ -52,50 +52,42 @@
   "scenes": {
     "intro": [
       {
-        "s": "Shela",
-        "t": "Easy. You've been out cold for two days. Your transport came down hard north of here.",
-        "haze": 0.25
-      },
-      {
-        "s": "You",
-        "t": "Where is my team?",
+        "s": "Unknown",
+        "t": "Careful. You've been out cold for two days. Your transport came down hard north of here.",
+        "haze": 0.25,
         "choices": [
           {
             "t": "What happened? I remember alarms, then nothing.",
-            "goto": 2
+            "goto": 1
           },
           {
             "t": "Where is my team?",
-            "goto": 2
+            "goto": 1
           }
         ]
       },
       {
-        "s": "Shela",
+        "s": "Unknown",
         "t": "I'm sorry. You're the only one who made it out. I went back for the others, but the fire was too hot.",
         "haze": 0.3
       },
       {
-        "s": "Shela",
+        "s": "Unknown",
         "t": "I think the Dustborn shot you down. You flew right over their territory. Who was flying that thing?",
         "choices": [
           {
-            "t": "I operate equipment. I wasn't flying.",
-            "goto": 4
+            "t": "I only operate equipment. We were landing for research and were told we were cleared.",
+            "goto": 3
           },
           {
-            "t": "We were told the route was clear.",
-            "goto": 4
-          },
-          {
-            "t": "Where are we, exactly?",
-            "goto": 4
+            "t": "We came from E1 for research… We were cleared to land.",
+            "goto": 3
           }
         ]
       },
       {
         "s": "Shela",
-        "t": "Clear? By who? Nobody has come from E1 in over a month. Never mind. You're in Vespera Basin. This is my farm."
+        "t": "Cleared? By who? Nobody has come from E1 in over a month. Ever since the… Never mind. You're in Vespera Basin. This is my farm. My name is Shela."
       },
       {
         "s": "Shela",
