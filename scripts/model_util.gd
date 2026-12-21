@@ -25,7 +25,25 @@ static func spawn(model_name: String, prefer_lod: bool = false) -> Node3D:
 				node.queue_free()
 	return null
 
+# Bare skin sits on the same surface as the clothes on some exported bodies, so the two flicker
+# ("see-through" shirts and trousers). This draws plain skin a few millimeters inside the body.
+const SKIN_SHADER := "shader_type spatial;
+uniform vec4 albedo : source_color = vec4(0.55, 0.3, 0.2, 1.0);
+uniform float push = 0.006;
+void vertex() { VERTEX -= NORMAL * push; }
+void fragment() { ALBEDO = albedo.rgb; ROUGHNESS = 0.75; }
+"
+static var _skin_shader: Shader
+
+static func _is_bare_skin(mat: BaseMaterial3D) -> bool:
+	var c := mat.albedo_color
+	return mat.albedo_texture == null and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED \
+		and c.r > 0.5 and c.r < 0.95 and c.r > c.g * 1.1 and c.g > c.b * 1.1
+
 static func _prepare(root: Node) -> void:
+	if _skin_shader == null:
+		_skin_shader = Shader.new()
+		_skin_shader.code = SKIN_SHADER
 	# Paint colors on hair and clothing use vertex colors.
 	for item in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh: Mesh = item.mesh
@@ -33,6 +51,12 @@ static func _prepare(root: Node) -> void:
 			continue
 		for s in mesh.get_surface_count():
 			var mat = item.get_active_material(s)
+			if mat is BaseMaterial3D and _is_bare_skin(mat):
+				var sm := ShaderMaterial.new()
+				sm.shader = _skin_shader
+				sm.set_shader_parameter("albedo", mat.albedo_color)
+				item.set_surface_override_material(s, sm)
+				continue
 			if mat is BaseMaterial3D:
 				var arrays: Array = mesh.surface_get_arrays(s)
 				if arrays[Mesh.ARRAY_COLOR] != null:
