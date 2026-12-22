@@ -23,6 +23,7 @@ var picked: Dictionary = {"plank": false, "vise": false, "bolts": false}
 var _plots: Array = []      # {node, idx, sprout, grow}
 var _pickups: Dictionary = {}
 var _goat: Node3D
+var _goat_model: Node3D
 var _goat_state := "stray"
 var _goat_home := Vector3.ZERO
 var _goat_t := 0.0
@@ -84,17 +85,13 @@ func _build_goat() -> void:
 	_goat_home = _g(WorldData.SHELA_HOUSE_FT + Vector2(60.0, 130.0))
 	_goat.position = _goat_home
 	add_child(_goat)
-	var fur := Color(0.78, 0.72, 0.62)
-	var dark := Color(0.3, 0.24, 0.2)
-	_part(_goat, Vector3(0, 0.62, 0), Vector3(0.38, 0.4, 0.85), fur)
-	for lx in [-0.13, 0.13]:
-		for lz in [-0.3, 0.3]:
-			_part(_goat, Vector3(lx, 0.22, lz), Vector3(0.09, 0.44, 0.09), dark)
-	_part(_goat, Vector3(0, 0.88, 0.5), Vector3(0.22, 0.24, 0.3), fur)
-	_part(_goat, Vector3(0, 0.76, 0.66), Vector3(0.08, 0.14, 0.06), dark)       # beard
-	_part(_goat, Vector3(-0.07, 1.06, 0.45), Vector3(0.04, 0.2, 0.04), dark)    # horns
-	_part(_goat, Vector3(0.07, 1.06, 0.45), Vector3(0.04, 0.2, 0.04), dark)
-	_part(_goat, Vector3(0, 0.78, -0.45), Vector3(0.08, 0.14, 0.08), fur)       # tail
+	var gm := ModelUtil.spawn("goat", true)
+	if gm == null:
+		gm = ModelUtil.placeholder(Color(0.78, 0.72, 0.62))
+	gm.scale = Vector3.ONE * 0.8
+	_goat.add_child(gm)
+	_goat_model = gm
+	ModelUtil.play(gm, "Idle")
 	var tag := Label3D.new()
 	tag.text = "Stray goat"
 	tag.font_size = 44
@@ -381,7 +378,11 @@ func _goat_step(delta: float) -> void:
 				changed.emit()
 				return
 		"penned":
+			if _goat_model != null:
+				ModelUtil.play(_goat_model, "Idle")
 			return
+	if _goat_model != null:
+		ModelUtil.play(_goat_model, ("Run" if speed > 4.0 else "Walk") if speed > 0.0 else "Idle")
 	if speed > 0.0:
 		_goat.global_position += move * speed * delta
 		_goat.global_position.y = crater.terrain.height_at(_goat.global_position.x, _goat.global_position.z)

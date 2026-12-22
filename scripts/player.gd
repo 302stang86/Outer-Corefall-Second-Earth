@@ -29,7 +29,6 @@ var dead := false
 var weapon_name := "Fists"
 var weapon_damage := 8.0
 var attack_cooldown := 0.0
-var attack_flash := 0.0
 
 var yaw := 0.0
 var pitch := -0.25
@@ -65,20 +64,6 @@ func _ready() -> void:
 		model = ModelUtil.placeholder(Color(0.25, 0.55, 0.85))
 	model_holder.add_child(model)
 	ModelUtil.play(model, "Idle")
-	# A cyan guard panel shows while blocking, until the model has its own guard animation.
-	_shield = MeshInstance3D.new()
-	var sq := QuadMesh.new()
-	sq.size = Vector2(1.0, 1.25)
-	_shield.mesh = sq
-	var sm := StandardMaterial3D.new()
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sm.albedo_color = Color(0.25, 0.85, 1.0, 0.28)
-	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_shield.material_override = sm
-	_shield.position = Vector3(0, 1.1, 0.6)
-	_shield.visible = false
-	model_holder.add_child(_shield)
 
 	cam_pivot = Node3D.new()
 	cam_pivot.position.y = 1.55
@@ -123,7 +108,6 @@ func set_weapon(w_name: String, dmg: float) -> void:
 # with the grip at the origin. In the body's rest pose the right hand points along -X with the thumb toward +Z,
 # so the weapon is turned to lie across the fist with its business end past the thumb.
 var _weapon_node: BoneAttachment3D
-var _shield: MeshInstance3D
 const WEAPON_POS := Vector3(-0.05, 0.0, 0.0)
 const WEAPON_ROT_DEG := Vector3(90.0, 0.0, 0.0)
 
@@ -249,7 +233,6 @@ func _physics_process(delta: float) -> void:
 	if _mantling:
 		return
 	attack_cooldown = max(attack_cooldown - delta, 0.0)
-	attack_flash = max(attack_flash - delta, 0.0)
 	_update_oxygen(delta)
 	var want_block := Input.is_action_pressed("block") and not frozen and not dead and not exhausted
 	if want_block != blocking:
@@ -320,8 +303,6 @@ func _physics_process(delta: float) -> void:
 	var k := sin((1.0 - _swing_t / 0.4) * PI) if _swing_t > 0.0 else 0.0
 	model.position.z = lerp(model.position.z, k * 0.7, 20.0 * delta)
 	var lean := k * 0.45
-	if _shield != null:
-		_shield.visible = blocking and not dead
 	if blocking and not _has_guard_clip:
 		lean = 0.12
 	model.rotation.x = lerp(model.rotation.x, lean, 20.0 * delta)
@@ -363,7 +344,6 @@ func try_attack(targets: Array) -> void:
 	if frozen or dead or attack_cooldown > 0.0:
 		return
 	attack_cooldown = 0.6
-	attack_flash = 0.2
 	stamina = max(stamina - 4.0, 0.0)
 	# Aim at the closest target within reach (swinging works even when standing still), else along the camera.
 	var best = null
@@ -384,32 +364,10 @@ func try_attack(targets: Array) -> void:
 	var has_clip := ModelUtil.play(model, wanted)
 	_lock = 0.5
 	if not has_clip:
-		# Stand-in until the model is re-exported with combat animations.
 		_swing_t = 0.4
-		_spawn_swing_flash(fwd)
 	for t in targets:
 		var to: Vector3 = t.global_position - global_position
 		to.y = 0.0
 		if to.length() < 3.4 and to.normalized().dot(fwd) > 0.2:
 			t.take_hit(weapon_damage, global_position)
 
-func _spawn_swing_flash(fwd: Vector3) -> void:
-	var m := MeshInstance3D.new()
-	var sph := SphereMesh.new()
-	sph.radius = 0.28
-	sph.height = 0.56
-	m.mesh = sph
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.95, 0.7, 0.8)
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.85, 0.4)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.material_override = mat
-	get_parent().add_child(m)
-	m.global_position = global_position + Vector3(0, 1.3, 0) + fwd * 1.1
-	var tw := m.create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(m, "scale", Vector3(2.2, 2.2, 2.2), 0.18)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.18)
-	tw.chain().tween_callback(m.queue_free)
