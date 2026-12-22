@@ -1,11 +1,20 @@
 class_name ShuttleInterior
 extends RefCounted
-# Detailed cabin for the opening scene. Cabin coordinates: x across (walls at +-1.6), y up (0 to 2.4),
-# z along the ship (front / cockpit at -z, rear at +z). Benches along both walls face the aisle.
+# Detailed cabin and cockpit for the opening scene, modeled on Mitchell's reference pictures.
+# Coordinates: x across (walls at +-1.6), y up (0 to 2.4), z along the ship. The passenger cabin runs from the
+# cockpit door at z -3.75 to the rear wall at z 4.05; the cockpit lies behind the door (z -3.8 to -8.4).
 # build() fills `st` and returns { "lights": [...], "glow": [...] } so the scene can pulse them in the alarm.
 
 const HALF_W := 1.6
 const SEAT_Y := 0.46
+const Z_MIN := -8.4
+const Z_MAX := 4.05
+const BULKHEAD_Z := -3.75
+const PORT_Z := [-2.6, -1.0, 0.6, 2.2]
+const PORT_Y := 1.85
+const PORT_R := 0.26
+const PILOT_X := 0.6
+const PILOT_Z := -6.6
 const LEFT_Z := [-1.8, 1.3, 2.4]            # Lena, the MC, Dario
 const RIGHT_Z := [-1.8, -0.5, 0.6, 1.7, 2.8]   # Mae, Hale, Park, two empty seats
 
@@ -81,95 +90,131 @@ static func cyl(parent: Node3D, pos: Vector3, radius: float, length: float, m: M
 	parent.add_child(mi)
 	return mi
 
+static func tex(name: String) -> Texture2D:
+	var p := "res://assets/textures/shuttle/%s.png" % name
+	if ResourceLoader.exists(p):
+		return load(p) as Texture2D
+	return null
+
+# Material with a photo texture tiled in world space (works on any box size).
+static func tmat(name: String, tint: Color, tile: float, rough: float = 0.7, metal: float = 0.4) -> StandardMaterial3D:
+	var m := mat(tint, rough, metal, 0.0, true)
+	var t := tex(name)
+	if t != null:
+		m.albedo_texture = t
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.uv1_scale = Vector3(tile, tile, tile)
+	return m
+
+# Material that shows the whole picture on each face of a box (doors, screens).
+static func pmat(name: String, tint: Color, glow: float = 0.0, rough: float = 0.6) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.roughness = rough
+	m.metallic = 0.3
+	var t := tex(name)
+	if t != null:
+		m.albedo_texture = t
+		if glow > 0.0:
+			m.emission_enabled = true
+			m.emission_texture = t
+			m.emission = Color.WHITE
+			m.emission_energy_multiplier = glow
+	elif glow > 0.0:
+		m.emission_enabled = true
+		m.emission = Color(0.2, 0.7, 1.0)
+		m.emission_energy_multiplier = glow
+	return m
+
+static func label(parent: Node3D, text: String, pos: Vector3, color: Color, size: float = 0.06, rot_y: float = 0.0, glow: bool = true) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.position = pos
+	l.rotation.y = rot_y
+	l.modulate = color
+	l.font_size = 64
+	l.pixel_size = size / 64.0
+	l.double_sided = false
+	if glow:
+		l.shaded = false
+	parent.add_child(l)
+	return l
+
 # ------------------------------------------------------------------------------------------------ build
 static func build(st: Node3D) -> Dictionary:
 	var out := {"lights": [], "glow": []}
+	var wall := tmat("wall", Color(0.9, 0.95, 1.0), 0.8, 0.55, 0.45)
+	var wall_d := tmat("wall", Color(0.55, 0.6, 0.68), 0.8, 0.6, 0.5)
 	var steel := mat(Color(0.2, 0.22, 0.26), 0.45, 0.8, 0.0, true)
-	var dark := mat(Color(0.08, 0.09, 0.11), 0.6, 0.6, 0.0, true)
-	var panel := mat(Color(0.3, 0.33, 0.38), 0.55, 0.5, 0.0, true)
-	var panel2 := mat(Color(0.24, 0.27, 0.32), 0.5, 0.55, 0.0, true)
-	var fabric := mat(Color(0.11, 0.17, 0.29), 0.95)
-	var fabric_d := mat(Color(0.07, 0.11, 0.2), 0.95)
-	var strap := mat(Color(0.75, 0.35, 0.08), 0.85)
-	var chrome := mat(Color(0.7, 0.72, 0.75), 0.25, 1.0)
+	var dark := mat(Color(0.06, 0.07, 0.09), 0.6, 0.6, 0.0, true)
+	var chrome := mat(Color(0.62, 0.64, 0.68), 0.28, 1.0)
 	var rubber := mat(Color(0.04, 0.04, 0.05), 0.9)
+	var len := Z_MAX - Z_MIN
+	var cz := (Z_MAX + Z_MIN) * 0.5
 
 	# ----- shell
-	var floor_m := mat(Color(0.1, 0.11, 0.13), 0.55, 0.6, 0.0, true)
-	box(st, Vector3(0, -0.05, 0), Vector3(3.2, 0.1, 8.0), floor_m)
-	box(st, Vector3(0, 2.45, 0), Vector3(3.2, 0.1, 8.0), panel2)
-	box(st, Vector3(1.65, 1.2, 0), Vector3(0.1, 2.4, 8.0), panel)
-	box(st, Vector3(0, 1.2, 4.05), Vector3(3.2, 2.4, 0.1), panel)
-	box(st, Vector3(0, 1.2, -4.05), Vector3(3.2, 2.4, 0.1), dark)
-	# left wall around the window (z -0.6 to 1.0, y 1.0 to 1.9)
-	box(st, Vector3(-1.65, 0.5, 0), Vector3(0.1, 1.0, 8.0), panel)
-	box(st, Vector3(-1.65, 2.15, 0), Vector3(0.1, 0.5, 8.0), panel)
-	box(st, Vector3(-1.65, 1.45, -2.3), Vector3(0.1, 0.9, 3.4), panel)
-	box(st, Vector3(-1.65, 1.45, 2.5), Vector3(0.1, 0.9, 3.0), panel)
+	box(st, Vector3(0, -0.05, cz), Vector3(3.2, 0.1, len), tmat("wall", Color(0.5, 0.52, 0.58), 0.9, 0.5, 0.6))
+	box(st, Vector3(0, 2.45, cz), Vector3(3.2, 0.1, len), wall_d)
+	box(st, Vector3(0, 1.2, Z_MAX + 0.05), Vector3(3.2, 2.4, 0.1), wall)
+	box(st, Vector3(0, 1.2, Z_MIN - 0.05), Vector3(3.2, 2.4, 0.1), wall_d)
+	_wall_with_portholes(st, -1, wall)
+	_wall_with_portholes(st, 1, wall)
+	# cockpit door in the bulkhead
+	_bulkhead(st, wall, wall_d, steel, dark)
 
-	# floor: grating strips, guide lights down the aisle, hazard edges
-	for i in range(-7, 8):
-		box(st, Vector3(0, 0.003, i * 0.5), Vector3(2.6, 0.006, 0.04), dark)
-	for z in range(-6, 7):
-		var lm := mat(Color(1.0, 0.65, 0.15), 0.5, 0.0, 1.6)
-		box(st, Vector3(0, 0.01, z * 0.6), Vector3(0.06, 0.012, 0.3), lm)
-		out["glow"].append(lm)
+	# ----- floor: aisle grating, orange guide dots by the seats
+	var grate := tmat("grate", Color(1.15, 1.2, 1.3), 1.0, 0.45, 0.8)
+	for i in range(8):
+		var gp := box(st, Vector3(0, 0.004, -3.1 + i * 0.95), Vector3(0.9, 0.008, 0.95), grate)
+	for sz in LEFT_Z:
+		_floor_strip(st, -1, sz, out)
+	for sz in RIGHT_Z:
+		_floor_strip(st, 1, sz, out)
 	for sx in [-1.0, 1.0]:
-		box(st, Vector3(sx * 0.62, 0.008, 0.0), Vector3(0.05, 0.01, 7.6), mat(Color(0.9, 0.75, 0.1), 0.6, 0.0, 0.25))
+		box(st, Vector3(sx * 0.5, 0.006, 0.2), Vector3(0.05, 0.01, 7.4), steel)
 
-	# wall ribs, panel seams and bolts
-	for z in [-3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5]:
+	# ----- wall ribs, bolts, panel seams, conduits
+	for z in [-3.2, -2.0, -0.8, 0.4, 1.6, 2.8, 3.9]:
 		for sx in [-1.0, 1.0]:
-			if not (sx < 0.0 and z > -0.7 and z < 1.1):         # keep the big left window clear
-				box(st, Vector3(sx * 1.56, 1.2, z), Vector3(0.1, 2.4, 0.09), steel)
-			box(st, Vector3(sx * 1.2, 2.38, z), Vector3(0.9, 0.09, 0.09), steel, Vector3(0, 0, -sx * 18.0))
-			for by in [0.25, 0.9, 1.55, 2.2]:
-				cyl(st, Vector3(sx * 1.5, by, z), 0.012, 0.03, chrome, "x")
-	# conduits and cable bundles along the ceiling corners
+			box(st, Vector3(sx * 1.55, 1.2, z), Vector3(0.12, 2.4, 0.12), steel)
+			box(st, Vector3(sx * 1.2, 2.37, z), Vector3(0.9, 0.12, 0.12), steel, Vector3(0, 0, -sx * 18.0))
 	for sx in [-1.0, 1.0]:
-		cyl(st, Vector3(sx * 1.45, 2.3, 0.0), 0.04, 7.8, mat(Color(0.5, 0.5, 0.52), 0.4, 0.9), "z")
-		cyl(st, Vector3(sx * 1.35, 2.34, 0.0), 0.025, 7.8, mat(Color(0.8, 0.2, 0.1), 0.6), "z")
-		cyl(st, Vector3(sx * 1.52, 2.18, 0.0), 0.03, 7.8, mat(Color(0.1, 0.1, 0.12), 0.8), "z")
-	# overhead racks with lips and straps
+		cyl(st, Vector3(sx * 1.45, 2.3, cz + 2.0), 0.04, 7.6, mat(Color(0.5, 0.5, 0.52), 0.4, 0.9), "z")
+		cyl(st, Vector3(sx * 1.35, 2.34, cz + 2.0), 0.025, 7.6, mat(Color(0.8, 0.2, 0.1), 0.6), "z")
+		cyl(st, Vector3(sx * 1.52, 0.35, cz + 2.0), 0.035, 7.6, mat(Color(0.1, 0.1, 0.12), 0.8), "z")
+	# lower wall panels with raised edges, so the walls are not flat
 	for sx in [-1.0, 1.0]:
-		for z in [-1.6, 0.0, 1.6, 3.0]:
-			box(st, Vector3(sx * 1.22, 2.0, z), Vector3(0.62, 0.04, 1.3), panel2)
-			box(st, Vector3(sx * 0.93, 2.07, z), Vector3(0.04, 0.12, 1.3), steel)
-			box(st, Vector3(sx * 1.22, 2.12, z + 0.64), Vector3(0.62, 0.2, 0.03), steel)
-			box(st, Vector3(sx * 1.22, 2.12, z - 0.64), Vector3(0.62, 0.2, 0.03), steel)
-			box(st, Vector3(sx * 1.3, 2.18, z), Vector3(0.45, 0.03, 0.8), mat(Color(0.14, 0.2, 0.14), 0.9))  # stowed duffel
-			box(st, Vector3(sx * 1.22, 2.075, z + 0.2), Vector3(0.58, 0.012, 0.05), strap)
-			box(st, Vector3(sx * 1.22, 2.075, z - 0.3), Vector3(0.58, 0.012, 0.05), strap)
-	# ceiling light strips and vents
+		for z in [-3.2, -2.0, -0.8, 0.4, 1.6, 2.8]:
+			box(st, Vector3(sx * 1.57, 0.55, z + 0.6), Vector3(0.05, 0.8, 1.0), wall_d)
+			box(st, Vector3(sx * 1.55, 0.97, z + 0.6), Vector3(0.09, 0.04, 1.04), steel)
+	# ceiling: light strips and vents
 	for z in [-2.6, 0.0, 2.6]:
 		var lm2 := mat(Color(0.95, 0.97, 1.0), 0.4, 0.0, 2.2)
 		box(st, Vector3(0, 2.39, z), Vector3(0.28, 0.02, 1.7), lm2)
 		out["glow"].append(lm2)
-		for k in range(6):
-			box(st, Vector3(0, 2.395, z + 1.05 + k * 0.05 - 0.15), Vector3(0.28, 0.012, 0.015), dark)
-	for z in [-1.3, 1.3, 3.4]:
+	for z in [-1.3, 1.3, 3.4, -3.0]:
 		for k in range(5):
 			box(st, Vector3(0, 2.395, z + k * 0.06), Vector3(0.5, 0.012, 0.025), dark)
+	for z in [-3.0, -1.4, 0.2, 1.8, 3.4]:
+		box(st, Vector3(0, 2.41, z), Vector3(2.4, 0.06, 0.1), steel)
 
-	# ----- windows
-	_window(st, -1, 0.2, 1.45, 1.6, 0.9, steel, true)
-	_window(st, 1, -1.9, 1.45, 0.7, 0.55, steel, false)
-	_window(st, 1, 0.2, 1.45, 0.7, 0.55, steel, false)
-	_window(st, 1, 2.3, 1.45, 0.7, 0.55, steel, false)
-	for z in [-1.9, 0.2, 2.3]:
-		box(st, Vector3(1.6, 1.45, z), Vector3(0.05, 0.55, 0.7), mat(Color(0.01, 0.01, 0.03), 0.1))
-
-	# ----- benches: facing the aisle, backs against the walls
+	# ----- benches
 	for sz in LEFT_Z:
-		_bench_seat(st, -1, sz, fabric, fabric_d, steel, strap, chrome, rubber)
+		_bench_seat(st, -1, sz, steel, chrome, rubber)
 	for sz in RIGHT_Z:
-		_bench_seat(st, 1, sz, fabric, fabric_d, steel, strap, chrome, rubber)
+		_bench_seat(st, 1, sz, steel, chrome, rubber)
 
-	# ----- cockpit (open to the cabin): windshield, console, pilot seat
-	_cockpit(st, out, steel, dark, chrome, rubber, fabric, fabric_d, strap)
+	# ----- exit door on the right wall near the rear, rear cargo
+	var exit_d := box(st, Vector3(1.55, 1.0, 3.62), Vector3(0.06, 1.9, 0.8), pmat("door_exit", Color(1.1, 1.1, 1.15)))
+	box(st, Vector3(1.53, 1.0, 3.62), Vector3(0.04, 1.96, 0.9), steel)
+	label(st, "EXIT", Vector3(1.495, 2.12, 3.62), Color(1.0, 0.5, 0.1), 0.12, -PI * 0.5)
+	_cargo(st, out)
+
+	# ----- cockpit
+	_cockpit(st, out, wall, wall_d, steel, dark, chrome, rubber)
 
 	# ----- lights
-	for z in [-2.6, 0.0, 2.6]:
+	for z in [-2.4, 0.2, 2.8]:
 		var sp := SpotLight3D.new()
 		sp.position = Vector3(0, 2.3, z)
 		sp.rotation_degrees = Vector3(-90, 0, 0)
@@ -184,128 +229,271 @@ static func build(st: Node3D) -> Dictionary:
 		var l := OmniLight3D.new()
 		l.position = Vector3(0, 1.8, z)
 		l.omni_range = 5.0
-		l.light_energy = 0.5
+		l.light_energy = 0.45
 		l.light_color = Color(0.9, 0.95, 1.0)
 		st.add_child(l)
 		out["lights"].append(l)
-	# the cockpit's blue glow
-	var cg := OmniLight3D.new()
-	cg.position = Vector3(0, 1.3, -3.4)
-	cg.omni_range = 3.5
-	cg.light_energy = 1.2
-	cg.light_color = Color(0.2, 0.7, 0.9)
-	st.add_child(cg)
-
 	_dust(st)
 	return out
 
-static func _window(st: Node3D, side: int, z: float, y: float, wz: float, wy: float, frame: Material, big: bool) -> void:
-	var x := side * 1.6
-	var t := 0.07
-	box(st, Vector3(x, y + wy * 0.5, z), Vector3(0.14, t, wz + 0.14), frame)
-	box(st, Vector3(x, y - wy * 0.5, z), Vector3(0.14, t, wz + 0.14), frame)
-	box(st, Vector3(x, y, z + wz * 0.5), Vector3(0.14, wy, t), frame)
-	box(st, Vector3(x, y, z - wz * 0.5), Vector3(0.14, wy, t), frame)
-	if big:
-		box(st, Vector3(x, y, z), Vector3(0.12, wy, 0.04), frame)        # center mullion
-		for sy in [1.0, -1.0]:
-			for sz in [-1.0, 1.0]:
-				cyl(st, Vector3(x - side * 0.05, y + sy * wy * 0.5, z + sz * wz * 0.5), 0.02, 0.03, mat(Color(0.7, 0.72, 0.75), 0.3, 1.0), "x")
+static func _floor_strip(st: Node3D, side: int, z: float, out: Dictionary) -> void:
+	var lm := mat(Color(1.0, 0.55, 0.1), 0.5, 0.0, 3.0)
+	box(st, Vector3(side * 0.62, 0.012, z), Vector3(0.04, 0.012, 0.34), lm)
+	out["glow"].append(lm)
+
+static func _wall_with_portholes(st: Node3D, side: int, wall_m: Material) -> void:
+	var len := Z_MAX - Z_MIN
+	var comb := CSGCombiner3D.new()
+	comb.use_collision = false
+	comb.position = Vector3(side * 1.65, 1.2, (Z_MAX + Z_MIN) * 0.5)
+	st.add_child(comb)
+	var slab := CSGBox3D.new()
+	slab.size = Vector3(0.1, 2.4, len)
+	slab.material = wall_m
+	comb.add_child(slab)
+	for pz in PORT_Z:
+		var hole := CSGCylinder3D.new()
+		hole.operation = CSGShape3D.OPERATION_SUBTRACTION
+		hole.radius = PORT_R
+		hole.height = 0.4
+		hole.sides = 28
+		hole.rotation_degrees = Vector3(0, 0, 90)
+		hole.position = Vector3(0, PORT_Y - 1.2, pz - (Z_MAX + Z_MIN) * 0.5)
+		comb.add_child(hole)
+	# heavy ring frames and bolts
+	var ring_m := mat(Color(0.3, 0.32, 0.36), 0.35, 0.9, 0.0, true)
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color(0.55, 0.75, 0.95, 0.07)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.roughness = 0.05
 	glass.metallic = 0.3
 	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-	box(st, Vector3(x - side * 0.02, y, z), Vector3(0.01, wy, wz), glass)
+	for pz in PORT_Z:
+		for r in [[PORT_R + 0.03, PORT_R + 0.11, 0.0], [PORT_R + 0.11, PORT_R + 0.17, 0.02]]:
+			var t := MeshInstance3D.new()
+			var tm := TorusMesh.new()
+			tm.inner_radius = r[0]
+			tm.outer_radius = r[1]
+			tm.rings = 32
+			tm.ring_segments = 10
+			t.mesh = tm
+			t.material_override = ring_m
+			t.rotation_degrees = Vector3(0, 0, 90)
+			t.position = Vector3(side * (1.6 - 0.03 - r[2]), PORT_Y, pz)
+			st.add_child(t)
+		for k in range(12):
+			var an := k * TAU / 12.0
+			cyl(st, Vector3(side * 1.53, PORT_Y + sin(an) * (PORT_R + 0.14), pz + cos(an) * (PORT_R + 0.14)), 0.014, 0.03, chrome_m(), "x")
+		var gl := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = PORT_R
+		cm.bottom_radius = PORT_R
+		cm.height = 0.01
+		gl.mesh = cm
+		gl.material_override = glass
+		gl.rotation_degrees = Vector3(0, 0, 90)
+		gl.position = Vector3(side * 1.59, PORT_Y, pz)
+		st.add_child(gl)
 
-static func _bench_seat(st: Node3D, side: int, z: float, fabric: Material, fabric_d: Material, steel: Material, strap: Material, chrome: Material, rubber: Material) -> void:
-	# side = -1 for the left wall (seat faces +x), +1 for the right wall (faces -x)
+static func chrome_m() -> StandardMaterial3D:
+	return mat(Color(0.62, 0.64, 0.68), 0.28, 1.0)
+
+static func _bulkhead(st: Node3D, wall: Material, wall_d: Material, steel: Material, dark: Material) -> void:
+	var z := BULKHEAD_Z
+	box(st, Vector3(-1.05, 1.2, z), Vector3(1.1, 2.4, 0.12), wall)
+	box(st, Vector3(1.05, 1.2, z), Vector3(1.1, 2.4, 0.12), wall)
+	box(st, Vector3(0, 2.2, z), Vector3(1.0, 0.4, 0.12), wall)
+	# door frame and door
+	box(st, Vector3(-0.53, 1.0, z + 0.07), Vector3(0.1, 2.0, 0.08), steel)
+	box(st, Vector3(0.53, 1.0, z + 0.07), Vector3(0.1, 2.0, 0.08), steel)
+	box(st, Vector3(0, 2.03, z + 0.07), Vector3(1.16, 0.1, 0.08), steel)
+	box(st, Vector3(0, 1.0, z + 0.02), Vector3(0.96, 1.96, 0.06), pmat("door_cockpit", Color(1.1, 1.1, 1.2)))
+	label(st, "COCKPIT ACCESS", Vector3(0, 2.2, z + 0.075), Color(0.8, 0.85, 0.95), 0.1, 0.0)
+	# small status panel by the door
+	var sm := mat(Color(1.0, 0.5, 0.1), 0.5, 0.0, 2.0)
+	box(st, Vector3(0.7, 1.2, z + 0.07), Vector3(0.1, 0.18, 0.03), sm)
+
+static func _cargo(st: Node3D, out: Dictionary) -> void:
+	var bag_m := tmat("bag", Color(0.85, 0.9, 0.8), 1.4, 0.95, 0.0)
+	var strap := mat(Color(0.12, 0.12, 0.1), 0.9)
+	# rear left stack of backpacks and duffels, rear right smaller stack
+	var specs := [
+		[Vector3(-1.1, 0.27, 3.55), Vector3(0.55, 0.55, 0.7), 12.0],
+		[Vector3(-0.55, 0.22, 3.7), Vector3(0.6, 0.44, 0.5), -8.0],
+		[Vector3(-1.1, 0.72, 3.55), Vector3(0.5, 0.36, 0.6), 5.0],
+		[Vector3(0.75, 0.22, 3.6), Vector3(0.6, 0.44, 0.55), 10.0],
+		[Vector3(0.45, 0.2, 3.1), Vector3(0.5, 0.4, 0.4), -14.0],
+	]
+	for sp in specs:
+		var b := box(st, sp[0], sp[1], bag_m, Vector3(0, sp[2], 0))
+		box(b, Vector3(0, 0, 0), sp[1] * Vector3(1.02, 0.12, 1.02), strap)
+		box(b, Vector3(0, sp[1].y * 0.15, sp[1].z * 0.5 + 0.02), Vector3(sp[1].x * 0.7, sp[1].y * 0.5, 0.06), bag_m)
+		box(b, Vector3(sp[1].x * 0.25, 0.0, 0.0), Vector3(0.04, sp[1].y * 1.02, sp[1].z * 1.02), strap)
+	# the black tactical case on a low pallet in the middle of the rear
+	var c := Node3D.new()
+	c.position = Vector3(0.0, 0.0, 3.55)
+	st.add_child(c)
+	var black := mat(Color(0.025, 0.027, 0.03), 0.5, 0.1, 0.0, true)
+	var grey := mat(Color(0.09, 0.095, 0.1), 0.45, 0.2)
+	var metal := mat(Color(0.35, 0.36, 0.38), 0.35, 0.9)
+	box(c, Vector3(0, 0.03, 0), Vector3(1.3, 0.06, 0.6), mat(Color(0.1, 0.1, 0.11), 0.7, 0.5, 0.0, true))
+	box(c, Vector3(0, 0.15, 0), Vector3(1.1, 0.16, 0.4), black)
+	box(c, Vector3(0, 0.26, 0), Vector3(1.06, 0.07, 0.38), black)
+	box(c, Vector3(0, 0.222, 0), Vector3(1.11, 0.012, 0.41), mat(Color(0, 0, 0), 0.8))
+	for i in range(-2, 3):
+		box(c, Vector3(i * 0.19, 0.3, 0), Vector3(0.05, 0.014, 0.34), grey)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			box(c, Vector3(sx * 0.545, 0.16, sz * 0.195), Vector3(0.05, 0.2, 0.05), grey)
+	for lx in [-0.34, 0.0, 0.34]:
+		for sz in [-1.0, 1.0]:
+			box(c, Vector3(lx, 0.22, sz * 0.205), Vector3(0.07, 0.08, 0.018), metal)
+			box(c, Vector3(lx, 0.22, sz * 0.216), Vector3(0.05, 0.03, 0.008), grey)
+	box(c, Vector3(-0.2, 0.32, 0), Vector3(0.016, 0.03, 0.2), grey)
+	box(c, Vector3(0.2, 0.32, 0), Vector3(0.016, 0.03, 0.2), grey)
+	box(c, Vector3(0.0, 0.335, 0), Vector3(0.42, 0.018, 0.04), black)
+	cyl(c, Vector3(0.43, 0.3, 0.12), 0.02, 0.02, metal)
+	box(c, Vector3(0.34, 0.298, -0.1), Vector3(0.2, 0.004, 0.1), mat(Color(0.85, 0.7, 0.08), 0.6))
+	box(c, Vector3(0.34, 0.301, -0.1), Vector3(0.17, 0.003, 0.012), mat(Color(0.02, 0.02, 0.02), 0.7))
+	for sx in [-0.3, 0.3]:
+		box(c, Vector3(sx, 0.225, 0), Vector3(0.05, 0.2, 0.42), mat(Color(0.75, 0.35, 0.08), 0.85))
+
+static func _bench_seat(st: Node3D, side: int, z: float, steel: Material, chrome: Material, rubber: Material) -> void:
+	# side = -1 for the left wall (seat faces +x), +1 for the right wall (faces -x). Tall padded seats like the reference.
+	var leather := tmat("seat", Color(1.0, 1.0, 1.1), 1.6, 0.7, 0.05)
+	var leather_d := tmat("seat", Color(0.7, 0.72, 0.85), 1.6, 0.75, 0.05)
+	var strap := mat(Color(0.75, 0.35, 0.08), 0.85)
 	var back_x := side * 1.52
 	var pan_x := side * 1.27
-	# frame
-	box(st, Vector3(pan_x, 0.22, z - 0.27), Vector3(0.5, 0.4, 0.04), steel)
-	box(st, Vector3(pan_x, 0.22, z + 0.27), Vector3(0.5, 0.4, 0.04), steel)
-	cyl(st, Vector3(pan_x - side * 0.2, 0.32, z), 0.018, 0.55, chrome, "z")
-	# seat pan (cushion with a dished top)
-	var pan := box(st, Vector3(pan_x, SEAT_Y - 0.04, z), Vector3(0.5, 0.08, 0.5), fabric)
-	box(pan, Vector3(0, 0.045, 0), Vector3(0.46, 0.03, 0.46), fabric_d)
-	# backrest, leaning a little back toward the wall
-	var br := box(st, Vector3(back_x - side * 0.02, 0.92, z), Vector3(0.1, 0.9, 0.5), fabric, Vector3(side * 0.0, 0, side * -4.0))
-	box(br, Vector3(-side * 0.055, 0.0, 0), Vector3(0.015, 0.8, 0.4), fabric_d)
-	box(br, Vector3(side * 0.0, 0.52, 0), Vector3(0.12, 0.2, 0.34), fabric_d)       # headrest
-	# armrests on both sides
+	# chunky frame: two side plates, cross bars, floor feet
+	for fz in [-0.27, 0.27]:
+		box(st, Vector3(pan_x, 0.24, z + fz), Vector3(0.5, 0.38, 0.05), steel)
+		box(st, Vector3(pan_x - side * 0.1, 0.07, z + fz), Vector3(0.62, 0.05, 0.1), steel)
+		box(st, Vector3(pan_x, 0.46, z + fz * 1.04), Vector3(0.52, 0.06, 0.06), steel)
+	cyl(st, Vector3(pan_x - side * 0.2, 0.32, z), 0.02, 0.58, chrome, "z")
+	cyl(st, Vector3(pan_x + side * 0.15, 0.2, z), 0.02, 0.58, chrome, "z")
+	# seat pan with a raised front lip
+	var pan := box(st, Vector3(pan_x, SEAT_Y - 0.03, z), Vector3(0.5, 0.09, 0.46), leather)
+	box(pan, Vector3(0, 0.05, 0), Vector3(0.44, 0.03, 0.4), leather_d)
+	box(pan, Vector3(-side * 0.0 + (-side) * -0.23, 0.02, 0), Vector3(0.05, 0.08, 0.46), leather)
+	# backrest with side bolsters, stitched panels and a thick headrest
+	var br := box(st, Vector3(back_x - side * 0.02, 0.9, z), Vector3(0.1, 0.84, 0.48), leather, Vector3(0, 0, side * -4.0))
+	for pz in [-0.13, 0.0, 0.13]:
+		box(br, Vector3(side * 0.0 + (-side) * 0.055, 0.02, pz), Vector3(0.012, 0.66, 0.1), leather_d)
+	box(br, Vector3(-side * 0.0, 0.0, -0.25), Vector3(0.14, 0.8, 0.05), steel)
+	box(br, Vector3(-side * 0.0, 0.0, 0.25), Vector3(0.14, 0.8, 0.05), steel)
+	var hr := box(st, Vector3(back_x - side * 0.05, 1.42, z), Vector3(0.14, 0.3, 0.38), leather, Vector3(0, 0, side * -4.0))
+	box(hr, Vector3(0, 0, 0), Vector3(0.15, 0.1, 0.4), leather_d)
+	# armrests with steel mounts
 	for az in [-0.29, 0.29]:
-		box(st, Vector3(pan_x, 0.7, z + az), Vector3(0.36, 0.03, 0.05), steel)
-		box(st, Vector3(pan_x - side * 0.15, 0.58, z + az), Vector3(0.03, 0.24, 0.05), steel)
+		box(st, Vector3(pan_x, 0.7, z + az), Vector3(0.36, 0.05, 0.07), steel)
+		box(st, Vector3(pan_x, 0.71, z + az), Vector3(0.3, 0.03, 0.05), leather)
+		box(st, Vector3(pan_x - side * 0.15, 0.58, z + az), Vector3(0.04, 0.24, 0.06), steel)
 	# four-point harness: belts over each shoulder, a buckle at the middle, straps hanging at the sides
 	var bx := back_x - side * 0.075
 	for hz in [-0.12, 0.12]:
-		box(st, Vector3(bx, 1.08, z + hz), Vector3(0.012, 0.6, 0.05), strap, Vector3(0, 0, side * 0))
+		box(st, Vector3(bx, 1.08, z + hz), Vector3(0.012, 0.6, 0.05), strap)
 	box(st, Vector3(pan_x - side * 0.05, 0.56, z), Vector3(0.05, 0.05, 0.09), chrome)
-	box(st, Vector3(pan_x - side * 0.2, 0.52, z - 0.15), Vector3(0.2, 0.012, 0.045), strap, Vector3(0, 0, 0))
-	box(st, Vector3(pan_x - side * 0.2, 0.52, z + 0.15), Vector3(0.2, 0.012, 0.045), strap, Vector3(0, 0, 0))
-	# a seat number plate
-	box(st, Vector3(back_x - side * 0.07, 1.42, z), Vector3(0.01, 0.07, 0.14), mat(Color(0.9, 0.9, 0.9), 0.6, 0.0, 0.2))
+	box(st, Vector3(pan_x - side * 0.2, 0.52, z - 0.15), Vector3(0.2, 0.012, 0.045), strap)
+	box(st, Vector3(pan_x - side * 0.2, 0.52, z + 0.15), Vector3(0.2, 0.012, 0.045), strap)
 
-static func _cockpit(st: Node3D, out: Dictionary, steel: Material, dark: Material, chrome: Material, rubber: Material, fabric: Material, fabric_d: Material, strap: Material) -> void:
-	# windshield across the front, above the console, with struts
+static func _cockpit(st: Node3D, out: Dictionary, wall: Material, wall_d: Material, steel: Material, dark: Material, chrome: Material, rubber: Material) -> void:
+	var leather := tmat("seat", Color(1.0, 1.0, 1.1), 1.6, 0.7, 0.05)
+	var cz0 := Z_MIN
+	# angled windshield panes, center and sides, with thick frames
 	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.5, 0.7, 0.9, 0.06)
+	glass.albedo_color = Color(0.5, 0.7, 0.9, 0.05)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.roughness = 0.04
 	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-	box(st, Vector3(0, 1.4, -3.96), Vector3(2.6, 0.9, 0.02), glass)
-	for sx in [-1.3, -0.65, 0.0, 0.65, 1.3]:
-		box(st, Vector3(sx, 1.4, -3.97), Vector3(0.06, 1.0, 0.07), steel)
-	box(st, Vector3(0, 1.9, -3.97), Vector3(2.7, 0.07, 0.08), steel)
-	box(st, Vector3(0, 0.95, -3.97), Vector3(2.7, 0.07, 0.08), steel)
-	# console with screens, switch banks and a yoke
-	box(st, Vector3(0, 0.55, -3.7), Vector3(2.0, 0.9, 0.5), dark)
-	box(st, Vector3(0, 1.06, -3.78), Vector3(2.0, 0.06, 0.34), steel, Vector3(-18, 0, 0))
-	var screen_colors := [Color(0.1, 0.8, 0.9), Color(0.2, 0.9, 0.4), Color(0.95, 0.65, 0.2), Color(0.1, 0.8, 0.9), Color(0.9, 0.25, 0.2)]
-	for i in range(5):
-		var sm := mat(screen_colors[i], 0.2, 0.0, 1.1)
-		var scr := box(st, Vector3(-0.8 + i * 0.4, 1.17, -3.8), Vector3(0.32, 0.2, 0.02), sm, Vector3(-18, 0, 0))
+	for spec in [[0.0, 0.0, 1.5], [-1.2, 28.0, 0.9], [1.2, -28.0, 0.9]]:
+		var px: float = spec[0]
+		box(st, Vector3(px, 1.45, cz0 + 0.12 - absf(px) * 0.12), Vector3(spec[2], 0.75, 0.02), glass, Vector3(0, spec[1], 0))
+	box(st, Vector3(0, 1.95, cz0 + 0.12), Vector3(3.0, 0.14, 0.1), steel)
+	box(st, Vector3(0, 1.05, cz0 + 0.12), Vector3(3.0, 0.1, 0.1), steel)
+	for sx in [-1.5, -0.75, 0.75, 1.5]:
+		box(st, Vector3(sx, 1.5, cz0 + 0.14), Vector3(0.1, 1.0, 0.1), steel)
+	# console: three big screens and a bank of switches, with two joysticks
+	box(st, Vector3(0, 0.55, cz0 + 0.75), Vector3(2.6, 0.95, 0.7), dark)
+	box(st, Vector3(0, 1.06, cz0 + 0.8), Vector3(2.6, 0.06, 0.5), steel, Vector3(-16, 0, 0))
+	var screens := [["screen_left", -0.85, 0.7], ["screen_radar", 0.0, 0.9], ["screen_right", 0.85, 0.7]]
+	for sc in screens:
+		var sm := pmat(sc[0], Color(1, 1, 1), 1.4, 0.3)
+		box(st, Vector3(sc[1], 1.19, cz0 + 0.74), Vector3(sc[2], sc[2] * 0.55, 0.03), sm, Vector3(-16, 0, 0))
 		out["glow"].append(sm)
-		# a bezel
-		box(scr, Vector3.ZERO, Vector3(0.36, 0.24, 0.015), dark).position.z = -0.004
-		for k in range(4):
-			box(scr, Vector3(0, 0.06 - k * 0.04, 0.012), Vector3(0.24 - k * 0.03, 0.008, 0.004), mat(Color(0.02, 0.05, 0.06), 0.5))
+	for tp in [["screen_top1", -0.6], ["screen_top2", 0.6]]:
+		var tm := pmat(tp[0], Color(1, 1, 1), 1.4, 0.3)
+		box(st, Vector3(tp[1], 2.12, cz0 + 0.5), Vector3(0.75, 0.42, 0.03), tm, Vector3(-25, 0, 0))
+		out["glow"].append(tm)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
-	for i in range(34):
+	for i in range(60):
 		var lc := Color(0.2, 0.9, 0.4)
 		var r := rng.randf()
 		if r < 0.3:
 			lc = Color(1.0, 0.55, 0.1)
 		elif r < 0.45:
 			lc = Color(0.9, 0.2, 0.2)
-		elif r < 0.7:
+		elif r < 0.75:
 			lc = Color(0.3, 0.7, 1.0)
-		box(st, Vector3(-0.95 + (i % 17) * 0.118, 1.04 - floori(i / 17.0) * 0.06, -3.62 - floori(i / 17.0) * 0.03), Vector3(0.035, 0.02, 0.035), mat(lc, 0.4, 0.0, 1.6))
+		box(st, Vector3(-1.15 + (i % 20) * 0.118, 1.02 - floori(i / 20.0) * 0.06, cz0 + 1.0 + floori(i / 20.0) * 0.03), Vector3(0.035, 0.02, 0.035), mat(lc, 0.4, 0.0, 1.6))
+	for jx in [-0.5, 0.5]:
+		cyl(st, Vector3(jx, 0.95, cz0 + 1.25), 0.025, 0.35, chrome, "y")
+		box(st, Vector3(jx, 1.15, cz0 + 1.25), Vector3(0.07, 0.1, 0.09), rubber)
 	# overhead panel
-	box(st, Vector3(0, 2.3, -3.6), Vector3(1.8, 0.14, 0.5), dark, Vector3(12, 0, 0))
-	for i in range(18):
-		box(st, Vector3(-0.8 + i * 0.094, 2.25, -3.45), Vector3(0.03, 0.03, 0.03), mat(Color(0.3, 0.9, 0.9) if i % 3 else Color(1, 0.6, 0.15), 0.4, 0.0, 1.4))
-	# yoke
-	cyl(st, Vector3(0, 0.88, -3.35), 0.025, 0.4, chrome, "z")
-	box(st, Vector3(0, 1.02, -3.52), Vector3(0.34, 0.04, 0.04), rubber)
-	box(st, Vector3(-0.17, 0.94, -3.52), Vector3(0.04, 0.2, 0.04), rubber)
-	box(st, Vector3(0.17, 0.94, -3.52), Vector3(0.04, 0.2, 0.04), rubber)
-	# pilot seat (faces -z), with a headrest and harness
-	box(st, Vector3(0, SEAT_Y - 0.04, -3.0), Vector3(0.56, 0.1, 0.54), fabric)
-	box(st, Vector3(0, 0.22, -3.0), Vector3(0.1, 0.4, 0.1), steel)
-	box(st, Vector3(0, 0.05, -3.0), Vector3(0.5, 0.05, 0.5), steel)
-	box(st, Vector3(0, 0.95, -2.72), Vector3(0.56, 0.95, 0.1), fabric, Vector3(-4, 0, 0))
-	box(st, Vector3(0, 1.5, -2.69), Vector3(0.28, 0.22, 0.1), fabric_d)
-	for hx in [-0.13, 0.13]:
-		box(st, Vector3(hx, 1.1, -2.77), Vector3(0.05, 0.62, 0.012), strap)
-	for ax in [-0.33, 0.33]:
-		box(st, Vector3(ax, 0.68, -3.05), Vector3(0.05, 0.03, 0.4), steel)
-	# co-pilot seat, empty
-	box(st, Vector3(-0.95, SEAT_Y - 0.04, -3.0), Vector3(0.5, 0.1, 0.5), fabric)
-	box(st, Vector3(-0.95, 0.9, -2.74), Vector3(0.5, 0.9, 0.1), fabric)
+	box(st, Vector3(0, 2.3, cz0 + 0.9), Vector3(2.0, 0.14, 0.6), dark, Vector3(12, 0, 0))
+	for i in range(22):
+		box(st, Vector3(-1.0 + i * 0.094, 2.24, cz0 + 1.13), Vector3(0.03, 0.03, 0.03), mat(Color(0.3, 0.9, 0.9) if i % 3 else Color(1, 0.6, 0.15), 0.4, 0.0, 1.4))
+	# round porthole on the left wall showing stars
+	var star := pmat("star_porthole", Color(1, 1, 1), 1.0, 0.4)
+	var sd := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.42
+	cm.bottom_radius = 0.42
+	cm.height = 0.02
+	sd.mesh = cm
+	sd.material_override = star
+	sd.rotation_degrees = Vector3(0, 0, 90)
+	sd.position = Vector3(-1.58, 1.35, cz0 + 2.0)
+	st.add_child(sd)
+	var rm := MeshInstance3D.new()
+	var tmesh := TorusMesh.new()
+	tmesh.inner_radius = 0.42
+	tmesh.outer_radius = 0.54
+	rm.mesh = tmesh
+	rm.material_override = steel
+	rm.rotation_degrees = Vector3(0, 0, 90)
+	rm.position = Vector3(-1.56, 1.35, cz0 + 2.0)
+	st.add_child(rm)
+	# two seats: the pilot's (right) and the empty co-pilot's (left), facing forward (-z)
+	for sx in [-PILOT_X, PILOT_X]:
+		box(st, Vector3(sx, SEAT_Y - 0.04, PILOT_Z), Vector3(0.58, 0.12, 0.56), leather)
+		box(st, Vector3(sx, 0.24, PILOT_Z), Vector3(0.1, 0.4, 0.1), steel)
+		box(st, Vector3(sx, 0.05, PILOT_Z), Vector3(0.6, 0.06, 0.6), steel)
+		box(st, Vector3(sx, 0.95, PILOT_Z + 0.28), Vector3(0.58, 0.95, 0.12), leather, Vector3(-4, 0, 0))
+		box(st, Vector3(sx, 1.52, PILOT_Z + 0.31), Vector3(0.3, 0.24, 0.12), leather)
+		for ax in [-0.34, 0.34]:
+			box(st, Vector3(sx + ax, 0.68, PILOT_Z - 0.05), Vector3(0.06, 0.05, 0.42), steel)
+	# round floor hatch and orange strips
+	cyl(st, Vector3(0, 0.005, cz0 + 2.2), 0.55, 0.01, tmat("grate", Color(1.1, 1.15, 1.25), 0.8, 0.45, 0.8), "y")
+	for sx in [-1.2, 1.2]:
+		var lm := mat(Color(1.0, 0.55, 0.1), 0.5, 0.0, 3.0)
+		box(st, Vector3(sx, 0.012, cz0 + 1.9), Vector3(0.05, 0.012, 1.0), lm)
+		out["glow"].append(lm)
+	# blue glow from the screens
+	var cg := OmniLight3D.new()
+	cg.position = Vector3(0, 1.5, cz0 + 1.5)
+	cg.omni_range = 4.5
+	cg.light_energy = 1.4
+	cg.light_color = Color(0.2, 0.65, 1.0)
+	st.add_child(cg)
+	var fill := OmniLight3D.new()
+	fill.position = Vector3(0, 2.0, cz0 + 3.2)
+	fill.omni_range = 5.0
+	fill.light_energy = 0.5
+	fill.light_color = Color(0.8, 0.9, 1.0)
+	fill.shadow_enabled = true
+	st.add_child(fill)
 
 static func _dust(st: Node3D) -> void:
 	var p := CPUParticles3D.new()

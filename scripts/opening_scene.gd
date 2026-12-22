@@ -5,7 +5,7 @@ extends Cutscene
 
 const ORIGIN := Vector3(0, 4000, 0)         # the cabin is built far above the crater, out of sight of the game world
 const MC_EYE := Vector3(-1.05, 1.28, 1.3)
-const WIN_EYE := Vector3(-0.55, 1.4, 0.2)   # standing in the aisle by the big window
+const WIN_EYE := Vector3(-1.25, 1.82, 0.6)   # right at a left-wall porthole
 const E1_POS := Vector3(-900, 330, -520)
 
 var stage: Node3D
@@ -16,7 +16,9 @@ var _alarm_t := 0.0
 var _clock := 0.0
 var _hale_head := Vector3(1.2, 1.22, -0.5)
 var _park_head := Vector3(1.2, 1.22, 0.6)
-var _pilot_head := Vector3(0.0, 1.22, -3.05)
+var _pilot_head := Vector3(0.6, 1.22, -6.6)
+const COCKPIT_CAM := Vector3(0.15, 1.55, -7.75)   # over the console, looking back at the pilot
+const INTERCOM_POINT := Vector3(0.0, 2.2, -1.0)    # where listeners look when the pilot talks
 var _glow_mats: Array = []
 var _actors := {}        # lower-case name -> SeatActor
 var _heads := {}         # lower-case name -> world head position
@@ -60,20 +62,21 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------ the script
 func _play() -> void:
-	shot(w(Vector3(0, 1.75, 3.7)), w(Vector3(0, 1.2, -2.5)), 62.0)
-	move(w(Vector3(0, 1.6, 1.4)), w(Vector3(0, 1.25, -2.8)), 16.0)
+	shot(w(Vector3(0, 1.75, 3.6)), w(Vector3(0, 1.3, -3.7)), 62.0)
+	move(w(Vector3(0, 1.6, 0.6)), w(Vector3(0, 1.35, -3.7)), 16.0)
 	await fade_to(0.0, 2.5)
 	await wait(0.4)
+	shot(w(COCKPIT_CAM), w(_pilot_head + Vector3(0, 0.05, 0)), 42.0)
 	await say("Pilot (intercom)", "Folks, we are beginning our descent into E2. Local time is whenever you feel like it. Please keep your trays up and your expectations low.")
 	# Through the window: the crater rims glow purple against a dark sky, E1 hangs in the distance.
-	shot(w(WIN_EYE), w(Vector3(-8, 0.4, 0.3)), 58.0)
-	move(w(WIN_EYE), w(Vector3(-8, 1.6, -0.9)), 5.0)
+	shot(w(WIN_EYE), w(Vector3(-8, 0.9, 0.6)), 40.0)
+	move(w(WIN_EYE), w(Vector3(-8, 1.9, -0.6)), 5.0)
 	await wait(3.5)
-	move(w(WIN_EYE), w(E1_POS), 3.0)
+	move(w(WIN_EYE + Vector3(-0.12, 0, 0)), w(E1_POS), 3.0)
 	await wait(3.0)
-	# The long metal case under the MC's seat. No explanation.
-	shot(w(Vector3(-0.1, 0.45, 0.6)), w(Vector3(-0.95, 0.14, 1.3)), 55.0)
-	move(w(Vector3(-0.2, 0.32, 0.95)), w(Vector3(-0.95, 0.15, 1.3)), 2.0)
+	# The black tactical case lashed down at the rear with the bags. No explanation.
+	shot(w(Vector3(0.7, 0.9, 1.6)), w(Vector3(0, 0.25, 3.55)), 50.0)
+	move(w(Vector3(0.35, 0.6, 2.4)), w(Vector3(0, 0.25, 3.55)), 2.5)
 	await wait(2.0)
 	shot(w(MC_EYE), w(_hale_head), 48.0)
 	await say("Hale", "Everyone clear on the plan? We test it, we approve it, we go home. Nobody says the word weapon.")
@@ -86,7 +89,8 @@ func _play() -> void:
 	shot(w(MC_EYE), w(_hale_head), 40.0)
 	move(w(MC_EYE + Vector3(0.1, 0, 0)), w(_hale_head), 5.0)
 	await say("Hale", "Try not to break it before lunch this time.")
-	shot(w(Vector3(0, 1.3, 0.9)), w(_pilot_head), 55.0)
+	shot(w(COCKPIT_CAM), w(_pilot_head + Vector3(0, 0.05, 0)), 40.0)
+	move(w(COCKPIT_CAM + Vector3(0, 0, 0.45)), w(_pilot_head + Vector3(0, 0.05, 0)), 1.8)
 	await say("Pilot", "Oh shit. Everyone hang on!", 1.8)
 	# The alarm, the hit, the crash.
 	_alarm = true
@@ -97,7 +101,7 @@ func _play() -> void:
 		_sparks.emitting = true
 	shake(0.07)
 	spin(0.35, 2.2)
-	shot(w(WIN_EYE), w(Vector3(-4, 1.2, 0.3)), 70.0)
+	shot(w(WIN_EYE), w(Vector3(-4, 1.5, 0.6)), 55.0)
 	await wait(1.4)
 	shake(0.16)
 	spin(-0.5, 1.2)
@@ -142,48 +146,17 @@ func _build() -> void:
 	cabin_lights = built["lights"]
 	_glow_mats = built["glow"]
 	_sparks = ShuttleInterior.crash_sparks(st)
-	_tactical_case(st, Vector3(-1.0, 0.0, 1.3))
 	# The people. Left bench: Lena, the MC (no model), Dario. Right bench: Mae, Hale, Park. The pilot flies.
 	_sit(st, "Lena", -1, -1.8, "lena")
 	_sit(st, "Dario", -1, 2.4, "dario")
 	_sit(st, "Mae", 1, -1.8, "mae")
 	_sit(st, "Hale", 1, -0.5, "hale")
 	_sit(st, "Park", 1, 0.6, "park")
-	_sit(st, "Pilot", 0, -3.0, "pilot")
+	_sit(st, "Pilot", 0, ShuttleInterior.PILOT_Z, "pilot")
+	_heads["pilot"] = Vector3(0.0, 2.2, -1.0)
 	_build_outside(st)
 	st.position = ORIGIN
 	_set_up_environment()
-
-# The long black tactical case strapped under the MC's seat. Do not explain it.
-func _tactical_case(st: Node3D, base: Vector3) -> void:
-	var c := Node3D.new()
-	c.position = base
-	st.add_child(c)
-	var black := ShuttleInterior.mat(Color(0.025, 0.027, 0.03), 0.5, 0.1, 0.0, true)
-	var grey := ShuttleInterior.mat(Color(0.09, 0.095, 0.1), 0.45, 0.2)
-	var metal := ShuttleInterior.mat(Color(0.35, 0.36, 0.38), 0.35, 0.9)
-	ShuttleInterior.box(c, Vector3(0, 0.075, 0), Vector3(1.1, 0.13, 0.36), black)                 # lower shell
-	ShuttleInterior.box(c, Vector3(0, 0.168, 0), Vector3(1.06, 0.06, 0.34), black)                # lid
-	ShuttleInterior.box(c, Vector3(0, 0.138, 0), Vector3(1.11, 0.012, 0.37), ShuttleInterior.mat(Color(0.0, 0.0, 0.0), 0.8))   # seam
-	for i in range(-2, 3):
-		ShuttleInterior.box(c, Vector3(i * 0.19, 0.2, 0), Vector3(0.05, 0.014, 0.3), grey)          # lid ribs
-	for sx in [-1.0, 1.0]:
-		for sz in [-1.0, 1.0]:
-			ShuttleInterior.box(c, Vector3(sx * 0.545, 0.08, sz * 0.175), Vector3(0.05, 0.16, 0.05), grey)   # corner guards
-	for lx in [-0.34, 0.0, 0.34]:
-		for sz in [-1.0, 1.0]:
-			ShuttleInterior.box(c, Vector3(lx, 0.135, sz * 0.186), Vector3(0.07, 0.07, 0.018), metal)       # latches
-			ShuttleInterior.box(c, Vector3(lx, 0.135, sz * 0.197), Vector3(0.05, 0.03, 0.008), grey)
-	ShuttleInterior.box(c, Vector3(-0.2, 0.215, 0), Vector3(0.016, 0.03, 0.2), grey)                       # carry handle
-	ShuttleInterior.box(c, Vector3(0.2, 0.215, 0), Vector3(0.016, 0.03, 0.2), grey)
-	ShuttleInterior.box(c, Vector3(0.0, 0.232, 0), Vector3(0.42, 0.018, 0.04), black)
-	ShuttleInterior.cyl(c, Vector3(0.43, 0.205, 0.1), 0.02, 0.02, metal)                                    # pressure valve
-	ShuttleInterior.box(c, Vector3(0.34, 0.2, -0.08), Vector3(0.2, 0.004, 0.1), ShuttleInterior.mat(Color(0.85, 0.7, 0.08), 0.6))   # hazard label
-	ShuttleInterior.box(c, Vector3(0.34, 0.203, -0.08), Vector3(0.17, 0.003, 0.012), ShuttleInterior.mat(Color(0.02, 0.02, 0.02), 0.7))
-	ShuttleInterior.box(c, Vector3(-0.5, 0.126, 0.0), Vector3(0.02, 0.07, 0.3), grey)                      # end cap
-	# two orange tie-down straps to the seat frame
-	for sx in [-0.3, 0.3]:
-		ShuttleInterior.box(c, Vector3(sx, 0.136, 0), Vector3(0.05, 0.1, 0.38), ShuttleInterior.mat(Color(0.75, 0.35, 0.08), 0.85))
 
 # Richer light for the cabin: bloom on the screens and light strips, soft contact shadows. Undone in _cleanup.
 func _find_skeleton(n: Node) -> Skeleton3D:
@@ -244,7 +217,7 @@ func _sit(parent: Node3D, nm: String, side: int, z: float, model_file: String) -
 	var f := Node3D.new()
 	f.name = nm
 	if side == 0:
-		f.position = Vector3(0, 0, z - 0.07)
+		f.position = Vector3(ShuttleInterior.PILOT_X, 0, z - 0.07)
 	else:
 		f.position = Vector3(side * 1.27 - side * 0.07, 0, z)
 		f.rotation.y = -PI * 0.5 if side < 0 else PI * 0.5
@@ -263,6 +236,7 @@ func _sit(parent: Node3D, nm: String, side: int, z: float, model_file: String) -
 			_actors[nm.to_lower()] = actor
 			actor.look_at_point(w(Vector3(0, 1.3, 0.5)))
 		_heads[nm.to_lower()] = w(Vector3(f.position.x, 1.22, f.position.z))
+		_pilot_head = Vector3(f.position.x, 1.22, f.position.z) if side == 0 else _pilot_head
 		return
 	# No model file yet: a simple stand-in so the scene still works.
 	var body := MeshInstance3D.new()
