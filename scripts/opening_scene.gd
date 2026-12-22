@@ -29,6 +29,7 @@ var _smoke_h: CPUParticles3D
 var _roots := {}         # lower-case name -> the character's root node
 var _models := {}        # lower-case name -> the model node
 var _wrecked := false
+var _planet_panel: Node3D
 var _env: Environment
 var _env_saved := {}
 
@@ -56,6 +57,9 @@ func _process(delta: float) -> void:
 	_clock += delta
 	# The crater floor rises toward the window as the shuttle descends.
 	ground.position.y = lerp(-260.0, -95.0, clamp(_clock / 75.0, 0.0, 1.0))
+	if _planet_panel != null:
+		# the planet slowly swells as the shuttle descends
+		_planet_panel.scale = Vector3.ONE * lerp(1.0, 1.3, clamp(_clock / 40.0, 0.0, 1.0))
 	if _alarm:
 		_alarm_t += delta
 		var k := 0.5 + 0.5 * sin(_alarm_t * 11.0)
@@ -380,3 +384,4 @@ func _build_outside(st: Node3D) -> void:
 	ground.position = Vector3(-900, -260, 0)
 	st.add_child(ground)
 	CraterBackdrop.build(st, ground)
+	_planet_panel = CraterBackdrop.painted(st, Vector3(-1.9, 1.3, 0.6), Vector3(-260, -150, -40))

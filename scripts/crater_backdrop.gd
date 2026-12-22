@@ -127,46 +127,47 @@ static func _noise() -> NoiseTexture2D:
 	return t
 
 # ground: the node that rises toward the shuttle. st: the whole set (for the aurora).
-static func build(st: Node3D, ground: Node3D) -> void:
+static func build(st: Node3D, ground: Node3D, procedural: bool = false) -> void:
 	var nt := _noise()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(5200, 5200)
-	pm.subdivide_width = 420
-	pm.subdivide_depth = 420
-	var terrain := MeshInstance3D.new()
-	terrain.mesh = pm
-	var tsh := Shader.new()
-	tsh.code = TERRAIN
-	var tm := ShaderMaterial.new()
-	tm.shader = tsh
-	tm.set_shader_parameter("noise_tex", nt)
-	tm.set_shader_parameter("cliff_tex", load("res://assets/textures/outer/cliff.png"))
-	tm.set_shader_parameter("grass_tex", load("res://assets/textures/outer/grass.png"))
 	var craters: Array = [Vector4(0, 0, 700, 75), Vector4(-700, 1000, 420, 55), Vector4(300, -1100, 300, 45)]
-	tm.set_shader_parameter("craters", craters)
-	terrain.material_override = tm
-	terrain.extra_cull_margin = 4000.0
-	ground.add_child(terrain)
-	var ash := Shader.new()
-	ash.code = AURA
-	var am := ShaderMaterial.new()
-	am.shader = ash
-	am.set_shader_parameter("noise_tex", nt)
-	for c: Vector4 in craters:
-		var cy := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = c.z * 1.02
-		cm.bottom_radius = c.z * 1.02
-		cm.height = 110.0
-		cm.radial_segments = 96
-		cm.rings = 1
-		cm.cap_top = false
-		cm.cap_bottom = false
-		cy.mesh = cm
-		cy.material_override = am
-		cy.position = Vector3(c.x, c.w * 0.6 + 40.0, c.y)
-		cy.extra_cull_margin = 2000.0
-		ground.add_child(cy)
+	if procedural:
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(5200, 5200)
+		pm.subdivide_width = 420
+		pm.subdivide_depth = 420
+		var terrain := MeshInstance3D.new()
+		terrain.mesh = pm
+		var tsh := Shader.new()
+		tsh.code = TERRAIN
+		var tm := ShaderMaterial.new()
+		tm.shader = tsh
+		tm.set_shader_parameter("noise_tex", nt)
+		tm.set_shader_parameter("cliff_tex", load("res://assets/textures/outer/cliff.png"))
+		tm.set_shader_parameter("grass_tex", load("res://assets/textures/outer/grass.png"))
+		tm.set_shader_parameter("craters", craters)
+		terrain.material_override = tm
+		terrain.extra_cull_margin = 4000.0
+		ground.add_child(terrain)
+		var ash := Shader.new()
+		ash.code = AURA
+		var am := ShaderMaterial.new()
+		am.shader = ash
+		am.set_shader_parameter("noise_tex", nt)
+		for c: Vector4 in craters:
+			var cy := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = c.z * 1.02
+			cm.bottom_radius = c.z * 1.02
+			cm.height = 110.0
+			cm.radial_segments = 96
+			cm.rings = 1
+			cm.cap_top = false
+			cm.cap_bottom = false
+			cy.mesh = cm
+			cy.material_override = am
+			cy.position = Vector3(c.x, c.w * 0.6 + 40.0, c.y)
+			cy.extra_cull_margin = 2000.0
+			ground.add_child(cy)
 	var asd := Shader.new()
 	asd.code = AURORA
 	var aum := ShaderMaterial.new()
@@ -184,7 +185,8 @@ static func build(st: Node3D, ground: Node3D) -> void:
 		q.extra_cull_margin = 3000.0
 		st.add_child(q)
 
-	_basin_life(ground, craters)
+	if procedural:
+		_basin_life(ground, craters)
 
 # Trees across each crater floor, and the little settlement by the first crater's center, with a column of smoke.
 static func _basin_life(ground: Node3D, craters: Array) -> void:
@@ -329,3 +331,37 @@ static func sky_bodies(st: Node3D, earth_pos: Vector3) -> void:
 		q.material_override = m
 		q.position = cfg[1]
 		st.add_child(q)
+
+const PAINT := """
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+uniform sampler2D img : source_color, filter_linear_mipmap;
+void fragment() {
+	vec3 c = texture(img, UV).rgb;
+	float lum = dot(c, vec3(0.299, 0.587, 0.114));
+	// the black sky at the top of the painting becomes see-through, so the real stars show
+	float sky = 1.0 - smoothstep(0.06, 0.26, UV.y);
+	ALPHA = mix(1.0, smoothstep(0.015, 0.09, lum), sky);
+	ALBEDO = c * 0.82;
+}
+"""
+
+# The planet seen from orbit, as one big painted panel in front of the hull camera (see the painted_planet note in the scene).
+static func painted(st: Node3D, cam_pos: Vector3, look_pt: Vector3) -> Node3D:
+	var dir := (look_pt - cam_pos).normalized()
+	var center := cam_pos + dir * 700.0
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(2300.0, 2300.0 * 756.0 / 1344.0)
+	q.mesh = qm
+	var sh := Shader.new()
+	sh.code = PAINT
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("img", load("res://assets/textures/outer/planet.jpg"))
+	q.material_override = m
+	var holder := Node3D.new()
+	st.add_child(holder)
+	holder.add_child(q)
+	holder.look_at_from_position(center, center + (center - cam_pos), Vector3.UP)
+	return holder
