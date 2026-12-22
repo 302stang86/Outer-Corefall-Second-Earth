@@ -17,13 +17,14 @@ var haze: Haze
 var wake: WakeUp
 var opening: OpeningScene
 var quest2: Quest2
+var free_play: FreePlay
 var _last_q2 := ""
 
 var hour := WorldData.START_HOUR
 var day := WorldData.START_DAY
 var stage := Stage.INTRO
 var found: Dictionary = {}
-var inventory := {"bat": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false}
+var inventory := {"bat": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "cloth": 0, "rounds": 0, "parts": 0}
 var selected_slot := 0
 var rook_resolved := false
 var rook_path := ""                  # talk, sneak or fight
@@ -48,6 +49,9 @@ func _ready() -> void:
 	add_child(quest2)
 	quest2.setup(crater, player, self)
 	quest2.changed.connect(_on_q2_changed)
+	free_play = FreePlay.new()
+	add_child(free_play)
+	free_play.setup(crater, player, self)
 	hud = HUD.new()
 	add_child(hud)
 	hud.dialogue_finished.connect(_on_dialogue_finished)
@@ -277,6 +281,9 @@ func _slot4_text() -> String:
 		bits.append("Seeds x%d" % int(inventory["seed"]))
 	if int(inventory.get("feed", 0)) > 0:
 		bits.append("Goat feed")
+	for k in [["parts", "Parts"], ["cloth", "Cloth"], ["rounds", "Rounds"]]:
+		if int(inventory.get(k[0], 0)) > 0:
+			bits.append("%s x%d" % [k[1], int(inventory[k[0]])])
 	return ", ".join(bits)
 
 func _refresh_slots() -> void:
@@ -711,6 +718,7 @@ func _snapshot() -> Dictionary:
 		"rook_resolved": rook_resolved, "rook_path": rook_path,
 		"hour": hour, "day": day, "selected_slot": selected_slot,
 		"q2": quest2.save_state(),
+		"fp": free_play.save_state(),
 		"shela_at_shed": _shela_at_shed, "been_at_wreck": _been_at_wreck, "hint_device": _hint_device,
 		"player": {"pos": [player.global_position.x, player.global_position.y, player.global_position.z],
 			"yaw": player.yaw, "pitch": player.pitch, "health": player.health, "stamina": player.stamina,
@@ -748,7 +756,7 @@ func _apply_save(d: Dictionary) -> void:
 	var inv: Dictionary = d.get("inventory", {})
 	for k in inventory.keys():
 		if inv.has(k):
-			inventory[k] = int(inv[k]) if (k in ["kit", "ration", "seed", "feed"]) else bool(inv[k])
+			inventory[k] = int(inv[k]) if (k in ["kit", "ration", "seed", "feed", "cloth", "rounds", "parts"]) else bool(inv[k])
 	rook_resolved = bool(d.get("rook_resolved", false))
 	rook_path = String(d.get("rook_path", ""))
 	hour = float(d.get("hour", hour))
@@ -756,6 +764,8 @@ func _apply_save(d: Dictionary) -> void:
 	selected_slot = int(d.get("selected_slot", 0))
 	_been_at_wreck = bool(d.get("been_at_wreck", false))
 	_hint_device = bool(d.get("hint_device", false))
+	if d.has("fp"):
+		free_play.restore(d["fp"])
 	if d.has("q2"):
 		quest2.restore(d["q2"])
 		_last_q2 = quest2.state

@@ -12,6 +12,22 @@
   ],
   "topics": [
     {
+      "id": "lights_before",
+      "prompt": "Anything out there at night?",
+      "conditions": {
+        "ship_seen": false
+      },
+      "response": "Lights, now and then. High up. Watch the sky after dark, and if you see one, don't wave."
+    },
+    {
+      "id": "lights_after",
+      "prompt": "I saw lights in the sky last night.",
+      "conditions": {
+        "ship_seen": true
+      },
+      "response": "Not the first time. Lit, then dark, then gone. It never comes down. Not yet."
+    },
+    {
       "id": "bye",
       "prompt": "Take care.",
       "conditions": {},
