@@ -4,12 +4,14 @@ extends CanvasLayer
 # Same cyan panels and fonts as the in-game interface.
 
 signal start_game(gender: String)
+signal load_game(slot: int)
 
 var gender := ""
 var _root: Control
 var _page_main: Control
 var _page_char: Control
 var _page_set: Control
+var _page_load: Control
 var _start_btn: Button
 var _name_edit: LineEdit
 var _male_btn: Button
@@ -63,6 +65,7 @@ func _ready() -> void:
 	_build_main()
 	_build_character()
 	_build_settings()
+	_build_load()
 	_show("main")
 
 func _panel(w: float, h: float, parent: Node = null) -> CyberPanel:
@@ -92,6 +95,8 @@ func _show(page: String) -> void:
 	_page_main.visible = page == "main"
 	_page_char.visible = page == "char"
 	_page_set.visible = page == "set"
+	if _page_load != null:
+		_page_load.visible = page == "load"
 
 # ------------------------------------------------------------------ main page
 func _build_main() -> void:
@@ -101,12 +106,10 @@ func _build_main() -> void:
 	v.add_theme_constant_override("separation", 10)
 	p.add_child(v)
 	_button(v, "New Game", func(): _show("char"))
-	var cont := _button(v, "Continue / Load", func(): pass)
-	cont.disabled = true
-	cont.tooltip_text = "Saving and loading is built in the next step."
+	var cont := _button(v, "Continue / Load", func(): _build_load(); _show("load"))
+	cont.disabled = not SaveGame.any_exists()
 	_button(v, "Settings", func(): _show("set"))
 	_button(v, "Quit", func(): get_tree().quit())
-	v.add_child(_label("Save and load is coming soon.", 14, CyberDraw.DIM))
 
 # ------------------------------------------------------------------ character page
 func _build_character() -> void:
@@ -251,3 +254,19 @@ func _slider(parent: Node, text: String, lo: float, hi: float, step: float, val:
 	s.value_changed.connect(cb)
 	row.add_child(s)
 	parent.add_child(row)
+
+# ------------------------------------------------------------------ load page
+func _build_load() -> void:
+	if _page_load != null:
+		_page_load.queue_free()
+	var p := _panel(620, 0)
+	_page_load = p
+	p.visible = false
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	v.add_child(_label("Load game", 26, CyberDraw.ACCENT))
+	for slot in [0, 1, 2, 3]:
+		var b := _button(v, SaveGame.label(slot), func(): load_game.emit(slot))
+		b.disabled = not SaveGame.exists(slot)
+	_button(v, "Back", func(): _show("main"))

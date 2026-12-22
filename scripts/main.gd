@@ -30,6 +30,8 @@ var _hint_device := false
 var _been_at_wreck := false
 var _shela_at_shed := false
 var _death_timer := 0.0
+var _game_started := false          # true once the opening is over; saving is only allowed then
+var _last_stage := -1
 var _slots := ["Fists", "", "", "", "", ""]
 
 func _ready() -> void:
@@ -63,7 +65,14 @@ func _ready() -> void:
 	_refresh_slots()
 	crater.shela.set_shown_name("Unknown")
 	crater.door_note.on_interact = func(_p): _say("The door is stuck. Shela wants to talk before you go outside.", 4.0)
-	if GameState.skip_menu:
+	hud.save_requested.connect(save_to_slot)
+	hud.load_requested.connect(_on_load_requested)
+	if SaveGame.load_slot >= 0:
+		var slot := SaveGame.load_slot
+		SaveGame.load_slot = -1
+		GameState.skip_menu = false
+		_apply_save(SaveGame.read(slot))
+	elif GameState.skip_menu:
 		GameState.skip_menu = false
 		_start_opening()
 	else:
@@ -78,6 +87,7 @@ func _show_menu() -> void:
 	menu = MainMenu.new()
 	add_child(menu)
 	menu.start_game.connect(_on_start_game)
+	menu.load_game.connect(_on_menu_load)
 
 func _on_start_game(g: String) -> void:
 	GameState.gender = g
@@ -308,6 +318,7 @@ func _start_opening() -> void:
 	opening.start()
 
 func _opening_done() -> void:
+	_game_started = true
 	hud.compass.visible = true
 	_start_intro()
 
@@ -448,6 +459,9 @@ func _update_objective() -> void:
 		Stage.DONE:
 			t = "Quest 1 complete. Quest 2, Making Do, is built in the next step."
 	hud.set_objective(t)
+	if _game_started and int(stage) != _last_stage and wake_done():
+		_last_stage = int(stage)
+		call_deferred("save_to_slot", 0)
 	var names := {Stage.INTRO: "intro", Stage.TO_WRECK: "to_wreck", Stage.SEARCH: "search", Stage.RETURN: "return", Stage.DONE: "done"}
 	GameState.set_flag("black_box", names[stage])
 	var marks: Array = []
@@ -605,3 +619,134 @@ func _bark_lines(npc_id: String) -> Array:
 				arr = d.get("barks", [])
 		_bark_data[npc_id] = arr
 	return _bark_data[npc_id]
+
+# ---------------------------------------------------------------- save and load
+func wake_done() -> bool:
+	return wake == null or not is_instance_valid(wake) or not wake._running
+
+func _on_menu_load(slot: int) -> void:
+	var data := SaveGame.read(slot)
+	if data.is_empty():
+		return
+	menu.queue_free()
+	menu = null
+	get_viewport().disable_3d = false
+	hud.set_process_unhandled_input(true)
+	_apply_save(data)
+
+# Loading from the pause menu restarts the scene and loads on the way in.
+func _on_load_requested(slot: int) -> void:
+	SaveGame.load_slot = slot
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+func _can_save() -> bool:
+	if not _game_started or player == null or player.dead:
+		return false
+	if opening != null and is_instance_valid(opening) and opening.running:
+		return false
+	return wake_done()
+
+func _snapshot() -> Dictionary:
+	var rook: Npc = crater.rook
+	var shela: Npc = crater.shela
+	return {
+		"v": SaveGame.VERSION,
+		"summary": hud.objective_title(),
+		"gender": GameState.gender, "player_name": GameState.player_name,
+		"flags": GameState.flags,
+		"stage": int(stage), "found": found, "inventory": inventory,
+		"rook_resolved": rook_resolved, "rook_path": rook_path,
+		"hour": hour, "day": day, "selected_slot": selected_slot,
+		"shela_at_shed": _shela_at_shed, "been_at_wreck": _been_at_wreck, "hint_device": _hint_device,
+		"player": {"pos": [player.global_position.x, player.global_position.y, player.global_position.z],
+			"yaw": player.yaw, "pitch": player.pitch, "health": player.health, "stamina": player.stamina,
+			"oxygen": player.oxygen, "weapon": player.weapon_name, "dmg": player.weapon_damage},
+		"rook": {"gone": rook.gone, "hostile": rook.hostile, "health": rook.health,
+			"pos": [rook.global_position.x, rook.global_position.y, rook.global_position.z]},
+		"shela": {"pos": [shela.global_position.x, shela.global_position.y, shela.global_position.z]},
+	}
+
+func save_to_slot(slot: int) -> void:
+	if not _can_save():
+		if slot > 0:
+			_say("You can't save right now.", 3.0)
+		return
+	if SaveGame.write(slot, _snapshot()):
+		_say("Game saved." if slot > 0 else "Autosaved.", 2.5)
+	elif slot > 0:
+		_say("Could not write the save file.", 4.0)
+
+func _vec(a: Variant) -> Vector3:
+	return Vector3(float(a[0]), float(a[1]), float(a[2]))
+
+func _apply_save(d: Dictionary) -> void:
+	if d.is_empty():
+		_show_menu()
+		return
+	GameState.gender = String(d.get("gender", "male"))
+	GameState.player_name = String(d.get("player_name", ""))
+	GameState.flags = d.get("flags", {})
+	player.set_gender(GameState.gender)
+	player.mouse_sensitivity = GameSettings.mouse_sensitivity
+	player.camera.fov = GameSettings.fov
+	stage = int(d.get("stage", 0)) as Stage
+	found = d.get("found", {})
+	var inv: Dictionary = d.get("inventory", {})
+	for k in inventory.keys():
+		if inv.has(k):
+			inventory[k] = int(inv[k]) if (k == "kit" or k == "ration") else bool(inv[k])
+	rook_resolved = bool(d.get("rook_resolved", false))
+	rook_path = String(d.get("rook_path", ""))
+	hour = float(d.get("hour", hour))
+	day = int(d.get("day", day))
+	selected_slot = int(d.get("selected_slot", 0))
+	_been_at_wreck = bool(d.get("been_at_wreck", false))
+	_hint_device = bool(d.get("hint_device", false))
+	var pd: Dictionary = d.get("player", {})
+	player.global_position = _vec(pd.get("pos", [0, 0, 0]))
+	player.velocity = Vector3.ZERO
+	player.yaw = float(pd.get("yaw", 0.0))
+	player.pitch = float(pd.get("pitch", -0.25))
+	player.health = float(pd.get("health", player.max_health))
+	player.stamina = float(pd.get("stamina", player.max_stamina))
+	player.oxygen = float(pd.get("oxygen", 1.0))
+	player.set_weapon(String(pd.get("weapon", "Fists")), float(pd.get("dmg", 8.0)))
+	# The world after the intro conversation
+	if stage != Stage.INTRO:
+		crater.shela.set_shown_name("")
+		crater.open_house_door()
+		_wire_wreck_items()
+		for key in found:
+			if crater.wreck_items.has(key):
+				var it: Interactable = crater.wreck_items[key]
+				it.visible = false
+				it.remove_from_group("interactable")
+	var rd: Dictionary = d.get("rook", {})
+	if rook_resolved or bool(rd.get("gone", false)):
+		crater.rook.gone = true
+		crater.rook.visible = false
+		crater.rook.remove_from_group("npc")
+		crater.rook.remove_from_group("hostile")
+	elif rd.has("pos"):
+		crater.rook.global_position = _vec(rd["pos"])
+		crater.rook.health = float(rd.get("health", crater.rook.health))
+		if bool(rd.get("hostile", false)):
+			crater.rook.make_hostile(player)
+	var sd: Dictionary = d.get("shela", {})
+	_shela_at_shed = false
+	if bool(d.get("shela_at_shed", false)):
+		pass   # _update_objective sends her to the shed again
+	elif sd.has("pos"):
+		crater.shela.global_position = _vec(sd["pos"])
+	haze.set_strength(0.0, 0.1)
+	hud.game_hud.visible = true
+	hud.compass.visible = true
+	_game_started = true
+	_sync_flags()
+	_refresh_slots()
+	_last_stage = int(stage)
+	_update_objective()
+	player.frozen = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_say("Game loaded.", 2.5)

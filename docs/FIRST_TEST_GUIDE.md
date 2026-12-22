@@ -3,7 +3,7 @@
 You do not need to know Godot. Follow these steps in order.
 
 ## 1. Get the project onto your computer
-1. Open GitHub Desktop (or any Git tool) and clone `302stang86/Outer-World-Second-Earth`.
+1. Open GitHub Desktop (or any Git tool) and clone `302stang86/Outer-Corefall-Second-Earth`.
 2. Switch to the branch called `first-slice`.
 
 ## 2. Add your models

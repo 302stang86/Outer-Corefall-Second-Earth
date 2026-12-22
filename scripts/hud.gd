@@ -4,6 +4,8 @@ extends CanvasLayer
 
 signal dialogue_finished
 signal restart_requested
+signal save_requested(slot: int)
+signal load_requested(slot: int)
 signal test_jump(where: String)
 
 var game_hud: Control                  # hidden during conversations
@@ -29,6 +31,8 @@ var debug_label: Label
 var help_label: Label
 var pause_dim: ColorRect
 var pause_panel: CyberPanel
+var slot_panel: CyberPanel
+var slot_box: VBoxContainer
 var confirm_dim: ColorRect
 var confirm_panel: CyberPanel
 var confirm_label: Label
@@ -169,7 +173,7 @@ func _ready() -> void:
 	pause_dim.visible = false
 	root.add_child(pause_dim)
 	pause_panel = CyberPanel.new(20)
-	UITheme.anchor(pause_panel, Control.PRESET_CENTER, -200, -190, 200, 190)
+	UITheme.anchor(pause_panel, Control.PRESET_CENTER, -200, -250, 200, 250)
 	pause_panel.visible = false
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 12)
@@ -181,11 +185,22 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", CyberDraw.ACCENT)
 	pv.add_child(title)
 	_menu_button(pv, "Resume", func(): _set_paused(false))
+	_menu_button(pv, "Save game", func(): _open_slots(true))
+	_menu_button(pv, "Load game", func(): _open_slots(false))
 	_menu_button(pv, "Test: skip to the wreck (F6)", func(): _set_paused(false); test_jump.emit("wreck"))
 	_menu_button(pv, "Test: skip to the shed (F7)", func(): _set_paused(false); test_jump.emit("shed"))
 	_menu_button(pv, "Restart the test", func(): _ask("Restart the test from the beginning?", func(): get_tree().paused = false; GameState.skip_menu = true; get_tree().reload_current_scene()))
 	_menu_button(pv, "Quit game", func(): _ask("Do you want to quit the game?", func(): get_tree().quit()))
 	root.add_child(pause_panel)
+
+	# Save / load slot list
+	slot_panel = CyberPanel.new(20)
+	UITheme.anchor(slot_panel, Control.PRESET_CENTER, -330, -190, 330, 190)
+	slot_panel.visible = false
+	slot_box = VBoxContainer.new()
+	slot_box.add_theme_constant_override("separation", 10)
+	slot_panel.add_child(slot_box)
+	root.add_child(slot_panel)
 
 	# Yes / No confirmation box
 	confirm_dim = ColorRect.new()
@@ -320,11 +335,45 @@ func _on_conversation_finished() -> void:
 	dialogue_finished.emit()
 
 # ------------------------------------------------------------------ pause and confirm
+func objective_title() -> String:
+	return objective_label.text.split("\n")[0] if objective_label != null else ""
+
+func _open_slots(saving: bool) -> void:
+	for c in slot_box.get_children():
+		c.queue_free()
+	var t := Label.new()
+	t.text = "Save game" if saving else "Load game"
+	t.add_theme_font_size_override("font_size", 26)
+	t.add_theme_color_override("font_color", CyberDraw.ACCENT)
+	slot_box.add_child(t)
+	for slot in ([1, 2, 3] if saving else [0, 1, 2, 3]):
+		var b := _menu_button(slot_box, SaveGame.label(slot), func(): _pick_slot(slot, saving))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if not saving and not SaveGame.exists(slot):
+			b.disabled = true
+	_menu_button(slot_box, "Back", func(): slot_panel.visible = false; pause_panel.visible = true)
+	pause_panel.visible = false
+	slot_panel.visible = true
+
+func _pick_slot(slot: int, saving: bool) -> void:
+	if saving:
+		var go := func():
+			save_requested.emit(slot)
+			slot_panel.visible = false
+			_set_paused(false)
+		if SaveGame.exists(slot):
+			_ask("Overwrite slot %d?" % slot, go)
+		else:
+			go.call()
+	else:
+		_ask("Load this save? Unsaved progress is lost.", func(): slot_panel.visible = false; load_requested.emit(slot))
+
 func _set_paused(v: bool) -> void:
 	get_tree().paused = v
 	pause_panel.visible = v
 	pause_dim.visible = v
 	if not v:
+		slot_panel.visible = false
 		confirm_panel.visible = false
 		confirm_dim.visible = false
 	if v:
