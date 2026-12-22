@@ -229,6 +229,11 @@ func _try_mantle() -> void:
 		return
 
 func _physics_process(delta: float) -> void:
+	if GameSettings.pad_mode and not frozen and not dead:
+		var lv := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+		lv *= lv.length()                      # gentle near the center, full speed at the edge
+		yaw -= lv.x * GameSettings.pad_look * delta
+		pitch = clamp(pitch - lv.y * GameSettings.pad_look * 0.7 * delta * (-1.0 if GameSettings.invert_y else 1.0), -1.2, 0.6)
 	cam_pivot.rotation = Vector3(pitch, yaw, 0.0)
 	if _mantling:
 		return

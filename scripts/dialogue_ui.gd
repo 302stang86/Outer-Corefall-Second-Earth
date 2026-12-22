@@ -342,6 +342,17 @@ func _unhandled_input(event: InputEvent) -> void:
 				_choose(0)
 		get_viewport().set_input_as_handled()
 		return
+	if event is InputEventJoypadButton and event.pressed:
+		if event.button_index == JOY_BUTTON_DPAD_UP:
+			_sel = posmod(_sel - 1, max(_options.size(), 1))
+			_style_rows()
+		elif event.button_index == JOY_BUTTON_DPAD_DOWN:
+			_sel = posmod(_sel + 1, max(_options.size(), 1))
+			_style_rows()
+		elif event.button_index == JOY_BUTTON_A:
+			_choose(_sel)
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var handled := true
 		match event.keycode:

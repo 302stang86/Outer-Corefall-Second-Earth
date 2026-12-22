@@ -402,6 +402,12 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed:
 		_advance = true
 		get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadButton and event.pressed:
+		if event.button_index == JOY_BUTTON_Y:
+			skip()
+		elif event.button_index == JOY_BUTTON_A:
+			_advance = true
+		get_viewport().set_input_as_handled()
 
 func skip() -> void:
 	if not _ended:

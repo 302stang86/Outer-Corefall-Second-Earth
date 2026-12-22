@@ -13,6 +13,9 @@ var _page_char: Control
 var _page_set: Control
 var _page_load: Control
 var _start_btn: Button
+var _mode_btn: Button
+var _mode_btn2: Button
+var _keys_label: Label
 var _name_edit: LineEdit
 var _male_btn: Button
 var _female_btn: Button
@@ -97,6 +100,42 @@ func _show(page: String) -> void:
 	_page_set.visible = page == "set"
 	if _page_load != null:
 		_page_load.visible = page == "load"
+	_pad_prepare()
+
+func _pad_prepare() -> void:
+	var pages: Array = [_page_main, _page_char, _page_set, _page_load]
+	for pg in pages:
+		if pg != null and pg.visible:
+			PadUI.prepare(pg)
+
+# Switches between keyboard and mouse and the Xbox controller, and updates every label that depends on it.
+func _set_pad_mode(on: bool) -> void:
+	GameSettings.pad_mode = on
+	GameSettings.apply_input()
+	GameSettings.save_settings()
+	if _mode_btn != null:
+		_mode_btn.text = _mode_text()
+	if _mode_btn2 != null:
+		_mode_btn2.text = _mode_text()
+	if _keys_label != null:
+		_keys_label.text = GameSettings.controls_text()
+	if not on:
+		for pg in [_page_main, _page_char, _page_set, _page_load]:
+			if pg != null:
+				for c in pg.find_children("*", "Control", true, false):
+					if c is BaseButton or c is HSlider:
+						c.focus_mode = Control.FOCUS_NONE
+	else:
+		_pad_prepare()
+
+func _mode_text() -> String:
+	return "Controls: Xbox controller" if GameSettings.pad_mode else "Controls: Keyboard and mouse"
+
+# A controller button on the title screen switches to controller play, so a pad owner never needs the mouse.
+func _input(event: InputEvent) -> void:
+	if not GameSettings.pad_mode and event is InputEventJoypadButton and event.pressed:
+		_set_pad_mode(true)
+		get_viewport().set_input_as_handled()
 
 # ------------------------------------------------------------------ main page
 func _build_main() -> void:
@@ -109,6 +148,7 @@ func _build_main() -> void:
 	var cont := _button(v, "Continue / Load", func(): _build_load(); _show("load"))
 	cont.disabled = not SaveGame.any_exists()
 	_button(v, "Settings", func(): _show("set"))
+	_mode_btn = _button(v, _mode_text(), func(): _set_pad_mode(not GameSettings.pad_mode))
 	_button(v, "Quit", func(): get_tree().quit())
 
 # ------------------------------------------------------------------ character page
@@ -233,8 +273,10 @@ func _build_settings() -> void:
 	fs.toggled.connect(func(on): GameSettings.fullscreen = on; GameSettings.apply())
 	v.add_child(fs)
 	v.add_child(_label("Controls", 20, CyberDraw.ACCENT))
-	var keys := _label("W A S D  walk      Shift  run      Ctrl or C  crouch      Space  jump\nE (or click when a prompt shows)  talk, search, open\nLeft click  attack      Right click or Q  block\n1 to 6  quick slots      Esc  pause menu", 16, CyberDraw.DIM)
-	v.add_child(keys)
+	_mode_btn2 = _button(v, _mode_text(), func(): _set_pad_mode(not GameSettings.pad_mode))
+	_slider(v, "Controller look speed", 1.5, 6.0, 0.1, GameSettings.pad_look, func(x): GameSettings.pad_look = x)
+	_keys_label = _label(GameSettings.controls_text(), 16, CyberDraw.DIM)
+	v.add_child(_keys_label)
 	_button(v, "Back", func(): GameSettings.save_settings(); _show("main"))
 
 func _slider(parent: Node, text: String, lo: float, hi: float, step: float, val: float, cb: Callable) -> void:

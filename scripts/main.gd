@@ -180,6 +180,7 @@ func _setup_input() -> void:
 	var m := InputEventMouseButton.new()
 	m.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("attack", m)
+	GameSettings.apply_input()
 
 # ---------------------------------------------------------------- time and sky
 func _update_time(delta: float) -> void:
@@ -237,6 +238,25 @@ func _unhandled_input(event: InputEvent) -> void:
 				_interact()
 			else:
 				_attack()
+
+func _poll_pad() -> void:
+	if not GameSettings.pad_mode or menu != null or get_tree().paused or hud.dialogue_open or player.dead:
+		return
+	if Input.is_action_just_pressed("pad_interact"):
+		_interact()
+	elif Input.is_action_just_pressed("pad_attack"):
+		_attack()
+	if Input.is_action_just_pressed("pad_next"):
+		_cycle_slot(1)
+	elif Input.is_action_just_pressed("pad_prev"):
+		_cycle_slot(-1)
+
+func _cycle_slot(d: int) -> void:
+	for i in range(1, 7):
+		var idx := posmod(selected_slot + d * i, 6)
+		_use_slot(idx)
+		if selected_slot == idx:
+			return
 
 func _attack() -> void:
 	var targets: Array = []
@@ -602,6 +622,7 @@ func _process(delta: float) -> void:
 	if player == null or hud == null:
 		return
 	_update_time(delta)
+	_poll_pad()
 	hud.update_stats(player, hour, day)
 	if player.dead:
 		_death_timer -= delta
@@ -614,9 +635,9 @@ func _process(delta: float) -> void:
 		if t == null:
 			hud.set_prompt("")
 		elif t is Npc:
-			hud.set_prompt("[E or click] " + t.get_prompt())
+			hud.set_prompt(GameSettings.interact_prompt() + " " + t.get_prompt())
 		else:
-			hud.set_prompt("[E or click] " + t.get_prompt())
+			hud.set_prompt(GameSettings.interact_prompt() + " " + t.get_prompt())
 	_update_barks(delta)
 	_wreck_hints()
 	if player.in_thin_air and player.oxygen < 0.7:

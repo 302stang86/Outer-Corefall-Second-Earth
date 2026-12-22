@@ -93,7 +93,7 @@ func _fish(_p: Player) -> void:
 			_fish_state = "waiting"
 			_fish_t = randf_range(3.0, 7.0)
 			_fish_spot.prompt = "Wait for a bite... (E to pull early)"
-			main._say("You cast the line. Wait for a pull, then press E to reel in.", 5.0)
+			main._say("You cast the line. Wait for a pull, then press " + GameSettings.interact_key() + " to reel in.", 5.0)
 			if not _fish_talked and GameState.get_flag("shela_companion") == true:
 				_fish_talked = true
 				main.hud.bark("Shela", "I tried fishing once. The pond won.", 5.0)
@@ -126,7 +126,7 @@ func _fish_step(delta: float) -> void:
 			_fish_state = "bite"
 			_fish_t = 2.2
 			_fish_spot.prompt = "Reel in!"
-			main._say("Something is pulling! Press E!", 2.2)
+			main._say("Something is pulling! Press " + GameSettings.interact_key() + "!", 2.2)
 		"bite":
 			_fish_state = "idle"
 			_fish_spot.prompt = "Fish in the pond"

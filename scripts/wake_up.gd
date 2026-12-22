@@ -64,7 +64,7 @@ func _input(event: InputEvent) -> void:
 	var skip := false
 	if event is InputEventKey and event.pressed and not event.echo:
 		skip = event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]
-	elif event is InputEventMouseButton and event.pressed:
+	elif (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed:
 		skip = true
 	if skip:
 		_speed = 9.0

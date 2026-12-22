@@ -154,7 +154,7 @@ func _ready() -> void:
 
 	help_label = Label.new()
 	UITheme.anchor(help_label, Control.PRESET_BOTTOM_RIGHT, -470, -110, -16, -16)
-	help_label.text = "WASD move   Shift run   Ctrl crouch   Space jump\nE (or click when a prompt shows) talk/search   Left click attack   Right click or Q block   1-6 slots\nHold W against a wall to climb (uses stamina)\nF3 debug   Esc menu"
+	help_label.text = GameSettings.controls_text() + "\nHold against a wall to climb (uses stamina)   F3 debug" if GameSettings.pad_mode else "WASD move   Shift run   Ctrl crouch   Space jump\nE (or click when a prompt shows) talk/search   Left click attack   Right click or Q block   1-6 slots\nHold W against a wall to climb (uses stamina)\nF3 debug   Esc menu"
 	help_label.add_theme_font_size_override("font_size", 14)
 	help_label.modulate = Color(1, 1, 1, 0.65)
 	game_hud.add_child(help_label)
@@ -454,7 +454,42 @@ func _confirm(yes: bool) -> void:
 	if yes and _confirm_yes.is_valid():
 		_confirm_yes.call()
 
+var _pad_page: Control = null
+
+func _process(_delta: float) -> void:
+	if not GameSettings.pad_mode or not get_tree().paused:
+		_pad_page = null
+		return
+	var page: Control = pause_panel
+	if confirm_panel.visible:
+		page = confirm_panel
+	elif slot_panel.visible:
+		page = slot_panel
+	elif set_panel.visible:
+		page = set_panel
+	if page != _pad_page or PadUI.lost_focus(page):
+		_pad_page = page
+		PadUI.prepare(page)
+
 func _unhandled_input(event: InputEvent) -> void:
+	if GameSettings.pad_mode and event is InputEventJoypadButton and event.pressed:
+		if event.button_index == JOY_BUTTON_START:
+			if confirm_panel.visible:
+				_confirm(false)
+			else:
+				_set_paused(not get_tree().paused)
+			get_viewport().set_input_as_handled()
+		elif event.button_index == JOY_BUTTON_B and get_tree().paused:
+			if confirm_panel.visible:
+				_confirm(false)
+			elif slot_panel.visible or set_panel.visible:
+				slot_panel.visible = false
+				set_panel.visible = false
+				pause_panel.visible = true
+			else:
+				_set_paused(false)
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		if confirm_panel.visible:
 			_confirm(false)
