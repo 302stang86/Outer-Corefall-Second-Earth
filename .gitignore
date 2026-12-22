@@ -4,3 +4,4 @@ export_presets.cfg
 # Full-size model files stay on your computer (GitHub limits files to 100 MB).
 assets/models/*.glb
 !assets/models/weapon_*.glb
+!assets/models/bld_*.glb

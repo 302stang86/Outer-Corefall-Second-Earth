@@ -55,6 +55,8 @@ func _mat(c: Color, rough: float = 0.9) -> StandardMaterial3D:
 	m.roughness = rough
 	return m
 
+var _no_vis := false   # true while a detailed model covers the shape: build the collision only
+
 func _box(pos: Vector3, size: Vector3, color: Color, solid: bool = true, rot_y: float = 0.0, rot_x: float = 0.0) -> Node3D:
 	# pos is the bottom center of the box.
 	var holder: Node3D
@@ -69,6 +71,7 @@ func _box(pos: Vector3, size: Vector3, color: Color, solid: bool = true, rot_y: 
 	bm.size = size
 	mi.mesh = bm
 	mi.material_override = _mat(color)
+	mi.visible = not _no_vis
 	holder.add_child(mi)
 	if solid:
 		var cs := CollisionShape3D.new()
@@ -104,6 +107,11 @@ func _build_house() -> void:
 	var h := 3.0
 	var t := 0.25
 	var wall := Color(0.45, 0.38, 0.3)
+	var model := ModelUtil.spawn("bld_shela_house")
+	if model != null:
+		model.position = g
+		add_child(model)
+		_no_vis = true
 	_box(g + Vector3(0, 0, -d * 0.5), Vector3(w, h, t), wall)                       # north
 	_box(g + Vector3(-w * 0.5, 0, 0), Vector3(t, h, d), wall)                       # west
 	_box(g + Vector3(w * 0.5, 0, 0), Vector3(t, h, d), wall)                        # east
@@ -114,6 +122,13 @@ func _build_house() -> void:
 	_box(g + Vector3(0, h, 0), Vector3(w + 0.6, 0.2, d + 0.6), Color(0.3, 0.26, 0.22))   # roof
 	_box(g + Vector3(0, 0, 0), Vector3(w - 0.5, 0.05, d - 0.5), Color(0.28, 0.2, 0.14), false)  # floor boards
 	_box(g + Vector3(-w * 0.3, 0, -d * 0.3), Vector3(2.0, 0.5, 0.9), Color(0.5, 0.4, 0.35))    # the bed
+	if model != null:
+		# Solid furniture matching the model: table, shelves, stove and couch.
+		_box(g + Vector3(1.2, 0, 0.6), Vector3(1.9, 0.85, 1.2), Color(0.4, 0.3, 0.2), true, -0.15)
+		_box(g + Vector3(3.0, 0, -d * 0.5 + 0.45), Vector3(2.2, 1.9, 0.55), Color(0.4, 0.3, 0.2))
+		_box(g + Vector3(w * 0.5 - 0.8, 0, -d * 0.5 + 0.85), Vector3(0.9, 1.2, 1.3), Color(0.3, 0.3, 0.3))
+		_box(g + Vector3(-w * 0.5 + 1.0, 0, 1.8), Vector3(1.0, 0.9, 1.4), Color(0.4, 0.3, 0.2))
+	_no_vis = false
 	var lamp := OmniLight3D.new()
 	lamp.position = g + Vector3(0, 2.4, 0)
 	lamp.omni_range = 14.0
@@ -173,6 +188,11 @@ func _build_house_door(g: Vector3, d: float, h: float) -> void:
 	bm.size = Vector3(width, h, 0.12)
 	mi.mesh = bm
 	mi.material_override = _mat(Color(0.35, 0.24, 0.15))
+	var door_model := ModelUtil.spawn("bld_shela_door")
+	if door_model != null:
+		mi.visible = false
+		door_model.position = Vector3(0, -h * 0.5 + 1.075, 0)
+		door_body.add_child(door_model)
 	door_body.add_child(mi)
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
