@@ -108,7 +108,7 @@ func _play() -> void:
 	await wait(1.5)
 	await say("Unknown voice", "Hey. Hey, stay with me. Are you ok?", 3.0)
 	await wait(0.4)
-	await title_card("Outer World: Second Earth", 4.0)
+	await title_card("Outer Corefall: Second Earth", 4.0)
 	await wait(0.4)
 
 # ------------------------------------------------------------------ the set

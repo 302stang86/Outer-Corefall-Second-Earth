@@ -50,8 +50,8 @@ func _ready() -> void:
 	title.position = Vector2(70, 60)
 	_root.add_child(title)
 	var t1 := Label.new()
-	t1.text = "OUTER WORLD"
-	t1.add_theme_font_size_override("font_size", 64)
+	t1.text = "OUTER COREFALL"
+	t1.add_theme_font_size_override("font_size", 56)
 	t1.add_theme_color_override("font_color", CyberDraw.ACCENT)
 	title.add_child(t1)
 	var t2 := Label.new()

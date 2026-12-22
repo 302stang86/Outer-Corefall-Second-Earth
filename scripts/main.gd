@@ -1,5 +1,5 @@
 extends Node3D
-# Outer World: Second Earth. First test, Act 1, Vespera Basin only.
+# Outer Corefall: Second Earth. First test, Act 1, Vespera Basin only.
 # Only the crater the player is in is loaded. Jumping to another crater will unload this one first.
 
 enum Stage { INTRO, TO_WRECK, SEARCH, RETURN, DONE }
