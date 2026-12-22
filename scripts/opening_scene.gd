@@ -373,20 +373,8 @@ func _build_outside(st: Node3D) -> void:
 	stm.albedo_color = Color(0.9, 0.93, 1.0)
 	stars.material_override = stm
 	st.add_child(stars)
-	# E1
-	var e1 := MeshInstance3D.new()
-	var es := SphereMesh.new()
-	es.radius = 70.0
-	es.height = 140.0
-	e1.mesh = es
-	var em := StandardMaterial3D.new()
-	em.albedo_color = Color(0.25, 0.5, 0.95)
-	em.emission_enabled = true
-	em.emission = Color(0.3, 0.55, 1.0)
-	em.emission_energy_multiplier = 1.2
-	e1.material_override = em
-	e1.position = E1_POS
-	st.add_child(e1)
+	# E1 (it is Earth): painted disc and its small moon
+	CraterBackdrop.sky_bodies(st, E1_POS)
 	# Crater floor with rims
 	ground = Node3D.new()
 	ground.position = Vector3(-900, -260, 0)

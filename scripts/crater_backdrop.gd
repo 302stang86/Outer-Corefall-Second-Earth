@@ -7,14 +7,18 @@ const TERRAIN := """
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
+uniform sampler2D cliff_tex : repeat_enable, filter_linear_mipmap, source_color;
+uniform sampler2D grass_tex : repeat_enable, filter_linear_mipmap, source_color;
 uniform vec4 craters[3];
 uniform vec3 sun_dir = vec3(0.2, 0.2, -0.95);
 varying vec3 nrm;
 varying vec3 wpos;
+varying vec3 lpos;
 varying float hh;
 
 float hfun(vec2 p) {
 	float h = 0.0;
+	float rm = 0.0;
 	for (int i = 0; i < 3; i++) {
 		vec4 c = craters[i];
 		float r = length(p - c.xy);
@@ -23,19 +27,24 @@ float hfun(vec2 p) {
 		float wall = c.w * 0.6 * smoothstep(c.z * 0.5, c.z, r) * (1.0 - smoothstep(c.z, c.z * 1.05, r));
 		float skirt = c.w * 0.45 * exp(-max(r - c.z, 0.0) / (c.z * 0.35)) * step(c.z, r);
 		h = max(h, rim + wall + skirt);
+		rm = max(rm, exp(-d * d * 0.5));
 	}
 	float n = textureLod(noise_tex, p * 0.0005, 0.0).r - 0.5;
 	float n2 = textureLod(noise_tex, p * 0.004, 0.0).r - 0.5;
-	return h * (1.0 + 1.0 * n) + 14.0 * n2 * (0.3 + h / 80.0) + 10.0 * n;
+	float k = clamp(h / 50.0, 0.0, 1.0);
+	float sp = textureLod(noise_tex, p * 0.0042, 0.0).r;
+	float ridged = pow(1.0 - abs(sp * 2.0 - 1.0), 5.0);
+	return h * (1.0 + 1.0 * n) + (14.0 * n2 + 10.0 * n) * (0.05 + k) + ridged * 110.0 * rm * rm;
 }
 
 void vertex() {
 	vec2 p = VERTEX.xz;
 	float h = hfun(p);
-	float e = 9.0;
+	float e = 7.0;
 	nrm = normalize(vec3(hfun(p - vec2(e, 0.0)) - hfun(p + vec2(e, 0.0)), 2.0 * e, hfun(p - vec2(0.0, e)) - hfun(p + vec2(0.0, e))));
 	VERTEX.y = h;
 	hh = h;
+	lpos = VERTEX;
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -45,15 +54,30 @@ void fragment() {
 	float diff = max(dot(N, L), 0.0);
 	vec3 V = normalize(CAMERA_POSITION_WORLD - wpos);
 	float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-	float rock = textureLod(noise_tex, wpos.xz * 0.012, 0.0).r;
-	float rock2 = textureLod(noise_tex, wpos.xz * 0.05, 0.0).r;
-	vec3 base = mix(vec3(0.045, 0.045, 0.065), vec3(0.22, 0.23, 0.28), rock * 0.7 + rock2 * 0.3);
-	float high = smoothstep(6.0, 50.0, hh);
+	// cliff rock: the painted strata and glowing green veins, projected from two sides
+	vec3 aw = pow(abs(N), vec3(4.0));
+	vec3 cx = texture(cliff_tex, lpos.zy * 0.0032).rgb;
+	vec3 cz = texture(cliff_tex, lpos.xy * 0.0032).rgb;
+	vec3 cliff = (cx * aw.x + cz * aw.z) / (aw.x + aw.z + 0.0001);
+	float rock = textureLod(noise_tex, lpos.xz * 0.012, 0.0).r;
+	vec3 base = mix(vec3(0.045, 0.045, 0.065), vec3(0.2, 0.21, 0.26), rock);
+	vec3 rockcol = mix(base, cliff * 1.2, 0.75) * (0.28 + diff * 1.45);
+	float high = smoothstep(6.0, 55.0, hh);
 	vec3 silver = vec3(0.80, 0.85, 0.97);
-	vec3 col = base * (0.22 + diff * 1.5);
-	col += silver * high * diff * 1.0;
-	col += silver * pow(diff, 8.0) * high * 0.9;
-	col += vec3(0.5, 0.22, 1.0) * (fres * 0.25 + high * 0.14);
+	rockcol += silver * high * diff * 0.75;
+	rockcol += silver * pow(diff, 8.0) * high * 0.8;
+	float vein = max(cliff.g - max(cliff.r, cliff.b) * 1.05, 0.0) * 5.0 * smoothstep(0.1, 0.5, 1.0 - N.y);
+	rockcol += vec3(0.45, 1.0, 0.1) * vein;
+	// the basin floor is green
+	vec3 grass = texture(grass_tex, lpos.xz * 0.013).rgb;
+	vec3 grasscol = grass * (0.62 + diff * 0.45);
+	float flatness = smoothstep(0.78, 0.95, N.y);
+	float floorm = (1.0 - smoothstep(4.0, 30.0, hh)) * flatness;
+	vec3 col = mix(rockcol, grasscol, floorm);
+	col += vec3(0.5, 0.22, 1.0) * (fres * 0.18 + high * 0.1);
+	float dist = length(CAMERA_POSITION_WORLD - wpos);
+	float haze = 1.0 - exp(-dist * 0.00055);
+	col = mix(col, vec3(0.2, 0.15, 0.27), haze * 0.55);
 	ALBEDO = col;
 }
 """
@@ -114,6 +138,8 @@ static func build(st: Node3D, ground: Node3D) -> void:
 	var tm := ShaderMaterial.new()
 	tm.shader = tsh
 	tm.set_shader_parameter("noise_tex", nt)
+	tm.set_shader_parameter("cliff_tex", load("res://assets/textures/outer/cliff.png"))
+	tm.set_shader_parameter("grass_tex", load("res://assets/textures/outer/grass.png"))
 	var craters := [Vector4(0, 0, 700, 75), Vector4(-700, 1000, 420, 55), Vector4(300, -1100, 300, 45)]
 	tm.set_shader_parameter("craters", craters)
 	terrain.material_override = tm
@@ -154,4 +180,150 @@ static func build(st: Node3D, ground: Node3D) -> void:
 		q.position = cfg[0]
 		q.rotation_degrees = Vector3(0, cfg[2], 0)
 		q.extra_cull_margin = 3000.0
+		st.add_child(q)
+
+	_basin_life(ground, craters)
+
+# Trees across each crater floor, and the little settlement by the first crater's center, with a column of smoke.
+static func _basin_life(ground: Node3D, craters: Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	var tree := CylinderMesh.new()
+	tree.top_radius = 0.0
+	tree.bottom_radius = 2.2
+	tree.height = 9.0
+	tree.radial_segments = 6
+	tree.rings = 1
+	var tmat := StandardMaterial3D.new()
+	tmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tmat.vertex_color_use_as_albedo = true
+	var spots: Array = []
+	for c in craters:
+		var n := int(c.z * c.z / 700.0 / 700.0 * 1500.0)
+		for i in n:
+			var a := rng.randf() * TAU
+			var r := sqrt(rng.randf()) * c.z * 0.52
+			var pos := Vector3(c.x + cos(a) * r, 0.0, c.y + sin(a) * r)
+			if c.x == 0.0 and Vector2(pos.x - 90.0, pos.z + 60.0).length() < 85.0:
+				continue
+			spots.append(pos)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = tree
+	mm.instance_count = spots.size()
+	for i in spots.size():
+		var sc := rng.randf_range(0.7, 1.8)
+		var p: Vector3 = spots[i]
+		p.y = 4.2 * sc
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(sc, sc, sc)), p))
+		var g := rng.randf_range(0.0, 1.0)
+		mm.set_instance_color(i, Color(0.08 + g * 0.1, 0.22 + g * 0.2, 0.06 + g * 0.05))
+	var trees := MultiMeshInstance3D.new()
+	trees.multimesh = mm
+	trees.material_override = tmat
+	trees.extra_cull_margin = 3000.0
+	ground.add_child(trees)
+	# settlement: dirt clearing, huts, greenhouses, and the smoking wreck
+	var site := Node3D.new()
+	site.position = Vector3(90.0, 0.0, -60.0)
+	ground.add_child(site)
+	var dirt := MeshInstance3D.new()
+	var dc := CylinderMesh.new()
+	dc.top_radius = 80.0
+	dc.bottom_radius = 80.0
+	dc.height = 0.6
+	dirt.mesh = dc
+	dirt.material_override = _flat(Color(0.33, 0.25, 0.15))
+	dirt.position.y = 0.4
+	site.add_child(dirt)
+	var roofs := [Color(0.35, 0.18, 0.12), Color(0.3, 0.3, 0.32), Color(0.4, 0.25, 0.14)]
+	var spec := [[-30, 20, 14, 7, 10], [-5, 30, 16, 8, 11], [25, 15, 12, 7, 9], [-35, -15, 11, 6, 9], [10, -5, 10, 6, 8]]
+	for i in spec.size():
+		var b: Array = spec[i]
+		var m := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(b[2], b[3], b[4])
+		m.mesh = bm
+		m.material_override = _flat(roofs[i % 3])
+		m.position = Vector3(b[0], b[3] * 0.5 + 0.6, b[1])
+		m.rotation.y = i * 0.5
+		site.add_child(m)
+	for gx in [-12.0, 8.0]:
+		var gh := MeshInstance3D.new()
+		var gc := CylinderMesh.new()
+		gc.top_radius = 4.5
+		gc.bottom_radius = 4.5
+		gc.height = 26.0
+		gh.mesh = gc
+		gh.material_override = _flat(Color(0.62, 0.68, 0.7))
+		gh.rotation_degrees = Vector3(0, 0, 90)
+		gh.position = Vector3(gx, 5.2, -32.0)
+		site.add_child(gh)
+	var wreck := MeshInstance3D.new()
+	var wb := BoxMesh.new()
+	wb.size = Vector3(34.0, 7.0, 12.0)
+	wreck.mesh = wb
+	wreck.material_override = _flat(Color(0.12, 0.12, 0.14))
+	wreck.position = Vector3(95.0, 3.5, 10.0)
+	wreck.rotation_degrees = Vector3(4, 25, 8)
+	site.add_child(wreck)
+	var smoke := CPUParticles3D.new()
+	smoke.position = Vector3(95.0, 8.0, 10.0)
+	smoke.amount = 60
+	smoke.lifetime = 14.0
+	smoke.preprocess = 12.0
+	smoke.direction = Vector3(0.25, 1.0, 0.1)
+	smoke.spread = 8.0
+	smoke.gravity = Vector3(0, 0.3, 0)
+	smoke.initial_velocity_min = 7.0
+	smoke.initial_velocity_max = 11.0
+	smoke.scale_amount_min = 12.0
+	smoke.scale_amount_max = 26.0
+	var sq := QuadMesh.new()
+	smoke.mesh = sq
+	var sg := Gradient.new()
+	sg.set_color(0, Color(0.05, 0.05, 0.05, 0.0))
+	sg.set_color(1, Color(0.18, 0.18, 0.2, 0.0))
+	sg.add_point(0.2, Color(0.08, 0.08, 0.08, 0.55))
+	smoke.color_ramp = sg
+	var soft := GradientTexture2D.new()
+	var sg2 := Gradient.new()
+	sg2.set_color(0, Color(1, 1, 1, 1))
+	sg2.set_color(1, Color(1, 1, 1, 0))
+	soft.gradient = sg2
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(1.0, 0.5)
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.vertex_color_use_as_albedo = true
+	sm.albedo_texture = soft
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	smoke.material_override = sm
+	smoke.emitting = true
+	site.add_child(smoke)
+
+static func _flat(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = c
+	return m
+
+# Earth and the little moon beside it, as painted discs that always face the camera.
+static func sky_bodies(st: Node3D, earth_pos: Vector3) -> void:
+	for cfg in [["earth", earth_pos, 380.0], ["moon", Vector3(-980, 560, -150), 80.0]]:
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(cfg[2], cfg[2])
+		q.mesh = qm
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.albedo_texture = load("res://assets/textures/outer/%s.png" % cfg[0])
+		m.albedo_color = Color(1, 1, 1, 1)
+		q.material_override = m
+		q.position = cfg[1]
 		st.add_child(q)
