@@ -168,23 +168,6 @@ static func build(st: Node3D, ground: Node3D, procedural: bool = false) -> void:
 			cy.position = Vector3(c.x, c.w * 0.6 + 40.0, c.y)
 			cy.extra_cull_margin = 2000.0
 			ground.add_child(cy)
-	var asd := Shader.new()
-	asd.code = AURORA
-	var aum := ShaderMaterial.new()
-	aum.shader = asd
-	for cfg in [[Vector3(-1500, 520, -250), 2600.0, 90.0], [Vector3(-1100, 640, 650), 1800.0, 70.0]]:
-		var q := MeshInstance3D.new()
-		var pl := PlaneMesh.new()
-		pl.size = Vector2(cfg[1], 520.0)
-		pl.orientation = PlaneMesh.FACE_Z
-		pl.subdivide_width = 120
-		q.mesh = pl
-		q.material_override = aum
-		q.position = cfg[0]
-		q.rotation_degrees = Vector3(0, cfg[2], 0)
-		q.extra_cull_margin = 3000.0
-		st.add_child(q)
-
 	if procedural:
 		_basin_life(ground, craters)
 
@@ -354,12 +337,16 @@ void fragment() {
 	lit *= mix(1.0, 0.1, shadow);
 	lit += vec3(0.01, 0.015, 0.03) * shadow;
 	// green aurora haze drifting along the crater rims on the shadowed side
-	float rim = clamp(length(g) * 14.0, 0.0, 1.0);
-	float flow = 0.5 + 0.5 * sin(UV.x * 34.0 + sin(UV.y * 17.0 + TIME * 0.35) * 2.2 - TIME * 0.4);
-	float flow2 = 0.5 + 0.5 * sin(UV.x * 61.0 - UV.y * 23.0 + TIME * 0.27);
-	float haze = shadow * (0.12 + rim * 0.9) * (0.35 + 0.65 * flow) * (0.5 + 0.5 * flow2);
-	float broad = shadow * 0.1 * (0.5 + 0.5 * sin(UV.x * 8.0 + TIME * 0.12));
-	vec3 aur = vec3(0.15, 1.0, 0.5) * (haze * 0.85 + broad);
+	float rim = clamp(length(g) * 16.0, 0.0, 1.0);
+	float e2 = 0.011;
+	vec2 g2 = vec2(L(UV + vec2(e2, 0.0)) - L(UV - vec2(e2, 0.0)), L(UV + vec2(0.0, e2)) - L(UV - vec2(0.0, e2)));
+	float rim2 = clamp(length(g2) * 7.0, 0.0, 1.0);
+	// thin ribbons that drift along the rims, not a wash
+	float ph = UV.x * 46.0 + UV.y * 21.0 + sin(UV.y * 38.0 - TIME * 0.45) * 2.4 - TIME * 0.55;
+	float ribbon = pow(0.5 + 0.5 * sin(ph), 4.0);
+	float ribbon2 = pow(0.5 + 0.5 * sin(UV.x * 83.0 - UV.y * 37.0 + sin(UV.x * 19.0 + TIME * 0.3) * 2.0 + TIME * 0.4), 5.0);
+	float haze = shadow * (rim * 0.75 + rim2 * 0.35) * (0.15 + 0.85 * ribbon) * (0.35 + 0.65 * ribbon2);
+	vec3 aur = vec3(0.2, 1.0, 0.55) * haze * 0.9;
 	float sky = 1.0 - smoothstep(0.06, 0.26, UV.y);
 	ALPHA = mix(1.0, smoothstep(0.015, 0.09, lum), sky);
 	ALBEDO = lit * 0.82 + aur;
