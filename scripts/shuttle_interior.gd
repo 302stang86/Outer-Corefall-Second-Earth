@@ -418,11 +418,11 @@ static func _cockpit(st: Node3D, out: Dictionary, wall: Material, wall_d: Materi
 	box(st, Vector3(0, 1.06, cz0 + 0.8), Vector3(2.6, 0.06, 0.5), steel, Vector3(-16, 0, 0))
 	var screens := [["screen_left", -0.85, 0.7], ["screen_radar", 0.0, 0.9], ["screen_right", 0.85, 0.7]]
 	for sc in screens:
-		var sm := pmat(sc[0], Color(1, 1, 1), 0.8, 0.3)
+		var sm := pmat(sc[0], Color(0.25, 0.25, 0.25), 0.55, 0.3)
 		box(st, Vector3(sc[1], 1.19, cz0 + 0.74), Vector3(sc[2], sc[2] * 0.55, 0.03), sm, Vector3(-16, 0, 0))
 		out["glow"].append(sm)
 	for tp in [["screen_top1", -0.6], ["screen_top2", 0.6]]:
-		var tm := pmat(tp[0], Color(1, 1, 1), 0.8, 0.3)
+		var tm := pmat(tp[0], Color(0.25, 0.25, 0.25), 0.55, 0.3)
 		box(st, Vector3(tp[1], 2.12, cz0 + 0.5), Vector3(0.75, 0.42, 0.03), tm, Vector3(-25, 0, 0))
 		out["glow"].append(tm)
 	var rng := RandomNumberGenerator.new()
@@ -465,15 +465,26 @@ static func _cockpit(st: Node3D, out: Dictionary, wall: Material, wall_d: Materi
 	rm.rotation_degrees = Vector3(0, 0, 90)
 	rm.position = Vector3(-1.56, 1.35, cz0 + 2.0)
 	st.add_child(rm)
-	# two seats: the pilot's (right) and the empty co-pilot's (left), facing forward (-z)
+	# two flight seats: a thin gunmetal shell at the back, slim padded cushions in front (pilot right, co-pilot left)
+	var shell := mat(Color(0.16, 0.17, 0.2), 0.4, 0.85, 0.0, true)
+	var pad := mat(Color(0.07, 0.1, 0.2), 0.55, 0.05, 0.0, true)
+	var pad2 := mat(Color(0.05, 0.07, 0.15), 0.6, 0.05, 0.0, true)
 	for sx in [-PILOT_X, PILOT_X]:
-		box(st, Vector3(sx, SEAT_Y - 0.04, PILOT_Z), Vector3(0.58, 0.12, 0.56), leather)
-		box(st, Vector3(sx, 0.24, PILOT_Z), Vector3(0.1, 0.4, 0.1), steel)
-		box(st, Vector3(sx, 0.05, PILOT_Z), Vector3(0.6, 0.06, 0.6), steel)
-		box(st, Vector3(sx, 0.95, PILOT_Z + 0.28), Vector3(0.58, 0.95, 0.12), leather, Vector3(-4, 0, 0))
-		box(st, Vector3(sx, 1.52, PILOT_Z + 0.31), Vector3(0.3, 0.24, 0.12), leather)
-		for ax in [-0.34, 0.34]:
-			box(st, Vector3(sx + ax, 0.68, PILOT_Z - 0.05), Vector3(0.06, 0.05, 0.42), steel)
+		var sb := PILOT_Z + 0.26
+		box(st, Vector3(sx, 0.045, PILOT_Z), Vector3(0.5, 0.05, 0.5), shell)                    # floor plate
+		cyl(st, Vector3(sx, 0.22, PILOT_Z + 0.02), 0.035, 0.38, shell, "y")                    # post
+		box(st, Vector3(sx, 0.4, PILOT_Z), Vector3(0.46, 0.03, 0.46), shell)                    # seat pan
+		box(st, Vector3(sx, 0.435, PILOT_Z - 0.01), Vector3(0.42, 0.06, 0.4), pad)              # seat cushion
+		box(st, Vector3(sx, 0.9, sb + 0.02), Vector3(0.46, 1.0, 0.03), shell, Vector3(-6, 0, 0))   # back shell
+		for ex in [-0.24, 0.24]:
+			box(st, Vector3(sx + ex, 0.9, sb), Vector3(0.03, 1.0, 0.1), shell, Vector3(-6, 0, 0))   # side rails
+		box(st, Vector3(sx, 0.78, sb - 0.04), Vector3(0.38, 0.6, 0.06), pad, Vector3(-6, 0, 0))     # back cushion
+		box(st, Vector3(sx, 1.2, sb - 0.045), Vector3(0.3, 0.2, 0.06), pad2, Vector3(-6, 0, 0))     # lumbar / upper pad
+		box(st, Vector3(sx, 1.46, sb - 0.03), Vector3(0.24, 0.2, 0.07), pad, Vector3(-6, 0, 0))      # headrest pad
+		box(st, Vector3(sx, 1.38, sb + 0.02), Vector3(0.12, 0.05, 0.05), shell)                   # headrest bracket
+		for ax in [-0.27, 0.27]:
+			box(st, Vector3(sx + ax, 0.62, PILOT_Z - 0.04), Vector3(0.05, 0.03, 0.34), shell)      # armrest
+			box(st, Vector3(sx + ax, 0.52, PILOT_Z + 0.1), Vector3(0.03, 0.2, 0.03), shell)
 	# round floor hatch and orange strips
 	cyl(st, Vector3(0, 0.005, cz0 + 2.2), 0.55, 0.01, tmat("grate", Color(1.1, 1.15, 1.25), 0.8, 0.45, 0.8), "y")
 	for sx in [-1.2, 1.2]:

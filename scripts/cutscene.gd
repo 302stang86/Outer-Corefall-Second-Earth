@@ -15,10 +15,21 @@ const GRADE_SHADER := """
 shader_type canvas_item;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform float time_s = 0.0;
+uniform float sec = 0.0;
+uniform float glitch = 0.0;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void fragment() {
-	vec2 uv = SCREEN_UV;
-	vec2 c = uv - vec2(0.5);
+	vec2 c = SCREEN_UV - vec2(0.5);
 	float r = dot(c, c);
+	c *= 1.0 + r * 0.45 * sec;
+	vec2 uv = c + vec2(0.5);
+	if (glitch > 0.0) {
+		float band = floor(uv.y * 38.0 + floor(time_s * 14.0));
+		float h = hash(vec2(band, floor(time_s * 14.0)));
+		if (h > 1.0 - 0.5 * glitch) {
+			uv.x += (hash(vec2(band, 3.0)) - 0.5) * 0.18 * glitch;
+		}
+	}
 	vec2 off = c * r * 0.012;
 	vec3 col = vec3(texture(screen_tex, uv + off).r, texture(screen_tex, uv).g, texture(screen_tex, uv - off).b);
 	float l = dot(col, vec3(0.299, 0.587, 0.114));
@@ -29,6 +40,17 @@ void fragment() {
 	col *= 1.0 - smoothstep(0.12, 0.62, r) * 0.6;
 	float g = fract(sin(dot(uv * vec2(1920.0, 1080.0) + vec2(time_s * 61.0, time_s * 37.0), vec2(12.9898, 78.233))) * 43758.5453);
 	col += (g - 0.5) * 0.055;
+	if (sec > 0.0) {
+		float lum = dot(col, vec3(0.299, 0.587, 0.114));
+		vec3 cam_col = vec3(lum * 1.1) * vec3(0.7, 1.0, 0.78) + vec3(0.0, 0.015, 0.0);
+		col = mix(col, cam_col, sec);
+		col *= 1.0 - 0.16 * sec * (0.5 + 0.5 * sin(uv.y * 540.0 * 6.2831));
+		col += sec * 0.035 * smoothstep(0.92, 1.0, sin(uv.y * 3.0 - time_s * 0.6));
+		col += (g - 0.5) * 0.05 * sec;
+	}
+	if (glitch > 0.6) {
+		col = mix(col, vec3(g), (glitch - 0.6) * 2.0);
+	}
 	COLOR = vec4(max(col, vec3(0.0)), 1.0);
 }
 """
@@ -52,6 +74,14 @@ var _grade: ShaderMaterial
 var _dof: CameraAttributesPractical
 var _time := 0.0
 var handheld := true
+var _sec_on := false
+var _sec_amt := 0.0
+var _glitch := 0.0
+var _cam_label: Label
+var _rec_label: Label
+var _stamp_label: Label
+var _clock_s := 14.0 * 3600.0 + 31.0 * 60.0 + 41.0
+var stamp_prefix := "E2  SPRING  DAY 01"
 
 var _pos := Vector3.ZERO
 var _look := Vector3.FORWARD
@@ -151,6 +181,13 @@ func begin_scene() -> void:
 	_plate.add_child(_plate_label)
 	_plate.visible = false
 	_root.add_child(_plate)
+	_cam_label = _sec_label(Control.PRESET_TOP_LEFT, 40, 108, "")
+	_rec_label = _sec_label(Control.PRESET_TOP_LEFT, 40, 140, "REC")
+	_rec_label.add_theme_color_override("font_color", Color(1, 0.25, 0.2))
+	_stamp_label = _sec_label(Control.PRESET_TOP_LEFT, 40, 172, "")
+	_cam_label.visible = false
+	_rec_label.visible = false
+	_stamp_label.visible = false
 	var hint := Label.new()
 	hint.text = "Space: next line     Enter: skip scene"
 	hint.modulate = Color(1, 1, 1, 0.5)
@@ -158,6 +195,34 @@ func begin_scene() -> void:
 	UITheme.anchor(hint, Control.PRESET_TOP_RIGHT, -330, 30, -20, 60)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_root.add_child(hint)
+
+func _sec_label(preset: int, x: float, y: float, txt: String) -> Label:
+	var l := Label.new()
+	l.text = txt
+	l.add_theme_font_size_override("font_size", 22)
+	l.add_theme_color_override("font_color", Color(0.78, 1.0, 0.82))
+	l.add_theme_color_override("font_outline_color", Color(0, 0.1, 0.02))
+	l.add_theme_constant_override("outline_size", 4)
+	UITheme.anchor(l, preset, x, y, x + 520, y + 30)
+	_root.add_child(l)
+	return l
+
+# Security-camera look: green-grey picture, scanlines, camera name, REC dot and a running date and time stamp.
+func security_cam(on: bool, cam_name: String = "") -> void:
+	_sec_on = on
+	handheld = not on
+	if _cam_label != null:
+		_cam_label.text = cam_name
+		_cam_label.visible = on
+		_rec_label.visible = on
+		_stamp_label.visible = on
+
+func set_glitch(a: float) -> void:
+	_glitch = clampf(a, 0.0, 1.0)
+
+func _stamp_text() -> String:
+	var t := int(_clock_s) % 86400
+	return "%s   %02d:%02d:%02d" % [stamp_prefix, t / 3600, (t / 60) % 60, t % 60]
 
 # ------------------------------------------------------------------ camera
 func shot(pos: Vector3, look: Vector3, fov: float = 60.0) -> void:
@@ -231,8 +296,15 @@ func _process(delta: float) -> void:
 		b = b * Basis(Vector3.RIGHT, sin(_time * 1.1) * 0.0035) * Basis(Vector3.UP, sin(_time * 0.8 + 2.0) * 0.0035) * Basis(Vector3(0, 0, 1), sin(_time * 0.7) * 0.003)
 	cam.global_transform = Transform3D(b, _pos + off)
 	cam.fov = _fov
+	_sec_amt = move_toward(_sec_amt, 1.0 if _sec_on else 0.0, delta * 3.0)
+	_clock_s += delta
+	if _stamp_label != null and _stamp_label.visible:
+		_stamp_label.text = _stamp_text()
+		_rec_label.modulate.a = 1.0 if fmod(_time, 1.2) < 0.7 else 0.15
 	if _grade != null:
 		_grade.set_shader_parameter("time_s", fmod(_time, 100.0))
+		_grade.set_shader_parameter("sec", _sec_amt)
+		_grade.set_shader_parameter("glitch", _glitch)
 	if _dof != null:
 		var d := maxf(dir.length(), 0.5)
 		_dof.dof_blur_far_distance = d * 1.6

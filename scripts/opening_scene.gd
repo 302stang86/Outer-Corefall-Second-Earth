@@ -62,58 +62,75 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------ the script
 func _play() -> void:
-	shot(w(Vector3(0, 1.75, 3.6)), w(Vector3(0, 1.3, -3.7)), 62.0)
-	move(w(Vector3(0, 1.6, 0.6)), w(Vector3(0, 1.35, -3.7)), 16.0)
+	# The whole flight is seen through the shuttle's own security cameras: fixed mounts, slow sweeps, a running time stamp.
+	security_cam(true, "CAM 01  CABIN")
+	shot(w(Vector3(-1.3, 2.28, 3.9)), w(Vector3(0.5, 1.1, -3.7)), 62.0)
+	move(w(Vector3(-1.3, 2.28, 3.9)), w(Vector3(-0.4, 1.1, -3.7)), 16.0)
 	await fade_to(0.0, 2.5)
 	await wait(0.4)
-	shot(w(COCKPIT_CAM), w(_pilot_head + Vector3(0, 0.05, 0)), 42.0)
+	security_cam(true, "CAM 03  COCKPIT")
+	shot(w(Vector3(-1.3, 2.2, -8.2)), w(_pilot_head + Vector3(-0.3, 0.1, 0)), 50.0)
+	move(w(Vector3(-1.3, 2.2, -8.2)), w(_pilot_head + Vector3(0.0, 0.1, 0)), 9.0)
 	await say("Pilot (intercom)", "Folks, we are beginning our descent into E2. Local time is whenever you feel like it. Please keep your trays up and your expectations low.")
-	# Through the window: the crater rims glow purple against a dark sky, E1 hangs in the distance.
-	shot(w(WIN_EYE), w(Vector3(-8, 1.0, 0.6)), 52.0)
-	move(w(WIN_EYE), w(Vector3(-8, 1.9, -0.6)), 5.0)
-	await wait(3.5)
-	move(w(WIN_EYE + Vector3(-0.05, 0, 0)), w(E1_POS), 3.0)
-	await wait(3.0)
+	# Port side camera: the crater rims glow purple through a porthole, E1 hangs in the distance.
+	security_cam(true, "CAM 02  PORT SIDE")
+	shot(w(Vector3(-0.3, 1.75, 1.25)), w(Vector3(-13.8, 2.75, -5.25)), 36.0)
+	move(w(Vector3(-0.5, 1.78, 1.05)), w(Vector3(-12.0, 2.5, -3.45)), 6.5)
+	await wait(6.5)
 	# The black tactical case lashed down at the rear with the bags. No explanation.
-	shot(w(Vector3(0.7, 0.9, 1.6)), w(Vector3(0, 0.25, 3.55)), 50.0)
-	move(w(Vector3(0.35, 0.6, 2.4)), w(Vector3(0, 0.25, 3.55)), 2.5)
-	await wait(2.0)
-	shot(w(MC_EYE), w(_hale_head), 48.0)
+	security_cam(true, "CAM 04  CARGO")
+	shot(w(Vector3(-0.5, 2.3, 1.6)), w(Vector3(0, 0.2, 3.55)), 56.0)
+	move(w(Vector3(0.5, 2.3, 1.6)), w(Vector3(0, 0.25, 3.55)), 5.0)
+	await wait(4.0)
+	# One slow sweep along the right bench while Hale and Park talk.
+	security_cam(true, "CAM 01  CABIN")
+	shot(w(Vector3(-1.3, 2.28, 3.9)), w(Vector3(1.2, 1.1, 0.9)), 52.0)
+	move(w(Vector3(-1.3, 2.28, 3.9)), w(Vector3(1.2, 1.1, -1.3)), 26.0)
 	await say("Hale", "Everyone clear on the plan? We test it, we approve it, we go home. Nobody says the word weapon.")
-	shot(w(MC_EYE), w(_park_head), 48.0)
 	await say("Park", "I wasn't going to say weapon. I was going to say bad ass gun that happens to be for mining.")
-	shot(w(MC_EYE), w(_hale_head), 48.0)
 	await say("Hale", "Park!", 0.9)
-	shot(w(MC_EYE), w(_park_head), 48.0)
 	await say("Park", "Fine… Mining device.", 1.4)
-	shot(w(MC_EYE), w(_hale_head), 40.0)
-	move(w(MC_EYE + Vector3(0.1, 0, 0)), w(_hale_head), 5.0)
 	await say("Hale", "Try not to break it before lunch this time.")
-	shot(w(COCKPIT_CAM), w(_pilot_head + Vector3(0, 0.05, 0)), 40.0)
-	move(w(COCKPIT_CAM + Vector3(0.2, 0, 0.3)), w(_pilot_head + Vector3(0, 0.05, 0)), 1.8)
+	security_cam(true, "CAM 03  COCKPIT")
+	shot(w(Vector3(-1.3, 2.2, -8.2)), w(_pilot_head + Vector3(0.0, 0.1, 0)), 50.0)
+	move(w(Vector3(-1.3, 2.2, -8.2)), w(_pilot_head + Vector3(-0.25, 0.1, 0)), 4.0)
 	await say("Pilot", "Oh shit. Everyone hang on!", 1.8)
-	# The alarm, the hit, the crash.
+	# The alarm, the hit, the crash: the feed shakes, tears and dies.
+	security_cam(true, "CAM 01  CABIN")
+	shot(w(Vector3(-1.3, 2.28, 3.9)), w(Vector3(0.3, 1.1, -3.0)), 62.0)
 	_alarm = true
 	shake(0.012)
 	await wait(1.3)
-	flash(Color(1, 0.4, 0.2), 0.5)
+	flash(Color(1, 0.4, 0.2), 0.35)
 	if _sparks != null:
 		_sparks.emitting = true
-	shake(0.07)
-	spin(0.35, 2.2)
-	shot(w(WIN_EYE), w(Vector3(-4, 1.5, 0.6)), 55.0)
-	await wait(1.4)
-	shake(0.16)
-	spin(-0.5, 1.2)
-	await wait(1.0)
-	flash(Color.WHITE, 1.4)
+	shake(0.06)
+	spin(0.25, 2.0)
+	for i in range(8):
+		set_glitch(i / 12.0)
+		await wait(0.18)
+	shake(0.12)
+	spin(-0.35, 1.0)
+	for i in range(8):
+		set_glitch(0.6 + i / 20.0)
+		await wait(0.12)
+	flash(Color.WHITE, 1.2)
+	set_glitch(1.0)
 	set_black(1.0)
 	shake(0.0)
 	_alarm = false
 	if _sparks != null:
 		_sparks.emitting = false
-	await wait(1.5)
+	await wait(0.8)
+	# After the crash: no more camera feed, just a blurred, dim view from the MC's seat.
+	set_glitch(0.0)
+	security_cam(false)
+	spin(0.0, 0.01)
+	shot(w(MC_EYE), w(Vector3(0.2, 2.3, -0.4)), 64.0)
+	await wait(0.4)
+	await fade_to(0.55, 2.0)
 	await say("Unknown voice", "Hey. Hey, stay with me. Are you ok?", 3.0)
+	await fade_to(1.0, 1.2)
 	await wait(0.4)
 	await title_card("Outer Corefall: Second Earth", 4.0)
 	await wait(0.4)
@@ -181,8 +198,12 @@ func _on_speaking(who: String) -> void:
 			a.look_at_point(w(Vector3(0.6, 1.3, -9.0)), 0.3)
 		elif k == key:
 			a.look_at_point(mc_head, randf_range(0.2, 0.5))
-		elif _heads.has(key):
+		elif key == "pilot" and _heads.has(key):
 			a.look_at_point(_heads[key], randf_range(0.15, 0.7))
+		elif _heads.has(key):
+			# look toward the speaker but not all the way round: keeps the neck turn gentle
+			var mid := w(Vector3(0, 1.3, 0.5))
+			a.look_at_point(mid.lerp(_heads[key], 0.65), randf_range(0.15, 0.7))
 		else:
 			a.look_at_point(w(Vector3(0, 1.3, 0.5)), randf_range(0.1, 0.6))
 
