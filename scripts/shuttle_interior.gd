@@ -18,6 +18,7 @@ const PILOT_Z := -6.6
 const LEFT_Z := [-1.8, 1.3, 2.4]            # Lena, the MC, Dario
 const RIGHT_Z := [-1.8, -0.5, 0.6, 1.7, 2.8]   # Mae, Hale, Park, two empty seats
 
+static var _crashed := false      # true while building the wrecked copy used at the crash site
 static var _noise_n: NoiseTexture2D
 static var _noise_r: NoiseTexture2D
 
@@ -45,6 +46,10 @@ static func _tex() -> void:
 
 static func mat(color: Color, rough: float = 0.7, metal: float = 0.0, glow: float = 0.0, bumpy: bool = false) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
+	if _crashed:
+		color = Color(color.r * 0.55, color.g * 0.53, color.b * 0.52, color.a)
+		rough = min(rough + 0.15, 1.0)
+		glow *= 0.1
 	m.albedo_color = color
 	m.roughness = rough
 	m.metallic = metal
@@ -109,6 +114,9 @@ static func tmat(name: String, tint: Color, tile: float, rough: float = 0.7, met
 # Material that shows the whole picture on each face of a box (doors, screens).
 static func pmat(name: String, tint: Color, glow: float = 0.0, rough: float = 0.6) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
+	if _crashed:
+		tint = Color(tint.r * 0.5, tint.g * 0.5, tint.b * 0.5, tint.a)
+		glow *= 0.08
 	m.albedo_color = tint
 	m.roughness = rough
 	m.metallic = 0.3
@@ -141,7 +149,8 @@ static func label(parent: Node3D, text: String, pos: Vector3, color: Color, size
 	return l
 
 # ------------------------------------------------------------------------------------------------ build
-static func build(st: Node3D) -> Dictionary:
+static func build(st: Node3D, crashed: bool = false) -> Dictionary:
+	_crashed = crashed
 	var out := {"lights": [], "glow": []}
 	var wall := tmat("wall", Color(1.0, 0.98, 0.95), 0.8, 0.55, 0.45)
 	var wall_d := tmat("wall", Color(0.62, 0.61, 0.6), 0.8, 0.6, 0.5)
@@ -185,6 +194,8 @@ static func build(st: Node3D) -> Dictionary:
 	# lower wall panels with raised edges, so the walls are not flat
 	for sx in [-1.0, 1.0]:
 		for z in [-3.2, -2.0, -0.8, 0.4, 1.6, 2.8]:
+			if _crashed and sx < 0.0 and z + 0.6 > -0.95 and z + 0.6 < 0.65:
+				continue      # torn away with the hull
 			box(st, Vector3(sx * 1.57, 0.55, z + 0.6), Vector3(0.05, 0.8, 1.0), wall_d)
 			box(st, Vector3(sx * 1.55, 0.97, z + 0.6), Vector3(0.09, 0.04, 1.04), steel)
 	# ceiling: light strips and vents
@@ -213,7 +224,10 @@ static func build(st: Node3D) -> Dictionary:
 	# ----- cockpit
 	_cockpit(st, out, wall, wall_d, steel, dark, chrome, rubber)
 
-	# ----- lights
+	# ----- lights (the crash site adds its own dim emergency lights)
+	if _crashed:
+		_crashed = false
+		return out
 	for z in [-2.4, 0.2, 2.8]:
 		var sp := SpotLight3D.new()
 		sp.position = Vector3(0, 2.3, z)
@@ -260,6 +274,12 @@ static func _wall_with_portholes(st: Node3D, side: int, wall_m: Material) -> voi
 		hole.rotation_degrees = Vector3(0, 0, 90)
 		hole.position = Vector3(0, PORT_Y - 1.2, pz - (Z_MAX + Z_MIN) * 0.5)
 		comb.add_child(hole)
+	if _crashed and side < 0:
+		var breach := CSGBox3D.new()
+		breach.operation = CSGShape3D.OPERATION_SUBTRACTION
+		breach.size = Vector3(0.5, 1.9, 1.3)
+		breach.position = Vector3(0, 1.05 - 1.2, -0.15 - (Z_MAX + Z_MIN) * 0.5)
+		comb.add_child(breach)
 	# heavy ring frames and bolts
 	var ring_m := mat(Color(0.3, 0.32, 0.36), 0.35, 0.9, 0.0, true)
 	var glass := StandardMaterial3D.new()
@@ -401,7 +421,7 @@ static func _cockpit(st: Node3D, out: Dictionary, wall: Material, wall_d: Materi
 	var leather := mat(Color(0.07, 0.09, 0.16), 0.55, 0.05, 0.0, true)
 	var cz0 := Z_MIN
 	# windshield: a starfield and the planet behind a heavy frame (no glass pane, so cameras never hit one)
-	var sky := pmat("star_porthole", Color(0.5, 0.5, 0.5), 0.9, 0.9)
+	var sky: StandardMaterial3D = mat(Color(0.015, 0.02, 0.03), 0.15, 0.4) if _crashed else pmat("star_porthole", Color(0.5, 0.5, 0.5), 0.9, 0.9)
 	box(st, Vector3(0, 1.5, cz0 + 0.03), Vector3(3.0, 0.9, 0.01), sky)
 	box(st, Vector3(0, 1.95, cz0 + 0.12), Vector3(3.0, 0.14, 0.1), steel)
 	box(st, Vector3(0, 1.05, cz0 + 0.12), Vector3(3.0, 0.1, 0.1), steel)

@@ -24,6 +24,7 @@ var door2_note: Interactable
 var shed_route: Array = []            # Shela's walk from her house to the workbench
 var shed_spots: Array = []            # where she stands or paces once she is in the shed
 var wreck_center := Vector3.ZERO
+var shuttle_root: Node3D = null       # the wrecked hull (CrashSite); hull_pos() converts its local points to world
 var examine_spots: Array = []         # {node: Interactable, text: String} set up by Landmarks; Main wires the text
 
 func build(heightmap_path: String) -> void:
@@ -319,49 +320,21 @@ func _build_wreck() -> void:
 	var c := WorldData.WRECK_FT
 	var g := ground(c)
 	wreck_center = g
-	var metal := Color(0.32, 0.34, 0.37)
-	var burnt := Color(0.12, 0.11, 0.1)
-	_box(g + Vector3(0, 0.3, 0), Vector3(14.0, 3.2, 5.0), metal, true, 0.4, 0.06)         # fuselage
-	_box(g + Vector3(-9.0, 0, 3.0), Vector3(6.0, 0.5, 3.0), burnt, true, 0.9)               # torn wing
-	_box(g + Vector3(8.0, 0, -4.0), Vector3(3.0, 2.0, 2.0), burnt, true, 0.2)
-	for i in 9:
-		var a := float(i) * 0.7
-		_box(g + Vector3(cos(a) * (6.0 + float(i % 3) * 3.0), 0, sin(a) * (5.0 + float(i % 4) * 3.0)), Vector3(1.0 + float(i % 3), 0.4 + float(i % 2) * 0.5, 1.2), metal if i % 2 == 0 else burnt, true, a)
+	# The wrecked shuttle, torn wing, debris field and the tree strike are built by CrashSite.
+	var site := CrashSite.build(self)
+	shuttle_root = site["hull"]
 	# Fallen team members: brief and respectful, shown as covered shapes.
-	for off in [Vector3(-4.0, 0, 6.5), Vector3(-2.5, 0, 7.4), Vector3(5.0, 0, 6.0)]:
+	for off in [Vector3(-8.0, 0, 7.6), Vector3(-6.6, 0, 8.6), Vector3(7.5, 0, 9.0)]:
 		_box(g + off, Vector3(1.8, 0.3, 0.6), Color(0.45, 0.44, 0.42), false, 0.5)
-	# The clean hole punched through the wing from outside: black disc with a melted, glowing rim.
-	var hole := MeshInstance3D.new()
-	var hm := CylinderMesh.new()
-	hm.top_radius = 0.45
-	hm.bottom_radius = 0.45
-	hm.height = 0.02
-	hole.mesh = hm
-	hole.material_override = _mat(Color(0.02, 0.02, 0.02))
-	hole.position = g + Vector3(-9.0, 0.51, 3.0)
-	add_child(hole)
-	var rim := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.45
-	tm.outer_radius = 0.62
-	rim.mesh = tm
-	var rm := _mat(Color(0.5, 0.2, 0.05))
-	rm.emission_enabled = true
-	rm.emission = Color(0.9, 0.35, 0.05)
-	rm.emission_energy_multiplier = 0.6
-	rim.material_override = rm
-	rim.scale = Vector3(1, 0.12, 1)
-	rim.position = g + Vector3(-9.0, 0.52, 3.0)
-	add_child(rim)
 	# Searchable items (E to search). Each sits outside the hull so it can be seen, with a small colored glow.
-	_add_item("kit", "Search wreck: first aid kit", g + Vector3(-1.7, 0.4, 4.96), Color(0.85, 0.15, 0.15))
-	_add_item("knife", "Search wreck: weapon", g + Vector3(3.0, 0.4, 4.0), Color(0.7, 0.7, 0.75))
+	_add_item("kit", "Search wreck: first aid kit", hull_pos(Vector3(-0.7, 0.4, 3.0)), Color(0.85, 0.15, 0.15))
+	_add_item("knife", "Search wreck: weapon", _on_ground(hull_pos(Vector3(-3.0, 0.0, 1.9)), 0.4), Color(0.7, 0.7, 0.75))
 	_add_item("radio", "Search wreck: radio", g + Vector3(7.74, 0.4, -1.97), Color(0.2, 0.6, 0.3))
 	_add_item("device", "Dig out the buried case", g + Vector3(-6.0, 0.4, -2.5), Color(0.3, 0.9, 0.5))
-	_add_item("ration", "Search wreck: rations", g + Vector3(0.5, 0.4, 4.4), Color(0.85, 0.7, 0.2))
+	_add_item("ration", "Search wreck: rations", hull_pos(Vector3(-0.9, 0.45, -5.6)), Color(0.85, 0.7, 0.2))
 	# The team. Brief and respectful: covered shapes you can examine.
-	_add_spot("hale", "Examine the remains", g + Vector3(-4.0, 0.3, 6.5))
-	_add_spot("park", "Examine the remains", g + Vector3(-2.5, 0.3, 7.4))
+	_add_spot("hale", "Examine the remains", g + Vector3(-8.0, 0.3, 7.6))
+	_add_spot("park", "Examine the remains", g + Vector3(-6.6, 0.3, 8.6))
 	# Warning light for the thin-air pocket.
 	var lamp := OmniLight3D.new()
 	lamp.position = g + Vector3(0, 4.0, 0)
@@ -369,6 +342,13 @@ func _build_wreck() -> void:
 	lamp.light_color = Color(1.0, 0.4, 0.2)
 	lamp.light_energy = 0.6
 	add_child(lamp)
+
+# World position of a point given in the wrecked shuttle's own frame.
+func hull_pos(local: Vector3) -> Vector3:
+	return shuttle_root.transform * local if shuttle_root != null else wreck_center + local
+
+func _on_ground(p: Vector3, lift: float) -> Vector3:
+	return Vector3(p.x, terrain.height_at(p.x, p.z) + lift, p.z)
 
 func _add_spot(key: String, prompt_text: String, pos: Vector3) -> Interactable:
 	var it := Interactable.new()
@@ -414,7 +394,7 @@ func _build_people() -> void:
 	shela.wander_points = [hc + Vector3(2.0, 0, 1.5), hc + Vector3(4.0, 0, -2.5), hc + Vector3(0.5, 0, -3.0),
 		hc + Vector3(-0.5, 0, 2.5), hc + Vector3(3.5, 0, 3.0), hc + Vector3(-3.5, 0, 3.0)]
 	# Rook is by the cockpit, arguing with a loose panel.
-	rook = _spawn_npc("Rook", "Scavenger", "rook", Color(0.55, 0.4, 0.25), WorldData.WRECK_FT + Vector2(17.2, 7.4), wreck_center + Vector3(3.5, 0, 0.2))
+	rook = _spawn_npc("Rook", "Scavenger", "rook", Color(0.55, 0.4, 0.25), Vector2(hull_pos(Vector3(-3.6, 0, -7.0)).x, hull_pos(Vector3(-3.6, 0, -7.0)).z) / FT, hull_pos(Vector3(-1.0, 1.0, -9.5)))
 	rook.attackable = true
 	rook.invulnerable_to_death = true
 	rook.health = 40.0
@@ -434,6 +414,8 @@ func _build_trees() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2204
 	var keep_clear: Array = [[WorldData.SHELA_HOUSE_FT, 90.0], [WorldData.SURVIVORS_FT, 110.0], [WorldData.WRECK_FT, 160.0], [WorldData.SHELA_HOUSE_FT + Vector2(80, 0), 60.0]]
+	for d in range(0, 100, 10):
+		keep_clear.append([WorldData.WRECK_FT + Vector2(-0.2164, 0.9763) * float(d) / FT, 48.0])      # the crash trail and the tree strike
 	var spots: Array[Vector2] = []
 	var tries := 0
 	while spots.size() < 150 and tries < 3000:

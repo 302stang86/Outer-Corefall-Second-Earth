@@ -173,7 +173,7 @@ func _spawn_pickups() -> void:
 	var h := WorldData.SHELA_HOUSE_FT
 	_spawn_pickup("plank", "Take a sturdy plank", _g(h + Vector2(80.0, -60.0)), Color(0.6, 0.45, 0.25))
 	_spawn_pickup("bolts", "Take a box of bolts", _g(Vector2(250.0, 250.0) + Vector2(14.0, 10.0)), Color(0.7, 0.7, 0.75))
-	_spawn_pickup("vise", "Take the bench vise", crater.wreck_center + Vector3(-5.0, 0.2, 8.0), Color(0.5, 0.55, 0.65))
+	_spawn_pickup("vise", "Take the bench vise", crater.wreck_center + Vector3(-3.5, 0.2, 9.5), Color(0.5, 0.55, 0.65))
 
 func give_seeds() -> void:
 	if seeds_given:
