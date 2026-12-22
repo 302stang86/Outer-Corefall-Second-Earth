@@ -23,6 +23,12 @@ var _glow_mats: Array = []
 var _actors := {}        # lower-case name -> SeatActor
 var _heads := {}         # lower-case name -> world head position
 var _sparks: CPUParticles3D
+var _wreck: Node3D
+var _smoke_l: CPUParticles3D
+var _smoke_h: CPUParticles3D
+var _roots := {}         # lower-case name -> the character's root node
+var _models := {}        # lower-case name -> the model node
+var _wrecked := false
 var _env: Environment
 var _env_saved := {}
 
@@ -55,7 +61,7 @@ func _process(delta: float) -> void:
 		var k := 0.5 + 0.5 * sin(_alarm_t * 11.0)
 		for l in cabin_lights:
 			l.light_color = Color(1.0, 0.08, 0.05)
-			l.light_energy = 0.15 + 1.7 * k
+			l.light_energy = (0.15 + 1.7 * k) * (0.45 if _wrecked else 1.0) * (1.0 if not _wrecked or randf() > 0.12 else 0.0)
 		for gm in _glow_mats:
 			gm.emission = Color(1.0, 0.1, 0.05)
 			gm.emission_energy_multiplier = 0.4 + 1.6 * k
@@ -69,14 +75,14 @@ func _play() -> void:
 	await fade_to(0.0, 2.5)
 	await wait(0.4)
 	security_cam(true, "CAM 03  COCKPIT")
-	shot(w(Vector3(-1.3, 2.2, -8.2)), w(_pilot_head + Vector3(-0.3, 0.1, 0)), 50.0)
-	move(w(Vector3(-1.3, 2.2, -8.2)), w(_pilot_head + Vector3(0.0, 0.1, 0)), 9.0)
+	shot(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(-0.3, 0.1, 0)), 50.0)
+	move(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(0.0, 0.1, 0)), 9.0)
 	await say("Pilot (intercom)", "Folks, we are beginning our descent into E2. Local time is whenever you feel like it. Please keep your trays up and your expectations low.")
-	# Port side camera: the crater rims glow purple through a porthole, E1 hangs in the distance.
-	security_cam(true, "CAM 02  PORT SIDE")
-	shot(w(Vector3(-0.3, 1.75, 1.25)), w(Vector3(-13.8, 2.75, -5.25)), 36.0)
-	move(w(Vector3(-0.5, 1.78, 1.05)), w(Vector3(-12.0, 2.5, -3.45)), 6.5)
-	await wait(6.5)
+	# A camera on the outside of the hull: the crater rim glows purple below, E1 hangs in the dark sky.
+	security_cam(true, "CAM 05  HULL PORT")
+	shot(w(Vector3(-1.9, 1.3, 0.6)), w(Vector3(-260, -150, -40)), 62.0)
+	move(w(Vector3(-1.9, 1.3, 0.6)), w(E1_POS), 7.0)
+	await wait(7.0)
 	# The black tactical case lashed down at the rear with the bags. No explanation.
 	security_cam(true, "CAM 04  CARGO")
 	shot(w(Vector3(-0.5, 2.3, 1.6)), w(Vector3(0, 0.2, 3.55)), 56.0)
@@ -92,25 +98,32 @@ func _play() -> void:
 	await say("Park", "Fine… Mining device.", 1.4)
 	await say("Hale", "Try not to break it before lunch this time.")
 	security_cam(true, "CAM 03  COCKPIT")
-	shot(w(Vector3(-1.3, 2.2, -8.2)), w(_pilot_head + Vector3(0.0, 0.1, 0)), 50.0)
-	move(w(Vector3(-1.3, 2.2, -8.2)), w(_pilot_head + Vector3(-0.25, 0.1, 0)), 4.0)
+	shot(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(0.0, 0.1, 0)), 50.0)
+	move(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(-0.25, 0.1, 0)), 4.0)
+	if _smoke_l != null:
+		_smoke_l.emitting = true
 	await say("Pilot", "Oh shit. Everyone hang on!", 1.8)
 	# The alarm, the hit, the crash: the feed shakes, tears and dies.
 	security_cam(true, "CAM 01  CABIN")
 	shot(w(Vector3(-1.3, 2.28, 3.9)), w(Vector3(0.3, 1.1, -3.0)), 62.0)
 	_alarm = true
 	shake(0.012)
+	_jolt_crew(0.5)
 	await wait(1.3)
 	flash(Color(1, 0.4, 0.2), 0.35)
 	if _sparks != null:
 		_sparks.emitting = true
+	if _smoke_h != null:
+		_smoke_h.emitting = true
 	shake(0.06)
+	_jolt_crew(1.5)
 	spin(0.25, 2.0)
 	for i in range(8):
 		set_glitch(i / 12.0)
 		await wait(0.18)
 	shake(0.12)
 	spin(-0.35, 1.0)
+	_jolt_crew(2.5)
 	for i in range(8):
 		set_glitch(0.6 + i / 20.0)
 		await wait(0.12)
@@ -118,19 +131,22 @@ func _play() -> void:
 	set_glitch(1.0)
 	set_black(1.0)
 	shake(0.0)
-	_alarm = false
-	if _sparks != null:
-		_sparks.emitting = false
+	_jolt_crew(0.0)
+	_wreck_cabin()
 	await wait(0.8)
-	# After the crash: no more camera feed, just a blurred, dim view from the MC's seat.
+	# After the crash: no more camera feed. The MC lies in the aisle looking down the cabin: bodies on the floor, smoke, sparks, red light.
 	set_glitch(0.0)
 	security_cam(false)
+	shot(w(Vector3(0.15, 0.3, 3.05)), w(Vector3(0, 0.55, -3.0)), 62.0)
 	spin(0.0, 0.01)
-	shot(w(MC_EYE), w(Vector3(0.2, 2.3, -0.4)), 64.0)
+	spin(0.4, 0.3)
 	await wait(0.4)
-	await fade_to(0.55, 2.0)
-	await say("Unknown voice", "Hey. Hey, stay with me. Are you ok?", 3.0)
-	await fade_to(1.0, 1.2)
+	move(w(Vector3(0.1, 0.34, 3.0)), w(Vector3(0.05, 0.9, -3.0)), 7.0)
+	await fade_to(0.35, 2.0)
+	await say("Unknown voice", "Hey. Hey, stay with me. Are you ok?", 3.5)
+	await fade_to(1.0, 1.4)
+	if _sparks != null:
+		_sparks.emitting = false
 	await wait(0.4)
 	await title_card("Outer Corefall: Second Earth", 4.0)
 	await wait(0.4)
@@ -163,6 +179,9 @@ func _build() -> void:
 	cabin_lights = built["lights"]
 	_glow_mats = built["glow"]
 	_sparks = ShuttleInterior.crash_sparks(st)
+	_wreck = ShuttleInterior.wreck(st, built)
+	_smoke_l = ShuttleInterior.smoke(st, false)
+	_smoke_h = ShuttleInterior.smoke(st, true)
 	# The people. Left bench: Lena, the MC (no model), Dario. Right bench: Mae, Hale, Park. The pilot flies.
 	_sit(st, "Lena", -1, -1.8, "lena")
 	_sit(st, "Dario", -1, 2.4, "dario")
@@ -174,6 +193,47 @@ func _build() -> void:
 	_build_outside(st)
 	st.position = ORIGIN
 	_set_up_environment()
+
+# The crash has happened: everyone is thrown out of their seats onto the floor, the cabin is torn up and full of smoke.
+func _wreck_cabin() -> void:
+	_wrecked = true
+	if _wreck != null:
+		_wreck.visible = true
+	if _smoke_h != null:
+		_smoke_h.emitting = true
+	if _smoke_l != null:
+		_smoke_l.emitting = true
+	if _env != null:
+		_env.fog_enabled = true
+		_env.fog_light_color = Color(0.22, 0.17, 0.17)
+		_env.fog_density = 0.085
+		_env.fog_sky_affect = 0.0
+	# name -> [x, z, yaw]
+	var spots := {
+		"lena": [-0.25, -1.5, 0.15], "mae": [0.25, -2.9, PI - 0.2], "hale": [0.2, -0.1, -0.2],
+		"park": [-0.2, 1.2, PI + 0.25], "dario": [0.1, 2.1, 0.1],
+	}
+	for nm in spots.keys():
+		if not _roots.has(nm):
+			continue
+		var f: Node3D = _roots[nm]
+		var a: Array = spots[nm]
+		f.position = Vector3(a[0], 0.02, a[1])
+		f.rotation = Vector3(0, a[2], 0)
+		if _actors.has(nm):
+			(_actors[nm] as SeatActor).active = false
+		var m: Node = _models[nm]
+		ModelUtil.play(m, "Defeated")
+		var ap := ModelUtil.find_player(m)
+		if ap != null and ap.current_animation != "":
+			ap.get_animation(ap.current_animation).loop_mode = Animation.LOOP_NONE
+			ap.seek(ap.current_animation_length, true)
+	if _actors.has("pilot"):
+		(_actors["pilot"] as SeatActor).jolt = 0.0
+
+func _jolt_crew(amount: float) -> void:
+	for k in _actors.keys():
+		(_actors[k] as SeatActor).jolt = amount
 
 # Richer light for the cabin: bloom on the screens and light strips, soft contact shadows. Undone in _cleanup.
 func _find_skeleton(n: Node) -> Skeleton3D:
@@ -217,7 +277,7 @@ func _set_up_environment() -> void:
 			_env = w3.environment
 	if _env == null:
 		return
-	_env_saved = {"glow": _env.glow_enabled, "ssao": _env.ssao_enabled, "ssil": _env.ssil_enabled, "fog": _env.fog_enabled}
+	_env_saved = {"glow": _env.glow_enabled, "ssao": _env.ssao_enabled, "ssil": _env.ssil_enabled, "fog": _env.fog_enabled, "fog_density": _env.fog_density, "fog_color": _env.fog_light_color, "fog_sky": _env.fog_sky_affect}
 	_env_saved["tonemap"] = _env.tonemap_mode
 	_env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	_env.glow_enabled = true
@@ -233,6 +293,10 @@ func _restore_environment() -> void:
 	_env.glow_enabled = _env_saved.get("glow", false)
 	_env.ssao_enabled = _env_saved.get("ssao", false)
 	_env.tonemap_mode = _env_saved.get("tonemap", Environment.TONE_MAPPER_LINEAR)
+	_env.fog_enabled = _env_saved.get("fog", false)
+	_env.fog_density = _env_saved.get("fog_density", 0.01)
+	_env.fog_light_color = _env_saved.get("fog_color", Color(0.518, 0.553, 0.608))
+	_env.fog_sky_affect = _env_saved.get("fog_sky", 1.0)
 	_env = null
 
 # side: -1 left bench (faces +x), +1 right bench (faces -x), 0 = forward-facing pilot seat
@@ -251,6 +315,8 @@ func _sit(parent: Node3D, nm: String, side: int, z: float, model_file: String) -
 		f.add_child(model)
 		if not ModelUtil.play(model, "SitIdle"):
 			ModelUtil.play(model, "Idle")
+		_roots[nm.to_lower()] = f
+		_models[nm.to_lower()] = model
 		var skel := _find_skeleton(model)
 		if skel != null:
 			var actor := SeatActor.new()

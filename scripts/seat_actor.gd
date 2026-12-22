@@ -9,6 +9,7 @@ var has_target := false
 var speaking := false
 var phase := 0.0                     # makes every character move a little differently
 var max_yaw := 0.95
+var jolt := 0.0                      # crash shaking: a random shove through the spine, chest and head
 var _t := 0.0
 var _yaw := 0.0
 var _pitch := 0.0
@@ -90,6 +91,11 @@ func _process_modification() -> void:
 	_add("ForeArm_R", Quaternion(right, 0.05 * sin(tt * 0.55 + 1.5)))
 	_add("Thigh_L", Quaternion(fwd, 0.025 * sin(tt * 0.33)))
 	_add("Thigh_R", Quaternion(fwd, -0.025 * sin(tt * 0.29 + 2.0)))
+	if jolt > 0.0:
+		for bn in ["Spine", "Chest", "Neck", "Head"]:
+			_add(bn, Quaternion(Vector3(randf_range(-1, 1), randf_range(-0.4, 0.4), randf_range(-1, 1)).normalized(), jolt * randf_range(0.03, 0.14)))
+		_add("UpperArm_L", Quaternion(Vector3(1, 0, 0), jolt * randf_range(-0.5, 0.5)))
+		_add("UpperArm_R", Quaternion(Vector3(1, 0, 0), jolt * randf_range(-0.5, 0.5)))
 	if speaking:
 		_add("UpperArm_R", Quaternion(right, -0.12 * absf(sin(tt * 1.9))))
 		_add("ForeArm_R", Quaternion(right, -0.3 * absf(sin(tt * 1.9 + 0.4))))

@@ -400,15 +400,9 @@ static func _bench_seat(st: Node3D, side: int, z: float, steel: Material, chrome
 static func _cockpit(st: Node3D, out: Dictionary, wall: Material, wall_d: Material, steel: Material, dark: Material, chrome: Material, rubber: Material) -> void:
 	var leather := mat(Color(0.07, 0.09, 0.16), 0.55, 0.05, 0.0, true)
 	var cz0 := Z_MIN
-	# angled windshield panes, center and sides, with thick frames
-	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.5, 0.7, 0.9, 0.05)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.roughness = 0.04
-	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-	for spec in [[0.0, 0.0, 1.5], [-1.2, 28.0, 0.9], [1.2, -28.0, 0.9]]:
-		var px: float = spec[0]
-		box(st, Vector3(px, 1.45, cz0 + 0.12 - absf(px) * 0.12), Vector3(spec[2], 0.75, 0.02), glass, Vector3(0, spec[1], 0))
+	# windshield: a starfield and the planet behind a heavy frame (no glass pane, so cameras never hit one)
+	var sky := pmat("star_porthole", Color(0.5, 0.5, 0.5), 0.9, 0.9)
+	box(st, Vector3(0, 1.5, cz0 + 0.03), Vector3(3.0, 0.9, 0.01), sky)
 	box(st, Vector3(0, 1.95, cz0 + 0.12), Vector3(3.0, 0.14, 0.1), steel)
 	box(st, Vector3(0, 1.05, cz0 + 0.12), Vector3(3.0, 0.1, 0.1), steel)
 	for sx in [-1.5, -0.75, 0.75, 1.5]:
@@ -553,6 +547,84 @@ static func crash_sparks(st: Node3D) -> CPUParticles3D:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = Color(1.0, 0.7, 0.25)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	p.material_override = m
+	st.add_child(p)
+	return p
+
+# ------------------------------------------------------------------ crash damage (hidden until the crash)
+static func wreck(st: Node3D, out: Dictionary) -> Node3D:
+	var n := Node3D.new()
+	n.name = "Wreck"
+	n.visible = false
+	st.add_child(n)
+	var panel := tmat("wall", Color(0.7, 0.7, 0.7), 0.8, 0.6, 0.6)
+	var dark := mat(Color(0.05, 0.05, 0.06), 0.8, 0.3, 0.0, true)
+	var bag := mat(Color(0.11, 0.12, 0.08), 0.95, 0.0, 0.0, true)
+	# ceiling panels torn loose and hanging on one edge, with cables
+	box(n, Vector3(0.1, 2.05, 0.9), Vector3(1.3, 0.05, 0.95), panel, Vector3(0, 8, 28))
+	box(n, Vector3(-0.3, 2.1, -1.6), Vector3(1.0, 0.05, 0.9), panel, Vector3(14, 0, -22))
+	box(n, Vector3(0.3, 2.2, 2.0), Vector3(0.9, 0.05, 0.8), panel, Vector3(-18, 5, 15))
+	box(n, Vector3(0.0, 2.38, 0.9), Vector3(1.4, 0.03, 0.2), dark)       # the dead light strip hanging down
+	for i in range(7):
+		var cx := -0.3 + i * 0.12
+		cyl(n, Vector3(cx, 2.0, 0.9 + (i % 3) * 0.1), 0.008, 0.7, dark, "y")
+	var spark_m := mat(Color(1.0, 0.6, 0.15), 0.4, 0.0, 3.0)
+	box(n, Vector3(0.05, 1.62, 0.95), Vector3(0.03, 0.03, 0.03), spark_m)
+	out["glow"].append(spark_m)
+	# debris and scattered bags on the floor
+	box(n, Vector3(-0.2, 0.06, -0.9), Vector3(0.9, 0.05, 0.7), panel, Vector3(0, 35, 8))
+	box(n, Vector3(0.3, 0.05, 1.7), Vector3(0.7, 0.04, 0.5), panel, Vector3(6, -20, -6))
+	box(n, Vector3(-0.4, 0.14, 0.6), Vector3(0.5, 0.28, 0.4), bag, Vector3(0, 25, 8))
+	box(n, Vector3(0.45, 0.12, -1.8), Vector3(0.45, 0.24, 0.35), bag, Vector3(0, -40, 0))
+	box(n, Vector3(-0.1, 0.13, 2.5), Vector3(0.5, 0.26, 0.4), bag, Vector3(5, 70, 0))
+	# a bent seat harness and a split wall panel
+	box(n, Vector3(1.5, 1.1, -0.3), Vector3(0.05, 0.9, 0.6), panel, Vector3(0, 0, 18))
+	box(n, Vector3(-1.5, 0.9, 0.9), Vector3(0.05, 0.8, 0.7), panel, Vector3(0, 0, -16))
+	return n
+
+# Soft grey smoke. heavy=true is a thick bank that rolls along the ceiling and fills the cabin.
+static func smoke(st: Node3D, heavy: bool) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.position = Vector3(0, 1.9 if heavy else 2.2, 0.0)
+	p.amount = 90 if heavy else 28
+	p.lifetime = 6.0
+	p.preprocess = 3.0 if heavy else 0.0
+	p.emitting = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(1.3, 0.3, 3.2 if heavy else 1.0)
+	p.direction = Vector3(0, 0.2, 0)
+	p.spread = 60.0
+	p.gravity = Vector3(0, 0.05, 0)
+	p.initial_velocity_min = 0.05
+	p.initial_velocity_max = 0.25
+	p.scale_amount_min = 1.4
+	p.scale_amount_max = 2.4
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1.0, 1.0)
+	p.mesh = qm
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.55, 0.5, 0.5, 0.0))
+	grad.set_color(1, Color(0.35, 0.32, 0.32, 0.0))
+	grad.add_point(0.25, Color(0.5, 0.45, 0.45, 0.22 if heavy else 0.12))
+	grad.add_point(0.7, Color(0.4, 0.37, 0.37, 0.16 if heavy else 0.08))
+	p.color_ramp = grad
+	var soft := GradientTexture2D.new()
+	var g2 := Gradient.new()
+	g2.set_color(0, Color(1, 1, 1, 1))
+	g2.set_color(1, Color(1, 1, 1, 0))
+	soft.gradient = g2
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(1.0, 0.5)
+	soft.width = 128
+	soft.height = 128
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = soft
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.no_depth_test = false
 	p.material_override = m
 	st.add_child(p)
 	return p
