@@ -346,7 +346,7 @@ void fragment() {
 	float ribbon = pow(0.5 + 0.5 * sin(ph), 4.0);
 	float ribbon2 = pow(0.5 + 0.5 * sin(UV.x * 83.0 - UV.y * 37.0 + sin(UV.x * 19.0 + TIME * 0.3) * 2.0 + TIME * 0.4), 5.0);
 	float haze = shadow * (rim * 0.75 + rim2 * 0.35) * (0.15 + 0.85 * ribbon) * (0.35 + 0.65 * ribbon2);
-	vec3 aur = vec3(0.2, 1.0, 0.55) * haze * 0.9;
+	vec3 aur = vec3(0.2, 1.0, 0.55) * haze * 0.55;
 	float sky = 1.0 - smoothstep(0.06, 0.26, UV.y);
 	ALPHA = mix(1.0, smoothstep(0.015, 0.09, lum), sky);
 	ALBEDO = lit * 0.82 + aur;
