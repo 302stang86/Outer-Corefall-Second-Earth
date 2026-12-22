@@ -33,8 +33,9 @@ float hfun(vec2 p) {
 	float n2 = textureLod(noise_tex, p * 0.004, 0.0).r - 0.5;
 	float k = clamp(h / 50.0, 0.0, 1.0);
 	float sp = textureLod(noise_tex, p * 0.0042, 0.0).r;
-	float ridged = pow(1.0 - abs(sp * 2.0 - 1.0), 5.0);
-	return h * (1.0 + 1.0 * n) + (14.0 * n2 + 10.0 * n) * (0.05 + k) + ridged * 110.0 * rm * rm;
+	float ridged = pow(1.0 - abs(sp * 2.0 - 1.0), 3.0);
+	float cluster = smoothstep(0.64, 0.82, textureLod(noise_tex, p * 0.0011 + vec2(0.37, 0.11), 0.0).r);
+	return h * (1.0 + 1.0 * n) + (14.0 * n2 + 10.0 * n) * (0.05 + k) + ridged * 42.0 * cluster * rm * rm;
 }
 
 void vertex() {
@@ -61,23 +62,24 @@ void fragment() {
 	vec3 cliff = (cx * aw.x + cz * aw.z) / (aw.x + aw.z + 0.0001);
 	float rock = textureLod(noise_tex, lpos.xz * 0.012, 0.0).r;
 	vec3 base = mix(vec3(0.045, 0.045, 0.065), vec3(0.2, 0.21, 0.26), rock);
-	vec3 rockcol = mix(base, cliff * 1.2, 0.75) * (0.28 + diff * 1.45);
+	vec3 rockcol = mix(base, cliff * 1.0, 0.8) * (0.16 + diff * 0.62);
 	float high = smoothstep(6.0, 55.0, hh);
 	vec3 silver = vec3(0.80, 0.85, 0.97);
-	rockcol += silver * high * diff * 0.75;
-	rockcol += silver * pow(diff, 8.0) * high * 0.8;
+	rockcol += silver * high * diff * 0.2;
+	rockcol += silver * pow(diff, 8.0) * high * 0.22;
 	float vein = max(cliff.g - max(cliff.r, cliff.b) * 1.05, 0.0) * 5.0 * smoothstep(0.1, 0.5, 1.0 - N.y);
 	rockcol += vec3(0.45, 1.0, 0.1) * vein;
 	// the basin floor is green
 	vec3 grass = texture(grass_tex, lpos.xz * 0.013).rgb;
-	vec3 grasscol = grass * (0.62 + diff * 0.45);
+	vec3 grasscol = grass * (0.4 + diff * 0.3);
 	float flatness = smoothstep(0.78, 0.95, N.y);
 	float floorm = (1.0 - smoothstep(4.0, 30.0, hh)) * flatness;
 	vec3 col = mix(rockcol, grasscol, floorm);
-	col += vec3(0.5, 0.22, 1.0) * (fres * 0.18 + high * 0.1);
+	col += vec3(0.5, 0.22, 1.0) * (fres * 0.07 + high * 0.03);
 	float dist = length(CAMERA_POSITION_WORLD - wpos);
 	float haze = 1.0 - exp(-dist * 0.00055);
-	col = mix(col, vec3(0.2, 0.15, 0.27), haze * 0.55);
+	col = mix(col, vec3(0.07, 0.055, 0.1), haze * 0.5);
+	col *= 0.85;
 	ALBEDO = col;
 }
 """
