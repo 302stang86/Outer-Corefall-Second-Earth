@@ -2,7 +2,7 @@ extends Node3D
 # Outer Corefall: Second Earth. First test, Act 1, Vespera Basin only.
 # Only the crater the player is in is loaded. Jumping to another crater will unload this one first.
 
-enum Stage { INTRO, TO_WRECK, SEARCH, RETURN, DONE }
+enum Stage { INTRO, TO_WRECK, SEARCH, RETURN, DONE, MAKING_DO, Q2_DONE }
 
 const HEIGHTMAP := "res://assets/terrain/vespera_heightmap.r16"
 
@@ -16,12 +16,14 @@ var menu: MainMenu
 var haze: Haze
 var wake: WakeUp
 var opening: OpeningScene
+var quest2: Quest2
+var _last_q2 := ""
 
 var hour := WorldData.START_HOUR
 var day := WorldData.START_DAY
 var stage := Stage.INTRO
 var found: Dictionary = {}
-var inventory := {"bat": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false}
+var inventory := {"bat": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false}
 var selected_slot := 0
 var rook_resolved := false
 var rook_path := ""                  # talk, sneak or fight
@@ -42,6 +44,10 @@ func _ready() -> void:
 	_setup_environment()
 	load_crater("vespera")
 	_setup_player()
+	quest2 = Quest2.new()
+	add_child(quest2)
+	quest2.setup(crater, player, self)
+	quest2.changed.connect(_on_q2_changed)
 	hud = HUD.new()
 	add_child(hud)
 	hud.dialogue_finished.connect(_on_dialogue_finished)
@@ -59,6 +65,9 @@ func _ready() -> void:
 		"TRADE_RATION": func(_a): _trade_ration(),
 		"ROOK_FIGHTS": func(_a): _rook_fights(),
 		"SET_FLAG": func(a): _set_flag_action(a),
+		"GIVE_SEEDS": func(_a): quest2.give_seeds(),
+		"SHELA_FOLLOWS": func(_a): _shela_follow(),
+		"FINISH_Q2": func(_a): _finish_q2(),
 		"OPEN_VENDOR": func(_a): _say("Shops open in a later phase."),
 	}
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -259,8 +268,16 @@ func _use_slot(i: int) -> void:
 				_say("The device is damaged. It needs repairs before it will work.")
 	_refresh_slots()
 
+func _slot4_text() -> String:
+	var bits: Array = []
+	if int(inventory.get("seed", 0)) > 0:
+		bits.append("Seeds x%d" % int(inventory["seed"]))
+	if int(inventory.get("feed", 0)) > 0:
+		bits.append("Goat feed")
+	return ", ".join(bits)
+
 func _refresh_slots() -> void:
-	_slots = ["Bat" if inventory["bat"] else "Fists", "Knife" if inventory["knife"] else "", ("Rations x%d" % inventory["ration"]) if inventory["ration"] > 0 else "", ("First aid x%d" % inventory["kit"]) if inventory["kit"] > 0 else "", "", "Device (damaged)" if inventory["device"] else ""]
+	_slots = ["Bat" if inventory["bat"] else "Fists", "Knife" if inventory["knife"] else "", ("Rations x%d" % inventory["ration"]) if inventory["ration"] > 0 else "", ("First aid x%d" % inventory["kit"]) if inventory["kit"] > 0 else "", _slot4_text(), "Device (damaged)" if inventory["device"] else ""]
 	hud.set_slots(_slots, selected_slot)
 
 func _say(t: String, seconds: float = 3.5) -> void:
@@ -458,12 +475,16 @@ func _update_objective() -> void:
 			t = "Quest 1: Black Box\nBring what you found to Shela. She is waiting in the shed."
 			_send_shela_to_shed()
 		Stage.DONE:
-			t = "Quest 1 complete. Quest 2, Making Do, is built in the next step."
+			t = "Quest 1 complete."
+		Stage.MAKING_DO:
+			t = quest2.objective_text()
+		Stage.Q2_DONE:
+			t = "Quest 2 complete. Quest 3, Static, is built in the next step."
 	hud.set_objective(t)
 	if _game_started and int(stage) != _last_stage and wake_done():
 		_last_stage = int(stage)
 		call_deferred("save_to_slot", 0)
-	var names := {Stage.INTRO: "intro", Stage.TO_WRECK: "to_wreck", Stage.SEARCH: "search", Stage.RETURN: "return", Stage.DONE: "done"}
+	var names := {Stage.INTRO: "intro", Stage.TO_WRECK: "to_wreck", Stage.SEARCH: "search", Stage.RETURN: "return", Stage.DONE: "done", Stage.MAKING_DO: "making_do", Stage.Q2_DONE: "q2_done"}
 	GameState.set_flag("black_box", names[stage])
 	var marks: Array = []
 	if stage == Stage.INTRO:
@@ -472,6 +493,9 @@ func _update_objective() -> void:
 		marks.append({"pos": crater.ground(WorldData.WRECK_FT), "kind": "main"})
 	elif stage == Stage.RETURN:
 		marks.append({"pos": crater.shed_center, "kind": "main"})
+	elif stage == Stage.MAKING_DO:
+		for mp in quest2.markers():
+			marks.append({"pos": mp, "kind": "main"})
 	hud.compass.markers = marks
 
 func _send_shela_to_shed() -> void:
@@ -482,8 +506,32 @@ func _send_shela_to_shed() -> void:
 
 func _finish_quest() -> void:
 	stage = Stage.DONE
-	_update_objective()
 	_say("Quest complete: Black Box", 6.0)
+	stage = Stage.MAKING_DO
+	quest2.begin()
+	_update_objective()
+
+func _on_q2_changed() -> void:
+	quest2.check_ready()
+	_update_objective()
+	_refresh_slots()
+	if _game_started and quest2.state != _last_q2:
+		_last_q2 = quest2.state
+		call_deferred("save_to_slot", 0)
+
+func _shela_follow() -> void:
+	GameState.set_flag("shela_companion", true)
+	crater.shela.in_talk = false
+	crater.shela.wander_points = []
+	crater.shela.route = []
+	crater.shela.follow_target = player
+	_say("Shela is now a companion. She holds six (6) items and fifteen (15) lbs. The survivors keep tending the farm and the goat while you are away.", 9.0)
+
+func _finish_q2() -> void:
+	quest2.finish()
+	stage = Stage.Q2_DONE
+	_say("Quest complete: Making Do", 6.0)
+	_update_objective()
 
 # ---------------------------------------------------------------- test shortcuts
 # F6 or the pause menu: skip to the wreck. F7: skip to the shed with every item found. Remove before sharing the game.
@@ -659,6 +707,7 @@ func _snapshot() -> Dictionary:
 		"stage": int(stage), "found": found, "inventory": inventory,
 		"rook_resolved": rook_resolved, "rook_path": rook_path,
 		"hour": hour, "day": day, "selected_slot": selected_slot,
+		"q2": quest2.save_state(),
 		"shela_at_shed": _shela_at_shed, "been_at_wreck": _been_at_wreck, "hint_device": _hint_device,
 		"player": {"pos": [player.global_position.x, player.global_position.y, player.global_position.z],
 			"yaw": player.yaw, "pitch": player.pitch, "health": player.health, "stamina": player.stamina,
@@ -696,7 +745,7 @@ func _apply_save(d: Dictionary) -> void:
 	var inv: Dictionary = d.get("inventory", {})
 	for k in inventory.keys():
 		if inv.has(k):
-			inventory[k] = int(inv[k]) if (k == "kit" or k == "ration") else bool(inv[k])
+			inventory[k] = int(inv[k]) if (k in ["kit", "ration", "seed", "feed"]) else bool(inv[k])
 	rook_resolved = bool(d.get("rook_resolved", false))
 	rook_path = String(d.get("rook_path", ""))
 	hour = float(d.get("hour", hour))
@@ -704,6 +753,9 @@ func _apply_save(d: Dictionary) -> void:
 	selected_slot = int(d.get("selected_slot", 0))
 	_been_at_wreck = bool(d.get("been_at_wreck", false))
 	_hint_device = bool(d.get("hint_device", false))
+	if d.has("q2"):
+		quest2.restore(d["q2"])
+		_last_q2 = quest2.state
 	var pd: Dictionary = d.get("player", {})
 	player.global_position = _vec(pd.get("pos", [0, 0, 0]))
 	player.velocity = Vector3.ZERO
@@ -737,9 +789,17 @@ func _apply_save(d: Dictionary) -> void:
 	var sd: Dictionary = d.get("shela", {})
 	_shela_at_shed = false
 	if bool(d.get("shela_at_shed", false)):
-		pass   # _update_objective sends her to the shed again
+		if stage != Stage.RETURN:
+			crater.shela.global_position = crater.shed_spots[0]
+			crater.shela.wander_points = crater.shed_spots.duplicate()
+			_shela_at_shed = true
 	elif sd.has("pos"):
 		crater.shela.global_position = _vec(sd["pos"])
+	if GameState.get_flag("shela_companion") == true:
+		crater.shela.global_position = player.global_position + Vector3(-2.0, 0.2, 0.0)
+		crater.shela.wander_points = []
+		crater.shela.route = []
+		crater.shela.follow_target = player
 	haze.set_strength(0.0, 0.1)
 	hud.game_hud.visible = true
 	hud.compass.visible = true

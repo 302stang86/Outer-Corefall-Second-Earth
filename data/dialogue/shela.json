@@ -9,6 +9,30 @@
       }
     },
     {
+      "text": "Seeds first. Come talk to me about the farm.",
+      "conditions": {
+        "q2": "start"
+      }
+    },
+    {
+      "text": "Soil's good, the goat's loose, and the bench still needs fixing. One thing at a time.",
+      "conditions": {
+        "q2": "active"
+      }
+    },
+    {
+      "text": "Farm's alive, goat's furious, bench works. Talk to me.",
+      "conditions": {
+        "q2": "ready"
+      }
+    },
+    {
+      "text": "Lead the way. I'll keep up.",
+      "conditions": {
+        "q2": "done"
+      }
+    },
+    {
       "text": "Get some rest. Tomorrow we start making this farm work again.",
       "conditions": {
         "black_box": "done"
@@ -21,6 +45,40 @@
   ],
   "barks": [],
   "topics": [
+    {
+      "id": "q2_seeds",
+      "prompt": "What do we do about the farm?",
+      "conditions": {
+        "q2": "start"
+      },
+      "scene": "seeds",
+      "ends_dialogue": true
+    },
+    {
+      "id": "q2_parts",
+      "prompt": "Where do I find parts for the bench?",
+      "conditions": {
+        "q2": "active"
+      },
+      "response": "There's a sturdy plank near the old fence by the house. Bolts, try the ruined houses to the east. The vise is in the wreck's rear hold, if it survived."
+    },
+    {
+      "id": "q2_goat",
+      "prompt": "What about the goat?",
+      "conditions": {
+        "q2": "active"
+      },
+      "response": "Get her in the pen south of the house. Bring food, or follow her around until she gets bored. She'll go in when she's decided it was her idea. The feed is in your pack."
+    },
+    {
+      "id": "q2_done",
+      "prompt": "The farm is sorted.",
+      "conditions": {
+        "q2": "ready"
+      },
+      "scene": "companion",
+      "ends_dialogue": true
+    },
     {
       "id": "turn_in",
       "prompt": "I found what was in the wreck.",
@@ -80,14 +138,14 @@
             "goto": 3
           },
           {
-            "t": "We came from E1 for research… We were cleared to land.",
+            "t": "We came from E1 for research\u2026 We were cleared to land.",
             "goto": 3
           }
         ]
       },
       {
         "s": "Shela",
-        "t": "Cleared? By who? Nobody has come from E1 in over a month. Ever since the… Never mind. You're in Vespera Basin. This is my farm. My name is Shela.",
+        "t": "Cleared? By who? Nobody has come from E1 in over a month. Ever since the\u2026 Never mind. You're in Vespera Basin. This is my farm. My name is Shela.",
         "action": "REVEAL_NAME"
       },
       {
@@ -206,6 +264,53 @@
         "s": "Shela",
         "t": "Right. If you want this thing fixed, or anything else, we start with this bench.",
         "action": "FINISH_QUEST",
+        "end": true
+      }
+    ],
+    "seeds": [
+      {
+        "s": "Shela",
+        "t": "Soil's good. It's always good. Everything grows here. Weeds, mold, regret. Here are the seeds.",
+        "action": "GIVE_SEEDS"
+      },
+      {
+        "s": "Shela",
+        "t": "Plant them in the field, east of the house. Crops grow quickly in this soil. Come back later to harvest."
+      },
+      {
+        "s": "Shela",
+        "t": "And there's a goat. She's not mine. She just keeps showing up. I think she's applying for residency."
+      },
+      {
+        "s": "You",
+        "t": "...",
+        "choices": [
+          {
+            "t": "What do I do with her?",
+            "goto": 4
+          }
+        ]
+      },
+      {
+        "s": "Shela",
+        "t": "Get her in the pen, south of the house. Bring food, or follow her around until she gets bored. She'll go in when she's decided it was her idea. Take this feed."
+      },
+      {
+        "s": "Shela",
+        "t": "Last thing. Hurley built that bench out of a door and spite. It needs a leg, a vise, and about nine bolts that I don't have. Look around the land and the wreck.",
+        "end": true
+      }
+    ],
+    "companion": [
+      {
+        "s": "Shela",
+        "t": "Farm's alive, goat's furious, bench works. I'm done watching you wander around alone with a weapon-shaped object. I'm coming with you.",
+        "action": "SHELA_FOLLOWS"
+      },
+      {
+        "s": "Shela",
+        "t": "The others will keep the farm and the goat going while we're gone. Let's see what else this crater has.",
+        "action": "FINISH_Q2",
         "end": true
       }
     ]

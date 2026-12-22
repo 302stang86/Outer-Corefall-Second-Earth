@@ -30,6 +30,7 @@ var _wander_origin := Vector3.ZERO
 var wander_points: Array = []        # world positions to stroll between (Shela inside her house)
 var route: Array = []                # one-time walk: points visited in order, then she stays near the last ones
 var after_route: Array = []          # wander points to use once the route is finished
+var follow_target: Player             # companion mode: walks after this player
 var in_talk := false                 # true during a conversation: stops walking
 var _w_target := -1
 var _w_wait := 1.5
@@ -169,7 +170,15 @@ func _physics_process(delta: float) -> void:
 					_swing_lock = 0.6
 					target.take_damage(attack_damage, global_position)
 			face(target.global_position)
-	if target == null and (not wander_points.is_empty() or not route.is_empty()) and not hostile:
+	if follow_target != null and not hostile and not in_talk and not follow_target.dead:
+		var tf := follow_target.global_position - global_position
+		tf.y = 0.0
+		if tf.length() > 30.0:
+			global_position = follow_target.global_position + Vector3(-2.0, 0.3, 0.0)
+		elif tf.length() > 3.4:
+			move = tf.normalized()
+			speed = 4.6 if tf.length() > 9.0 else 3.4
+	elif target == null and (not wander_points.is_empty() or not route.is_empty()) and not hostile:
 		move = _wander_step(delta)
 		speed = WANDER_SPEED
 	velocity.x = move.x * speed
