@@ -469,22 +469,61 @@ func _confirm(yes: bool) -> void:
 
 var _pad_page: Control = null
 
+func _active_page() -> Control:
+	if confirm_panel.visible:
+		return confirm_panel
+	if slot_panel.visible:
+		return slot_panel
+	if set_panel.visible:
+		return set_panel
+	if bind_panel.visible:
+		return bind_panel
+	return pause_panel
+
 func _process(_delta: float) -> void:
 	if not GameSettings.pad_mode or not get_tree().paused:
 		_pad_page = null
 		return
-	var page: Control = pause_panel
-	if confirm_panel.visible:
-		page = confirm_panel
-	elif slot_panel.visible:
-		page = slot_panel
-	elif set_panel.visible:
-		page = set_panel
-	elif bind_panel.visible:
-		page = bind_panel
+	var page := _active_page()
 	if page != _pad_page or PadUI.lost_focus(page):
 		_pad_page = page
 		PadUI.prepare(page)
+
+var _stick_dir := 0
+
+# While the pause menu is open, the controller drives it directly: d-pad or left stick moves, A or the action button selects.
+func _input(event: InputEvent) -> void:
+	if not GameSettings.pad_mode or not get_tree().paused:
+		return
+	var page := _active_page()
+	if event is InputEventJoypadButton and event.pressed:
+		var b: int = event.button_index
+		if b == JOY_BUTTON_DPAD_UP:
+			PadUI.move(page, -1)
+		elif b == JOY_BUTTON_DPAD_DOWN:
+			PadUI.move(page, 1)
+		elif b == JOY_BUTTON_DPAD_LEFT:
+			PadUI.adjust(page, -1)
+		elif b == JOY_BUTTON_DPAD_RIGHT:
+			PadUI.adjust(page, 1)
+		elif b == JOY_BUTTON_A or (GameSettings.pad_bind("pad_interact")["t"] == "b" and b == int(GameSettings.pad_bind("pad_interact")["i"])):
+			PadUI.activate(page)
+		else:
+			return
+		get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y:
+		var d := 0
+		if event.axis_value < -0.6:
+			d = -1
+		elif event.axis_value > 0.6:
+			d = 1
+		if d != 0 and d != _stick_dir:
+			PadUI.move(page, d)
+		if abs(event.axis_value) < 0.3:
+			_stick_dir = 0
+		elif d != 0:
+			_stick_dir = d
+		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if GameSettings.pad_mode and event is InputEventJoypadButton and event.pressed:
