@@ -9,6 +9,29 @@ extends Node
 # Space, E or a click moves to the next line. Enter skips the whole scene. Esc still pauses.
 
 signal finished
+signal speaking(who: String)
+
+const GRADE_SHADER := """
+shader_type canvas_item;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform float time_s = 0.0;
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	vec2 c = uv - vec2(0.5);
+	float r = dot(c, c);
+	vec2 off = c * r * 0.012;
+	vec3 col = vec3(texture(screen_tex, uv + off).r, texture(screen_tex, uv).g, texture(screen_tex, uv - off).b);
+	float l = dot(col, vec3(0.299, 0.587, 0.114));
+	col = mix(vec3(l), col, 0.92);
+	col = (col - 0.5) * 1.14 + 0.5;
+	col += vec3(-0.012, 0.004, 0.022) * (1.0 - l);
+	col += vec3(0.03, 0.012, -0.012) * smoothstep(0.55, 1.0, l);
+	col *= 1.0 - smoothstep(0.12, 0.62, r) * 0.6;
+	float g = fract(sin(dot(uv * vec2(1920.0, 1080.0) + vec2(time_s * 61.0, time_s * 37.0), vec2(12.9898, 78.233))) * 43758.5453);
+	col += (g - 0.5) * 0.055;
+	COLOR = vec4(max(col, vec3(0.0)), 1.0);
+}
+"""
 
 var running := false
 var cam: Camera3D
@@ -25,6 +48,10 @@ var _plate_label: Label
 var _ended := false
 var _advance := false
 var _dt := 0.016
+var _grade: ShaderMaterial
+var _dof: CameraAttributesPractical
+var _time := 0.0
+var handheld := true
 
 var _pos := Vector3.ZERO
 var _look := Vector3.FORWARD
@@ -52,6 +79,11 @@ func begin_scene() -> void:
 	_prev_cam = get_viewport().get_camera_3d()
 	cam = Camera3D.new()
 	cam.far = 4000.0
+	_dof = CameraAttributesPractical.new()
+	_dof.dof_blur_far_enabled = true
+	_dof.dof_blur_near_enabled = true
+	_dof.dof_blur_amount = 0.06
+	cam.attributes = _dof
 	add_child(cam)
 	cam.make_current()
 	_layer = CanvasLayer.new()
@@ -62,6 +94,15 @@ func begin_scene() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_root)
+	var grade := ColorRect.new()
+	grade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = GRADE_SHADER
+	_grade = ShaderMaterial.new()
+	_grade.shader = sh
+	grade.material = _grade
+	_root.add_child(grade)
 	for top in [true, false]:
 		var bar := ColorRect.new()
 		bar.color = Color.BLACK
@@ -183,8 +224,21 @@ func _process(delta: float) -> void:
 		dir = Vector3.FORWARD
 	var b := Basis.looking_at(dir.normalized(), Vector3.UP)
 	b = b * Basis(Vector3(0, 0, 1), _roll)
+	_time += delta
+	if handheld:
+		# a slow, small camera drift, like an operator holding the camera
+		off += Vector3(sin(_time * 1.3) * 0.004, sin(_time * 1.7 + 1.0) * 0.003, sin(_time * 0.9) * 0.002)
+		b = b * Basis(Vector3.RIGHT, sin(_time * 1.1) * 0.0035) * Basis(Vector3.UP, sin(_time * 0.8 + 2.0) * 0.0035) * Basis(Vector3(0, 0, 1), sin(_time * 0.7) * 0.003)
 	cam.global_transform = Transform3D(b, _pos + off)
 	cam.fov = _fov
+	if _grade != null:
+		_grade.set_shader_parameter("time_s", fmod(_time, 100.0))
+	if _dof != null:
+		var d := maxf(dir.length(), 0.5)
+		_dof.dof_blur_far_distance = d * 1.6
+		_dof.dof_blur_far_transition = d * 1.4
+		_dof.dof_blur_near_distance = d * 0.55
+		_dof.dof_blur_near_transition = d * 0.45
 	if _flash_a > 0.0:
 		_flash_a = max(_flash_a - _flash_decay * delta, 0.0)
 		_flash.color.a = _flash_a
@@ -219,6 +273,7 @@ func say(speaker: String, text: String, hold: float = -1.0) -> void:
 		return
 	_plate_label.text = speaker
 	_sub_label.text = text
+	speaking.emit(speaker)
 	var vp_w := _root.get_viewport_rect().size.x
 	_sub.custom_minimum_size.x = max(760.0, vp_w - 440.0)
 	_plate.reset_size()
@@ -238,6 +293,7 @@ func say(speaker: String, text: String, hold: float = -1.0) -> void:
 		return
 	_sub.visible = false
 	_plate.visible = false
+	speaking.emit("")
 	await wait(0.1)
 
 func title_card(text: String, seconds: float) -> void:

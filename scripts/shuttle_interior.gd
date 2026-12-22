@@ -226,8 +226,7 @@ static func _bench_seat(st: Node3D, side: int, z: float, fabric: Material, fabri
 	# frame
 	box(st, Vector3(pan_x, 0.22, z - 0.27), Vector3(0.5, 0.4, 0.04), steel)
 	box(st, Vector3(pan_x, 0.22, z + 0.27), Vector3(0.5, 0.4, 0.04), steel)
-	box(st, Vector3(pan_x, 0.1, z), Vector3(0.46, 0.03, 0.5), steel)
-	cyl(st, Vector3(pan_x - side * 0.2, 0.2, z), 0.018, 0.55, chrome, "z")
+	cyl(st, Vector3(pan_x - side * 0.2, 0.32, z), 0.018, 0.55, chrome, "z")
 	# seat pan (cushion with a dished top)
 	var pan := box(st, Vector3(pan_x, SEAT_Y - 0.04, z), Vector3(0.5, 0.08, 0.5), fabric)
 	box(pan, Vector3(0, 0.045, 0), Vector3(0.46, 0.03, 0.46), fabric_d)

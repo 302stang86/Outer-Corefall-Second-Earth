@@ -18,12 +18,15 @@ var _hale_head := Vector3(1.2, 1.22, -0.5)
 var _park_head := Vector3(1.2, 1.22, 0.6)
 var _pilot_head := Vector3(0.0, 1.22, -3.05)
 var _glow_mats: Array = []
+var _actors := {}        # lower-case name -> SeatActor
+var _heads := {}         # lower-case name -> world head position
 var _sparks: CPUParticles3D
 var _env: Environment
 var _env_saved := {}
 
 func start() -> void:
 	begin_scene()
+	speaking.connect(_on_speaking)
 	_build()
 	set_black(1.0)
 	await _play()
@@ -139,12 +142,7 @@ func _build() -> void:
 	cabin_lights = built["lights"]
 	_glow_mats = built["glow"]
 	_sparks = ShuttleInterior.crash_sparks(st)
-	# The long metal case strapped under the MC's seat. Do not explain it.
-	var case_m := ShuttleInterior.mat(Color(0.45, 0.47, 0.5), 0.35, 0.9, 0.0, true)
-	ShuttleInterior.box(st, Vector3(-1.0, 0.12, 1.3), Vector3(1.0, 0.14, 0.2), case_m)
-	ShuttleInterior.box(st, Vector3(-1.0, 0.195, 1.3), Vector3(0.86, 0.02, 0.16), ShuttleInterior.mat(Color(0.15, 0.6, 0.7), 0.4, 0.0, 0.8))
-	for cx in [-1.35, -0.65]:
-		ShuttleInterior.box(st, Vector3(cx, 0.12, 1.3), Vector3(0.04, 0.16, 0.22), ShuttleInterior.mat(Color(0.75, 0.35, 0.08), 0.85))
+	_tactical_case(st, Vector3(-1.0, 0.0, 1.3))
 	# The people. Left bench: Lena, the MC (no model), Dario. Right bench: Mae, Hale, Park. The pilot flies.
 	_sit(st, "Lena", -1, -1.8, "lena")
 	_sit(st, "Dario", -1, 2.4, "dario")
@@ -156,7 +154,63 @@ func _build() -> void:
 	st.position = ORIGIN
 	_set_up_environment()
 
+# The long black tactical case strapped under the MC's seat. Do not explain it.
+func _tactical_case(st: Node3D, base: Vector3) -> void:
+	var c := Node3D.new()
+	c.position = base
+	st.add_child(c)
+	var black := ShuttleInterior.mat(Color(0.025, 0.027, 0.03), 0.5, 0.1, 0.0, true)
+	var grey := ShuttleInterior.mat(Color(0.09, 0.095, 0.1), 0.45, 0.2)
+	var metal := ShuttleInterior.mat(Color(0.35, 0.36, 0.38), 0.35, 0.9)
+	ShuttleInterior.box(c, Vector3(0, 0.075, 0), Vector3(1.1, 0.13, 0.36), black)                 # lower shell
+	ShuttleInterior.box(c, Vector3(0, 0.168, 0), Vector3(1.06, 0.06, 0.34), black)                # lid
+	ShuttleInterior.box(c, Vector3(0, 0.138, 0), Vector3(1.11, 0.012, 0.37), ShuttleInterior.mat(Color(0.0, 0.0, 0.0), 0.8))   # seam
+	for i in range(-2, 3):
+		ShuttleInterior.box(c, Vector3(i * 0.19, 0.2, 0), Vector3(0.05, 0.014, 0.3), grey)          # lid ribs
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			ShuttleInterior.box(c, Vector3(sx * 0.545, 0.08, sz * 0.175), Vector3(0.05, 0.16, 0.05), grey)   # corner guards
+	for lx in [-0.34, 0.0, 0.34]:
+		for sz in [-1.0, 1.0]:
+			ShuttleInterior.box(c, Vector3(lx, 0.135, sz * 0.186), Vector3(0.07, 0.07, 0.018), metal)       # latches
+			ShuttleInterior.box(c, Vector3(lx, 0.135, sz * 0.197), Vector3(0.05, 0.03, 0.008), grey)
+	ShuttleInterior.box(c, Vector3(-0.2, 0.215, 0), Vector3(0.016, 0.03, 0.2), grey)                       # carry handle
+	ShuttleInterior.box(c, Vector3(0.2, 0.215, 0), Vector3(0.016, 0.03, 0.2), grey)
+	ShuttleInterior.box(c, Vector3(0.0, 0.232, 0), Vector3(0.42, 0.018, 0.04), black)
+	ShuttleInterior.cyl(c, Vector3(0.43, 0.205, 0.1), 0.02, 0.02, metal)                                    # pressure valve
+	ShuttleInterior.box(c, Vector3(0.34, 0.2, -0.08), Vector3(0.2, 0.004, 0.1), ShuttleInterior.mat(Color(0.85, 0.7, 0.08), 0.6))   # hazard label
+	ShuttleInterior.box(c, Vector3(0.34, 0.203, -0.08), Vector3(0.17, 0.003, 0.012), ShuttleInterior.mat(Color(0.02, 0.02, 0.02), 0.7))
+	ShuttleInterior.box(c, Vector3(-0.5, 0.126, 0.0), Vector3(0.02, 0.07, 0.3), grey)                      # end cap
+	# two orange tie-down straps to the seat frame
+	for sx in [-0.3, 0.3]:
+		ShuttleInterior.box(c, Vector3(sx, 0.136, 0), Vector3(0.05, 0.1, 0.38), ShuttleInterior.mat(Color(0.75, 0.35, 0.08), 0.85))
+
 # Richer light for the cabin: bloom on the screens and light strips, soft contact shadows. Undone in _cleanup.
+func _find_skeleton(n: Node) -> Skeleton3D:
+	if n is Skeleton3D:
+		return n
+	for c in n.get_children():
+		var r := _find_skeleton(c)
+		if r != null:
+			return r
+	return null
+
+# Everyone looks at whoever is talking; the speaker looks at the player.
+func _on_speaking(who: String) -> void:
+	var key := who.to_lower().replace(" (intercom)", "").strip_edges()
+	var mc_head := w(MC_EYE)
+	for k in _actors.keys():
+		var a: SeatActor = _actors[k]
+		a.speaking = (k == key)
+		if key == "":
+			a.look_at_point(w(Vector3(randf_range(-0.8, 0.8), 1.3, randf_range(-1.5, 2.0))), randf_range(0.2, 1.2))
+		elif k == key:
+			a.look_at_point(mc_head, randf_range(0.2, 0.5))
+		elif _heads.has(key):
+			a.look_at_point(_heads[key], randf_range(0.15, 0.7))
+		else:
+			a.look_at_point(w(Vector3(0, 1.3, 0.5)), randf_range(0.1, 0.6))
+
 func _set_up_environment() -> void:
 	var envs := get_tree().root.find_children("*", "WorldEnvironment", true, false)
 	if envs.size() > 0 and (envs[0] as WorldEnvironment).environment != null:
@@ -168,6 +222,8 @@ func _set_up_environment() -> void:
 	if _env == null:
 		return
 	_env_saved = {"glow": _env.glow_enabled, "ssao": _env.ssao_enabled, "ssil": _env.ssil_enabled, "fog": _env.fog_enabled}
+	_env_saved["tonemap"] = _env.tonemap_mode
+	_env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	_env.glow_enabled = true
 	_env.glow_intensity = 0.8
 	_env.glow_bloom = 0.12
@@ -180,6 +236,7 @@ func _restore_environment() -> void:
 		return
 	_env.glow_enabled = _env_saved.get("glow", false)
 	_env.ssao_enabled = _env_saved.get("ssao", false)
+	_env.tonemap_mode = _env_saved.get("tonemap", Environment.TONE_MAPPER_LINEAR)
 	_env = null
 
 # side: -1 left bench (faces +x), +1 right bench (faces -x), 0 = forward-facing pilot seat
@@ -198,6 +255,14 @@ func _sit(parent: Node3D, nm: String, side: int, z: float, model_file: String) -
 		f.add_child(model)
 		if not ModelUtil.play(model, "SitIdle"):
 			ModelUtil.play(model, "Idle")
+		var skel := _find_skeleton(model)
+		if skel != null:
+			var actor := SeatActor.new()
+			actor.name = "SeatActor"
+			skel.add_child(actor)
+			_actors[nm.to_lower()] = actor
+			actor.look_at_point(w(Vector3(0, 1.3, 0.5)))
+		_heads[nm.to_lower()] = w(Vector3(f.position.x, 1.22, f.position.z))
 		return
 	# No model file yet: a simple stand-in so the scene still works.
 	var body := MeshInstance3D.new()
