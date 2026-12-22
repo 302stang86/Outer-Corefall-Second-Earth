@@ -336,13 +336,33 @@ const PAINT := """
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform sampler2D img : source_color, filter_linear_mipmap;
+float L(vec2 uv) {
+	return dot(texture(img, uv).rgb, vec3(0.299, 0.587, 0.114));
+}
 void fragment() {
 	vec3 c = texture(img, UV).rgb;
 	float lum = dot(c, vec3(0.299, 0.587, 0.114));
-	// the black sky at the top of the painting becomes see-through, so the real stars show
+	// crater relief: the painting's brightness read as height, lit from the upper left
+	float e = 0.0035;
+	vec2 g = vec2(L(UV + vec2(e, 0.0)) - L(UV - vec2(e, 0.0)), L(UV + vec2(0.0, e)) - L(UV - vec2(0.0, e)));
+	float relief = clamp(1.0 + 7.0 * (g.x + g.y), 0.35, 1.7);
+	vec3 lit = c * relief;
+	lit = pow(max(lit, vec3(0.0)), vec3(1.25));
+	// terminator: the planet is lit from the upper left and falls into shadow toward the right and the lower right, like a moon's crescent
+	float t = UV.x * 0.82 + UV.y * 0.34;
+	float shadow = smoothstep(0.42, 0.95, t);
+	lit *= mix(1.0, 0.1, shadow);
+	lit += vec3(0.01, 0.015, 0.03) * shadow;
+	// green aurora haze drifting along the crater rims on the shadowed side
+	float rim = clamp(length(g) * 14.0, 0.0, 1.0);
+	float flow = 0.5 + 0.5 * sin(UV.x * 34.0 + sin(UV.y * 17.0 + TIME * 0.35) * 2.2 - TIME * 0.4);
+	float flow2 = 0.5 + 0.5 * sin(UV.x * 61.0 - UV.y * 23.0 + TIME * 0.27);
+	float haze = shadow * (0.12 + rim * 0.9) * (0.35 + 0.65 * flow) * (0.5 + 0.5 * flow2);
+	float broad = shadow * 0.1 * (0.5 + 0.5 * sin(UV.x * 8.0 + TIME * 0.12));
+	vec3 aur = vec3(0.15, 1.0, 0.5) * (haze * 0.85 + broad);
 	float sky = 1.0 - smoothstep(0.06, 0.26, UV.y);
 	ALPHA = mix(1.0, smoothstep(0.015, 0.09, lum), sky);
-	ALBEDO = c * 0.82;
+	ALBEDO = lit * 0.82 + aur;
 }
 """
 
