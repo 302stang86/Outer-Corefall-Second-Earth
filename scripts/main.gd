@@ -66,6 +66,7 @@ func _ready() -> void:
 	crater.shela.set_shown_name("Unknown")
 	crater.door_note.on_interact = func(_p): _say("The door is stuck. Shela wants to talk before you go outside.", 4.0)
 	hud.save_requested.connect(save_to_slot)
+	hud.settings_changed.connect(func(): player.mouse_sensitivity = GameSettings.mouse_sensitivity; player.camera.fov = GameSettings.fov)
 	hud.load_requested.connect(_on_load_requested)
 	if SaveGame.load_slot >= 0:
 		var slot := SaveGame.load_slot

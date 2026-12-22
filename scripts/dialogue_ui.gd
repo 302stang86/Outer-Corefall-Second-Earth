@@ -328,8 +328,19 @@ func _style_rows() -> void:
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			b.add_theme_color_override(c, col)
 
+var _last_skip_ms := 0
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not active or _busy or _entering_name or get_tree().paused:
+		return
+	# Holding Space skips through plain "Continue" lines, about six lines a second. Choices always wait for the player.
+	if event is InputEventKey and event.pressed and event.echo and event.keycode == KEY_SPACE:
+		if _mode == "scene" and _options.size() == 1 and String(_options[0]["label"]) == "Continue":
+			var now := Time.get_ticks_msec()
+			if now - _last_skip_ms >= 160:
+				_last_skip_ms = now
+				_choose(0)
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var handled := true

@@ -5,6 +5,7 @@ extends CanvasLayer
 signal dialogue_finished
 signal restart_requested
 signal save_requested(slot: int)
+signal settings_changed
 signal load_requested(slot: int)
 signal test_jump(where: String)
 
@@ -32,6 +33,7 @@ var help_label: Label
 var pause_dim: ColorRect
 var pause_panel: CyberPanel
 var slot_panel: CyberPanel
+var set_panel: CyberPanel
 var slot_box: VBoxContainer
 var confirm_dim: ColorRect
 var confirm_panel: CyberPanel
@@ -173,7 +175,7 @@ func _ready() -> void:
 	pause_dim.visible = false
 	root.add_child(pause_dim)
 	pause_panel = CyberPanel.new(20)
-	UITheme.anchor(pause_panel, Control.PRESET_CENTER, -200, -250, 200, 250)
+	UITheme.anchor(pause_panel, Control.PRESET_CENTER, -200, -290, 200, 290)
 	pause_panel.visible = false
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 12)
@@ -187,6 +189,7 @@ func _ready() -> void:
 	_menu_button(pv, "Resume", func(): _set_paused(false))
 	_menu_button(pv, "Save game", func(): _open_slots(true))
 	_menu_button(pv, "Load game", func(): _open_slots(false))
+	_menu_button(pv, "Settings", func(): _open_settings())
 	_menu_button(pv, "Test: skip to the wreck (F6)", func(): _set_paused(false); test_jump.emit("wreck"))
 	_menu_button(pv, "Test: skip to the shed (F7)", func(): _set_paused(false); test_jump.emit("shed"))
 	_menu_button(pv, "Restart the test", func(): _ask("Restart the test from the beginning?", func(): get_tree().paused = false; GameState.skip_menu = true; get_tree().reload_current_scene()))
@@ -201,6 +204,36 @@ func _ready() -> void:
 	slot_box.add_theme_constant_override("separation", 10)
 	slot_panel.add_child(slot_box)
 	root.add_child(slot_panel)
+
+	# Settings page (same options as the title screen)
+	set_panel = CyberPanel.new(20)
+	UITheme.anchor(set_panel, Control.PRESET_CENTER, -330, -230, 330, 230)
+	set_panel.visible = false
+	var sv := VBoxContainer.new()
+	sv.add_theme_constant_override("separation", 10)
+	set_panel.add_child(sv)
+	var st := Label.new()
+	st.text = "Settings"
+	st.add_theme_font_size_override("font_size", 26)
+	st.add_theme_color_override("font_color", CyberDraw.ACCENT)
+	sv.add_child(st)
+	_set_slider(sv, "Volume", 0.0, 1.0, 0.01, GameSettings.volume, func(x): GameSettings.volume = x; GameSettings.apply())
+	_set_slider(sv, "Mouse sensitivity", 0.0015, 0.008, 0.0001, GameSettings.mouse_sensitivity, func(x): GameSettings.mouse_sensitivity = x; settings_changed.emit())
+	_set_slider(sv, "Field of view", 60.0, 100.0, 1.0, GameSettings.fov, func(x): GameSettings.fov = x; settings_changed.emit())
+	var inv := CheckButton.new()
+	inv.text = "Invert mouse up/down"
+	inv.focus_mode = Control.FOCUS_NONE
+	inv.button_pressed = GameSettings.invert_y
+	inv.toggled.connect(func(on): GameSettings.invert_y = on)
+	sv.add_child(inv)
+	var fs := CheckButton.new()
+	fs.text = "Fullscreen"
+	fs.focus_mode = Control.FOCUS_NONE
+	fs.button_pressed = GameSettings.fullscreen
+	fs.toggled.connect(func(on): GameSettings.fullscreen = on; GameSettings.apply())
+	sv.add_child(fs)
+	_menu_button(sv, "Back", func(): GameSettings.save_settings(); set_panel.visible = false; pause_panel.visible = true)
+	root.add_child(set_panel)
 
 	# Yes / No confirmation box
 	confirm_dim = ColorRect.new()
@@ -338,6 +371,30 @@ func _on_conversation_finished() -> void:
 func objective_title() -> String:
 	return objective_label.text.split("\n")[0] if objective_label != null else ""
 
+func _set_slider(parent: Control, text: String, lo: float, hi: float, step: float, val: float, cb: Callable) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 18)
+	l.custom_minimum_size = Vector2(190, 0)
+	row.add_child(l)
+	var sl := HSlider.new()
+	sl.min_value = lo
+	sl.max_value = hi
+	sl.step = step
+	sl.value = val
+	sl.focus_mode = Control.FOCUS_NONE
+	sl.custom_minimum_size = Vector2(340, 24)
+	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sl.value_changed.connect(cb)
+	row.add_child(sl)
+	parent.add_child(row)
+
+func _open_settings() -> void:
+	pause_panel.visible = false
+	set_panel.visible = true
+
 func _open_slots(saving: bool) -> void:
 	for c in slot_box.get_children():
 		c.queue_free()
@@ -374,6 +431,8 @@ func _set_paused(v: bool) -> void:
 	pause_dim.visible = v
 	if not v:
 		slot_panel.visible = false
+		set_panel.visible = false
+		GameSettings.save_settings()
 		confirm_panel.visible = false
 		confirm_dim.visible = false
 	if v:
