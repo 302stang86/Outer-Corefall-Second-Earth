@@ -104,7 +104,7 @@ func _play() -> void:
 	security_cam(true, "CAM 03  COCKPIT")
 	shot(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(0.0, 0.1, 0)), 50.0)
 	move(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(-0.25, 0.1, 0)), 4.0)
-	if _smoke_l != null:
+	if _ok(_smoke_l):
 		_smoke_l.emitting = true
 	await say("Pilot", "Oh shit. Everyone hang on!", 1.8)
 	# The alarm, the hit, the crash: the feed shakes, tears and dies.
@@ -115,9 +115,9 @@ func _play() -> void:
 	_jolt_crew(0.5)
 	await wait(1.3)
 	flash(Color(1, 0.4, 0.2), 0.35)
-	if _sparks != null:
+	if _ok(_sparks):
 		_sparks.emitting = true
-	if _smoke_h != null:
+	if _ok(_smoke_h):
 		_smoke_h.emitting = true
 	shake(0.06)
 	_jolt_crew(1.5)
@@ -149,7 +149,7 @@ func _play() -> void:
 	await fade_to(0.35, 2.0)
 	await say("Unknown voice", "Hey. Hey, stay with me. Are you ok?", 3.5)
 	await fade_to(1.0, 1.4)
-	if _sparks != null:
+	if _ok(_sparks):
 		_sparks.emitting = false
 	await wait(0.4)
 	await title_card("Outer Corefall: Second Earth", 4.0)
@@ -200,14 +200,16 @@ func _build() -> void:
 
 # The crash has happened: everyone is thrown out of their seats onto the floor, the cabin is torn up and full of smoke.
 func _wreck_cabin() -> void:
+	if _ended:
+		return
 	_wrecked = true
-	if _wreck != null:
+	if _ok(_wreck):
 		_wreck.visible = true
-	if _smoke_h != null:
+	if _ok(_smoke_h):
 		_smoke_h.emitting = true
-	if _smoke_l != null:
+	if _ok(_smoke_l):
 		_smoke_l.emitting = true
-	if _env != null:
+	if _ok(_env):
 		_env.fog_enabled = true
 		_env.fog_light_color = Color(0.22, 0.17, 0.17)
 		_env.fog_density = 0.085
@@ -235,7 +237,12 @@ func _wreck_cabin() -> void:
 	if _actors.has("pilot"):
 		(_actors["pilot"] as SeatActor).jolt = 0.0
 
+func _ok(n) -> bool:
+	return n != null and is_instance_valid(n) and not _ended
+
 func _jolt_crew(amount: float) -> void:
+	if _ended:
+		return
 	for k in _actors.keys():
 		(_actors[k] as SeatActor).jolt = amount
 

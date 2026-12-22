@@ -212,6 +212,8 @@ func _sec_label(preset: int, x: float, y: float, txt: String) -> Label:
 
 # Security-camera look: green-grey picture, scanlines, camera name, REC dot and a running date and time stamp.
 func security_cam(on: bool, cam_name: String = "", tint: float = 1.0) -> void:
+	if _ended:
+		return
 	_sec_on = on
 	_tint_want = tint
 	handheld = not on

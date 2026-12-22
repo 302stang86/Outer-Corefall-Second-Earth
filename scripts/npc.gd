@@ -216,6 +216,10 @@ func _wander_step(delta: float) -> Vector3:
 			return Vector3.ZERO
 		_w_target = randi() % wander_points.size()
 		_w_stuck = 0.0
+	if _w_target >= wander_points.size():
+		_w_target = -1
+		_w_wait = 0.5
+		return Vector3.ZERO
 	var to: Vector3 = wander_points[_w_target] - global_position
 	to.y = 0.0
 	_w_stuck = _w_stuck + delta if get_real_velocity().length() < 0.15 else 0.0
