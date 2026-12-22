@@ -135,6 +135,13 @@ func _build_house() -> void:
 	lamp.light_energy = 1.2
 	lamp.light_color = Color(1.0, 0.8, 0.5)
 	add_child(lamp)
+	for lx in [-w * 0.3, w * 0.3]:
+		var l2 := OmniLight3D.new()
+		l2.position = g + Vector3(lx, 2.5, 0)
+		l2.omni_range = 9.0
+		l2.light_energy = 0.8
+		l2.light_color = Color(1.0, 0.9, 0.75)
+		add_child(l2)
 	spawn_point = g + Vector3(-w * 0.3 + 0.0, 0.4, -d * 0.1)
 	_build_house_door(g, d, h)
 
