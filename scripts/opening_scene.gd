@@ -85,8 +85,8 @@ func _play() -> void:
 	await wait(7.0)
 	# The black tactical case lashed down at the rear with the bags. No explanation.
 	security_cam(true, "CAM 04  CARGO")
-	shot(w(Vector3(-0.5, 2.3, 1.6)), w(Vector3(0, 0.2, 3.55)), 56.0)
-	move(w(Vector3(0.5, 2.3, 1.6)), w(Vector3(0, 0.25, 3.55)), 5.0)
+	shot(w(Vector3(-0.35, 2.3, -2.2)), w(Vector3(0, 0.3, 3.55)), 38.0)
+	move(w(Vector3(0.35, 2.3, -2.2)), w(Vector3(0, 0.3, 3.55)), 5.0)
 	await wait(4.0)
 	# One slow sweep along the right bench while Hale and Park talk.
 	security_cam(true, "CAM 01  CABIN")
@@ -391,28 +391,4 @@ func _build_outside(st: Node3D) -> void:
 	ground = Node3D.new()
 	ground.position = Vector3(-900, -260, 0)
 	st.add_child(ground)
-	var disc := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 2500.0
-	cm.bottom_radius = 2500.0
-	cm.height = 2.0
-	disc.mesh = cm
-	var dm := StandardMaterial3D.new()
-	dm.albedo_color = Color(0.06, 0.05, 0.07)
-	dm.roughness = 1.0
-	disc.material_override = dm
-	ground.add_child(disc)
-	for ring in [[Vector3(0, 0, 0), 700.0], [Vector3(-700, 0, 1000), 420.0], [Vector3(300, 0, -1100), 300.0]]:
-		var rim := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = ring[1] - 22.0
-		tm.outer_radius = ring[1] + 22.0
-		rim.mesh = tm
-		var rm := StandardMaterial3D.new()
-		rm.albedo_color = Color(0.4, 0.15, 0.7)
-		rm.emission_enabled = true
-		rm.emission = Color(0.6, 0.25, 1.0)
-		rm.emission_energy_multiplier = 2.2
-		rim.material_override = rm
-		rim.position = ring[0] + Vector3(0, 6, 0)
-		ground.add_child(rim)
+	CraterBackdrop.build(st, ground)

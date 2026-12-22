@@ -21,7 +21,7 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.545
 void fragment() {
 	vec2 c = SCREEN_UV - vec2(0.5);
 	float r = dot(c, c);
-	c *= 1.0 + r * 0.45 * sec;
+	c *= 1.0 + r * 0.25 * sec;
 	vec2 uv = c + vec2(0.5);
 	if (glitch > 0.0) {
 		float band = floor(uv.y * 38.0 + floor(time_s * 14.0));
