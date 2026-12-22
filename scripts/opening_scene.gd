@@ -5,7 +5,7 @@ extends Cutscene
 
 const ORIGIN := Vector3(0, 4000, 0)         # the cabin is built far above the crater, out of sight of the game world
 const MC_EYE := Vector3(-1.05, 1.28, 1.3)
-const WIN_EYE := Vector3(-1.25, 1.82, 0.6)   # right at a left-wall porthole
+const WIN_EYE := Vector3(-0.75, 1.85, 0.6)   # right at a left-wall porthole
 const E1_POS := Vector3(-900, 330, -520)
 
 var stage: Node3D
@@ -17,7 +17,7 @@ var _clock := 0.0
 var _hale_head := Vector3(1.2, 1.22, -0.5)
 var _park_head := Vector3(1.2, 1.22, 0.6)
 var _pilot_head := Vector3(0.6, 1.22, -6.6)
-const COCKPIT_CAM := Vector3(0.15, 1.55, -7.75)   # over the console, looking back at the pilot
+const COCKPIT_CAM := Vector3(-0.2, 1.5, -5.6)   # over the console, looking back at the pilot
 const INTERCOM_POINT := Vector3(0.0, 2.2, -1.0)    # where listeners look when the pilot talks
 var _glow_mats: Array = []
 var _actors := {}        # lower-case name -> SeatActor
@@ -69,10 +69,10 @@ func _play() -> void:
 	shot(w(COCKPIT_CAM), w(_pilot_head + Vector3(0, 0.05, 0)), 42.0)
 	await say("Pilot (intercom)", "Folks, we are beginning our descent into E2. Local time is whenever you feel like it. Please keep your trays up and your expectations low.")
 	# Through the window: the crater rims glow purple against a dark sky, E1 hangs in the distance.
-	shot(w(WIN_EYE), w(Vector3(-8, 0.9, 0.6)), 40.0)
+	shot(w(WIN_EYE), w(Vector3(-8, 1.0, 0.6)), 52.0)
 	move(w(WIN_EYE), w(Vector3(-8, 1.9, -0.6)), 5.0)
 	await wait(3.5)
-	move(w(WIN_EYE + Vector3(-0.12, 0, 0)), w(E1_POS), 3.0)
+	move(w(WIN_EYE + Vector3(-0.05, 0, 0)), w(E1_POS), 3.0)
 	await wait(3.0)
 	# The black tactical case lashed down at the rear with the bags. No explanation.
 	shot(w(Vector3(0.7, 0.9, 1.6)), w(Vector3(0, 0.25, 3.55)), 50.0)
@@ -90,7 +90,7 @@ func _play() -> void:
 	move(w(MC_EYE + Vector3(0.1, 0, 0)), w(_hale_head), 5.0)
 	await say("Hale", "Try not to break it before lunch this time.")
 	shot(w(COCKPIT_CAM), w(_pilot_head + Vector3(0, 0.05, 0)), 40.0)
-	move(w(COCKPIT_CAM + Vector3(0, 0, 0.45)), w(_pilot_head + Vector3(0, 0.05, 0)), 1.8)
+	move(w(COCKPIT_CAM + Vector3(0.2, 0, 0.3)), w(_pilot_head + Vector3(0, 0.05, 0)), 1.8)
 	await say("Pilot", "Oh shit. Everyone hang on!", 1.8)
 	# The alarm, the hit, the crash.
 	_alarm = true
@@ -177,6 +177,8 @@ func _on_speaking(who: String) -> void:
 		a.speaking = (k == key)
 		if key == "":
 			a.look_at_point(w(Vector3(randf_range(-0.8, 0.8), 1.3, randf_range(-1.5, 2.0))), randf_range(0.2, 1.2))
+		elif k == key and key == "pilot":
+			a.look_at_point(w(Vector3(0.6, 1.3, -9.0)), 0.3)
 		elif k == key:
 			a.look_at_point(mc_head, randf_range(0.2, 0.5))
 		elif _heads.has(key):

@@ -143,8 +143,8 @@ static func label(parent: Node3D, text: String, pos: Vector3, color: Color, size
 # ------------------------------------------------------------------------------------------------ build
 static func build(st: Node3D) -> Dictionary:
 	var out := {"lights": [], "glow": []}
-	var wall := tmat("wall", Color(0.9, 0.95, 1.0), 0.8, 0.55, 0.45)
-	var wall_d := tmat("wall", Color(0.55, 0.6, 0.68), 0.8, 0.6, 0.5)
+	var wall := tmat("wall", Color(1.0, 0.98, 0.95), 0.8, 0.55, 0.45)
+	var wall_d := tmat("wall", Color(0.62, 0.61, 0.6), 0.8, 0.6, 0.5)
 	var steel := mat(Color(0.2, 0.22, 0.26), 0.45, 0.8, 0.0, true)
 	var dark := mat(Color(0.06, 0.07, 0.09), 0.6, 0.6, 0.0, true)
 	var chrome := mat(Color(0.62, 0.64, 0.68), 0.28, 1.0)
@@ -222,7 +222,7 @@ static func build(st: Node3D) -> Dictionary:
 		sp.spot_angle = 75.0
 		sp.light_energy = 2.2
 		sp.shadow_enabled = true
-		sp.light_color = Color(0.95, 0.97, 1.0)
+		sp.light_color = Color(1.0, 0.95, 0.88)
 		st.add_child(sp)
 		out["lights"].append(sp)
 	for z in [-1.4, 1.4]:
@@ -230,7 +230,7 @@ static func build(st: Node3D) -> Dictionary:
 		l.position = Vector3(0, 1.8, z)
 		l.omni_range = 5.0
 		l.light_energy = 0.45
-		l.light_color = Color(0.9, 0.95, 1.0)
+		l.light_color = Color(1.0, 0.94, 0.86)
 		st.add_child(l)
 		out["lights"].append(l)
 	_dust(st)
@@ -314,7 +314,7 @@ static func _bulkhead(st: Node3D, wall: Material, wall_d: Material, steel: Mater
 	box(st, Vector3(0.7, 1.2, z + 0.07), Vector3(0.1, 0.18, 0.03), sm)
 
 static func _cargo(st: Node3D, out: Dictionary) -> void:
-	var bag_m := tmat("bag", Color(0.85, 0.9, 0.8), 1.4, 0.95, 0.0)
+	var bag_m := mat(Color(0.11, 0.12, 0.08), 0.95, 0.0, 0.0, true)
 	var strap := mat(Color(0.12, 0.12, 0.1), 0.9)
 	# rear left stack of backpacks and duffels, rear right smaller stack
 	var specs := [
@@ -360,8 +360,8 @@ static func _cargo(st: Node3D, out: Dictionary) -> void:
 
 static func _bench_seat(st: Node3D, side: int, z: float, steel: Material, chrome: Material, rubber: Material) -> void:
 	# side = -1 for the left wall (seat faces +x), +1 for the right wall (faces -x). Tall padded seats like the reference.
-	var leather := tmat("seat", Color(1.0, 1.0, 1.1), 1.6, 0.7, 0.05)
-	var leather_d := tmat("seat", Color(0.7, 0.72, 0.85), 1.6, 0.75, 0.05)
+	var leather := mat(Color(0.07, 0.09, 0.16), 0.55, 0.05, 0.0, true)
+	var leather_d := mat(Color(0.05, 0.065, 0.12), 0.6, 0.05, 0.0, true)
 	var strap := mat(Color(0.75, 0.35, 0.08), 0.85)
 	var back_x := side * 1.52
 	var pan_x := side * 1.27
@@ -398,7 +398,7 @@ static func _bench_seat(st: Node3D, side: int, z: float, steel: Material, chrome
 	box(st, Vector3(pan_x - side * 0.2, 0.52, z + 0.15), Vector3(0.2, 0.012, 0.045), strap)
 
 static func _cockpit(st: Node3D, out: Dictionary, wall: Material, wall_d: Material, steel: Material, dark: Material, chrome: Material, rubber: Material) -> void:
-	var leather := tmat("seat", Color(1.0, 1.0, 1.1), 1.6, 0.7, 0.05)
+	var leather := mat(Color(0.07, 0.09, 0.16), 0.55, 0.05, 0.0, true)
 	var cz0 := Z_MIN
 	# angled windshield panes, center and sides, with thick frames
 	var glass := StandardMaterial3D.new()
@@ -418,11 +418,11 @@ static func _cockpit(st: Node3D, out: Dictionary, wall: Material, wall_d: Materi
 	box(st, Vector3(0, 1.06, cz0 + 0.8), Vector3(2.6, 0.06, 0.5), steel, Vector3(-16, 0, 0))
 	var screens := [["screen_left", -0.85, 0.7], ["screen_radar", 0.0, 0.9], ["screen_right", 0.85, 0.7]]
 	for sc in screens:
-		var sm := pmat(sc[0], Color(1, 1, 1), 1.4, 0.3)
+		var sm := pmat(sc[0], Color(1, 1, 1), 0.8, 0.3)
 		box(st, Vector3(sc[1], 1.19, cz0 + 0.74), Vector3(sc[2], sc[2] * 0.55, 0.03), sm, Vector3(-16, 0, 0))
 		out["glow"].append(sm)
 	for tp in [["screen_top1", -0.6], ["screen_top2", 0.6]]:
-		var tm := pmat(tp[0], Color(1, 1, 1), 1.4, 0.3)
+		var tm := pmat(tp[0], Color(1, 1, 1), 0.8, 0.3)
 		box(st, Vector3(tp[1], 2.12, cz0 + 0.5), Vector3(0.75, 0.42, 0.03), tm, Vector3(-25, 0, 0))
 		out["glow"].append(tm)
 	var rng := RandomNumberGenerator.new()
@@ -484,14 +484,14 @@ static func _cockpit(st: Node3D, out: Dictionary, wall: Material, wall_d: Materi
 	var cg := OmniLight3D.new()
 	cg.position = Vector3(0, 1.5, cz0 + 1.5)
 	cg.omni_range = 4.5
-	cg.light_energy = 1.4
-	cg.light_color = Color(0.2, 0.65, 1.0)
+	cg.light_energy = 0.5
+	cg.light_color = Color(0.45, 0.7, 1.0)
 	st.add_child(cg)
 	var fill := OmniLight3D.new()
 	fill.position = Vector3(0, 2.0, cz0 + 3.2)
 	fill.omni_range = 5.0
-	fill.light_energy = 0.5
-	fill.light_color = Color(0.8, 0.9, 1.0)
+	fill.light_energy = 0.8
+	fill.light_color = Color(1.0, 0.95, 0.88)
 	fill.shadow_enabled = true
 	st.add_child(fill)
 
