@@ -21,6 +21,7 @@ var door_open := false
 var shed_route: Array = []            # Shela's walk from her house to the workbench
 var shed_spots: Array = []            # where she stands or paces once she is in the shed
 var wreck_center := Vector3.ZERO
+var examine_spots: Array = []         # {node: Interactable, text: String} set up by Landmarks; Main wires the text
 
 func build(heightmap_path: String) -> void:
 	terrain = Terrain.new()
@@ -39,6 +40,7 @@ func build(heightmap_path: String) -> void:
 	_build_wreck()
 	_build_trees()
 	_build_people()
+	Landmarks.build(self)
 
 func unload() -> void:
 	queue_free()

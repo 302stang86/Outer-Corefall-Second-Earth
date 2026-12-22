@@ -1,0 +1,229 @@
+class_name Landmarks
+extends RefCounted
+# Things to see along the walk: roadside wrecks and signs, rock clusters, the crash debris trail that
+# leads to the wreck, and three small ruined-house scenes. Placed in feet like the rest of Vespera Basin.
+
+const FT := 0.3048
+
+static func build(c: Crater) -> void:
+	_roadside(c)
+	_rocks(c)
+	_debris_trail(c)
+	_ruin_scenes(c)
+
+# ------------------------------------------------------------------ helpers
+static func _mat(col: Color, rough := 0.9) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = rough
+	return m
+
+static func _grp(c: Crater, p_ft: Vector2, yaw := 0.0) -> Node3D:
+	var g := Node3D.new()
+	g.position = c.ground(p_ft)
+	g.rotation.y = yaw
+	c.add_child(g)
+	return g
+
+static func _b(parent: Node3D, pos: Vector3, size: Vector3, col: Color, solid := false, rot := Vector3.ZERO) -> Node3D:
+	var h: Node3D = StaticBody3D.new() if solid else Node3D.new()
+	h.position = pos
+	h.rotation = rot
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = _mat(col)
+	h.add_child(mi)
+	if solid:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = size
+		cs.shape = bs
+		h.add_child(cs)
+	parent.add_child(h)
+	return h
+
+static func _cyl(parent: Node3D, pos: Vector3, r: float, height: float, col: Color, solid := false, rot := Vector3.ZERO) -> Node3D:
+	var h: Node3D = StaticBody3D.new() if solid else Node3D.new()
+	h.position = pos
+	h.rotation = rot
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = height
+	mi.mesh = cm
+	mi.material_override = _mat(col)
+	h.add_child(mi)
+	if solid:
+		var cs := CollisionShape3D.new()
+		var sh := CylinderShape3D.new()
+		sh.radius = r
+		sh.height = height
+		cs.shape = sh
+		h.add_child(cs)
+	parent.add_child(h)
+	return h
+
+static func _note(c: Crater, parent: Node3D, pos: Vector3, prompt: String, text: String) -> void:
+	var it := Interactable.new()
+	it.prompt = prompt
+	it.one_shot = false
+	it.position = pos
+	parent.add_child(it)
+	c.examine_spots.append({"node": it, "text": text})
+
+static func _sign(c: Crater, p_ft: Vector2, yaw: float, text: String) -> void:
+	var g := _grp(c, p_ft, yaw)
+	var wood := Color(0.32, 0.25, 0.17)
+	_b(g, Vector3(0, 0.9, 0), Vector3(0.12, 1.8, 0.12), wood, true)
+	_b(g, Vector3(0, 1.55, 0.07), Vector3(1.5, 0.8, 0.06), Color(0.42, 0.34, 0.24), false, Vector3(0, 0, 0.05))
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 32
+	l.pixel_size = 0.0045
+	l.modulate = Color(0.1, 0.08, 0.05)
+	l.position = Vector3(0, 1.55, 0.11)
+	g.add_child(l)
+
+# ------------------------------------------------------------------ the road
+static func _roadside(c: Crater) -> void:
+	var burnt := Color(0.1, 0.09, 0.08)
+	var rust := Color(0.38, 0.22, 0.14)
+	# Welcome sign near the house
+	_sign(c, Vector2(-150.0, 880.0), 0.3, "VESPERA BASIN\nWATER AT THE POND\nASK BEFORE YOU DRAW")
+	# Burned tractor
+	var t := _grp(c, Vector2(-68.0, 560.0), 0.7)
+	_b(t, Vector3(0, 0.7, 0), Vector3(1.5, 0.9, 2.6), burnt, true)
+	_b(t, Vector3(0, 1.45, -0.5), Vector3(1.3, 0.8, 1.2), burnt, true)
+	_b(t, Vector3(0, 2.0, -0.5), Vector3(1.5, 0.06, 1.4), burnt, false)
+	for s in [-1.0, 1.0]:
+		_cyl(t, Vector3(s * 0.85, 0.7, -0.8), 0.7, 0.35, Color(0.06, 0.06, 0.06), true, Vector3(0, 0, PI * 0.5))
+		_cyl(t, Vector3(s * 0.8, 0.45, 0.9), 0.45, 0.28, Color(0.06, 0.06, 0.06), true, Vector3(0, 0, PI * 0.5))
+	_note(c, t, Vector3(0, 1.0, 1.7), "Examine", "A tractor, burned down to the frame. The tires melted into the ground long before your ship came down.")
+	# Handcart
+	var h := _grp(c, Vector2(-104.0, 470.0), -0.4)
+	_b(h, Vector3(0, 0.55, 0), Vector3(0.9, 0.35, 1.3), Color(0.4, 0.3, 0.2), true)
+	_b(h, Vector3(0, 0.7, 1.0), Vector3(0.1, 0.1, 0.9), Color(0.33, 0.25, 0.17), false, Vector3(0.35, 0, 0))
+	_cyl(h, Vector3(0.5, 0.35, 0), 0.34, 0.06, Color(0.2, 0.17, 0.13), false, Vector3(0, 0, PI * 0.5))
+	_cyl(h, Vector3(-0.5, 0.3, 0.1), 0.34, 0.06, Color(0.2, 0.17, 0.13), false, Vector3(0.2, 0, PI * 0.5))
+	_note(c, h, Vector3(0, 0.9, 0.2), "Examine", "A child's handcart with a bent wheel, left where the road bends. Someone was in a hurry.")
+	# Toppled water tower
+	var w := _grp(c, Vector2(-62.0, 120.0), 0.25)
+	_cyl(w, Vector3(0, 1.3, 0), 1.3, 3.6, rust, true, Vector3(0, 0, PI * 0.5))
+	for i in 3:
+		_b(w, Vector3(-2.4 - i * 0.9, 1.0 + i * 0.3, (i - 1) * 1.1), Vector3(0.14, 2.6, 0.14), rust, false, Vector3(0.3 * (i - 1), 0.0, 1.2 + i * 0.2))
+	_note(c, w, Vector3(0, 1.4, 2.0), "Examine", "The water tower lies where it fell. The tank is dry, and the seams are rusted open.")
+	# Dead tree
+	var tr := _grp(c, Vector2(52.0, -330.0), 0.0)
+	var bark := Color(0.2, 0.16, 0.12)
+	_cyl(tr, Vector3(0, 2.0, 0), 0.22, 4.0, bark, true)
+	for i in 5:
+		var a := float(i) * 1.25
+		_cyl(tr, Vector3(cos(a) * 0.7, 3.2 + float(i) * 0.15, sin(a) * 0.7), 0.06, 1.8, bark, false, Vector3(sin(a) * 0.9, 0, -cos(a) * 0.9))
+	# Fence gap sign
+	_sign(c, Vector2(72.0, -500.0), 3.4, "PRIVATE LAND\nSHUT THE GATE")
+
+static func _rocks(c: Crater) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7741
+	var clusters := [Vector2(130, 640), Vector2(-190, 300), Vector2(110, -430), Vector2(-100, -380), Vector2(150, -800), Vector2(-80, -900), Vector2(170, -1100), Vector2(-60, -1200), Vector2(220, 500)]
+	for cl in clusters:
+		var g := _grp(c, cl)
+		for i in 4 + rng.randi() % 4:
+			var s := 0.5 + rng.randf() * 1.6
+			var col := Color(0.34, 0.32, 0.3).lerp(Color(0.44, 0.4, 0.36), rng.randf())
+			_b(g, Vector3(rng.randf_range(-3, 3), s * 0.3, rng.randf_range(-3, 3)), Vector3(s * 1.3, s * 0.7, s), col, true, Vector3(rng.randf_range(-0.2, 0.2), rng.randf() * PI, rng.randf_range(-0.2, 0.2)))
+
+# ------------------------------------------------------------------ crash debris trail
+# A scorched strip and scattered wreckage that start well before the wreck and thicken toward it.
+static func _debris_trail(c: Crater) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5310
+	var a := Vector2(-10.0, -820.0)
+	var b := WorldData.WRECK_FT + Vector2(-8.0, 70.0)
+	var root := Node3D.new()
+	c.add_child(root)
+	var n := 46
+	for i in n:
+		var f := float(i) / float(n - 1)
+		var p := a.lerp(b, f) + Vector2(rng.randf_range(-6, 6), rng.randf_range(-8, 8))
+		var g := c.ground(p)
+		var mi := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		var r := 2.0 + rng.randf() * 2.2 + f * 2.5
+		cm.top_radius = r
+		cm.bottom_radius = r
+		cm.height = 0.03
+		mi.mesh = cm
+		mi.material_override = _mat(Color(0.05, 0.045, 0.04).lerp(Color(0.1, 0.09, 0.08), rng.randf()))
+		mi.position = g + Vector3(0, 0.03, 0)
+		root.add_child(mi)
+	var metal := [Color(0.3, 0.32, 0.35), Color(0.2, 0.2, 0.22), Color(0.14, 0.12, 0.11)]
+	for i in 38:
+		var f2 := pow(rng.randf(), 0.7)
+		var p2 := a.lerp(b, f2) + Vector2(rng.randf_range(-24, 24), rng.randf_range(-14, 14))
+		var g2 := _grp(c, p2, rng.randf() * TAU)
+		var sz := Vector3(rng.randf_range(0.4, 1.8), rng.randf_range(0.04, 0.3), rng.randf_range(0.3, 1.2))
+		_b(g2, Vector3(0, sz.y * 0.5, 0), sz, metal[rng.randi() % 3], true, Vector3(rng.randf_range(-0.3, 0.3), 0, rng.randf_range(-0.3, 0.3)))
+	# Two pieces worth a look
+	var plate := _grp(c, a.lerp(b, 0.55) + Vector2(8, 4), 0.9)
+	_b(plate, Vector3(0, 0.4, 0), Vector3(2.6, 0.12, 1.6), Color(0.33, 0.35, 0.38), true, Vector3(0.0, 0, 0.35))
+	_note(c, plate, Vector3(0, 0.8, 0), "Examine", "Hull plating from your ship. The scorch marks run in a straight line toward the wreck.")
+	var seat := _grp(c, a.lerp(b, 0.82) + Vector2(-9, 3), 2.2)
+	_b(seat, Vector3(0, 0.3, 0), Vector3(0.6, 0.5, 0.55), Color(0.12, 0.14, 0.2), true)
+	_b(seat, Vector3(0, 0.75, -0.25), Vector3(0.6, 0.6, 0.1), Color(0.12, 0.14, 0.2), false, Vector3(-0.3, 0, 0))
+	_note(c, seat, Vector3(0, 0.8, 0), "Examine", "A passenger seat, torn free of its frame. You don't look at it for long.")
+
+# ------------------------------------------------------------------ ruined house scenes
+static func _ruin_scenes(c: Crater) -> void:
+	# Keep clear of the random ruin walls (same seed and call order as Crater._build_ruins)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1203
+	var walls: Array = []
+	for i in 7:
+		var p := Vector2(230.0 + rng.randf() * 320.0, 120.0 + rng.randf() * 200.0)
+		rng.randf()
+		rng.randf()
+		rng.randf()
+		walls.append(p)
+	var picks: Array = []
+	for cand in [Vector2(300, 150), Vector2(360, 280), Vector2(430, 200), Vector2(500, 300), Vector2(270, 300), Vector2(540, 150), Vector2(330, 220), Vector2(470, 250)]:
+		var ok := true
+		for w in walls:
+			if cand.distance_to(w) < 22.0:
+				ok = false
+		for q in picks:
+			if cand.distance_to(q) < 40.0:
+				ok = false
+		if ok and picks.size() < 3:
+			picks.append(cand)
+	var kinds := ["bed", "table", "door"]
+	for i in picks.size():
+		var g := _grp(c, picks[i], float(i) * 1.1)
+		var wall := Color(0.38, 0.33, 0.28)
+		var wood := Color(0.4, 0.3, 0.2)
+		# three low wall stubs make a corner room
+		_b(g, Vector3(0, 0.6, -2.0), Vector3(4.5, 1.2, 0.25), wall, true)
+		_b(g, Vector3(-2.2, 0.5, 0), Vector3(0.25, 1.0, 4.0), wall, true)
+		match kinds[i]:
+			"bed":
+				_b(g, Vector3(-1.2, 0.3, -0.9), Vector3(1.9, 0.35, 0.9), wood, true)
+				_b(g, Vector3(-1.2, 0.52, -0.9), Vector3(1.8, 0.1, 0.8), Color(0.55, 0.5, 0.45), false)
+				_b(g, Vector3(-0.6, 0.65, -0.9), Vector3(0.2, 0.15, 0.2), Color(0.7, 0.25, 0.2), false)
+				_note(c, g, Vector3(-1.0, 0.9, -0.3), "Examine", "A small bed, still made. A toy rests on the pillow, as if it is waiting.")
+			"table":
+				_b(g, Vector3(0, 0.75, 0), Vector3(1.8, 0.08, 1.0), wood, true)
+				for lx in [-0.8, 0.8]:
+					for lz in [-0.4, 0.4]:
+						_b(g, Vector3(lx, 0.37, lz), Vector3(0.08, 0.74, 0.08), wood, false)
+				for pz in [-0.3, 0.3]:
+					_cyl(g, Vector3(-0.4, 0.8, pz), 0.14, 0.02, Color(0.75, 0.72, 0.65))
+					_cyl(g, Vector3(0.4, 0.8, pz), 0.14, 0.02, Color(0.75, 0.72, 0.65))
+				_b(g, Vector3(1.4, 0.2, 0.6), Vector3(0.45, 0.45, 0.45), wood, false, Vector3(0.0, 0.4, 1.4))
+				_note(c, g, Vector3(0, 1.0, 0), "Examine", "A table set for dinner. The food is long gone, but nobody cleared the plates.")
+			"door":
+				_b(g, Vector3(0.5, 0.06, 1.4), Vector3(1.0, 0.08, 2.1), Color(0.35, 0.24, 0.15), false, Vector3(0.0, 0.3, 0.05))
+				_b(g, Vector3(-0.6, 1.0, 1.0), Vector3(0.14, 2.0, 0.14), wood, false, Vector3(0, 0, 0.1))
+				_note(c, g, Vector3(0.5, 0.6, 1.4), "Examine", "The front door lies in the yard, kicked off its hinges.")

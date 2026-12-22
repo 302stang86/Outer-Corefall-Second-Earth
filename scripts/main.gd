@@ -73,6 +73,9 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_refresh_slots()
 	crater.shela.set_shown_name("Unknown")
+	for e in crater.examine_spots:
+		var note: String = e["text"]
+		e["node"].on_interact = func(_p): _say(note, 7.0)
 	crater.door_note.on_interact = func(_p): _say("The door is stuck. Shela wants to talk before you go outside.", 4.0)
 	hud.save_requested.connect(save_to_slot)
 	hud.settings_changed.connect(func(): player.mouse_sensitivity = GameSettings.mouse_sensitivity; player.camera.fov = GameSettings.fov)
