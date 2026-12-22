@@ -17,6 +17,7 @@ var stamina_bar: CyberBar
 var oxygen_bar: CyberBar
 var oxygen_row: Control
 var oxygen_label: Label
+var bind_panel: CyberPanel
 var slot_panels: Array = []
 var slot_labels: Array = []
 var prompt_panel: CyberPanel
@@ -232,8 +233,19 @@ func _ready() -> void:
 	fs.button_pressed = GameSettings.fullscreen
 	fs.toggled.connect(func(on): GameSettings.fullscreen = on; GameSettings.apply())
 	sv.add_child(fs)
+	_menu_button(sv, "Controller buttons...", func(): set_panel.visible = false; bind_panel.visible = true)
 	_menu_button(sv, "Back", func(): GameSettings.save_settings(); set_panel.visible = false; pause_panel.visible = true)
 	root.add_child(set_panel)
+
+	# Controller button settings
+	bind_panel = CyberPanel.new(20)
+	UITheme.anchor(bind_panel, Control.PRESET_CENTER, -330, -270, 330, 270)
+	bind_panel.visible = false
+	var bp := PadBindPanel.new()
+	bind_panel.add_child(bp)
+	bp.build()
+	_menu_button(bp, "Back", func(): bind_panel.visible = false; set_panel.visible = true)
+	root.add_child(bind_panel)
 
 	# Yes / No confirmation box
 	confirm_dim = ColorRect.new()
@@ -432,6 +444,7 @@ func _set_paused(v: bool) -> void:
 	if not v:
 		slot_panel.visible = false
 		set_panel.visible = false
+		bind_panel.visible = false
 		GameSettings.save_settings()
 		confirm_panel.visible = false
 		confirm_dim.visible = false
@@ -467,6 +480,8 @@ func _process(_delta: float) -> void:
 		page = slot_panel
 	elif set_panel.visible:
 		page = set_panel
+	elif bind_panel.visible:
+		page = bind_panel
 	if page != _pad_page or PadUI.lost_focus(page):
 		_pad_page = page
 		PadUI.prepare(page)
@@ -482,6 +497,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == JOY_BUTTON_B and get_tree().paused:
 			if confirm_panel.visible:
 				_confirm(false)
+			elif bind_panel.visible:
+				bind_panel.visible = false
+				set_panel.visible = true
 			elif slot_panel.visible or set_panel.visible:
 				slot_panel.visible = false
 				set_panel.visible = false

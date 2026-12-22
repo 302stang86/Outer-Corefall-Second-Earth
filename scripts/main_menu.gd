@@ -12,6 +12,8 @@ var _page_main: Control
 var _page_char: Control
 var _page_set: Control
 var _page_load: Control
+var _page_pad: Control
+var _bind_panel: PadBindPanel
 var _start_btn: Button
 var _mode_btn: Button
 var _mode_btn2: Button
@@ -68,6 +70,7 @@ func _ready() -> void:
 	_build_main()
 	_build_character()
 	_build_settings()
+	_build_pad_page()
 	_build_load()
 	_show("main")
 
@@ -98,12 +101,13 @@ func _show(page: String) -> void:
 	_page_main.visible = page == "main"
 	_page_char.visible = page == "char"
 	_page_set.visible = page == "set"
+	_page_pad.visible = page == "pad"
 	if _page_load != null:
 		_page_load.visible = page == "load"
 	_pad_prepare()
 
 func _pad_prepare() -> void:
-	var pages: Array = [_page_main, _page_char, _page_set, _page_load]
+	var pages: Array = [_page_main, _page_char, _page_set, _page_pad, _page_load]
 	for pg in pages:
 		if pg != null and pg.visible:
 			PadUI.prepare(pg)
@@ -120,7 +124,7 @@ func _set_pad_mode(on: bool) -> void:
 	if _keys_label != null:
 		_keys_label.text = GameSettings.controls_text()
 	if not on:
-		for pg in [_page_main, _page_char, _page_set, _page_load]:
+		for pg in [_page_main, _page_char, _page_set, _page_pad, _page_load]:
 			if pg != null:
 				for c in pg.find_children("*", "Control", true, false):
 					if c is BaseButton or c is HSlider:
@@ -277,6 +281,7 @@ func _build_settings() -> void:
 	_slider(v, "Controller look speed", 1.5, 6.0, 0.1, GameSettings.pad_look, func(x): GameSettings.pad_look = x)
 	_keys_label = _label(GameSettings.controls_text(), 16, CyberDraw.DIM)
 	v.add_child(_keys_label)
+	_button(v, "Controller buttons...", func(): _bind_panel.refresh(); _show("pad"))
 	_button(v, "Back", func(): GameSettings.save_settings(); _show("main"))
 
 func _slider(parent: Node, text: String, lo: float, hi: float, step: float, val: float, cb: Callable) -> void:
@@ -296,6 +301,14 @@ func _slider(parent: Node, text: String, lo: float, hi: float, step: float, val:
 	s.value_changed.connect(cb)
 	row.add_child(s)
 	parent.add_child(row)
+
+func _build_pad_page() -> void:
+	var p := _panel(620, 0)
+	_page_pad = p
+	_bind_panel = PadBindPanel.new()
+	p.add_child(_bind_panel)
+	_bind_panel.build()
+	_button(_bind_panel, "Back", func(): GameSettings.save_settings(); _keys_label.text = GameSettings.controls_text(); _show("set"))
 
 # ------------------------------------------------------------------ load page
 func _build_load() -> void:
