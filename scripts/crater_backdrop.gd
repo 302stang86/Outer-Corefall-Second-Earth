@@ -140,7 +140,7 @@ static func build(st: Node3D, ground: Node3D) -> void:
 	tm.set_shader_parameter("noise_tex", nt)
 	tm.set_shader_parameter("cliff_tex", load("res://assets/textures/outer/cliff.png"))
 	tm.set_shader_parameter("grass_tex", load("res://assets/textures/outer/grass.png"))
-	var craters := [Vector4(0, 0, 700, 75), Vector4(-700, 1000, 420, 55), Vector4(300, -1100, 300, 45)]
+	var craters: Array = [Vector4(0, 0, 700, 75), Vector4(-700, 1000, 420, 55), Vector4(300, -1100, 300, 45)]
 	tm.set_shader_parameter("craters", craters)
 	terrain.material_override = tm
 	terrain.extra_cull_margin = 4000.0
@@ -150,7 +150,7 @@ static func build(st: Node3D, ground: Node3D) -> void:
 	var am := ShaderMaterial.new()
 	am.shader = ash
 	am.set_shader_parameter("noise_tex", nt)
-	for c in craters:
+	for c: Vector4 in craters:
 		var cy := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
 		cm.top_radius = c.z * 1.02
@@ -198,12 +198,12 @@ static func _basin_life(ground: Node3D, craters: Array) -> void:
 	tmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	tmat.vertex_color_use_as_albedo = true
 	var spots: Array = []
-	for c in craters:
-		var n := int(c.z * c.z / 700.0 / 700.0 * 1500.0)
+	for c: Vector4 in craters:
+		var n: int = int(c.z * c.z / 700.0 / 700.0 * 1500.0)
 		for i in n:
-			var a := rng.randf() * TAU
-			var r := sqrt(rng.randf()) * c.z * 0.52
-			var pos := Vector3(c.x + cos(a) * r, 0.0, c.y + sin(a) * r)
+			var a: float = rng.randf() * TAU
+			var r: float = sqrt(rng.randf()) * c.z * 0.52
+			var pos: Vector3 = Vector3(c.x + cos(a) * r, 0.0, c.y + sin(a) * r)
 			if c.x == 0.0 and Vector2(pos.x - 90.0, pos.z + 60.0).length() < 85.0:
 				continue
 			spots.append(pos)
@@ -213,11 +213,11 @@ static func _basin_life(ground: Node3D, craters: Array) -> void:
 	mm.mesh = tree
 	mm.instance_count = spots.size()
 	for i in spots.size():
-		var sc := rng.randf_range(0.7, 1.8)
+		var sc: float = rng.randf_range(0.7, 1.8)
 		var p: Vector3 = spots[i]
 		p.y = 4.2 * sc
 		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(sc, sc, sc)), p))
-		var g := rng.randf_range(0.0, 1.0)
+		var g: float = rng.randf_range(0.0, 1.0)
 		mm.set_instance_color(i, Color(0.08 + g * 0.1, 0.22 + g * 0.2, 0.06 + g * 0.05))
 	var trees := MultiMeshInstance3D.new()
 	trees.multimesh = mm
