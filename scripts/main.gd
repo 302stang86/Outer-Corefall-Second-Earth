@@ -81,6 +81,8 @@ func _ready() -> void:
 		var note: String = e["text"]
 		e["node"].on_interact = func(_p): _say(note, 7.0)
 	crater.door_note.on_interact = func(_p): _say("The door is stuck. Shela wants to talk before you go outside.", 4.0)
+	if crater.door2_note != null:
+		crater.door2_note.on_interact = func(_p): _say("The kitchen door is stuck. Shela wants to talk before you go outside.", 4.0)
 	hud.save_requested.connect(save_to_slot)
 	hud.settings_changed.connect(func(): player.mouse_sensitivity = GameSettings.mouse_sensitivity; player.camera.fov = GameSettings.fov)
 	hud.load_requested.connect(_on_load_requested)

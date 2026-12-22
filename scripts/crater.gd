@@ -18,6 +18,9 @@ var door_hinge: Node3D
 var door_body: StaticBody3D
 var door_note: Interactable
 var door_open := false
+var door2_hinge: Node3D
+var door2_body: StaticBody3D
+var door2_note: Interactable
 var shed_route: Array = []            # Shela's walk from her house to the workbench
 var shed_spots: Array = []            # where she stands or paces once she is in the shed
 var wreck_center := Vector3.ZERO
@@ -112,40 +115,44 @@ func _build_house() -> void:
 		model.position = g
 		add_child(model)
 		_no_vis = true
-	_box(g + Vector3(0, 0, -d * 0.5), Vector3(w, h, t), wall)                       # north
+	# North wall has a gap for the kitchen back door (world x 3.05 to 4.55 from the house center).
+	var kd_a := 3.05
+	var kd_b := 4.55
+	_box(g + Vector3((-w * 0.5 + kd_a) * 0.5, 0, -d * 0.5), Vector3(w * 0.5 + kd_a, h, t), wall)
+	_box(g + Vector3((kd_b + w * 0.5) * 0.5, 0, -d * 0.5), Vector3(w * 0.5 - kd_b, h, t), wall)
 	_box(g + Vector3(-w * 0.5, 0, 0), Vector3(t, h, d), wall)                       # west
 	_box(g + Vector3(w * 0.5, 0, 0), Vector3(t, h, d), wall)                        # east
 	var door := 1.5
 	var seg := (w - door) * 0.5
 	_box(g + Vector3(-(door * 0.5 + seg * 0.5), 0, d * 0.5), Vector3(seg, h, t), wall)   # south left
 	_box(g + Vector3((door * 0.5 + seg * 0.5), 0, d * 0.5), Vector3(seg, h, t), wall)    # south right
-	_box(g + Vector3(0, h, 0), Vector3(w + 0.6, 0.2, d + 0.6), Color(0.3, 0.26, 0.22))   # roof
-	_box(g + Vector3(0, 0, 0), Vector3(w - 0.5, 0.05, d - 0.5), Color(0.28, 0.2, 0.14), false)  # floor boards
-	_box(g + Vector3(-w * 0.3, 0, -d * 0.3), Vector3(2.0, 0.5, 0.9), Color(0.5, 0.4, 0.35))    # the bed
+	_box(g + Vector3(0, h - 0.1, 0), Vector3(w + 0.6, 0.3, d + 0.6), Color(0.3, 0.26, 0.22))   # roof and ceiling (underside at 2.9 m, the sheets sit on top)
 	if model != null:
-		# Solid furniture matching the model: table, shelves, stove and couch.
-		_box(g + Vector3(1.2, 0, 0.6), Vector3(1.9, 0.85, 1.2), Color(0.4, 0.3, 0.2), true, -0.15)
-		_box(g + Vector3(3.0, 0, -d * 0.5 + 0.45), Vector3(2.2, 1.9, 0.55), Color(0.4, 0.3, 0.2))
-		_box(g + Vector3(w * 0.5 - 0.8, 0, -d * 0.5 + 0.85), Vector3(0.9, 1.2, 1.3), Color(0.3, 0.3, 0.3))
-		_box(g + Vector3(-w * 0.5 + 1.0, 0, 1.8), Vector3(1.0, 0.9, 1.4), Color(0.4, 0.3, 0.2))
+		# Rooms: partition walls and furniture colliders, soft lights per room.
+		_no_vis = true
+		for bx in HouseLayout.BOXES:
+			_box(g + Vector3(bx[0], bx[1] - bx[4] * 0.5, bx[2]), Vector3(bx[3], bx[4], bx[5]), wall, true, bx[6])
+		for lt in HouseLayout.LIGHTS:
+			var rl := OmniLight3D.new()
+			rl.position = g + Vector3(lt[0], lt[1], lt[2])
+			rl.omni_range = lt[3]
+			rl.light_energy = lt[4]
+			rl.light_color = Color(1.0, 0.9, 0.75)
+			rl.shadow_enabled = false
+			add_child(rl)
+		_no_vis = false
+		spawn_point = g + Vector3(-3.3, 0.4, -1.0)
+	else:
+		_box(g + Vector3(0, 0, 0), Vector3(w - 0.5, 0.05, d - 0.5), Color(0.28, 0.2, 0.14), false)
+		_box(g + Vector3(-w * 0.3, 0, -d * 0.3), Vector3(2.0, 0.5, 0.9), Color(0.5, 0.4, 0.35))
+		var lamp := OmniLight3D.new()
+		lamp.position = g + Vector3(0, 2.4, 0)
+		lamp.omni_range = 14.0
+		lamp.light_energy = 1.2
+		lamp.light_color = Color(1.0, 0.8, 0.5)
+		add_child(lamp)
+		spawn_point = g + Vector3(-w * 0.3 + 0.0, 0.4, -d * 0.1)
 	_no_vis = false
-	var lamp := OmniLight3D.new()
-	lamp.position = g + Vector3(0, 2.4, 0)
-	lamp.omni_range = 14.0
-	lamp.light_energy = 1.2
-	lamp.shadow_enabled = false
-	lamp.light_color = Color(1.0, 0.8, 0.5)
-	add_child(lamp)
-	for lx in [-w * 0.35, 0.0, w * 0.35]:
-		for lz in [-d * 0.25, d * 0.25]:
-			var l2 := OmniLight3D.new()
-			l2.position = g + Vector3(lx, 2.6, lz)
-			l2.omni_range = 8.0
-			l2.light_energy = 1.1
-			l2.light_color = Color(1.0, 0.9, 0.75)
-			l2.shadow_enabled = false
-			add_child(l2)
-	spawn_point = g + Vector3(-w * 0.3 + 0.0, 0.4, -d * 0.1)
 	_build_house_door(g, d, h)
 
 func _build_shed() -> void:
@@ -186,13 +193,32 @@ func _build_shed() -> void:
 	shed_spots = [g + Vector3(0.7, 0.0, -0.1), g + Vector3(-0.2, 0.0, -0.5)]
 
 func _build_house_door(g: Vector3, d: float, h: float) -> void:
-	# A wooden door in the doorway. It stays shut until Shela and the player have talked.
+	# Two steel doors, front and kitchen back door. Both stay shut until Shela and the player have talked.
+	var front := _make_door(g + Vector3(-0.75, 0, d * 0.5), 0.0, h)
+	door_hinge = front[0]
+	door_body = front[1]
+	door_note = Interactable.new()
+	door_note.prompt = "Door (talk to Shela first)"
+	door_note.one_shot = false
+	door_note.position = g + Vector3(0, 1.0, d * 0.5 - 0.9)
+	add_child(door_note)
+	var back := _make_door(g + Vector3(3.8 + 0.75, 0, -d * 0.5), PI, h)
+	door2_hinge = back[0]
+	door2_body = back[1]
+	door2_note = Interactable.new()
+	door2_note.prompt = "Kitchen door (talk to Shela first)"
+	door2_note.one_shot = false
+	door2_note.position = g + Vector3(3.8, 1.0, -d * 0.5 + 0.9)
+	add_child(door2_note)
+
+func _make_door(hinge_pos: Vector3, yaw: float, h: float) -> Array:
 	var width := 1.5
-	door_hinge = Node3D.new()
-	door_hinge.position = g + Vector3(-width * 0.5, 0, d * 0.5)
-	add_child(door_hinge)
-	door_body = StaticBody3D.new()
-	door_body.position = Vector3(width * 0.5, h * 0.5, 0)
+	var hinge := Node3D.new()
+	hinge.position = hinge_pos
+	hinge.rotation.y = yaw
+	add_child(hinge)
+	var body := StaticBody3D.new()
+	body.position = Vector3(width * 0.5, h * 0.5, 0)
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(width, h, 0.12)
@@ -202,19 +228,15 @@ func _build_house_door(g: Vector3, d: float, h: float) -> void:
 	if door_model != null:
 		mi.visible = false
 		door_model.position = Vector3(0, -h * 0.5 + 1.075, 0)
-		door_body.add_child(door_model)
-	door_body.add_child(mi)
+		body.add_child(door_model)
+	body.add_child(mi)
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = Vector3(width, h, 0.3)
 	cs.shape = bs
-	door_body.add_child(cs)
-	door_hinge.add_child(door_body)
-	door_note = Interactable.new()
-	door_note.prompt = "Door (talk to Shela first)"
-	door_note.one_shot = false
-	door_note.position = g + Vector3(0, 1.0, d * 0.5 - 0.9)
-	add_child(door_note)
+	body.add_child(cs)
+	hinge.add_child(body)
+	return [hinge, body]
 
 func open_house_door() -> void:
 	if door_open or door_hinge == null:
@@ -227,6 +249,14 @@ func open_house_door() -> void:
 		door_note.remove_from_group("interactable")
 		door_note.queue_free()
 		door_note = null
+	if door2_hinge != null:
+		var tw2 := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw2.tween_property(door2_hinge, "rotation:y", PI - deg_to_rad(100.0), 1.2)
+		tw2.tween_callback(func(): door2_body.get_child(1).set_deferred("disabled", true))
+	if door2_note != null:
+		door2_note.remove_from_group("interactable")
+		door2_note.queue_free()
+		door2_note = null
 
 func _build_survivor_houses() -> void:
 	var c := WorldData.SURVIVORS_FT
