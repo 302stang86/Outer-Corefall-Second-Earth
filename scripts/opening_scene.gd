@@ -79,7 +79,7 @@ func _play() -> void:
 	move(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(0.0, 0.1, 0)), 9.0)
 	await say("Pilot (intercom)", "Folks, we are beginning our descent into E2. Local time is whenever you feel like it. Please keep your trays up and your expectations low.")
 	# A camera on the outside of the hull: the crater rim glows purple below, E1 hangs in the dark sky.
-	security_cam(true, "CAM 05  HULL PORT")
+	security_cam(true, "CAM 05  HULL PORT", 0.12)   # keeps the overlay and scanlines but almost none of the green, so the crater colors show
 	shot(w(Vector3(-1.9, 1.3, 0.6)), w(Vector3(-260, -150, -40)), 62.0)
 	move(w(Vector3(-1.9, 1.3, 0.6)), w(E1_POS), 7.0)
 	await wait(7.0)

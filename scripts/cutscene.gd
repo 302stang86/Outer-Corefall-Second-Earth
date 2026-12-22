@@ -16,6 +16,7 @@ shader_type canvas_item;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform float time_s = 0.0;
 uniform float sec = 0.0;
+uniform float tint = 1.0;
 uniform float glitch = 0.0;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void fragment() {
@@ -43,7 +44,7 @@ void fragment() {
 	if (sec > 0.0) {
 		float lum = dot(col, vec3(0.299, 0.587, 0.114));
 		vec3 cam_col = vec3(lum * 1.1) * vec3(0.7, 1.0, 0.78) + vec3(0.0, 0.015, 0.0);
-		col = mix(col, cam_col, sec);
+		col = mix(col, cam_col, sec * tint);
 		col *= 1.0 - 0.16 * sec * (0.5 + 0.5 * sin(uv.y * 540.0 * 6.2831));
 		col += sec * 0.035 * smoothstep(0.92, 1.0, sin(uv.y * 3.0 - time_s * 0.6));
 		col += (g - 0.5) * 0.05 * sec;
@@ -76,6 +77,8 @@ var _time := 0.0
 var handheld := true
 var _sec_on := false
 var _sec_amt := 0.0
+var _tint_want := 1.0
+var _tint := 1.0
 var _glitch := 0.0
 var _cam_label: Label
 var _rec_label: Label
@@ -208,8 +211,9 @@ func _sec_label(preset: int, x: float, y: float, txt: String) -> Label:
 	return l
 
 # Security-camera look: green-grey picture, scanlines, camera name, REC dot and a running date and time stamp.
-func security_cam(on: bool, cam_name: String = "") -> void:
+func security_cam(on: bool, cam_name: String = "", tint: float = 1.0) -> void:
 	_sec_on = on
+	_tint_want = tint
 	handheld = not on
 	if _cam_label != null:
 		_cam_label.text = cam_name
@@ -298,12 +302,14 @@ func _process(delta: float) -> void:
 	cam.fov = _fov
 	_sec_amt = move_toward(_sec_amt, 1.0 if _sec_on else 0.0, delta * 3.0)
 	_clock_s += delta
+	_tint = move_toward(_tint, _tint_want, delta * 4.0)
 	if _stamp_label != null and _stamp_label.visible:
 		_stamp_label.text = _stamp_text()
 		_rec_label.modulate.a = 1.0 if fmod(_time, 1.2) < 0.7 else 0.15
 	if _grade != null:
 		_grade.set_shader_parameter("time_s", fmod(_time, 100.0))
 		_grade.set_shader_parameter("sec", _sec_amt)
+		_grade.set_shader_parameter("tint", _tint)
 		_grade.set_shader_parameter("glitch", _glitch)
 	if _dof != null:
 		var d := maxf(dir.length(), 0.5)
