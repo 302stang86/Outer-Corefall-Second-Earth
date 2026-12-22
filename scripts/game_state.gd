@@ -24,6 +24,19 @@ static func check(conditions: Dictionary) -> bool:
 		if want is Array:
 			if not (have in want):
 				return false
-		elif have != want:
+		elif not _same(have, want):
 			return false
 	return true
+
+# Comparing a flag that was never set (false) with a text value like "start" is an error in Godot,
+# so values of different kinds simply count as not equal.
+static func _same(a: Variant, b: Variant) -> bool:
+	var ta := typeof(a)
+	var tb := typeof(b)
+	if ta == tb:
+		return a == b
+	var na: bool = ta == TYPE_INT or ta == TYPE_FLOAT
+	var nb: bool = tb == TYPE_INT or tb == TYPE_FLOAT
+	if na and nb:
+		return float(a) == float(b)
+	return false
