@@ -120,15 +120,19 @@ func _build_house() -> void:
 	# North wall has a gap for the kitchen back door (world x 3.05 to 4.55 from the house center).
 	var kd_a := 4.0
 	var kd_b := 5.5
-	_box(g + Vector3((-w * 0.5 + kd_a) * 0.5, 0, -d * 0.5), Vector3(w * 0.5 + kd_a, h, t), wall)
-	_box(g + Vector3((kd_b + w * 0.5) * 0.5, 0, -d * 0.5), Vector3(w * 0.5 - kd_b, h, t), wall)
+	var e := 10.0 * FT   # kitchen bump-out to the north (east half of the north wall)
+	_box(g + Vector3(-w * 0.25, 0, -d * 0.5), Vector3(w * 0.5, h, t), wall)                    # north wall, west half
+	_box(g + Vector3(kd_a * 0.5, 0, -d * 0.5 - e), Vector3(kd_a, h, t), wall)                  # bump-out north, left of door
+	_box(g + Vector3((kd_b + w * 0.5) * 0.5, 0, -d * 0.5 - e), Vector3(w * 0.5 - kd_b, h, t), wall)   # right of door
+	_box(g + Vector3(0, 0, -d * 0.5 - e * 0.5), Vector3(t, h, e), wall)                        # bump-out west
 	_box(g + Vector3(-w * 0.5, 0, 0), Vector3(t, h, d), wall)                       # west
-	_box(g + Vector3(w * 0.5, 0, 0), Vector3(t, h, d), wall)                        # east
+	_box(g + Vector3(w * 0.5, 0, -e * 0.5), Vector3(t, h, d + e), wall)             # east (runs the full length with the bump-out)
 	var door := 1.5
 	var seg := (w - door) * 0.5
 	_box(g + Vector3(-(door * 0.5 + seg * 0.5), 0, d * 0.5), Vector3(seg, h, t), wall)   # south left
 	_box(g + Vector3((door * 0.5 + seg * 0.5), 0, d * 0.5), Vector3(seg, h, t), wall)    # south right
 	_box(g + Vector3(0, h - 0.1, 0), Vector3(w + 0.6, 0.3, d + 0.6), Color(0.3, 0.26, 0.22))   # roof and ceiling (underside at 2.9 m, the sheets sit on top)
+	_box(g + Vector3(w * 0.25, h - 0.1, -d * 0.5 - e * 0.5), Vector3(w * 0.5 + 0.3, 0.3, e + 0.1), Color(0.3, 0.26, 0.22))   # bump-out roof
 	if model != null:
 		# Rooms: partition walls and furniture colliders, soft lights per room.
 		_no_vis = true
@@ -195,6 +199,7 @@ func _build_shed() -> void:
 	shed_spots = [g + Vector3(-1.1, 0.0, -0.2), g + Vector3(-1.0, 0.0, 0.5)]
 
 func _build_house_door(g: Vector3, d: float, h: float) -> void:
+	var e := 10.0 * FT   # kitchen bump-out depth
 	# Two steel doors, front and kitchen back door. Both stay shut until Shela and the player have talked.
 	var front := _make_door(g + Vector3(-0.75, 0, d * 0.5), 0.0, h)
 	door_hinge = front[0]
@@ -204,13 +209,13 @@ func _build_house_door(g: Vector3, d: float, h: float) -> void:
 	door_note.one_shot = false
 	door_note.position = g + Vector3(0, 1.0, d * 0.5 - 0.9)
 	add_child(door_note)
-	var back := _make_door(g + Vector3(4.75 + 0.75, 0, -d * 0.5), PI, h)
+	var back := _make_door(g + Vector3(4.75 + 0.75, 0, -d * 0.5 - e), PI, h)
 	door2_hinge = back[0]
 	door2_body = back[1]
 	door2_note = Interactable.new()
 	door2_note.prompt = "Kitchen door (talk to Shela first)"
 	door2_note.one_shot = false
-	door2_note.position = g + Vector3(4.75, 1.0, -d * 0.5 + 0.9)
+	door2_note.position = g + Vector3(4.75, 1.0, -d * 0.5 - e + 0.9)
 	add_child(door2_note)
 
 func _make_door(hinge_pos: Vector3, yaw: float, h: float) -> Array:
@@ -395,8 +400,9 @@ func _spawn_npc(n: String, role: String, file: String, color: Color, p_ft: Vecto
 func _build_people() -> void:
 	shela = _spawn_npc("Shela", "Farmer", "shela-npc", Color(0.85, 0.55, 0.4), WorldData.SHELA_HOUSE_FT + Vector2(10, 8), spawn_point)
 	var hc := house_center
-	shela.wander_points = [hc + Vector3(2.5, 0, 2.0), hc + Vector3(5.0, 0, -3.0), hc + Vector3(0.6, 0, -3.6),
-		hc + Vector3(-0.6, 0, 3.0), hc + Vector3(4.4, 0, 3.6), hc + Vector3(-1.5, 0, 3.4)]
+	# Points checked against the furniture colliders (0.5 m clear, straight paths between them).
+	shela.wander_points = [hc + Vector3(-2.1, 0, 4.4), hc + Vector3(0.9, 0, 4.9), hc + Vector3(3.4, 0, 4.9),
+		hc + Vector3(6.6, 0, -2.5), hc + Vector3(2.6, 0, -1.5), hc + Vector3(0.6, 0, -3.0)]
 	# Rook is by the cockpit, arguing with a loose panel.
 	rook = _spawn_npc("Rook", "Scavenger", "rook", Color(0.55, 0.4, 0.25), Vector2(hull_pos(Vector3(-3.6, 0, -7.0)).x, hull_pos(Vector3(-3.6, 0, -7.0)).z) / FT, hull_pos(Vector3(-1.0, 1.0, -9.5)))
 	rook.attackable = true

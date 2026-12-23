@@ -186,7 +186,7 @@ func grass_ok(x: float, z: float) -> bool:
 		return false
 	# No grass inside or right around Shela's house and the shed.
 	var hd := (p - WorldData.SHELA_HOUSE_FT).abs()
-	if hd.x < 30.0 and hd.y < 24.0:
+	if hd.x < 30.0 and hd.y < 34.0:
 		return false
 	var sd := (p - (WorldData.SHELA_HOUSE_FT + Vector2(70.0, 50.0))).abs()
 	if sd.x < 13.0 and sd.y < 12.0:
