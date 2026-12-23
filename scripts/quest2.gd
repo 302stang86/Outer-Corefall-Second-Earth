@@ -143,17 +143,17 @@ func _spawn_pickup(key: String, prompt: String, pos: Vector3, color: Color) -> v
 func _build_bench_spots() -> void:
 	if _bench_spot != null:
 		return
-	var g := crater.shed_center
+	var g := crater.bench_pos
 	_bench_spot = Interactable.new()
 	_bench_spot.prompt = "Repair the workbench"
 	_bench_spot.one_shot = false
-	_bench_spot.position = g + Vector3(0.7, 0.2, 0.9)
+	_bench_spot.position = g + Vector3(0.0, 1.0, 0.0)
 	_bench_spot.on_interact = _repair_bench
 	add_child(_bench_spot)
 	_craft_spot = Interactable.new()
 	_craft_spot.prompt = "Craft a patched jacket"
 	_craft_spot.one_shot = false
-	_craft_spot.position = g + Vector3(0.7, 0.2, 0.9)
+	_craft_spot.position = g + Vector3(0.0, 1.0, 0.0)
 	_craft_spot.on_interact = _craft
 	add_child(_craft_spot)
 	_craft_spot.visible = false
@@ -259,10 +259,7 @@ func _repair_bench(_p: Player) -> void:
 	changed.emit()
 
 func _apply_bench_fixed() -> void:
-	var g := crater.shed_center
-	if _bench_leg == null:
-		_bench_leg = _box(g + Vector3(1.2, 0.0, 0.9), Vector3(0.12, 0.85, 0.12), Color(0.5, 0.38, 0.24), true)
-		_box(g + Vector3(0.15, 0.85, 0.9), Vector3(0.22, 0.18, 0.3), Color(0.45, 0.47, 0.52), false)   # vise
+	# The new bench model is already whole and carries its own vise; the repair only unlocks crafting.
 	_bench_spot.visible = false
 	_bench_spot.remove_from_group("interactable")
 	if not jacket:

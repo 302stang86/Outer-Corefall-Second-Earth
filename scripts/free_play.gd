@@ -179,7 +179,7 @@ func _cache(_p: Player, id: String, kind: String, holder: Node3D) -> void:
 # ------------------------------------------------------------------ spare parts in Hurley's shed
 func _build_salvage() -> void:
 	var g := crater.shed_center
-	var spots := [g + Vector3(-1.4, 1.35, 0.2), g + Vector3(-1.4, 0.85, -0.9), g + Vector3(-0.2, 1.05, 1.6)]
+	var spots := [g + Vector3(-1.84, 1.05, 2.14), g + Vector3(-1.98, 1.2, -2.33), g + Vector3(1.84, 0.9, -0.75)]   # generator, tool chest, tarped equipment
 	for i in spots.size():
 		var id := "p_%d" % i
 		var it := _spot(id, "Strip spare parts", spots[i], _salvage.bind(id))
@@ -191,58 +191,81 @@ func _salvage(_p: Player, id: String) -> void:
 	main._say("Stripped two (2) spare parts from Hurley's machines. Extra parts will feed repairs and crafting.", 6.0)
 	main._refresh_slots()
 
-# ------------------------------------------------------------------ repair shop teaser
+# ------------------------------------------------------------------ the old repair shop (locked until a quest opens it)
+const SHOP_DOOR_X := 4.359      # front door center from the shop center, meters
+const SHOP_FRONT_Z := 5.029     # south wall plane from the shop center, meters
+const SHOP_DOOR_W := 1.1
+var _shop_hinge: Node3D
+var _shop_door_body: StaticBody3D
+var _shop_lights: Array = []
+var shop_unlocked := false
+var shop_center := Vector3.ZERO
+
 func _build_repair_shop() -> void:
-	var c := Vector2(-760.0, -260.0)
-	var g := _g(c)
-	var w := 14.0
-	var d := 10.0
-	var h := 3.6
-	var t := 0.25
-	var wall := Color(0.34, 0.3, 0.26)
-	_blk(self, g + Vector3(0, h * 0.5, -d * 0.5), Vector3(w, h, t), wall, true)       # back
-	_blk(self, g + Vector3(-w * 0.5, h * 0.5, 0), Vector3(t, h, d), wall, true)       # west
-	_blk(self, g + Vector3(w * 0.5, h * 0.5, 0), Vector3(t, h, d), wall, true)        # east
-	_blk(self, g + Vector3(0, h + 0.1, 0), Vector3(w + 0.8, 0.2, d + 0.8), Color(0.26, 0.23, 0.2), false)   # roof
-	# Front: shutter below and above a thin gap you can look through
-	_blk(self, g + Vector3(0, 0.65, d * 0.5), Vector3(w, 1.3, t), Color(0.3, 0.32, 0.34), true)
-	_blk(self, g + Vector3(0, 2.6, d * 0.5), Vector3(w, 1.9, t), Color(0.3, 0.32, 0.34), true)
-	# Chain across the shutter
-	_blk(self, g + Vector3(0, 1.0, d * 0.5 + 0.18), Vector3(w * 0.5, 0.06, 0.06), Color(0.15, 0.15, 0.16), false)
-	# Under the tarp: a big shape with wheel humps
-	var tarp := Color(0.28, 0.32, 0.27)
-	_blk(self, g + Vector3(0, 0.55, 0.5), Vector3(3.6, 1.0, 1.9), tarp, false)
-	_blk(self, g + Vector3(-1.4, 0.3, 1.4), Vector3(0.8, 0.6, 0.5), tarp, false)
-	_blk(self, g + Vector3(1.4, 0.3, 1.4), Vector3(0.8, 0.6, 0.5), tarp, false)
-	var lamp := OmniLight3D.new()
-	lamp.position = g + Vector3(0, 2.2, 1.0)
-	lamp.omni_range = 7.0
-	lamp.light_energy = 0.35
-	lamp.light_color = Color(0.9, 0.85, 0.7)
-	add_child(lamp)
-	# The old sign
+	var g := _g(Vector2(-760.0, -260.0))
+	shop_center = g
+	var made: Dictionary = crater.build_model_building("bld_shop", g, ShopLayout.BOXES, ShopLayout.LIGHTS)
+	_shop_lights = made["lights"]
+	for l in _shop_lights:
+		(l as OmniLight3D).visible = false          # dark inside until the shop is opened
+	# The locked steel front door hangs on a hinge at its west jamb.
+	_shop_hinge = Node3D.new()
+	_shop_hinge.position = g + Vector3(SHOP_DOOR_X - SHOP_DOOR_W * 0.5, 0.0, SHOP_FRONT_Z)
+	add_child(_shop_hinge)
+	var leaf := ModelUtil.spawn("bld_shop_door")
+	if leaf != null:
+		_shop_hinge.add_child(leaf)
+	else:
+		_blk(_shop_hinge, Vector3(SHOP_DOOR_W * 0.5, 1.1, 0.0), Vector3(SHOP_DOOR_W, 2.15, 0.05), Color(0.3, 0.32, 0.34), false)
+	_shop_door_body = StaticBody3D.new()
+	_shop_door_body.position = Vector3(SHOP_DOOR_W * 0.5, 1.1, 0.0)
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(SHOP_DOOR_W + 0.1, 2.2, 0.3)
+	cs.shape = bs
+	_shop_door_body.add_child(cs)
+	_shop_hinge.add_child(_shop_door_body)
+	# The old sign, hung on the door
 	var sg := Node3D.new()
-	sg.position = g + Vector3(2.5, 1.4, d * 0.5 + 0.25)
-	add_child(sg)
-	_blk(sg, Vector3.ZERO, Vector3(1.0, 0.55, 0.04), Color(0.55, 0.5, 0.38), false)
+	sg.position = Vector3(SHOP_DOOR_W * 0.5, 1.55, 0.1)
+	_shop_hinge.add_child(sg)
+	_blk(sg, Vector3.ZERO, Vector3(0.7, 0.4, 0.03), Color(0.55, 0.5, 0.38), false)
 	var l := Label3D.new()
 	l.text = "BACK IN\nAN HOUR"
 	l.font_size = 30
-	l.pixel_size = 0.0045
+	l.pixel_size = 0.0032
 	l.modulate = Color(0.15, 0.1, 0.06)
-	l.position = Vector3(0, 0, 0.04)
+	l.position = Vector3(0, 0, 0.03)
 	sg.add_child(l)
-	_spot("shop_door", "Try the door", g + Vector3(-1.5, 1.0, d * 0.5 + 0.9), _shop_door)
+	_spot("shop_door", "Try the door", g + Vector3(SHOP_DOOR_X, 1.0, SHOP_FRONT_Z + 0.9), _shop_door)
 	(_items["shop_door"] as Interactable).one_shot = false
-	_spot("shop_gap", "Look through the shutters", g + Vector3(0, 1.45, d * 0.5 + 0.9), _shop_gap)
+	_spot("shop_gap", "Look through the shutters", g + Vector3(-2.21, 1.45, SHOP_FRONT_Z + 1.0), _shop_gap)
 	(_items["shop_gap"] as Interactable).one_shot = false
 
+func unlock_shop() -> void:
+	# Called by whichever quest opens the shop: the door swings open and the lights come on.
+	if shop_unlocked:
+		return
+	shop_unlocked = true
+	for l in _shop_lights:
+		if is_instance_valid(l):
+			(l as OmniLight3D).visible = true
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_shop_hinge, "rotation:y", deg_to_rad(-100.0), 1.4)
+	tw.tween_callback(func(): _shop_door_body.get_child(0).set_deferred("disabled", true))
+	for id in ["shop_door", "shop_gap"]:
+		if _items.has(id):
+			var it: Interactable = _items[id]
+			it.remove_from_group("interactable")
+			it.queue_free()
+			_items.erase(id)
+
 func _shop_door(_p: Player) -> void:
-	main._say("The door is chained shut. The sign reads: Back in an hour. The sign is very old.", 7.0)
+	main._say("The steel door is chained and padlocked. The sign hanging on it reads: Back in an hour. The sign is very old.", 7.0)
 	_shop_comment()
 
 func _shop_gap(_p: Player) -> void:
-	main._say("Through a gap in the shutters you can make out a large shape under a tarp.", 6.0)
+	main._say("Through a crack in the bay shutters you can make out a car under a tarp and a lift, all grey with dust.", 6.0)
 	_shop_comment()
 
 func _shop_comment() -> void:

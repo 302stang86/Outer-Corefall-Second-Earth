@@ -14,6 +14,7 @@ var wreck_items: Dictionary = {}       # key -> Interactable
 var spawn_point := Vector3.ZERO
 var house_center := Vector3.ZERO
 var shed_center := Vector3.ZERO
+var bench_pos := Vector3.ZERO           # floor point in front of Hurley's workbench
 var door_hinge: Node3D
 var door_body: StaticBody3D
 var door_note: Interactable
@@ -156,42 +157,42 @@ func _build_house() -> void:
 	_no_vis = false
 	_build_house_door(g, d, h)
 
+func build_model_building(model_name: String, g: Vector3, boxes: Array, lights: Array) -> Dictionary:
+	# Spawns a detailed building model with its collision boxes and room lights. Returns {"model", "lights"}.
+	var wall := Color(0.4, 0.36, 0.3)
+	var model := ModelUtil.spawn(model_name)
+	if model != null:
+		model.position = g
+		add_child(model)
+	var prev := _no_vis
+	_no_vis = model != null
+	for bx in boxes:
+		_box(g + Vector3(bx[0], bx[1] - bx[4] * 0.5, bx[2]), Vector3(bx[3], bx[4], bx[5]), wall, true, bx[6])
+	_no_vis = prev
+	var made: Array = []
+	for lt in lights:
+		var rl := OmniLight3D.new()
+		rl.position = g + Vector3(lt[0], lt[1], lt[2])
+		rl.omni_range = lt[3]
+		rl.light_energy = lt[4]
+		rl.light_color = Color(1.0, 0.88, 0.68)
+		rl.shadow_enabled = false
+		add_child(rl)
+		made.append(rl)
+	return {"model": model, "lights": made}
+
 func _build_shed() -> void:
-	# Hurley's shed: 14 by 12 ft, door on the north side facing the house. Cracked workbench, half-built machines.
+	# Hurley's shed: 16 by 18 ft, steel door on the north side (east end) facing the house. Workbench on the west wall.
 	var c := WorldData.SHELA_HOUSE_FT + Vector2(70.0, 50.0)
 	var g := ground(c)
 	shed_center = g
-	var w := 14.0 * FT
-	var d := 12.0 * FT
-	var h := 2.6
-	var t := 0.2
-	var wall := Color(0.4, 0.34, 0.27)
-	_box(g + Vector3(0, 0, d * 0.5), Vector3(w, h, t), wall)                    # south
-	_box(g + Vector3(-w * 0.5, 0, 0), Vector3(t, h, d), wall)                   # west
-	_box(g + Vector3(w * 0.5, 0, 0), Vector3(t, h, d), wall)                    # east
-	var door := 1.2
-	var seg := (w - door) * 0.5
-	_box(g + Vector3(-(door * 0.5 + seg * 0.5), 0, -d * 0.5), Vector3(seg, h, t), wall)
-	_box(g + Vector3((door * 0.5 + seg * 0.5), 0, -d * 0.5), Vector3(seg, h, t), wall)
-	_box(g + Vector3(0, h, 0), Vector3(w + 0.5, 0.15, d + 0.5), Color(0.28, 0.24, 0.2))
-	_box(g, Vector3(w - 0.3, 0.05, d - 0.3), Color(0.25, 0.19, 0.13), false)
-	# Workbench: a door on legs, one leg missing so it leans.
-	_box(g + Vector3(0.7, 0.0, 0.9), Vector3(1.6, 0.85, 0.7), Color(0.45, 0.33, 0.22), true, 0.0, 0.0)
-	_box(g + Vector3(1.2, 0.0, 0.9), Vector3(0.1, 0.1, 0.6), Color(0.12, 0.1, 0.08), false)   # the gap where the leg was
-	# Half-built machines along the west wall.
-	_box(g + Vector3(-1.4, 0.0, 0.2), Vector3(0.9, 1.3, 0.9), Color(0.22, 0.24, 0.26))
-	_box(g + Vector3(-1.4, 0.0, -0.9), Vector3(0.7, 0.8, 1.1), Color(0.26, 0.22, 0.18))
-	_box(g + Vector3(-0.2, 0.0, 1.6), Vector3(1.0, 1.0, 0.6), Color(0.2, 0.22, 0.24))
-	var lamp := OmniLight3D.new()
-	lamp.position = g + Vector3(0, 2.0, 0)
-	lamp.omni_range = 7.0
-	lamp.light_energy = 0.9
-	lamp.light_color = Color(1.0, 0.8, 0.5)
-	add_child(lamp)
-	# Shela's route: out of her door, along to the shed door, then to the bench.
+	build_model_building("bld_shed", g, ShedLayout.BOXES, ShedLayout.LIGHTS)
+	bench_pos = g + Vector3(-1.5, 0.0, -0.2)
+	# Shela's route: out of her door, along to the shed door (north wall, x +1.49 m), then to the workbench.
 	var hc := house_center
-	shed_route = [hc + Vector3(0, 0, 3.2), hc + Vector3(0, 0, 6.2), Vector3(g.x, hc.y, g.z - 4.5), Vector3(g.x, g.y, g.z - 0.8), g + Vector3(0.7, 0.0, -0.1)]
-	shed_spots = [g + Vector3(0.7, 0.0, -0.1), g + Vector3(-0.2, 0.0, -0.5)]
+	var dxm := 1.49
+	shed_route = [hc + Vector3(0, 0, 3.2), hc + Vector3(0, 0, 6.2), Vector3(g.x + dxm, hc.y, g.z - 4.5), Vector3(g.x + dxm, g.y, g.z - 3.4), Vector3(g.x + dxm, g.y, g.z - 1.6), Vector3(g.x + 0.2, g.y, g.z - 0.4), g + Vector3(-1.1, 0.0, -0.2)]
+	shed_spots = [g + Vector3(-1.1, 0.0, -0.2), g + Vector3(-1.0, 0.0, 0.5)]
 
 func _build_house_door(g: Vector3, d: float, h: float) -> void:
 	# Two steel doors, front and kitchen back door. Both stay shut until Shela and the player have talked.
@@ -260,11 +261,14 @@ func open_house_door() -> void:
 		door2_note = null
 
 func _build_survivor_houses() -> void:
+	# Three lived-in houses west, center and east of the camp. Doors stay shut; detailed outside only.
 	var c := WorldData.SURVIVORS_FT
-	for off in [Vector2(-60, 70), Vector2(0, 80), Vector2(60, 70)]:
-		var g := ground(c + off)
-		_box(g, Vector3(6.0, 2.8, 5.0), Color(0.42, 0.36, 0.3))
-		_box(g + Vector3(0, 2.8, 0), Vector3(6.6, 0.15, 5.6), Color(0.3, 0.26, 0.22))
+	var g := ground(c + Vector2(-60, 70))
+	build_model_building("bld_house_a", g, HouseALayout.BOXES, HouseALayout.LIGHTS)
+	g = ground(c + Vector2(0, 80))
+	build_model_building("bld_house_b", g, HouseBLayout.BOXES, HouseBLayout.LIGHTS)
+	g = ground(c + Vector2(60, 70))
+	build_model_building("bld_house_c", g, HouseCLayout.BOXES, HouseCLayout.LIGHTS)
 
 func _build_ruins() -> void:
 	# Ruined houses fill the east: broken wall pieces.
@@ -413,7 +417,7 @@ func _build_trees() -> void:
 	# Scattered oak-style trees on the crater floor, a few more around the farm pond.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2204
-	var keep_clear: Array = [[WorldData.SHELA_HOUSE_FT, 90.0], [WorldData.SURVIVORS_FT, 110.0], [WorldData.WRECK_FT, 160.0], [WorldData.SHELA_HOUSE_FT + Vector2(80, 0), 60.0]]
+	var keep_clear: Array = [[WorldData.SHELA_HOUSE_FT, 90.0], [WorldData.SURVIVORS_FT, 110.0], [WorldData.WRECK_FT, 160.0], [WorldData.SHELA_HOUSE_FT + Vector2(80, 0), 60.0], [Vector2(-760.0, -260.0), 70.0]]
 	for d in range(0, 100, 10):
 		keep_clear.append([WorldData.WRECK_FT + Vector2(-0.2164, 0.9763) * float(d) / FT, 48.0])      # the crash trail and the tree strike
 	var spots: Array[Vector2] = []
