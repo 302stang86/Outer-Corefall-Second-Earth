@@ -186,12 +186,12 @@ func grass_ok(x: float, z: float) -> bool:
 		return false
 	# No grass inside or right around Shela's house and the shed.
 	var hd := (p - WorldData.SHELA_HOUSE_FT).abs()
-	if hd.x < 26.0 and hd.y < 21.0:
+	if hd.x < 30.0 and hd.y < 24.0:
 		return false
 	var sd := (p - (WorldData.SHELA_HOUSE_FT + Vector2(70.0, 50.0))).abs()
 	if sd.x < 13.0 and sd.y < 12.0:
 		return false
-	for hb in [[Vector2(-60, 70), 21.0, 16.0], [Vector2(0, 80), 19.0, 18.0], [Vector2(60, 70), 22.0, 17.0]]:
+	for hb in [[Vector2(-60, 70), 26.0, 19.0], [Vector2(0, 80), 24.0, 21.0], [Vector2(60, 70), 27.0, 20.0]]:
 		var hc: Vector2 = WorldData.SURVIVORS_FT + (hb[0] as Vector2)
 		var bd: Vector2 = (p - hc).abs()
 		if bd.x < float(hb[1]) and bd.y < float(hb[2]):

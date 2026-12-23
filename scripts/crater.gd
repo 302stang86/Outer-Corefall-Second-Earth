@@ -107,9 +107,9 @@ func _build_house() -> void:
 	var c := WorldData.SHELA_HOUSE_FT
 	var g := ground(c)
 	house_center = g
-	var w := 40.0 * FT
-	var d := 30.0 * FT
-	var h := 3.0
+	var w := 50.0 * FT
+	var d := 38.0 * FT
+	var h := 3.0 + FT
 	var t := 0.25
 	var wall := Color(0.45, 0.38, 0.3)
 	var model := ModelUtil.spawn("bld_shela_house")
@@ -118,8 +118,8 @@ func _build_house() -> void:
 		add_child(model)
 		_no_vis = true
 	# North wall has a gap for the kitchen back door (world x 3.05 to 4.55 from the house center).
-	var kd_a := 3.05
-	var kd_b := 4.55
+	var kd_a := 4.0
+	var kd_b := 5.5
 	_box(g + Vector3((-w * 0.5 + kd_a) * 0.5, 0, -d * 0.5), Vector3(w * 0.5 + kd_a, h, t), wall)
 	_box(g + Vector3((kd_b + w * 0.5) * 0.5, 0, -d * 0.5), Vector3(w * 0.5 - kd_b, h, t), wall)
 	_box(g + Vector3(-w * 0.5, 0, 0), Vector3(t, h, d), wall)                       # west
@@ -143,7 +143,7 @@ func _build_house() -> void:
 			rl.shadow_enabled = false
 			add_child(rl)
 		_no_vis = false
-		spawn_point = g + Vector3(-3.3, 0.4, -1.0)
+		spawn_point = g + Vector3(-4.1, 0.4, -1.3)
 	else:
 		_box(g + Vector3(0, 0, 0), Vector3(w - 0.5, 0.05, d - 0.5), Color(0.28, 0.2, 0.14), false)
 		_box(g + Vector3(-w * 0.3, 0, -d * 0.3), Vector3(2.0, 0.5, 0.9), Color(0.5, 0.4, 0.35))
@@ -191,7 +191,7 @@ func _build_shed() -> void:
 	# Shela's route: out of her door, along to the shed door (north wall, x +1.49 m), then to the workbench.
 	var hc := house_center
 	var dxm := 1.49
-	shed_route = [hc + Vector3(0, 0, 3.2), hc + Vector3(0, 0, 6.2), Vector3(g.x + dxm, hc.y, g.z - 4.5), Vector3(g.x + dxm, g.y, g.z - 3.4), Vector3(g.x + dxm, g.y, g.z - 1.6), Vector3(g.x + 0.2, g.y, g.z - 0.4), g + Vector3(-1.1, 0.0, -0.2)]
+	shed_route = [hc + Vector3(0, 0, 4.2), hc + Vector3(0, 0, 7.6), Vector3(g.x + dxm, hc.y, g.z - 4.5), Vector3(g.x + dxm, g.y, g.z - 3.4), Vector3(g.x + dxm, g.y, g.z - 1.6), Vector3(g.x + 0.2, g.y, g.z - 0.4), g + Vector3(-1.1, 0.0, -0.2)]
 	shed_spots = [g + Vector3(-1.1, 0.0, -0.2), g + Vector3(-1.0, 0.0, 0.5)]
 
 func _build_house_door(g: Vector3, d: float, h: float) -> void:
@@ -204,13 +204,13 @@ func _build_house_door(g: Vector3, d: float, h: float) -> void:
 	door_note.one_shot = false
 	door_note.position = g + Vector3(0, 1.0, d * 0.5 - 0.9)
 	add_child(door_note)
-	var back := _make_door(g + Vector3(3.8 + 0.75, 0, -d * 0.5), PI, h)
+	var back := _make_door(g + Vector3(4.75 + 0.75, 0, -d * 0.5), PI, h)
 	door2_hinge = back[0]
 	door2_body = back[1]
 	door2_note = Interactable.new()
 	door2_note.prompt = "Kitchen door (talk to Shela first)"
 	door2_note.one_shot = false
-	door2_note.position = g + Vector3(3.8, 1.0, -d * 0.5 + 0.9)
+	door2_note.position = g + Vector3(4.75, 1.0, -d * 0.5 + 0.9)
 	add_child(door2_note)
 
 func _make_door(hinge_pos: Vector3, yaw: float, h: float) -> Array:
@@ -395,8 +395,8 @@ func _spawn_npc(n: String, role: String, file: String, color: Color, p_ft: Vecto
 func _build_people() -> void:
 	shela = _spawn_npc("Shela", "Farmer", "shela-npc", Color(0.85, 0.55, 0.4), WorldData.SHELA_HOUSE_FT + Vector2(10, 8), spawn_point)
 	var hc := house_center
-	shela.wander_points = [hc + Vector3(2.0, 0, 1.5), hc + Vector3(4.0, 0, -2.5), hc + Vector3(0.5, 0, -3.0),
-		hc + Vector3(-0.5, 0, 2.5), hc + Vector3(3.5, 0, 3.0), hc + Vector3(-3.5, 0, 3.0)]
+	shela.wander_points = [hc + Vector3(2.5, 0, 2.0), hc + Vector3(5.0, 0, -3.0), hc + Vector3(0.6, 0, -3.6),
+		hc + Vector3(-0.6, 0, 3.0), hc + Vector3(4.4, 0, 3.6), hc + Vector3(-1.5, 0, 3.4)]
 	# Rook is by the cockpit, arguing with a loose panel.
 	rook = _spawn_npc("Rook", "Scavenger", "rook", Color(0.55, 0.4, 0.25), Vector2(hull_pos(Vector3(-3.6, 0, -7.0)).x, hull_pos(Vector3(-3.6, 0, -7.0)).z) / FT, hull_pos(Vector3(-1.0, 1.0, -9.5)))
 	rook.attackable = true
