@@ -180,7 +180,8 @@ func _process(_delta: float) -> void:
 		return
 	var lp: Vector3 = (n as Node3D).global_position - house_center
 	var inside := absf(lp.x) < 50.0 * FT * 0.5 + 0.3 and lp.z > -38.0 * FT * 0.5 - 10.0 * FT - 0.3 and lp.z < 38.0 * FT * 0.5 + 0.3 and absf(lp.y) < 6.0
-	house_roof.visible = not inside
+	# Looking up from inside you still see the ceiling; the roof only goes when the camera is above it.
+	house_roof.visible = not (inside and cam.global_position.y > house_center.y + 3.0 + FT - 0.6)
 
 func build_model_building(model_name: String, g: Vector3, boxes: Array, lights: Array) -> Dictionary:
 	# Spawns a detailed building model with its collision boxes and room lights. Returns {"model", "lights"}.
@@ -216,7 +217,7 @@ func _build_shed() -> void:
 	# Shela's route: out of her door, along to the shed door (north wall, x +1.49 m), then to the workbench.
 	var hc := house_center
 	var dxm := 1.49
-	shed_route = [hc + Vector3(0, 0, 4.2), hc + Vector3(0, 0, 7.6), Vector3(g.x + dxm, hc.y, g.z - 4.5), Vector3(g.x + dxm, g.y, g.z - 3.4), Vector3(g.x + dxm, g.y, g.z - 1.6), Vector3(g.x + 0.2, g.y, g.z - 0.4), g + Vector3(-1.1, 0.0, -0.2)]
+	shed_route = [hc + Vector3(0, 0, 4.9), hc + Vector3(0, 0, 7.6), Vector3(g.x + dxm, hc.y, g.z - 4.5), Vector3(g.x + dxm, g.y, g.z - 3.4), Vector3(g.x + dxm, g.y, g.z - 1.6), Vector3(g.x + 0.2, g.y, g.z - 0.4), g + Vector3(-1.1, 0.0, -0.2)]
 	shed_spots = [g + Vector3(-1.1, 0.0, -0.2), g + Vector3(-1.0, 0.0, 0.5)]
 
 func _build_house_door(g: Vector3, d: float, h: float) -> void:
@@ -419,7 +420,7 @@ func _spawn_npc(n: String, role: String, file: String, color: Color, p_ft: Vecto
 	return npc
 
 func _build_people() -> void:
-	shela = _spawn_npc("Shela", "Farmer", "shela-npc", Color(0.85, 0.55, 0.4), WorldData.SHELA_HOUSE_FT + Vector2(10, 8), spawn_point)
+	shela = _spawn_npc("Shela", "Farmer", "shela-npc", Color(0.85, 0.55, 0.4), WorldData.SHELA_HOUSE_FT + Vector2(3.0, 16.0), spawn_point)   # starts on a clear floor spot, south of the couch
 	var hc := house_center
 	# Points checked against the furniture colliders (0.5 m clear, straight paths between them).
 	shela.wander_points = [hc + Vector3(-2.1, 0, 4.4), hc + Vector3(0.9, 0, 4.9), hc + Vector3(3.4, 0, 4.9)]
