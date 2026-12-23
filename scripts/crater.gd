@@ -135,7 +135,7 @@ func _build_water() -> void:
 	var wseg := 128
 	for i in wseg:
 		var a := TAU * float(i) / float(wseg)
-		var q := Vector2.from_angle(a) * PondShape.shore_r(a) * 1.04 * FT
+		var q: Vector2 = Vector2.from_angle(a) * (PondShape.shore_r(a) * 1.04 * FT)
 		wv.append(Vector3(q.x, 0.0, q.y))
 		wn.append(Vector3.UP)
 		wuv.append(q / (half * 2.0) + Vector2(0.5, 0.5))
@@ -145,6 +145,10 @@ func _build_water() -> void:
 	warr.resize(Mesh.ARRAY_MAX)
 	warr[Mesh.ARRAY_VERTEX] = wv
 	warr[Mesh.ARRAY_NORMAL] = wn
+	var wt := PackedFloat32Array()
+	for i in wv.size():
+		wt.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
+	warr[Mesh.ARRAY_TANGENT] = wt
 	warr[Mesh.ARRAY_TEX_UV] = wuv
 	warr[Mesh.ARRAY_INDEX] = wi
 	var wmesh := ArrayMesh.new()
@@ -188,7 +192,7 @@ func _build_pond_edges(c: Vector2) -> void:
 	for i in seg:
 		var a := TAU * float(i) / float(seg)
 		var wob := 1.0 + 0.04 * noise.get_noise_1d(float(i) * 3.0)
-		var sr := PondShape.shore_r(a)
+		var sr: float = PondShape.shore_r(a)
 		for j in rings + 1:
 			var f := float(j) / float(rings)
 			var r := lerpf(sr * 0.84, sr * 1.22, f) * FT * wob
@@ -228,7 +232,7 @@ func _build_pond_edges(c: Vector2) -> void:
 		if pad == null:
 			break
 		var a2 := rng.randf() * TAU
-		var r2 := PondShape.shore_r(a2) * rng.randf_range(0.15, 0.7) * FT
+		var r2: float = PondShape.shore_r(a2) * rng.randf_range(0.15, 0.7) * FT
 		var s := rng.randf_range(0.8, 1.5)
 		pad.scale = Vector3(s, s, s)
 		pad.rotation.y = rng.randf() * TAU

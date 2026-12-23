@@ -74,7 +74,7 @@ func _dig_pond() -> void:
 	for gz in range(max(z0, 0), min(z1, GRID - 1) + 1):
 		for gx in range(max(g0, 0), min(g1, GRID - 1) + 1):
 			var pf := Vector2((gx - (GRID - 1) * 0.5) * cell, (gz - (GRID - 1) * 0.5) * cell) / FT
-			var nn := PondShape.n(pf)
+			var nn: float = PondShape.n(pf)
 			var i := gz * GRID + gx
 			if nn < 1.0:
 				var s: float = clamp((1.0 - nn) / 0.8, 0.0, 1.0)
@@ -87,12 +87,12 @@ func _dig_pond() -> void:
 # Returns Vector2(height change in meters, rut strength 0..1) at a world point (meters).
 func rut_at(wx: float, wz: float) -> Vector2:
 	var g := WorldData.WRECK_FT * FT
-	var yaw := deg_to_rad(CrashSite.YAW)
+	var yaw: float = deg_to_rad(CrashSite.YAW)
 	var dx := wx - g.x
 	var dz := wz - g.y
 	var lx := dx * cos(yaw) - dz * sin(yaw)
 	var lz := dx * sin(yaw) + dz * cos(yaw)
-	var zs := CrashSite.TRAIL - 12.0
+	var zs: float = CrashSite.TRAIL - 12.0
 	var ze := 4.0
 	if lz > zs + 6.0 or lz < ze + 1.0 or absf(lx) > 14.0:
 		return Vector2.ZERO
@@ -108,8 +108,8 @@ func rut_at(wx: float, wz: float) -> Vector2:
 
 func _carve_rut() -> void:
 	var g := WorldData.WRECK_FT * FT
-	var yaw := deg_to_rad(CrashSite.YAW)
-	var far := g + Vector2(sin(yaw), cos(yaw)) * (CrashSite.TRAIL + 6.0)
+	var yaw: float = deg_to_rad(CrashSite.YAW)
+	var far: Vector2 = g + Vector2(sin(yaw), cos(yaw)) * (CrashSite.TRAIL + 6.0)
 	var lo := Vector2(minf(g.x, far.x), minf(g.y, far.y)) - Vector2(18.0, 18.0)
 	var hi := Vector2(maxf(g.x, far.x), maxf(g.y, far.y)) + Vector2(18.0, 18.0)
 	var gx0 := int(floor(lo.x / cell + (GRID - 1) * 0.5))
@@ -118,7 +118,7 @@ func _carve_rut() -> void:
 	var gz1 := int(ceil(hi.y / cell + (GRID - 1) * 0.5))
 	for gz in range(max(gz0, 0), min(gz1, GRID - 1) + 1):
 		for gx in range(max(gx0, 0), min(gx1, GRID - 1) + 1):
-			var r := rut_at((gx - (GRID - 1) * 0.5) * cell, (gz - (GRID - 1) * 0.5) * cell)
+			var r: Vector2 = rut_at((gx - (GRID - 1) * 0.5) * cell, (gz - (GRID - 1) * 0.5) * cell)
 			heights[gz * GRID + gx] += r.x
 
 func _dip(center_ft: Vector2, radius_ft: float, depth_ft: float) -> void:
@@ -188,7 +188,7 @@ func _color_at(gx: int, gz: int, slope: float) -> Color:
 	if PondShape.n(p) < 1.2 or p.distance_to(WorldData.DRY_POND_FT) < 70.0:
 		col = Color(0.25, 0.22, 0.18)
 		road_w = max(road_w, 0.6)
-	var rk := rut_at(p.x * FT, p.y * FT).y
+	var rk: float = rut_at(p.x * FT, p.y * FT).y
 	if rk > 0.0:
 		col = col.lerp(Color(0.14, 0.11, 0.09), rk * 0.8)
 	col.a = road_w

@@ -73,7 +73,7 @@ func _spot(id: String, prompt: String, pos: Vector3, on: Callable) -> Interactab
 
 # ------------------------------------------------------------------ fishing
 func _build_fishing() -> void:
-	var c := PondShape.shore_point(-0.35, PondShape.shore_r(-0.35) * 0.1)
+	var c: Vector2 = PondShape.shore_point(-0.35, PondShape.shore_r(-0.35) * 0.1)
 	var g := _g(c)
 	var to_pond := (WorldData.POND_FT - c).normalized()
 	var yaw := atan2(to_pond.x, to_pond.y)
