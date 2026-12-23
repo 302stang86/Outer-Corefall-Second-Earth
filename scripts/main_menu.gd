@@ -23,6 +23,7 @@ var _male_btn: Button
 var _female_btn: Button
 var _models: Dictionary = {}
 var _spin: Array = []
+var _pc_note: Label
 
 func _ready() -> void:
 	layer = 30
@@ -74,8 +75,19 @@ func _ready() -> void:
 	_build_load()
 	_show("main")
 	ParentalControls.ensure_loaded()
+	_pc_note = _label("", 15, CyberDraw.DIM)
+	_pc_note.position = Vector2(70, 850)
+	_root.add_child(_pc_note)
+	_refresh_pc_note()
 	if not ParentalControls.asked:
-		ParentalUI.open(self, "first_run")
+		_open_parental("first_run")
+
+func _open_parental(mode: String) -> void:
+	var u := ParentalUI.open(self, mode)
+	u.closed.connect(_refresh_pc_note)
+
+func _refresh_pc_note() -> void:
+	_pc_note.text = "Parental controls are on" if ParentalControls.enabled else ""
 
 func _panel(w: float, h: float, parent: Node = null) -> CyberPanel:
 	var p := CyberPanel.new(22)
@@ -285,7 +297,7 @@ func _build_settings() -> void:
 	_keys_label = _label(GameSettings.controls_text(), 16, CyberDraw.DIM)
 	v.add_child(_keys_label)
 	_button(v, "Controller buttons...", func(): _bind_panel.refresh(); _show("pad"))
-	_button(v, "Parental controls...", func(): ParentalUI.open(self, "settings"))
+	_button(v, "Parental controls...", func(): _open_parental("settings"))
 	_button(v, "Back", func(): GameSettings.save_settings(); _show("main"))
 
 func _slider(parent: Node, text: String, lo: float, hi: float, step: float, val: float, cb: Callable) -> void:
