@@ -119,17 +119,20 @@ func _spawn_pickup(key: String, prompt: String, pos: Vector3, color: Color) -> v
 	var it := Interactable.new()
 	it.prompt = prompt
 	it.position = pos
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.7, 0.18, 0.2) if key == "plank" else Vector3(0.4, 0.3, 0.3)
-	mi.mesh = bm
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.emission_enabled = true
-	m.emission = color * 0.35
-	mi.material_override = m
-	mi.position.y = 0.15
-	it.add_child(mi)
+	var pk := {"plank": ["item_plank", 0.9], "bolts": ["item_tin", 0.22], "vise": ["item_vise", 0.4]}
+	var spec: Array = pk.get(key, [])
+	if spec.is_empty() or not ItemModel.attach(it, spec[0], spec[1], 0.0):
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.7, 0.18, 0.2) if key == "plank" else Vector3(0.4, 0.3, 0.3)
+		mi.mesh = bm
+		var m := StandardMaterial3D.new()
+		m.albedo_color = color
+		m.emission_enabled = true
+		m.emission = color * 0.35
+		mi.material_override = m
+		mi.position.y = 0.15
+		it.add_child(mi)
 	var glow := OmniLight3D.new()
 	glow.position.y = 0.6
 	glow.omni_range = 3.0

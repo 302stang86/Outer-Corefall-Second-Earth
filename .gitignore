@@ -7,5 +7,7 @@ assets/models/*.glb
 !assets/models/bld_*.glb
 !assets/models/shuttle_*.glb
 !assets/models/prop_*.glb
+!assets/models/fence_*.glb
+!assets/models/item_*.glb
 !assets/models/trail_*.glb
 !assets/models/crash_tree.glb

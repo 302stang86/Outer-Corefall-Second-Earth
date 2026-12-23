@@ -437,21 +437,84 @@ func _build_ruins() -> void:
 		_box(g, Vector3(5.0, 1.0 + rng.randf() * 1.8, 0.3), Color(0.38, 0.33, 0.28), true, rot)
 		_box(g + Vector3(2.0, 0, 2.0), Vector3(0.3, 0.8 + rng.randf() * 1.5, 4.0), Color(0.38, 0.33, 0.28), true, rot)
 
+const FENCE_PANELS := ["fence_open", "fence_open_alt", "fence_crossed", "fence_closed", "fence_open", "fence_open_alt"]
+const FENCE_STEP := 2.05
+
+# One straight run of library fence panels between two ground points (world meters), following the slope.
+func _fence_run(a: Vector3, b: Vector3, rng: RandomNumberGenerator, ruin := 0.08, solid := true) -> void:
+	var flat := Vector3(b.x - a.x, 0.0, b.z - a.z)
+	var length := flat.length()
+	if length < 0.5:
+		return
+	var d := flat / length
+	var count := int(round(length / FENCE_STEP))
+	if count < 1:
+		count = 1
+	var step := length / float(count)
+	_fence_piece("fence_pole", a, d, rng, step)
+	for k in count:
+		var origin := a + d * step * float(k + 1)
+		origin.y = terrain.height_at(origin.x, origin.z)
+		var left := a + d * step * float(k)
+		left.y = terrain.height_at(left.x, left.z)
+		var name_: String = FENCE_PANELS[rng.randi() % FENCE_PANELS.size()]
+		if rng.randf() < ruin:
+			name_ = "fence_broken" if rng.randf() < 0.5 else "fence_broken_alt"
+		var m := ModelUtil.spawn(name_)
+		if m == null:
+			return
+		var xa := (origin - left).normalized()
+		var ya := Vector3.UP
+		var za := xa.cross(ya).normalized()
+		ya = za.cross(xa).normalized()
+		m.transform = Transform3D(Basis(xa, ya, za).scaled(Vector3(step / FENCE_STEP, 1.0, 1.0)), origin)
+		add_child(m)
+	if solid:
+		var mid := (a + b) * 0.5
+		mid.y = terrain.height_at(mid.x, mid.z)
+		var prev := _no_vis
+		_no_vis = true
+		_box(mid + Vector3(0, 0.0, 0), Vector3(length, 0.9, 0.12), Color(0.3, 0.24, 0.17), true, atan2(-d.z, d.x))
+		_no_vis = prev
+
+func _fence_piece(name_: String, p: Vector3, d: Vector3, rng: RandomNumberGenerator, _step: float) -> void:
+	var m := ModelUtil.spawn(name_)
+	if m == null:
+		return
+	m.position = Vector3(p.x, terrain.height_at(p.x, p.z), p.z)
+	m.rotation.y = atan2(-d.z, d.x)
+	add_child(m)
+
 func _build_fence() -> void:
-	# Old fence line: 900 ft east to west with one gap where the road passes. Low enough to jump.
+	# Old fence line: 900 ft east to west with one gap where the road passes, plus a fenced yard around each survivor house.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4410
 	var z := WorldData.FENCE_Z_FT
 	var gap_x := 60.0
 	for seg in [[-450.0, gap_x - 8.0], [gap_x + 8.0, 450.0]]:
 		var a: float = seg[0]
 		var b: float = seg[1]
-		var mid := (a + b) * 0.5
-		var len_m := (b - a) * FT
-		var n := int((b - a) / 10.0)
-		var g := ground(Vector2(mid, z))
-		_box(g + Vector3(0, 0.6, 0), Vector3(len_m, 0.12, 0.08), Color(0.35, 0.28, 0.2), true)
-		for i in n + 1:
-			var px := a + (b - a) * float(i) / float(max(n, 1))
-			_box(ground(Vector2(px, z)), Vector3(0.12, 0.95, 0.12), Color(0.3, 0.24, 0.17), false)
+		var ga := ground(Vector2(a, z))
+		var gb := ground(Vector2(b, z))
+		_fence_run(ga, gb, rng, 0.14, true)
+		_fence_piece("fence_pole_broken" if rng.randf() < 0.5 else "fence_pole", gb, Vector3.RIGHT, rng, 0.0)
+	# Survivor yards: 100 by 78 ft around each house, gate gap in the south side.
+	var sv := WorldData.SURVIVORS_FT
+	for off in [Vector2(-120, 60), Vector2(0, 110), Vector2(120, 65)]:
+		var c: Vector2 = sv + off
+		var hx := 50.0
+		var hz := 39.0
+		var p00 := ground(c + Vector2(-hx, -hz))
+		var p10 := ground(c + Vector2(hx, -hz))
+		var p11 := ground(c + Vector2(hx, hz))
+		var p01 := ground(c + Vector2(-hx, hz))
+		_fence_run(p00, p10, rng, 0.06, true)                        # north
+		_fence_run(p10, p11, rng, 0.06, true)                        # east
+		_fence_run(p00, p01, rng, 0.06, true)                        # west
+		var gl := ground(c + Vector2(-8, hz))
+		var gr := ground(c + Vector2(8, hz))
+		_fence_run(p01, gl, rng, 0.06, true)                         # south, left of the gate
+		_fence_run(gr, p11, rng, 0.06, true)                         # south, right of the gate
 
 func _build_crops() -> void:
 	var mm := MultiMesh.new()
@@ -518,23 +581,29 @@ func _add_spot(key: String, prompt_text: String, pos: Vector3) -> Interactable:
 	wreck_items[key] = it
 	return it
 
+const ITEM_MODELS := {"kit": ["item_medkit", 0.42], "knife": ["item_dagger", 0.4], "radio": ["item_radio", 0.4], "device": ["item_case", 0.62], "ration": ["item_box", 0.42]}
+
 func _add_item(key: String, prompt_text: String, pos: Vector3, color: Color) -> void:
 	var it := Interactable.new()
 	it.prompt = prompt_text
 	it.position = pos
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.6, 0.36, 0.42)
-	mi.mesh = bm
-	var m := _mat(color)
-	m.emission_enabled = true
-	m.emission = color * 0.4
-	mi.material_override = m
-	it.add_child(mi)
+	var spec: Array = ITEM_MODELS.get(key, [])
+	if spec.is_empty() or not ItemModel.attach(it, spec[0], spec[1], -0.32):
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.6, 0.36, 0.42)
+		mi.mesh = bm
+		var m := _mat(color)
+		m.emission_enabled = true
+		m.emission = color * 0.4
+		mi.material_override = m
+		it.add_child(mi)
+	if key == "ration":
+		ItemModel.attach(it, "item_tin", 0.16, -0.32, 0.6)
 	var glow := OmniLight3D.new()
 	glow.position.y = 0.5
-	glow.omni_range = 4.0
-	glow.light_energy = 0.9
+	glow.omni_range = 3.0
+	glow.light_energy = 0.55
 	glow.light_color = color
 	it.add_child(glow)
 	add_child(it)

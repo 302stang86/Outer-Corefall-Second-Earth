@@ -19,7 +19,7 @@ void vertex() {
 void fragment() {
 	float n1 = texture(noise_tex, wp.xz * 0.035).r;
 	float n2 = texture(noise_tex, wp.xz * 0.21).r;
-	vec2 uv = wp.xz / 2.2;
+	vec2 uv = wp.xz / 3.2;
 	vec3 soil = mix(texture(soil_a, uv).rgb, texture(soil_a, uv * 0.23 + 0.4).rgb, 0.4) * mix(0.8, 1.25, n1);
 	vec3 dirt = mix(texture(dirt_a, uv).rgb, texture(dirt_a, uv * 0.29 + 0.2).rgb, 0.35) * mix(0.85, 1.15, n2);
 	vec3 rock = texture(rock_a, wp.xz / 4.0).rgb * 0.5 + texture(rock_a, wp.xy / 4.0).rgb * 0.25 + texture(rock_a, wp.zy / 4.0).rgb * 0.25;

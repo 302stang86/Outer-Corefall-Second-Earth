@@ -48,6 +48,24 @@ static func surface(seed_value: int, dark: Color, mid: Color, light: Color, pebb
 	hi.generate_mipmaps()
 	return [ImageTexture.create_from_image(ci), ImageTexture.create_from_image(hi)]
 
+# Library ground textures (CB-assetslow, Yoge nature textures, CC0) with their normal maps. Falls back to nothing if missing.
+static func lib_surface(base: String) -> Array:
+	var ap := "res://assets/textures/%s.webp" % base
+	var np := "res://assets/textures/%s_n.webp" % base
+	if not (ResourceLoader.exists(ap) and ResourceLoader.exists(np)):
+		return []
+	var out: Array = []
+	for path in [ap, np]:
+		var t := load(path) as Texture2D
+		if t == null:
+			return []
+		var img := t.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.generate_mipmaps()
+		out.append(ImageTexture.create_from_image(img))
+	return out
+
 static func ground_material() -> ShaderMaterial:
 	if not _cache.has("ground"):
 		var m := ShaderMaterial.new()
@@ -55,6 +73,15 @@ static func ground_material() -> ShaderMaterial:
 		var soil := surface(3, Color(0.17, 0.12, 0.07), Color(0.32, 0.25, 0.17), Color(0.5, 0.41, 0.28), 0.35, false, 3.0)
 		var dirt := surface(23, Color(0.2, 0.14, 0.08), Color(0.36, 0.27, 0.17), Color(0.52, 0.42, 0.28), 0.8, false, 4.0)
 		var rock := surface(57, Color(0.18, 0.17, 0.16), Color(0.34, 0.32, 0.3), Color(0.52, 0.5, 0.46), 0.4, false, 7.0)
+		var ls := lib_surface("ground_soil")
+		var ld := lib_surface("ground_dirt")
+		var lr := lib_surface("ground_rock")
+		if not ls.is_empty():
+			soil = ls
+		if not ld.is_empty():
+			dirt = ld
+		if not lr.is_empty():
+			rock = lr
 		m.set_shader_parameter("soil_a", soil[0])
 		m.set_shader_parameter("soil_n", soil[1])
 		m.set_shader_parameter("dirt_a", dirt[0])
