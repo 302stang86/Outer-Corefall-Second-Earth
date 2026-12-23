@@ -263,11 +263,11 @@ func open_house_door() -> void:
 func _build_survivor_houses() -> void:
 	# Three lived-in houses west, center and east of the camp. Doors stay shut; detailed outside only.
 	var c := WorldData.SURVIVORS_FT
-	var g := ground(c + Vector2(-60, 70))
+	var g := ground(c + Vector2(-120, 60))
 	build_model_building("bld_house_a", g, HouseALayout.BOXES, HouseALayout.LIGHTS)
-	g = ground(c + Vector2(0, 80))
+	g = ground(c + Vector2(0, 110))
 	build_model_building("bld_house_b", g, HouseBLayout.BOXES, HouseBLayout.LIGHTS)
-	g = ground(c + Vector2(60, 70))
+	g = ground(c + Vector2(120, 65))
 	build_model_building("bld_house_c", g, HouseCLayout.BOXES, HouseCLayout.LIGHTS)
 
 func _build_ruins() -> void:
@@ -417,7 +417,7 @@ func _build_trees() -> void:
 	# Scattered oak-style trees on the crater floor, a few more around the farm pond.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2204
-	var keep_clear: Array = [[WorldData.SHELA_HOUSE_FT, 90.0], [WorldData.SURVIVORS_FT, 110.0], [WorldData.WRECK_FT, 160.0], [WorldData.SHELA_HOUSE_FT + Vector2(80, 0), 60.0], [Vector2(-760.0, -260.0), 70.0]]
+	var keep_clear: Array = [[WorldData.SHELA_HOUSE_FT, 90.0], [WorldData.SURVIVORS_FT, 190.0], [WorldData.WRECK_FT, 160.0], [WorldData.SHELA_HOUSE_FT + Vector2(80, 0), 60.0], [Vector2(-760.0, -260.0), 70.0]]
 	for d in range(0, 100, 10):
 		keep_clear.append([WorldData.WRECK_FT + Vector2(-0.2164, 0.9763) * float(d) / FT, 48.0])      # the crash trail and the tree strike
 	var spots: Array[Vector2] = []
