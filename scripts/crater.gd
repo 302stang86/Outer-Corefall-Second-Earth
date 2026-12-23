@@ -13,6 +13,7 @@ var survivors: Array = []
 var wreck_items: Dictionary = {}       # key -> Interactable
 var spawn_point := Vector3.ZERO
 var house_center := Vector3.ZERO
+var house_roof: Node3D   # roof and ceiling of Shela's house, hidden while the player is inside
 var shed_center := Vector3.ZERO
 var bench_pos := Vector3.ZERO           # floor point in front of Hurley's workbench
 var door_hinge: Node3D
@@ -117,6 +118,11 @@ func _build_house() -> void:
 		model.position = g
 		add_child(model)
 		_no_vis = true
+	var roof_model := ModelUtil.spawn("bld_shela_roof")
+	if roof_model != null:
+		roof_model.position = g
+		add_child(roof_model)
+		house_roof = roof_model
 	# North wall has a gap for the kitchen back door (world x 3.05 to 4.55 from the house center).
 	var kd_a := 4.0
 	var kd_b := 5.5
@@ -160,6 +166,21 @@ func _build_house() -> void:
 		spawn_point = g + Vector3(-w * 0.3 + 0.0, 0.4, -d * 0.1)
 	_no_vis = false
 	_build_house_door(g, d, h)
+
+func _process(_delta: float) -> void:
+	if house_roof == null or not is_instance_valid(house_roof):
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var n: Node = cam
+	while n != null and not (n is CharacterBody3D):
+		n = n.get_parent()
+	if n == null:
+		return
+	var lp: Vector3 = (n as Node3D).global_position - house_center
+	var inside := absf(lp.x) < 50.0 * FT * 0.5 + 0.3 and lp.z > -38.0 * FT * 0.5 - 10.0 * FT - 0.3 and lp.z < 38.0 * FT * 0.5 + 0.3 and absf(lp.y) < 6.0
+	house_roof.visible = not inside
 
 func build_model_building(model_name: String, g: Vector3, boxes: Array, lights: Array) -> Dictionary:
 	# Spawns a detailed building model with its collision boxes and room lights. Returns {"model", "lights"}.
@@ -401,8 +422,7 @@ func _build_people() -> void:
 	shela = _spawn_npc("Shela", "Farmer", "shela-npc", Color(0.85, 0.55, 0.4), WorldData.SHELA_HOUSE_FT + Vector2(10, 8), spawn_point)
 	var hc := house_center
 	# Points checked against the furniture colliders (0.5 m clear, straight paths between them).
-	shela.wander_points = [hc + Vector3(-2.1, 0, 4.4), hc + Vector3(0.9, 0, 4.9), hc + Vector3(3.4, 0, 4.9),
-		hc + Vector3(6.6, 0, -2.5), hc + Vector3(2.6, 0, -1.5), hc + Vector3(0.6, 0, -3.0)]
+	shela.wander_points = [hc + Vector3(-2.1, 0, 4.4), hc + Vector3(0.9, 0, 4.9), hc + Vector3(3.4, 0, 4.9)]
 	# Rook is by the cockpit, arguing with a loose panel.
 	rook = _spawn_npc("Rook", "Scavenger", "rook", Color(0.55, 0.4, 0.25), Vector2(hull_pos(Vector3(-3.6, 0, -7.0)).x, hull_pos(Vector3(-3.6, 0, -7.0)).z) / FT, hull_pos(Vector3(-1.0, 1.0, -9.5)))
 	rook.attackable = true
