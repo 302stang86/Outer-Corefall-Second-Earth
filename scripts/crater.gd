@@ -143,7 +143,7 @@ func _build_water() -> void:
 	nt.height = 512
 	m.set_shader_parameter("ripples", nt)
 	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_MODE_OFF
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position = Vector3(c.x * FT, water_y, c.y * FT)
 	add_child(mi)
 	_build_pond_edges(c)
@@ -196,7 +196,7 @@ func _build_pond_edges(c: Vector2) -> void:
 	var ring := MeshInstance3D.new()
 	ring.mesh = mesh
 	ring.material_override = mat
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_MODE_OFF
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ring)
 	# Lily pads on the open water, away from the dock side.
 	for i in 9:

@@ -223,7 +223,7 @@ static func _scorch_ribbon(c: Crater, root: Node3D, a: Vector2, b: Vector2, rng:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_MODE_OFF
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)
 
 # ------------------------------------------------------------------ crash debris trail
