@@ -46,7 +46,7 @@ static func build(c: Crater) -> Dictionary:
 	_hull_lights(hull)
 	_colliders(hull, ShuttleLayout.HULL, Vector3.ZERO, false, c)
 	_hull_decals(hull)
-	_smoke(hull, Vector3(-1.9, 2.6, -0.2), 1.0)
+	_smoke(hull, Vector3(-2.4, 2.9, -0.2), 1.0)
 	_smoke(hull, Vector3(0.0, 2.9, 4.6), 0.7)
 
 	# Slide frame: z runs back along the gouge from the hull center; used by the tree and the debris.
@@ -72,49 +72,25 @@ static func build(c: Crater) -> Dictionary:
 	_leaves(tree_frame, c)
 	_scar(c, frame)
 
-	# Torn wing with the clean hole through it.
-	var wing_pos := Vector3(g.x - 9.0, 0.0, g.z + 3.0)
-	wing_pos.y = c.terrain.height_at(wing_pos.x, wing_pos.z) + 0.25
-	var wing := Node3D.new()
-	wing.name = "TornWing"
-	wing.position = wing_pos
-	wing.rotation.y = deg_to_rad(-30.0)
-	c.add_child(wing)
-	var wm := ModelUtil.spawn("shuttle_wing")
-	if wm != null:
-		wing.add_child(wm)
-	var wb := StaticBody3D.new()
-	var wcs := CollisionShape3D.new()
-	var wbs := BoxShape3D.new()
-	wbs.size = Vector3(6.0, 0.4, 2.8)
-	wcs.shape = wbs
-	wcs.position = Vector3(0, -0.12, 0)
-	wcs.rotation_degrees = Vector3(0, 22, 0)
-	wb.add_child(wcs)
-	wing.add_child(wb)
-	var hole := MeshInstance3D.new()
-	var hm := CylinderMesh.new()
-	hm.top_radius = 0.45
-	hm.bottom_radius = 0.45
-	hm.height = 0.02
-	hole.mesh = hm
-	hole.material_override = c._mat(Color(0.02, 0.02, 0.02))
-	hole.position = Vector3(0, 0.02, 0)
-	wing.add_child(hole)
-	var rim := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.45
-	tm.outer_radius = 0.62
-	rim.mesh = tm
-	var rm: StandardMaterial3D = c._mat(Color(0.5, 0.2, 0.05))
-	rm.emission_enabled = true
-	rm.emission = Color(0.9, 0.35, 0.05)
-	rm.emission_energy_multiplier = 0.6
-	rim.material_override = rm
-	rim.scale = Vector3(1, 0.12, 1)
-	rim.position = Vector3(0, 0.03, 0)
-	wing.add_child(rim)
-	_decal(wing, "soot_b", Vector3(0, 0.6, 0), Vector3.UP, Vector3(8, 2, 6), 0.8)
+	# The side door, blown off and lying beside the opening (hull-local: port side, a few steps out).
+	var dl: Vector3 = hull.transform * Vector3(-5.6, 0.0, -0.9)
+	var door := Node3D.new()
+	door.name = "BlownDoor"
+	door.position = Vector3(dl.x, c.terrain.height_at(dl.x, dl.z) + 0.16, dl.z)
+	door.rotation_degrees = Vector3(-90.0, -35.0, 0.0)
+	c.add_child(door)
+	var dm := ModelUtil.spawn("shuttle_door")
+	if dm != null:
+		door.add_child(dm)
+	door.rotate(Vector3(0, 0, 1).normalized(), deg_to_rad(5.0))
+	var db := StaticBody3D.new()
+	var dcs := CollisionShape3D.new()
+	var dbs := BoxShape3D.new()
+	dbs.size = Vector3(1.75, 2.35, 0.3)
+	dcs.shape = dbs
+	db.add_child(dcs)
+	door.add_child(db)
+	_decal(door, "soot_b", Vector3(0, 0, 0.4), Vector3.UP, Vector3(5, 2, 5), 0.85)
 	# Scorched ground under the hull, the engines and the nose plow.
 	_decal(hull, "soot_b", Vector3(0, -0.9, 7.0), Vector3.UP, Vector3(9, 4, 9), 0.95)
 	_decal(hull, "soot_a", Vector3(-4.5, -1.2, 0.0), Vector3.UP, Vector3(7, 4, 7), 0.8)
@@ -169,7 +145,7 @@ static func _decal(parent: Node3D, tex_name: String, pos: Vector3, normal: Vecto
 
 static func _hull_decals(hull: Node3D) -> void:
 	# Exterior soot around the tear, the engines, the belly and the nose.
-	_decal(hull, "soot_a", Vector3(-1.9, 1.3, -0.2), Vector3.LEFT, Vector3(4.0, 1.5, 3.6), 0.95)
+	_decal(hull, "soot_a", Vector3(-2.7, 1.2, -0.2), Vector3.LEFT, Vector3(4.0, 2.5, 3.6), 0.95)
 	_decal(hull, "soot_b", Vector3(-1.4, 2.7, -0.4), Vector3.UP, Vector3(3.2, 1.2, 5.0), 0.9)
 	_decal(hull, "soot_a", Vector3(1.9, 1.4, 3.0), Vector3.RIGHT, Vector3(3.0, 1.2, 3.0), 0.8)
 	_decal(hull, "soot_b", Vector3(0.0, 1.4, 4.4), Vector3.BACK, Vector3(3.8, 1.4, 3.2), 0.95)

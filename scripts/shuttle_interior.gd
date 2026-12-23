@@ -277,7 +277,7 @@ static func _wall_with_portholes(st: Node3D, side: int, wall_m: Material) -> voi
 	if _crashed and side < 0:
 		var breach := CSGBox3D.new()
 		breach.operation = CSGShape3D.OPERATION_SUBTRACTION
-		breach.size = Vector3(0.5, 1.9, 1.3)
+		breach.size = Vector3(0.5, 2.1, 1.7)
 		breach.position = Vector3(0, 1.05 - 1.2, -0.15 - (Z_MAX + Z_MIN) * 0.5)
 		comb.add_child(breach)
 	# heavy ring frames and bolts
