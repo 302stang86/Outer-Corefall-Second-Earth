@@ -13,7 +13,8 @@ var survivors: Array = []
 var wreck_items: Dictionary = {}       # key -> Interactable
 var spawn_point := Vector3.ZERO
 var house_center := Vector3.ZERO
-var house_roof: Node3D   # roof and ceiling of Shela's house, hidden while the player is inside
+var house_roof: Node3D
+var indoor_zones: Array = []   # [ground point, x0, x1, z0, z1, ceiling height]: camera stays below the ceiling inside
 var shed_center := Vector3.ZERO
 var bench_pos := Vector3.ZERO           # floor point in front of Hurley's workbench
 var door_hinge: Node3D
@@ -118,6 +119,7 @@ func _build_house() -> void:
 		model.position = g
 		add_child(model)
 		_no_vis = true
+	_add_indoor_zone(g, -w * 0.5, w * 0.5, -d * 0.5 - 10.0 * FT, d * 0.5, h - 0.35)
 	var roof_model := ModelUtil.spawn("bld_shela_roof")
 	if roof_model != null:
 		roof_model.position = g
@@ -168,8 +170,7 @@ func _build_house() -> void:
 	_build_house_door(g, d, h)
 
 func _process(_delta: float) -> void:
-	if house_roof == null or not is_instance_valid(house_roof):
-		return
+	# Keeps the camera under the ceiling while the player is inside a building.
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
@@ -178,10 +179,17 @@ func _process(_delta: float) -> void:
 		n = n.get_parent()
 	if n == null:
 		return
-	var lp: Vector3 = (n as Node3D).global_position - house_center
-	var inside := absf(lp.x) < 50.0 * FT * 0.5 + 0.3 and lp.z > -38.0 * FT * 0.5 - 10.0 * FT - 0.3 and lp.z < 38.0 * FT * 0.5 + 0.3 and absf(lp.y) < 6.0
-	# Looking up from inside you still see the ceiling; the roof only goes when the camera is above it.
-	house_roof.visible = not (inside and cam.global_position.y > house_center.y + 3.0 + FT - 0.6)
+	var pp: Vector3 = (n as Node3D).global_position
+	var limit := INF
+	for zn in indoor_zones:
+		var c: Vector3 = zn[0]
+		if pp.x > c.x + zn[1] and pp.x < c.x + zn[2] and pp.z > c.z + zn[3] and pp.z < c.z + zn[4] and absf(pp.y - c.y) < 6.0:
+			limit = c.y + zn[5]
+			break
+	n.set("ceiling_y", limit)
+
+func _add_indoor_zone(g: Vector3, x0: float, x1: float, z0: float, z1: float, ceil_y: float) -> void:
+	indoor_zones.append([g, x0, x1, z0, z1, ceil_y])
 
 func build_model_building(model_name: String, g: Vector3, boxes: Array, lights: Array) -> Dictionary:
 	# Spawns a detailed building model with its collision boxes and room lights. Returns {"model", "lights"}.
@@ -195,6 +203,20 @@ func build_model_building(model_name: String, g: Vector3, boxes: Array, lights: 
 	for bx in boxes:
 		_box(g + Vector3(bx[0], bx[1] - bx[4] * 0.5, bx[2]), Vector3(bx[3], bx[4], bx[5]), wall, true, bx[6])
 	_no_vis = prev
+	var bx0 := INF
+	var bx1 := -INF
+	var bz0 := INF
+	var bz1 := -INF
+	var top := 0.0
+	for bx in boxes:
+		if bx[4] > 2.0:
+			bx0 = minf(bx0, bx[0] - bx[3] * 0.5)
+			bx1 = maxf(bx1, bx[0] + bx[3] * 0.5)
+			bz0 = minf(bz0, bx[2] - bx[5] * 0.5)
+			bz1 = maxf(bz1, bx[2] + bx[5] * 0.5)
+			top = maxf(top, bx[1] + bx[4] * 0.5)
+	if top > 0.0:
+		_add_indoor_zone(g, bx0, bx1, bz0, bz1, top - 0.35)
 	var made: Array = []
 	for lt in lights:
 		var rl := OmniLight3D.new()

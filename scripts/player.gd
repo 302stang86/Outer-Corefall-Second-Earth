@@ -32,6 +32,7 @@ var attack_cooldown := 0.0
 
 var yaw := 0.0
 var pitch := -0.25
+var ceiling_y := INF   # set by the crater while inside a building: the camera stays under this height
 var mouse_sensitivity := GameSettings.mouse_sensitivity
 
 var model: Node3D
@@ -235,6 +236,11 @@ func _physics_process(delta: float) -> void:
 		yaw -= lv.x * GameSettings.pad_look * delta
 		pitch = clamp(pitch - lv.y * GameSettings.pad_look * 0.7 * delta * (-1.0 if GameSettings.invert_y else 1.0), -1.2, 0.6)
 	cam_pivot.rotation = Vector3(pitch, yaw, 0.0)
+	var arm_len := 3.4
+	if ceiling_y < INF and pitch < 0.0:
+		var room := ceiling_y - (global_position.y + cam_pivot.position.y)
+		arm_len = clampf(room / sin(-pitch), 0.4, 3.4)
+	arm.spring_length = arm_len
 	if _mantling:
 		return
 	attack_cooldown = max(attack_cooldown - delta, 0.0)
