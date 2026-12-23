@@ -232,7 +232,7 @@ static func _debris_trail(c: Crater) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5310
 	var a := Vector2(-10.0, -820.0)
-	var b := WorldData.WRECK_FT + Vector2(-8.0, 70.0)
+	var b := WorldData.WRECK_FT + Vector2(-0.2164, 0.9763) * 14.0      # runs right up to the hull's tail
 	var root := Node3D.new()
 	c.add_child(root)
 	_scorch_ribbon(c, root, a, b, rng)

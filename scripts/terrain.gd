@@ -16,6 +16,7 @@ var source_note := ""
 func build(path: String) -> void:
 	_load_heights(path)
 	_carve_ponds()
+	_carve_rut()
 	_add_mesh()
 	_add_collision()
 
@@ -47,10 +48,78 @@ func _load_heights(path: String) -> void:
 				heights[gz * GRID + gx] = h * FT
 		source_note = "generated bowl (no heightmap file found)"
 
+var pond_water_y := 0.0      # meters: the level the farm pond fills to
+
 func _carve_ponds() -> void:
-	# Farm pond (water) and the dry pond bed are shallow dips in the floor.
-	_dip(WorldData.POND_FT, 55.0, 2.0)
 	_dip(WorldData.DRY_POND_FT, 70.0, 1.5)
+	_dig_pond()
+
+# Farm pond: a kidney-shaped basin dug into the floor, with the water at one fixed level.
+# Inside the shoreline the bed slopes down to about 4 ft at the middle; outside, the bank is cut or built up to meet the old ground.
+func _dig_pond() -> void:
+	var sum := 0.0
+	for i in 48:
+		var a := TAU * float(i) / 48.0
+		sum += height_at_ft(WorldData.POND_FT + Vector2.from_angle(a) * PondShape.shore_r(a) * 1.15)
+	var w := sum / 48.0
+	pond_water_y = w
+	var top := w + 0.05
+	var depth := 4.0 * FT + 0.05
+	var reach := 260.0 * FT
+	var cm := WorldData.POND_FT * FT
+	var g0 := int(floor((cm.x - reach) / cell + (GRID - 1) * 0.5))
+	var g1 := int(ceil((cm.x + reach) / cell + (GRID - 1) * 0.5))
+	var z0 := int(floor((cm.y - reach) / cell + (GRID - 1) * 0.5))
+	var z1 := int(ceil((cm.y + reach) / cell + (GRID - 1) * 0.5))
+	for gz in range(max(z0, 0), min(z1, GRID - 1) + 1):
+		for gx in range(max(g0, 0), min(g1, GRID - 1) + 1):
+			var pf := Vector2((gx - (GRID - 1) * 0.5) * cell, (gz - (GRID - 1) * 0.5) * cell) / FT
+			var nn := PondShape.n(pf)
+			var i := gz * GRID + gx
+			if nn < 1.0:
+				var s: float = clamp((1.0 - nn) / 0.8, 0.0, 1.0)
+				heights[i] = top - depth * (s * s * (3.0 - 2.0 * s))
+			elif nn < 1.5:
+				var t: float = clamp((nn - 1.0) / 0.5, 0.0, 1.0)
+				heights[i] = lerpf(top, heights[i], t * t * (3.0 - 2.0 * t))
+
+# The crash slide: a gouge from the broken tree to the wrecked hull, deepening toward the hull, with a lip of thrown soil on each side.
+# Returns Vector2(height change in meters, rut strength 0..1) at a world point (meters).
+func rut_at(wx: float, wz: float) -> Vector2:
+	var g := WorldData.WRECK_FT * FT
+	var yaw := deg_to_rad(CrashSite.YAW)
+	var dx := wx - g.x
+	var dz := wz - g.y
+	var lx := dx * cos(yaw) - dz * sin(yaw)
+	var lz := dx * sin(yaw) + dz * cos(yaw)
+	var zs := CrashSite.TRAIL - 12.0
+	var ze := 4.0
+	if lz > zs + 6.0 or lz < ze + 1.0 or absf(lx) > 14.0:
+		return Vector2.ZERO
+	var t: float = clamp((zs - lz) / (zs - ze), 0.0, 1.0)
+	var cx := 2.4 * sin(t * 5.5) * (1.0 - t)
+	var hw := lerpf(2.6, 4.4, pow(t, 0.6))
+	var d := lerpf(0.2, 0.85, smoothstep(0.0, 1.0, t))
+	var along := smoothstep(0.0, 0.12, (zs - lz) / (zs - ze)) * smoothstep(6.0, 16.0, lz)
+	var s := absf(lx - cx) / hw
+	var trench := -d * (1.0 - smoothstep(0.35, 1.0, s))
+	var lip := 0.22 * exp(-pow((s - 1.35) / 0.32, 2.0))
+	return Vector2((trench + lip) * along, (1.0 - smoothstep(0.6, 1.4, s)) * along)
+
+func _carve_rut() -> void:
+	var g := WorldData.WRECK_FT * FT
+	var yaw := deg_to_rad(CrashSite.YAW)
+	var far := g + Vector2(sin(yaw), cos(yaw)) * (CrashSite.TRAIL + 6.0)
+	var lo := Vector2(minf(g.x, far.x), minf(g.y, far.y)) - Vector2(18.0, 18.0)
+	var hi := Vector2(maxf(g.x, far.x), maxf(g.y, far.y)) + Vector2(18.0, 18.0)
+	var gx0 := int(floor(lo.x / cell + (GRID - 1) * 0.5))
+	var gx1 := int(ceil(hi.x / cell + (GRID - 1) * 0.5))
+	var gz0 := int(floor(lo.y / cell + (GRID - 1) * 0.5))
+	var gz1 := int(ceil(hi.y / cell + (GRID - 1) * 0.5))
+	for gz in range(max(gz0, 0), min(gz1, GRID - 1) + 1):
+		for gx in range(max(gx0, 0), min(gx1, GRID - 1) + 1):
+			var r := rut_at((gx - (GRID - 1) * 0.5) * cell, (gz - (GRID - 1) * 0.5) * cell)
+			heights[gz * GRID + gx] += r.x
 
 func _dip(center_ft: Vector2, radius_ft: float, depth_ft: float) -> void:
 	var cm := center_ft * FT
@@ -116,9 +185,12 @@ func _color_at(gx: int, gz: int, slope: float) -> Color:
 	var fd := (p - WorldData.FIELD_FT).abs()
 	if fd.x < WorldData.FIELD_SIZE_FT.x * 0.5 and fd.y < WorldData.FIELD_SIZE_FT.y * 0.5:
 		col = Color(0.27, 0.20, 0.14)
-	if p.distance_to(WorldData.POND_FT) < 55.0 or p.distance_to(WorldData.DRY_POND_FT) < 70.0:
+	if PondShape.n(p) < 1.2 or p.distance_to(WorldData.DRY_POND_FT) < 70.0:
 		col = Color(0.25, 0.22, 0.18)
 		road_w = max(road_w, 0.6)
+	var rk := rut_at(p.x * FT, p.y * FT).y
+	if rk > 0.0:
+		col = col.lerp(Color(0.14, 0.11, 0.09), rk * 0.8)
 	col.a = road_w
 	return col
 
@@ -182,7 +254,7 @@ func grass_ok(x: float, z: float) -> bool:
 	var p := Vector2(x, z) / FT
 	if p.length() > WorldData.FLOOR_RADIUS_FT - 60.0:
 		return false
-	if p.distance_to(WorldData.POND_FT) < 60.0 or p.distance_to(WorldData.DRY_POND_FT) < 75.0:
+	if PondShape.n(p) < 1.35 or p.distance_to(WorldData.DRY_POND_FT) < 75.0:
 		return false
 	# No grass inside or right around Shela's house and the shed.
 	var hd := (p - WorldData.SHELA_HOUSE_FT).abs()

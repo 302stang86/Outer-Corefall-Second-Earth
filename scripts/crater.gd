@@ -90,7 +90,7 @@ func _box(pos: Vector3, size: Vector3, color: Color, solid: bool = true, rot_y: 
 	return holder
 
 const WATER_SHADER := "shader_type spatial;
-render_mode blend_mix, depth_draw_never, cull_back, specular_schlick_ggx;
+render_mode blend_mix, depth_draw_never, cull_disabled, specular_schlick_ggx;
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D ripples : repeat_enable, filter_linear_mipmap;
 uniform vec3 shallow_col = vec3(0.2, 0.36, 0.33);
@@ -121,12 +121,35 @@ var water_y := 0.0
 
 func _build_water() -> void:
 	var c := WorldData.POND_FT
-	var base := terrain.height_at((c.x + 80.0) * FT, c.y * FT)
-	water_y = base - 0.25
+	water_y = terrain.pond_water_y
 	var mi := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(124.0 * FT, 124.0 * FT)
-	mi.mesh = pm
+	# A flat fan that follows the kidney-shaped shoreline (so no water spreads over low ground beyond the bank).
+	var wv := PackedVector3Array()
+	var wn := PackedVector3Array()
+	var wuv := PackedVector2Array()
+	var wi := PackedInt32Array()
+	var half := 124.0 * FT
+	wv.append(Vector3.ZERO)
+	wn.append(Vector3.UP)
+	wuv.append(Vector2(0.5, 0.5))
+	var wseg := 128
+	for i in wseg:
+		var a := TAU * float(i) / float(wseg)
+		var q := Vector2.from_angle(a) * PondShape.shore_r(a) * 1.04 * FT
+		wv.append(Vector3(q.x, 0.0, q.y))
+		wn.append(Vector3.UP)
+		wuv.append(q / (half * 2.0) + Vector2(0.5, 0.5))
+	for i in wseg:
+		wi.append_array(PackedInt32Array([0, 1 + i, 1 + (i + 1) % wseg]))
+	var warr := []
+	warr.resize(Mesh.ARRAY_MAX)
+	warr[Mesh.ARRAY_VERTEX] = wv
+	warr[Mesh.ARRAY_NORMAL] = wn
+	warr[Mesh.ARRAY_TEX_UV] = wuv
+	warr[Mesh.ARRAY_INDEX] = wi
+	var wmesh := ArrayMesh.new()
+	wmesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, warr)
+	mi.mesh = wmesh
 	var sh := Shader.new()
 	sh.code = WATER_SHADER
 	var m := ShaderMaterial.new()
@@ -160,14 +183,15 @@ func _build_pond_edges(c: Vector2) -> void:
 	var cols := PackedColorArray()
 	var norms := PackedVector3Array()
 	var idx := PackedInt32Array()
-	var seg := 72
+	var seg := 96
 	var rings := 8
 	for i in seg:
 		var a := TAU * float(i) / float(seg)
-		var wob := 1.0 + 0.1 * noise.get_noise_1d(float(i) * 3.0)
+		var wob := 1.0 + 0.04 * noise.get_noise_1d(float(i) * 3.0)
+		var sr := PondShape.shore_r(a)
 		for j in rings + 1:
 			var f := float(j) / float(rings)
-			var r := lerpf(40.0, 66.0, f) * FT * wob
+			var r := lerpf(sr * 0.84, sr * 1.22, f) * FT * wob
 			var p := cm + Vector2(cos(a), sin(a)) * r
 			verts.append(Vector3(p.x, terrain.height_at(p.x, p.y) + 0.035, p.y))
 			norms.append(Vector3.UP)
@@ -204,7 +228,7 @@ func _build_pond_edges(c: Vector2) -> void:
 		if pad == null:
 			break
 		var a2 := rng.randf() * TAU
-		var r2 := rng.randf_range(6.0, 34.0) * FT
+		var r2 := PondShape.shore_r(a2) * rng.randf_range(0.15, 0.7) * FT
 		var s := rng.randf_range(0.8, 1.5)
 		pad.scale = Vector3(s, s, s)
 		pad.rotation.y = rng.randf() * TAU
@@ -632,7 +656,7 @@ func _build_people() -> void:
 	survivors = [
 		_spawn_npc("Hollis", "Older farmer", "hollis", Color(0.6, 0.55, 0.4), s + Vector2(-30, 30)),
 		_spawn_npc("Brenna", "Builder", "brenna", Color(0.5, 0.5, 0.55), s + Vector2(0, 40)),
-		_spawn_npc("Tobias", "Water keeper", "tobias", Color(0.35, 0.5, 0.6), WorldData.POND_FT + Vector2(65, 5)),
+		_spawn_npc("Tobias", "Water keeper", "tobias", Color(0.35, 0.5, 0.6), PondShape.shore_point(0.25, 18.0)),
 		_spawn_npc("Wren", "Former medic", "wren", Color(0.8, 0.8, 0.75), s + Vector2(35, 35)),
 		_spawn_npc("Cade", "Night lookout", "cade", Color(0.2, 0.28, 0.22), s + Vector2(70, 20))
 	]
@@ -651,7 +675,8 @@ func _build_trees() -> void:
 		tries += 1
 		var p: Vector2
 		if spots.size() < 30:
-			p = WorldData.POND_FT + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(70.0, 220.0)
+			var pa := rng.randf() * TAU
+			p = PondShape.shore_point(pa, PondShape.shore_r(pa) * rng.randf_range(0.5, 1.6))
 		else:
 			p = Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * (WorldData.FLOOR_RADIUS_FT - 120.0)
 		if not terrain.grass_ok(p.x * FT, p.y * FT):
