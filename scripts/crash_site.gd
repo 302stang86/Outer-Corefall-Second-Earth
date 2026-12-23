@@ -2,11 +2,11 @@ class_name CrashSite
 extends RefCounted
 # The MC shuttle crash site: an enterable wrecked hull (the intro cabin, scorched and broken open on the port side),
 # a torn-off wing, a debris field, and a gouge that starts at a tree the shuttle clipped on the way in.
-# Models come from assets/models (shuttle_hull, shuttle_wing, shuttle_debris, crash_tree); colliders from ShuttleLayout.
+# Models come from assets/models (shuttle_hull, shuttle_door, shuttle_nacelle, shuttle_debris, crash_tree); colliders from ShuttleLayout.
 
 const FT := 0.3048
 const YAW := -12.5          # degrees: the slide ran north-north-east
-const PITCH := -3.0         # nose a little low
+const PITCH := -1.5         # nose a little low
 const ROLL := 5.0           # port side low, so the tear is close to the ground
 const MID_Z := -2.175       # middle of the cabin in hull-local z (hull center sits on WRECK_FT)
 const TRAIL := 76.0         # meters from the hull center back to the tree
@@ -72,6 +72,25 @@ static func build(c: Crater) -> Dictionary:
 	_leaves(tree_frame, c)
 	_scar(c, frame)
 
+	# The port engine pod, torn off and lying a short way aft of the opening.
+	var nl: Vector3 = hull.transform * Vector3(-8.0, 0.0, 5.0)
+	var nacelle := Node3D.new()
+	nacelle.name = "TornNacelle"
+	nacelle.position = Vector3(nl.x, c.terrain.height_at(nl.x, nl.z) + 0.75, nl.z)
+	nacelle.rotation_degrees = Vector3(4.0, 62.0, 9.0)
+	c.add_child(nacelle)
+	var nm := ModelUtil.spawn("shuttle_nacelle")
+	if nm != null:
+		nacelle.add_child(nm)
+	var nb := StaticBody3D.new()
+	var ncs := CollisionShape3D.new()
+	var nbs := BoxShape3D.new()
+	nbs.size = Vector3(2.0, 1.8, 7.0)
+	ncs.shape = nbs
+	ncs.position = Vector3(0, 0.1, -0.15)
+	nb.add_child(ncs)
+	nacelle.add_child(nb)
+	_decal(nacelle, "soot_b", Vector3(0, 0.6, 0), Vector3.UP, Vector3(7, 3, 9), 0.8)
 	# The side door, blown off and lying beside the opening (hull-local: port side, a few steps out).
 	var dl: Vector3 = hull.transform * Vector3(-5.6, 0.0, -0.9)
 	var door := Node3D.new()
