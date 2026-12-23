@@ -133,8 +133,98 @@ static func _rocks(c: Crater) -> void:
 		var g := _grp(c, cl)
 		for i in 4 + rng.randi() % 4:
 			var s := 0.5 + rng.randf() * 1.6
-			var col := Color(0.34, 0.32, 0.3).lerp(Color(0.44, 0.4, 0.36), rng.randf())
-			_b(g, Vector3(rng.randf_range(-3, 3), s * 0.3, rng.randf_range(-3, 3)), Vector3(s * 1.3, s * 0.7, s), col, true, Vector3(rng.randf_range(-0.2, 0.2), rng.randf() * PI, rng.randf_range(-0.2, 0.2)))
+			var pos := Vector3(rng.randf_range(-3, 3), 0.0, rng.randf_range(-3, 3))
+			var yaw := rng.randf() * TAU
+			var k := 1 + rng.randi() % 6
+			if not _rock_prop(g, pos, k, s, yaw):
+				var col := Color(0.34, 0.32, 0.3).lerp(Color(0.44, 0.4, 0.36), rng.randf())
+				_b(g, Vector3(pos.x, s * 0.3, pos.z), Vector3(s * 1.3, s * 0.7, s), col, true, Vector3(0.0, yaw, 0.0))
+
+# Detailed boulders (prop_rock_1..6). Sizes are the unscaled model bounds (x, y, z).
+const ROCK_SIZES := [Vector3(2.61, 1.35, 2.24), Vector3(2.35, 0.98, 2.83), Vector3(3.14, 1.46, 2.44), Vector3(1.91, 1.56, 1.61), Vector3(3.59, 0.97, 2.84), Vector3(2.33, 1.27, 2.12)]
+
+static func _rock_prop(parent: Node3D, pos: Vector3, k: int, s: float, yaw: float) -> bool:
+	var m := ModelUtil.spawn("prop_rock_%d" % k)
+	if m == null:
+		return false
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation.y = yaw
+	m.scale = Vector3(s, s, s)
+	body.add_child(m)
+	var sz: Vector3 = ROCK_SIZES[k - 1] * s
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(sz.x * 0.82, sz.y * 0.85, sz.z * 0.82)
+	cs.shape = bs
+	cs.position.y = sz.y * 0.42 - 0.1 * s
+	body.add_child(cs)
+	parent.add_child(body)
+	return true
+
+# One soft-edged scorch strip draped over the terrain along the crash line (replaces stacked flat discs).
+static func _scorch_ribbon(c: Crater, root: Node3D, a: Vector2, b: Vector2, rng: RandomNumberGenerator) -> void:
+	var along := 70
+	var across := 11
+	var verts := PackedVector3Array()
+	var cols := PackedColorArray()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	var dir := (b - a).normalized()
+	var perp := Vector2(-dir.y, dir.x)
+	var noise := FastNoiseLite.new()
+	noise.seed = 5311
+	noise.frequency = 0.9
+	for i in along + 1:
+		var f := float(i) / float(along)
+		var center := a.lerp(b, f) + perp * noise.get_noise_1d(f * 40.0) * 9.0
+		var hw := (6.0 + f * 12.0) * (0.75 + 0.5 * (noise.get_noise_1d(f * 90.0 + 300.0) * 0.5 + 0.5))   # half width, feet
+		for j in across + 1:
+			var u := float(j) / float(across) * 2.0 - 1.0
+			var p := center + perp * u * hw
+			var w := c.ground(p)
+			w.y += 0.05
+			verts.append(w)
+			norms.append(Vector3.UP)
+			uvs.append(Vector2(w.x, w.z) * 0.35)
+			var edge := 1.0 - absf(u)
+			var blot := noise.get_noise_2d(p.x * 1.7, p.y * 1.7) * 0.5 + 0.5
+			var alpha := clampf(edge * 2.4 - (1.0 - blot) * 0.7, 0.0, 1.0) * (0.55 + f * 0.4)
+			var tone := 0.05 + blot * 0.07
+			cols.append(Color(tone, tone * 0.92, tone * 0.85, alpha))
+	for i in along:
+		for j in across:
+			var q := i * (across + 1) + j
+			idx.append_array(PackedInt32Array([q, q + 1, q + across + 1, q + 1, q + across + 2, q + across + 1]))
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 1.0
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	var tex := NoiseTexture2D.new()
+	var fn := FastNoiseLite.new()
+	fn.frequency = 0.08
+	tex.noise = fn
+	tex.seamless = true
+	tex.width = 256
+	tex.height = 256
+	mat.albedo_texture = tex
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_MODE_OFF
+	root.add_child(mi)
 
 # ------------------------------------------------------------------ crash debris trail
 # A scorched strip and scattered wreckage that start well before the wreck and thicken toward it.
@@ -145,31 +235,29 @@ static func _debris_trail(c: Crater) -> void:
 	var b := WorldData.WRECK_FT + Vector2(-8.0, 70.0)
 	var root := Node3D.new()
 	c.add_child(root)
-	var n := 46
-	for i in n:
-		var f := float(i) / float(n - 1)
-		var p := a.lerp(b, f) + Vector2(rng.randf_range(-6, 6), rng.randf_range(-8, 8))
-		var g := c.ground(p)
-		var mi := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		var r := 2.0 + rng.randf() * 2.2 + f * 2.5
-		cm.top_radius = r
-		cm.bottom_radius = r
-		cm.height = 0.03
-		mi.mesh = cm
-		mi.material_override = _mat(Color(0.05, 0.045, 0.04).lerp(Color(0.1, 0.09, 0.08), rng.randf()))
-		mi.position = g + Vector3(0, 0.03, 0)
-		root.add_child(mi)
+	_scorch_ribbon(c, root, a, b, rng)
 	var metal := [Color(0.3, 0.32, 0.35), Color(0.2, 0.2, 0.22), Color(0.14, 0.12, 0.11)]
 	for i in 38:
 		var f2 := pow(rng.randf(), 0.7)
 		var p2 := a.lerp(b, f2) + Vector2(rng.randf_range(-24, 24), rng.randf_range(-14, 14))
 		var g2 := _grp(c, p2, rng.randf() * TAU)
-		var sz := Vector3(rng.randf_range(0.4, 1.8), rng.randf_range(0.04, 0.3), rng.randf_range(0.3, 1.2))
-		_b(g2, Vector3(0, sz.y * 0.5, 0), sz, metal[rng.randi() % 3], true, Vector3(rng.randf_range(-0.3, 0.3), 0, rng.randf_range(-0.3, 0.3)))
+		var pm := ModelUtil.spawn("trail_panel_%d" % (1 + rng.randi() % 6))
+		if pm != null:
+			var ps := rng.randf_range(0.6, 1.5)
+			pm.scale = Vector3(ps, ps, ps)
+			pm.rotation = Vector3(rng.randf_range(-0.12, 0.12), 0.0, rng.randf_range(-0.12, 0.12))
+			g2.add_child(pm)
+		else:
+			var sz := Vector3(rng.randf_range(0.4, 1.8), rng.randf_range(0.04, 0.3), rng.randf_range(0.3, 1.2))
+			_b(g2, Vector3(0, sz.y * 0.5, 0), sz, metal[rng.randi() % 3], true, Vector3(rng.randf_range(-0.3, 0.3), 0, rng.randf_range(-0.3, 0.3)))
 	# Two pieces worth a look
 	var plate := _grp(c, a.lerp(b, 0.55) + Vector2(8, 4), 0.9)
-	_b(plate, Vector3(0, 0.4, 0), Vector3(2.6, 0.12, 1.6), Color(0.33, 0.35, 0.38), true, Vector3(0.0, 0, 0.35))
+	var plate_m := ModelUtil.spawn("trail_panel_4")
+	if plate_m != null:
+		plate_m.scale = Vector3(1.4, 1.4, 1.4)
+		plate.add_child(plate_m)
+	else:
+		_b(plate, Vector3(0, 0.4, 0), Vector3(2.6, 0.12, 1.6), Color(0.33, 0.35, 0.38), true, Vector3(0.0, 0, 0.35))
 	_note(c, plate, Vector3(0, 0.8, 0), "Examine", "Hull plating from your ship. The scorch marks run in a straight line toward the wreck.")
 	var seat := _grp(c, a.lerp(b, 0.82) + Vector2(-9, 3), 2.2)
 	_b(seat, Vector3(0, 0.3, 0), Vector3(0.6, 0.5, 0.55), Color(0.12, 0.14, 0.2), true)
