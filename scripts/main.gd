@@ -39,6 +39,7 @@ var _slots := ["Fists", "", "", "", "", ""]
 
 func _ready() -> void:
 	GameSettings.load_settings()
+	ParentalControls.load_cfg()
 	GameState.reset()
 	GameState.set_flag("black_box", "intro")
 	_setup_input()

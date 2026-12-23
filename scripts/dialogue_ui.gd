@@ -127,7 +127,7 @@ func _pick_greeting() -> String:
 
 func _set_line(speaker: String, text: String) -> void:
 	plate_label.text = speaker
-	subtitle_label.text = text.replace("[player name]", GameState.player_name if GameState.player_name != "" else "stranger")
+	subtitle_label.text = ParentalControls.clean(text).replace("[player name]", GameState.player_name if GameState.player_name != "" else "stranger")
 
 # ------------------------------------------------------------------ scenes
 func _play_scene(scene_name: String) -> void:
@@ -277,7 +277,7 @@ func _set_options(opts: Array) -> void:
 	chevrons.visible = list_panel.visible
 	for i in opts.size():
 		var b := Button.new()
-		b.text = opts[i]["label"]
+		b.text = ParentalControls.clean(String(opts[i]["label"]))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.focus_mode = Control.FOCUS_NONE
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

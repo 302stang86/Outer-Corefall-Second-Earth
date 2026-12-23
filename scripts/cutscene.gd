@@ -352,6 +352,7 @@ func say(speaker: String, text: String, hold: float = -1.0) -> void:
 	if _ended:
 		return
 	_plate_label.text = speaker
+	text = ParentalControls.clean(text)
 	_sub_label.text = text
 	speaking.emit(speaker)
 	var vp_w := _root.get_viewport_rect().size.x

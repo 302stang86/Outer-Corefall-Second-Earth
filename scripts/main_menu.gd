@@ -73,6 +73,9 @@ func _ready() -> void:
 	_build_pad_page()
 	_build_load()
 	_show("main")
+	ParentalControls.ensure_loaded()
+	if not ParentalControls.asked:
+		ParentalUI.open(self, "first_run")
 
 func _panel(w: float, h: float, parent: Node = null) -> CyberPanel:
 	var p := CyberPanel.new(22)
@@ -282,6 +285,7 @@ func _build_settings() -> void:
 	_keys_label = _label(GameSettings.controls_text(), 16, CyberDraw.DIM)
 	v.add_child(_keys_label)
 	_button(v, "Controller buttons...", func(): _bind_panel.refresh(); _show("pad"))
+	_button(v, "Parental controls...", func(): ParentalUI.open(self, "settings"))
 	_button(v, "Back", func(): GameSettings.save_settings(); _show("main"))
 
 func _slider(parent: Node, text: String, lo: float, hi: float, step: float, val: float, cb: Callable) -> void:

@@ -234,6 +234,7 @@ func _ready() -> void:
 	fs.toggled.connect(func(on): GameSettings.fullscreen = on; GameSettings.apply())
 	sv.add_child(fs)
 	_menu_button(sv, "Controller buttons...", func(): set_panel.visible = false; bind_panel.visible = true)
+	_menu_button(sv, "Parental controls...", func(): ParentalUI.open(self, "settings"))
 	_menu_button(sv, "Back", func(): GameSettings.save_settings(); set_panel.visible = false; pause_panel.visible = true)
 	root.add_child(set_panel)
 
@@ -349,7 +350,7 @@ func set_block(_on: bool) -> void:
 	pass
 
 func toast(t: String, seconds: float = 3.5) -> void:
-	toast_label.text = t
+	toast_label.text = ParentalControls.clean(t)
 	toast_panel.visible = true
 	toast_panel.reset_size()
 	_toast_time = seconds
@@ -357,7 +358,7 @@ func toast(t: String, seconds: float = 3.5) -> void:
 func bark(speaker: String, text: String, seconds: float = 4.5) -> void:
 	if dialogue_open:
 		return
-	bark_label.text = "%s: %s" % [speaker, text]
+	bark_label.text = ParentalControls.clean("%s: %s" % [speaker, text])
 	bark_panel.visible = true
 	bark_panel.reset_size()
 	_bark_time = seconds
