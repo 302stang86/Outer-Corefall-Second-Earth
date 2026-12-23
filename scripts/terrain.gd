@@ -113,13 +113,6 @@ func _color_at(gx: int, gz: int, slope: float) -> Color:
 	if road < 7.0:
 		col = col.lerp(Color(0.50, 0.40, 0.28), 1.0 - road / 7.0)
 		road_w = 1.0 - road / 7.0
-	for hb in [[Vector2(-60, 70), 21.0, 16.0], [Vector2(0, 80), 19.0, 18.0], [Vector2(60, 70), 22.0, 17.0]]:
-		var bd := (p - (WorldData.SURVIVORS_FT + hb[0])).abs()
-		if bd.x < hb[1] and bd.y < hb[2]:
-			return false
-	var shd := (p - Vector2(-760.0, -260.0)).abs()
-	if shd.x < 30.0 and shd.y < 26.0:
-		return false
 	var fd := (p - WorldData.FIELD_FT).abs()
 	if fd.x < WorldData.FIELD_SIZE_FT.x * 0.5 and fd.y < WorldData.FIELD_SIZE_FT.y * 0.5:
 		col = Color(0.27, 0.20, 0.14)
@@ -197,6 +190,14 @@ func grass_ok(x: float, z: float) -> bool:
 		return false
 	var sd := (p - (WorldData.SHELA_HOUSE_FT + Vector2(70.0, 50.0))).abs()
 	if sd.x < 13.0 and sd.y < 12.0:
+		return false
+	for hb in [[Vector2(-60, 70), 21.0, 16.0], [Vector2(0, 80), 19.0, 18.0], [Vector2(60, 70), 22.0, 17.0]]:
+		var hc: Vector2 = WorldData.SURVIVORS_FT + (hb[0] as Vector2)
+		var bd: Vector2 = (p - hc).abs()
+		if bd.x < float(hb[1]) and bd.y < float(hb[2]):
+			return false
+	var shd: Vector2 = (p - Vector2(-760.0, -260.0)).abs()
+	if shd.x < 30.0 and shd.y < 26.0:
 		return false
 	var fd := (p - WorldData.FIELD_FT).abs()
 	if fd.x < WorldData.FIELD_SIZE_FT.x * 0.5 + 6.0 and fd.y < WorldData.FIELD_SIZE_FT.y * 0.5 + 6.0:
