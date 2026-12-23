@@ -75,15 +75,31 @@ func _spot(id: String, prompt: String, pos: Vector3, on: Callable) -> Interactab
 func _build_fishing() -> void:
 	var c := WorldData.POND_FT + Vector2(46.0, -22.0)
 	var g := _g(c)
-	var wood := Color(0.36, 0.27, 0.18)
-	_blk(self, g + Vector3(0, 0.1, 0), Vector3(1.6, 0.12, 2.6), wood, false)
-	_blk(self, g + Vector3(-0.7, 0.0, 1.2), Vector3(0.1, 0.5, 0.1), wood, false)
-	_blk(self, g + Vector3(0.7, 0.0, 1.2), Vector3(0.1, 0.5, 0.1), wood, false)
-	_blk(self, g + Vector3(0.9, 0.0, -1.0), Vector3(0.05, 1.5, 0.05), Color(0.3, 0.24, 0.16), false)   # a leaning rod
+	var to_pond := (WorldData.POND_FT - c).normalized()
+	var yaw := atan2(to_pond.x, to_pond.y)
+	var dock := ModelUtil.spawn("prop_dock")
+	var out := Vector3(to_pond.x, 0.0, to_pond.y)
+	if dock != null:
+		dock.position = g
+		dock.rotation.y = yaw
+		add_child(dock)
+		var walk := StaticBody3D.new()
+		walk.position = g + out * 2.8 + Vector3(0, 0.25, 0)
+		walk.rotation.y = yaw
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(1.75, 0.1, 8.0)
+		cs.shape = bs
+		walk.add_child(cs)
+		add_child(walk)
+	else:
+		var wood := Color(0.36, 0.27, 0.18)
+		_blk(self, g + Vector3(0, 0.1, 0), Vector3(1.6, 0.12, 2.6), wood, false)
+		_blk(self, g + Vector3(0.9, 0.0, -1.0), Vector3(0.05, 1.5, 0.05), Color(0.3, 0.24, 0.16), false)
 	_fish_spot = Interactable.new()
 	_fish_spot.prompt = "Fish in the pond"
 	_fish_spot.one_shot = false
-	_fish_spot.position = g + Vector3(0, 0.6, 0.4)
+	_fish_spot.position = g + out * 5.6 + Vector3(0, 0.95, 0)
 	_fish_spot.on_interact = _fish
 	add_child(_fish_spot)
 

@@ -89,20 +89,127 @@ func _box(pos: Vector3, size: Vector3, color: Color, solid: bool = true, rot_y: 
 	add_child(holder)
 	return holder
 
+const WATER_SHADER := "shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_back, specular_schlick_ggx;
+uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+uniform sampler2D ripples : repeat_enable, filter_linear_mipmap;
+uniform vec3 shallow_col = vec3(0.2, 0.36, 0.33);
+uniform vec3 deep_col = vec3(0.03, 0.11, 0.17);
+void fragment() {
+	float t = TIME;
+	vec2 uv = UV;
+	vec3 n1 = texture(ripples, uv * 9.0 + vec2(t * 0.012, t * 0.008)).rgb;
+	vec3 n2 = texture(ripples, uv * 21.0 - vec2(t * 0.015, t * 0.02)).rgb;
+	NORMAL_MAP = normalize(mix(n1, n2, 0.5) * 2.0 - 1.0) * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = 0.55;
+	float d = texture(depth_tex, SCREEN_UV).x;
+	vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, d);
+	vec4 wv = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
+	wv.xyz /= wv.w;
+	float diff = max(-wv.z - (-VERTEX.z), 0.0);
+	float k = clamp(diff / 1.1, 0.0, 1.0);
+	vec3 col = mix(shallow_col, deep_col, k);
+	float foam = (1.0 - smoothstep(0.0, 0.16, diff)) * (0.5 + 0.5 * n2.r);
+	ALBEDO = col + vec3(0.8) * foam * 0.5;
+	ALPHA = clamp(diff * 3.0, 0.0, 1.0) * mix(0.72, 0.96, k);
+	ROUGHNESS = 0.06 + foam * 0.5;
+	SPECULAR = 0.7;
+	METALLIC = 0.0;
+}
+"
+var water_y := 0.0
+
 func _build_water() -> void:
 	var c := WorldData.POND_FT
 	var base := terrain.height_at((c.x + 80.0) * FT, c.y * FT)
+	water_y = base - 0.25
 	var mi := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 50.0 * FT
-	cm.bottom_radius = 50.0 * FT
-	cm.height = 0.05
-	mi.mesh = cm
-	var m := _mat(Color(0.12, 0.3, 0.45, 0.85), 0.1)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(124.0 * FT, 124.0 * FT)
+	mi.mesh = pm
+	var sh := Shader.new()
+	sh.code = WATER_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	var nt := NoiseTexture2D.new()
+	var fn := FastNoiseLite.new()
+	fn.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	fn.frequency = 0.02
+	nt.noise = fn
+	nt.as_normal_map = true
+	nt.bump_strength = 6.0
+	nt.seamless = true
+	nt.width = 512
+	nt.height = 512
+	m.set_shader_parameter("ripples", nt)
 	mi.material_override = m
-	mi.position = Vector3(c.x * FT, base - 0.25, c.y * FT)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_MODE_OFF
+	mi.position = Vector3(c.x * FT, water_y, c.y * FT)
 	add_child(mi)
+	_build_pond_edges(c)
+
+# Wet mud ring and floating lily pads around the farm pond.
+func _build_pond_edges(c: Vector2) -> void:
+	var cm := c * FT
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8812
+	var noise := FastNoiseLite.new()
+	noise.seed = 77
+	noise.frequency = 1.3
+	var verts := PackedVector3Array()
+	var cols := PackedColorArray()
+	var norms := PackedVector3Array()
+	var idx := PackedInt32Array()
+	var seg := 72
+	var rings := 8
+	for i in seg:
+		var a := TAU * float(i) / float(seg)
+		var wob := 1.0 + 0.1 * noise.get_noise_1d(float(i) * 3.0)
+		for j in rings + 1:
+			var f := float(j) / float(rings)
+			var r := lerpf(40.0, 66.0, f) * FT * wob
+			var p := cm + Vector2(cos(a), sin(a)) * r
+			verts.append(Vector3(p.x, terrain.height_at(p.x, p.y) + 0.035, p.y))
+			norms.append(Vector3.UP)
+			var al := sin(f * PI) * 0.8 * (0.7 + 0.3 * (noise.get_noise_2d(p.x * 2.0, p.y * 2.0) * 0.5 + 0.5))
+			var tone := 0.09 + 0.05 * (noise.get_noise_2d(p.x * 4.0, p.y * 4.0) * 0.5 + 0.5)
+			cols.append(Color(tone * 1.2, tone, tone * 0.8, al))
+	for i in seg:
+		var i2 := (i + 1) % seg
+		for j in rings:
+			var q0 := i * (rings + 1) + j
+			var q1 := i2 * (rings + 1) + j
+			idx.append_array(PackedInt32Array([q0, q0 + 1, q1, q1, q0 + 1, q1 + 1]))
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.35
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var ring := MeshInstance3D.new()
+	ring.mesh = mesh
+	ring.material_override = mat
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_MODE_OFF
+	add_child(ring)
+	# Lily pads on the open water, away from the dock side.
+	for i in 9:
+		var pad := ModelUtil.spawn("prop_lilypads")
+		if pad == null:
+			break
+		var a2 := rng.randf() * TAU
+		var r2 := rng.randf_range(6.0, 34.0) * FT
+		var s := rng.randf_range(0.8, 1.5)
+		pad.scale = Vector3(s, s, s)
+		pad.rotation.y = rng.randf() * TAU
+		pad.position = Vector3(cm.x + cos(a2) * r2, water_y + 0.03, cm.y + sin(a2) * r2)
+		add_child(pad)
 
 func _build_house() -> void:
 	# Shela's house: 40 by 30 ft, door on the south wall, worn walls, boarded windows.
