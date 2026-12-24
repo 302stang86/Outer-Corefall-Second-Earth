@@ -28,6 +28,8 @@ var shed_route: Array = []            # Shela's walk from her house to the workb
 var shed_spots: Array = []            # where she stands or paces once she is in the shed
 var wreck_center := Vector3.ZERO
 var shuttle_root: Node3D = null       # the wrecked hull (CrashSite); hull_pos() converts its local points to world
+var outside_glow := 0.0               # 0 by day, 1 at night: how brightly lit rooms show from outside
+var _light_groups: Array = []         # {zone, lights}: room lamps that follow whether the player is inside
 var examine_spots: Array = []         # {node: Interactable, text: String} set up by Landmarks; Main wires the text
 
 func build(heightmap_path: String) -> void:
@@ -107,11 +109,11 @@ void fragment() {
 	vec4 wv = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
 	wv.xyz /= wv.w;
 	float diff = max(-wv.z - (-VERTEX.z), 0.0);
-	float k = clamp(diff / 1.1, 0.0, 1.0);
+	float k = clamp(diff / 1.8, 0.0, 1.0);
 	vec3 col = mix(shallow_col, deep_col, k);
 	float foam = (1.0 - smoothstep(0.0, 0.16, diff)) * (0.5 + 0.5 * n2.r);
 	ALBEDO = col + vec3(0.8) * foam * 0.5;
-	ALPHA = clamp(diff * 3.0, 0.0, 1.0) * mix(0.72, 0.96, k);
+	ALPHA = clamp(diff * 5.0, 0.0, 1.0) * mix(0.78, 0.97, k);
 	ROUGHNESS = 0.06 + foam * 0.5;
 	SPECULAR = 0.7;
 	METALLIC = 0.0;
@@ -135,7 +137,7 @@ func _build_water() -> void:
 	var wseg := 128
 	for i in wseg:
 		var a := TAU * float(i) / float(wseg)
-		var q: Vector2 = Vector2.from_angle(a) * (PondShape.shore_r(a) * 1.04 * FT)
+		var q: Vector2 = Vector2.from_angle(a) * (PondShape.shore_r(a) * 1.02 * FT)
 		wv.append(Vector3(q.x, 0.0, q.y))
 		wn.append(Vector3.UP)
 		wuv.append(q / (half * 2.0) + Vector2(0.5, 0.5))
@@ -174,6 +176,53 @@ func _build_water() -> void:
 	mi.position = Vector3(c.x * FT, water_y, c.y * FT)
 	add_child(mi)
 	_build_pond_edges(c)
+	_build_wade_wall()
+
+# An invisible wall where the water gets 2 ft deep: people can wade in that far, but no further.
+# The fishing dock passes through a gap in it and has low invisible rails along its sides.
+func _build_wade_wall() -> void:
+	var cm := WorldData.POND_FT * FT
+	var seg := 192
+	var pts: Array = []
+	for i in seg:
+		var a := TAU * float(i) / float(seg)
+		var dir := Vector2.from_angle(a)
+		var rr: float = PondShape.shore_r(a) * 1.05 * FT
+		var found := -1.0
+		while rr > 0.5:
+			var p := cm + dir * rr
+			if water_y - terrain.height_at(p.x, p.y) >= PondShape.WADE_DEPTH:
+				found = rr
+				break
+			rr -= 0.25
+		if found < 0.0:
+			found = PondShape.shore_r(a) * 0.5 * FT
+		pts.append(cm + dir * found)
+	var faces := PackedVector3Array()
+	var lo := water_y - 4.0
+	var hi := water_y + 2.4
+	for i in seg:
+		var a0 := TAU * float(i) / float(seg)
+		var a1 := TAU * float((i + 1) % seg) / float(seg)
+		var mid := wrapf(a0 + PI / float(seg), -PI, PI)
+		if absf(wrapf(mid - PondShape.DOCK_ANGLE, -PI, PI)) < 0.04:
+			continue
+		var p0: Vector2 = pts[i]
+		var p1: Vector2 = pts[(i + 1) % seg]
+		var b0 := Vector3(p0.x, lo, p0.y)
+		var b1 := Vector3(p1.x, lo, p1.y)
+		var t0 := Vector3(p0.x, hi, p0.y)
+		var t1 := Vector3(p1.x, hi, p1.y)
+		faces.append_array(PackedVector3Array([b0, b1, t0, b1, t1, t0]))
+	var wall := StaticBody3D.new()
+	wall.add_to_group("no_climb")
+	var tri := ConcavePolygonShape3D.new()
+	tri.backface_collision = true
+	tri.set_faces(faces)
+	var cs := CollisionShape3D.new()
+	cs.shape = tri
+	wall.add_child(cs)
+	add_child(wall)
 
 # Wet mud ring and floating lily pads around the farm pond.
 func _build_pond_edges(c: Vector2) -> void:
@@ -195,7 +244,7 @@ func _build_pond_edges(c: Vector2) -> void:
 		var sr: float = PondShape.shore_r(a)
 		for j in rings + 1:
 			var f := float(j) / float(rings)
-			var r := lerpf(sr * 0.84, sr * 1.22, f) * FT * wob
+			var r := lerpf(sr * 0.94, sr * 1.2, f) * FT * wob
 			var p := cm + Vector2(cos(a), sin(a)) * r
 			verts.append(Vector3(p.x, terrain.height_at(p.x, p.y) + 0.035, p.y))
 			norms.append(Vector3.UP)
@@ -281,6 +330,7 @@ func _build_house() -> void:
 		_no_vis = true
 		for bx in HouseLayout.BOXES:
 			_box(g + Vector3(bx[0], bx[1] - bx[4] * 0.5, bx[2]), Vector3(bx[3], bx[4], bx[5]), wall, true, bx[6])
+		var house_lights: Array = []
 		for lt in HouseLayout.LIGHTS:
 			var rl := OmniLight3D.new()
 			rl.position = g + Vector3(lt[0], lt[1], lt[2])
@@ -288,7 +338,11 @@ func _build_house() -> void:
 			rl.light_energy = lt[4]
 			rl.light_color = Color(1.0, 0.9, 0.75)
 			rl.shadow_enabled = false
+			rl.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+			rl.set_meta("base_e", float(lt[4]))
 			add_child(rl)
+			house_lights.append(rl)
+		_register_lights(house_lights)
 		_no_vis = false
 		spawn_point = g + Vector3(-4.1, 0.4, -1.3)
 	else:
@@ -304,7 +358,7 @@ func _build_house() -> void:
 	_no_vis = false
 	_build_house_door(g, d, h)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# Keeps the camera under the ceiling while the player is inside a building.
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
@@ -322,6 +376,35 @@ func _process(_delta: float) -> void:
 			limit = c.y + zn[5]
 			break
 	n.set("ceiling_y", limit)
+	_update_room_lights((n as Node3D).global_position, delta)
+
+# Ties a set of lamps to the indoor zone that was added last: they shine and cast shadows while the
+# player is in that building, and only glow faintly through the walls at night.
+func _register_lights(lights: Array) -> void:
+	if indoor_zones.is_empty():
+		return
+	_light_groups.append({"zone": indoor_zones.back(), "lights": lights})
+
+func _update_room_lights(pp: Vector3, delta: float) -> void:
+	for grp in _light_groups:
+		var zn: Array = grp["zone"]
+		var c: Vector3 = zn[0]
+		var inside: bool = pp.x > c.x + float(zn[1]) - 0.3 and pp.x < c.x + float(zn[2]) + 0.3 and pp.z > c.z + float(zn[3]) - 0.3 and pp.z < c.z + float(zn[4]) + 0.3 and absf(pp.y - c.y) < 6.0
+		var dists: Array = []
+		if inside:
+			for l in grp["lights"]:
+				if is_instance_valid(l):
+					dists.append((l as OmniLight3D).global_position.distance_to(pp))
+			dists.sort()
+		var shadow_limit: float = float(dists[mini(1, dists.size() - 1)]) if not dists.is_empty() else -1.0
+		for l in grp["lights"]:
+			var rl: OmniLight3D = l
+			if not is_instance_valid(rl):
+				continue
+			var base: float = rl.get_meta("base_e", 1.0)
+			var target: float = base * (1.15 if inside else 0.45 * outside_glow)
+			rl.light_energy = lerpf(rl.light_energy, target, clampf(delta * 4.0, 0.0, 1.0))
+			rl.shadow_enabled = inside and rl.global_position.distance_to(pp) <= shadow_limit   # only the two nearest lamps cast shadows
 
 func _add_indoor_zone(g: Vector3, x0: float, x1: float, z0: float, z1: float, ceil_y: float) -> void:
 	indoor_zones.append([g, x0, x1, z0, z1, ceil_y])
@@ -360,8 +443,12 @@ func build_model_building(model_name: String, g: Vector3, boxes: Array, lights: 
 		rl.light_energy = lt[4]
 		rl.light_color = Color(1.0, 0.88, 0.68)
 		rl.shadow_enabled = false
+		rl.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+		rl.set_meta("base_e", float(lt[4]))
 		add_child(rl)
 		made.append(rl)
+	if top > 0.0:
+		_register_lights(made)
 	return {"model": model, "lights": made}
 
 func _build_shed() -> void:

@@ -6,6 +6,8 @@ extends RefCounted
 const BITE_ANGLE := -1.9          # direction of the notch in the bean
 const LONG_X := 1.45
 const SHORT_Z := 0.78
+const DOCK_ANGLE := -0.35        # where the fishing dock leaves the shore
+const WADE_DEPTH := 0.61         # metres (2 ft): the deepest anyone can wade
 const SCALE := 80.0               # shoreline size; the water covers about 17,000 sq ft (four times the old pond)
 
 static func shore_r(a: float) -> float:

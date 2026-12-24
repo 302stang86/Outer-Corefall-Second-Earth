@@ -36,6 +36,11 @@ var _w_target := -1
 var _w_wait := 1.5
 var _w_stuck := 0.0
 const WANDER_SPEED := 1.3
+var _stuck_t := 0.0
+var _avoid_t := 0.0
+var _avoid_sign := 1.0
+var _last_good := Vector3.ZERO
+var _good_t := 0.0
 
 func setup(n: String, r: String, file: String, c: Color) -> Npc:
 	npc_name = n
@@ -136,6 +141,53 @@ func take_hit(amount: float, from: Vector3) -> void:
 		remove_from_group("hostile")
 		remove_from_group("npc")
 
+# True when something solid (not just rising ground) is in the way along dir.
+func _blocked(from: Vector3, dir: Vector3, length: float) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * length, 1, [get_rid()])
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return false
+	var nrm: Vector3 = hit["normal"]
+	return nrm.y < 0.65
+
+# Simple path finding by feelers: head for the goal, swing round anything in the way, hop low things,
+# and when jammed for a moment back off sideways before trying again.
+func _steer(want: Vector3, delta: float) -> Vector3:
+	var d := Vector3(want.x, 0.0, want.z)
+	if d.length() < 0.01:
+		return Vector3.ZERO
+	d = d.normalized()
+	if _avoid_t > 0.0:
+		_avoid_t -= delta
+		return d.rotated(Vector3.UP, _avoid_sign * 1.3)
+	var low := global_position + Vector3(0, 0.5, 0)
+	var high := global_position + Vector3(0, 1.5, 0)
+	if _blocked(low, d, 1.3) and not _blocked(high, d, 1.3) and is_on_floor():
+		velocity.y = 6.0
+		return d
+	for ang in [0.0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4]:
+		var dd: Vector3 = d.rotated(Vector3.UP, float(ang))
+		if not _blocked(low, dd, 1.6):
+			return dd
+	return -d
+
+func _check_stuck_and_fall(delta: float, speed: float) -> void:
+	if speed > 1.0 and get_real_velocity().length() < 0.35 and is_on_floor():
+		_stuck_t += delta
+		if _stuck_t > 0.7:
+			_stuck_t = 0.0
+			_avoid_t = 1.0
+			_avoid_sign = 1.0 if randf() < 0.5 else -1.0
+	else:
+		_stuck_t = maxf(_stuck_t - delta, 0.0)
+	_good_t -= delta
+	if is_on_floor() and _good_t <= 0.0:
+		_good_t = 0.5
+		_last_good = global_position
+	elif global_position.y < _last_good.y - 4.0 and _last_good != Vector3.ZERO:
+		global_position = _last_good + Vector3(0, 0.3, 0)
+		velocity = Vector3.ZERO
+
 func _physics_process(delta: float) -> void:
 	if gone:
 		return
@@ -150,7 +202,7 @@ func _physics_process(delta: float) -> void:
 		to.y = 0.0
 		var dist := to.length()
 		if fleeing:
-			move = -to.normalized()
+			move = _steer(-to, delta)
 			speed = flee_speed
 			_flee_timer -= delta
 			if _flee_timer <= 0.0 or dist > 60.0:
@@ -160,7 +212,7 @@ func _physics_process(delta: float) -> void:
 				fled.emit(self)
 		elif hostile:
 			if dist > 1.7:
-				move = to.normalized()
+				move = _steer(to, delta)
 				speed = 4.0
 			else:
 				_attack_timer -= delta
@@ -176,7 +228,7 @@ func _physics_process(delta: float) -> void:
 		if tf.length() > 30.0:
 			global_position = follow_target.global_position + Vector3(-2.0, 0.3, 0.0)
 		elif tf.length() > 3.4:
-			move = tf.normalized()
+			move = _steer(tf, delta)
 			speed = 4.6 if tf.length() > 9.0 else 3.4
 	elif target == null and (not wander_points.is_empty() or not route.is_empty()) and not hostile:
 		move = _wander_step(delta)
@@ -184,6 +236,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move.x * speed
 	velocity.z = move.z * speed
 	move_and_slide()
+	_check_stuck_and_fall(delta, speed)
 	if move.length() > 0.1:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(move.x, move.z), 10.0 * delta)
 		ModelUtil.play(model, "Run" if speed > 4.5 else "Walk")

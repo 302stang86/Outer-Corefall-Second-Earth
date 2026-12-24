@@ -11,10 +11,10 @@ const FISH_SHADER := preload("res://shaders/fish.gdshader")
 
 # species: length (m), count, back colour, belly colour, speed (m/s), depth range (m), bars, school
 const SPECIES := {
-	"minnow": {"len": 0.10, "count": 14, "back": Color(0.30, 0.34, 0.26), "belly": Color(0.82, 0.84, 0.78), "speed": 0.45, "d0": 0.10, "d1": 0.55, "bars": 0.0, "school": true},
-	"bluegill": {"len": 0.20, "count": 7, "back": Color(0.22, 0.30, 0.20), "belly": Color(0.86, 0.55, 0.22), "speed": 0.35, "d0": 0.20, "d1": 0.80, "bars": 0.35, "school": false},
-	"perch": {"len": 0.30, "count": 5, "back": Color(0.28, 0.33, 0.14), "belly": Color(0.90, 0.78, 0.38), "speed": 0.40, "d0": 0.30, "d1": 0.95, "bars": 0.8, "school": false},
-	"bass": {"len": 0.52, "count": 2, "back": Color(0.14, 0.20, 0.12), "belly": Color(0.78, 0.80, 0.66), "speed": 0.50, "d0": 0.55, "d1": 1.10, "bars": 0.0, "school": false},
+	"minnow": {"len": 0.10, "count": 14, "back": Color(0.30, 0.34, 0.26), "belly": Color(0.82, 0.84, 0.78), "speed": 0.45, "d0": 0.10, "d1": 0.70, "bars": 0.0, "school": true},
+	"bluegill": {"len": 0.20, "count": 7, "back": Color(0.22, 0.30, 0.20), "belly": Color(0.86, 0.55, 0.22), "speed": 0.35, "d0": 0.20, "d1": 1.10, "bars": 0.35, "school": false},
+	"perch": {"len": 0.30, "count": 5, "back": Color(0.28, 0.33, 0.14), "belly": Color(0.90, 0.78, 0.38), "speed": 0.40, "d0": 0.30, "d1": 1.60, "bars": 0.8, "school": false},
+	"bass": {"len": 0.52, "count": 2, "back": Color(0.14, 0.20, 0.12), "belly": Color(0.78, 0.80, 0.66), "speed": 0.50, "d0": 0.50, "d1": 2.30, "bars": 0.0, "school": false},
 }
 
 var terrain: Terrain
@@ -193,7 +193,7 @@ func _plant(mesh: ArrayMesh, count: int, rng: RandomNumberGenerator, noise_off: 
 		if noise.get_noise_1d(a * 2.2 + noise_off) < -0.1:
 			continue
 		# keep the dock and Tobias's spot clear
-		if absf(wrapf(a + 0.35, -PI, PI)) < 0.3 or absf(wrapf(a - 0.25, -PI, PI)) < 0.14:
+		if absf(wrapf(a - PondShape.DOCK_ANGLE, -PI, PI)) < 0.3 or absf(wrapf(a - 0.25, -PI, PI)) < 0.14:
 			continue
 		var nn := rng.randf_range(0.9, 1.14)
 		var pf: Vector2 = WorldData.POND_FT + Vector2.from_angle(a) * (PondShape.shore_r(a) * nn)

@@ -212,6 +212,8 @@ static func _scorch_ribbon(c: Crater, root: Node3D, a: Vector2, b: Vector2, rng:
 	mat.roughness = 1.0
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	mat.render_priority = -20           # drawn before every other see-through thing, so it never paints over a person's legs
+	mat.no_depth_test = false
 	var tex := NoiseTexture2D.new()
 	var fn := FastNoiseLite.new()
 	fn.frequency = 0.08

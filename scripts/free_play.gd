@@ -77,8 +77,9 @@ func _spot(id: String, prompt: String, pos: Vector3, on: Callable) -> Interactab
 
 # ------------------------------------------------------------------ fishing
 func _build_fishing() -> void:
-	var c: Vector2 = PondShape.shore_point(-0.35, PondShape.shore_r(-0.35) * 0.1)
+	var c: Vector2 = PondShape.shore_point(PondShape.DOCK_ANGLE, PondShape.shore_r(PondShape.DOCK_ANGLE) * 0.05)
 	var g := _g(c)
+	g.y = maxf(crater.water_y, g.y - 0.2) + 0.02
 	var to_pond := (WorldData.POND_FT - c).normalized()
 	var yaw := atan2(to_pond.x, to_pond.y)
 	var dock := ModelUtil.spawn("prop_dock")
@@ -96,6 +97,17 @@ func _build_fishing() -> void:
 		cs.shape = bs
 		walk.add_child(cs)
 		add_child(walk)
+		# low invisible rails so nobody steps off the dock into the deep end
+		for sd in [-1.0, 1.0]:
+			var rail := StaticBody3D.new()
+			rail.position = g + out * 2.8 + Vector3(0, 1.0, 0) + Vector3(-out.z, 0, out.x) * 0.98 * sd
+			rail.rotation.y = yaw
+			var rcs := CollisionShape3D.new()
+			var rbs := BoxShape3D.new()
+			rbs.size = Vector3(0.1, 2.0, 8.0)
+			rcs.shape = rbs
+			rail.add_child(rcs)
+			add_child(rail)
 	else:
 		var wood := Color(0.36, 0.27, 0.18)
 		_blk(self, g + Vector3(0, 0.1, 0), Vector3(1.6, 0.12, 2.6), wood, false)

@@ -49,13 +49,23 @@ func _load_heights(path: String) -> void:
 		source_note = "generated bowl (no heightmap file found)"
 
 var pond_water_y := 0.0      # meters: the level the farm pond fills to
+var _patches: Array = []     # [gx0, gz0, gx1, gz1]: steep areas whose collision is built from the exact visible triangles
 
 func _carve_ponds() -> void:
 	_dip(WorldData.DRY_POND_FT, 70.0, 1.5)
 	_dig_pond()
 
 # Farm pond: a kidney-shaped basin dug into the floor, with the water at one fixed level.
-# Inside the shoreline the bed slopes down to about 4 ft at the middle; outside, the bank is cut or built up to meet the old ground.
+# From the shore the bed eases down to about 2.4 ft over the first 14 ft or so (wadable), then drops away to 10 ft at the middle.
+# Outside the shoreline the bank is cut or built up to meet the old ground, always a little above the water.
+func _pond_depth(nn: float) -> float:
+	var u: float = clampf(1.0 - nn, 0.0, 1.0)
+	var shallow: float = 0.75 * u / 0.14            # metres: 0.75 m (about 2.4 ft) at the foot of the ramp
+	if u < 0.14:
+		return shallow
+	var s: float = clampf((u - 0.14) / 0.30, 0.0, 1.0)
+	return lerpf(0.75, 3.05, s * s * (3.0 - 2.0 * s))
+
 func _dig_pond() -> void:
 	var sum := 0.0
 	for i in 48:
@@ -64,7 +74,6 @@ func _dig_pond() -> void:
 	var w := sum / 48.0
 	pond_water_y = w
 	var top := w + 0.05
-	var depth := 4.0 * FT + 0.05
 	var reach := 260.0 * FT
 	var cm := WorldData.POND_FT * FT
 	var g0 := int(floor((cm.x - reach) / cell + (GRID - 1) * 0.5))
@@ -77,11 +86,22 @@ func _dig_pond() -> void:
 			var nn: float = PondShape.n(pf)
 			var i := gz * GRID + gx
 			if nn < 1.0:
-				var s: float = clamp((1.0 - nn) / 0.8, 0.0, 1.0)
-				heights[i] = top - depth * (s * s * (3.0 - 2.0 * s))
+				heights[i] = top - 0.05 - _pond_depth(nn)
 			elif nn < 1.5:
-				var t: float = clamp((nn - 1.0) / 0.5, 0.0, 1.0)
-				heights[i] = lerpf(top, heights[i], t * t * (3.0 - 2.0 * t))
+				var t: float = clampf((nn - 1.0) / 0.5, 0.0, 1.0)
+				var base: float = lerpf(top, heights[i], t * t * (3.0 - 2.0 * t))
+				heights[i] = maxf(base, top + 0.12 * smoothstep(1.0, 1.12, nn) * (1.0 - t))
+	# collision for the pond and its banks comes from the exact visible triangles
+	var pr := 150.0 * FT
+	_add_patch(cm - Vector2(pr, pr), cm + Vector2(pr, pr))
+
+# Remember a rectangle (world metres) whose collision must match the visible mesh exactly.
+func _add_patch(lo: Vector2, hi: Vector2) -> void:
+	var gx0 := maxi(int(floor(lo.x / cell + (GRID - 1) * 0.5)), 1)
+	var gx1 := mini(int(ceil(hi.x / cell + (GRID - 1) * 0.5)), GRID - 2)
+	var gz0 := maxi(int(floor(lo.y / cell + (GRID - 1) * 0.5)), 1)
+	var gz1 := mini(int(ceil(hi.y / cell + (GRID - 1) * 0.5)), GRID - 2)
+	_patches.append([gx0, gz0, gx1, gz1])
 
 # The crash slide: a gouge from the broken tree to the wrecked hull, deepening toward the hull, with a lip of thrown soil on each side.
 # Returns Vector2(height change in meters, rut strength 0..1) at a world point (meters).
@@ -120,6 +140,7 @@ func _carve_rut() -> void:
 		for gx in range(max(gx0, 0), min(gx1, GRID - 1) + 1):
 			var r: Vector2 = rut_at((gx - (GRID - 1) * 0.5) * cell, (gz - (GRID - 1) * 0.5) * cell)
 			heights[gz * GRID + gx] += r.x
+	_add_patch(lo, hi)
 
 func _dip(center_ft: Vector2, radius_ft: float, depth_ft: float) -> void:
 	var cm := center_ft * FT
@@ -241,11 +262,37 @@ func _add_collision() -> void:
 	var shape := HeightMapShape3D.new()
 	shape.map_width = GRID
 	shape.map_depth = GRID
-	shape.map_data = heights
+	# Inside each steep patch the height-map is sunk out of the way; a triangle mesh built from
+	# the very same triangles as the ground you see is used there, so feet never sink into the ground.
+	var cdata: PackedFloat32Array = heights.duplicate()
+	var faces := PackedVector3Array()
+	for pt in _patches:
+		var x0: int = pt[0]
+		var z0: int = pt[1]
+		var x1: int = pt[2]
+		var z1: int = pt[3]
+		for gz in range(z0 + 1, z1):
+			for gx in range(x0 + 1, x1):
+				cdata[gz * GRID + gx] -= 8.0
+		for gz in range(z0, z1):
+			for gx in range(x0, x1):
+				var a := Vector3((gx - (GRID - 1) * 0.5) * cell, heights[gz * GRID + gx], (gz - (GRID - 1) * 0.5) * cell)
+				var b := Vector3((gx + 1 - (GRID - 1) * 0.5) * cell, heights[gz * GRID + gx + 1], a.z)
+				var c := Vector3(a.x, heights[(gz + 1) * GRID + gx], (gz + 1 - (GRID - 1) * 0.5) * cell)
+				var d := Vector3(b.x, heights[(gz + 1) * GRID + gx + 1], c.z)
+				faces.append_array(PackedVector3Array([a, b, c, b, d, c]))
+	shape.map_data = cdata
 	var cs := CollisionShape3D.new()
 	cs.shape = shape
 	cs.scale = Vector3(cell, 1.0, cell)
 	body.add_child(cs)
+	if faces.size() > 0:
+		var tri := ConcavePolygonShape3D.new()
+		tri.backface_collision = true
+		tri.set_faces(faces)
+		var ts := CollisionShape3D.new()
+		ts.shape = tri
+		body.add_child(ts)
 	add_child(body)
 
 

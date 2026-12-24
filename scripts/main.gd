@@ -11,6 +11,9 @@ var player: Player
 var hud: HUD
 var sun: DirectionalLight3D
 var env: Environment
+var _inside_k := 0.0
+var _key3d: Node3D                  # the small round key prompt that floats over whoever (or whatever) you can use
+var _key3d_label: Label3D
 var sky_mat: ProceduralSkyMaterial
 var menu: MainMenu
 var haze: Haze
@@ -211,6 +214,12 @@ func _update_time(delta: float) -> void:
 	sky_mat.ground_horizon_color = sky_mat.sky_horizon_color
 	sky_mat.ground_bottom_color = Color(0.02, 0.02, 0.03).lerp(Color(0.2, 0.17, 0.14), k)
 	env.ambient_light_energy = 0.15 + 0.65 * k
+	# Inside a building the sky's ambient light is mostly shut out, so rooms get their depth from their own lamps.
+	var inside_target := 1.0 if (player != null and player.ceiling_y < INF) else 0.0
+	_inside_k = lerpf(_inside_k, inside_target, clampf(delta * 3.0, 0.0, 1.0))
+	env.ambient_light_energy *= 1.0 - 0.55 * _inside_k
+	if crater != null:
+		crater.outside_glow = 1.0 - k
 	if opening != null and is_instance_valid(opening) and opening.running:
 		env.ambient_light_energy = 0.1      # the shuttle cabin is lit by its own lights
 		sun.light_energy = 0.0
@@ -334,6 +343,50 @@ func _nearest_target() -> Node3D:
 				best_d = d2
 				best = n
 	return best
+
+func _make_key3d() -> void:
+	var img := Image.create(96, 96, false, Image.FORMAT_RGBA8)
+	for y in 96:
+		for x in 96:
+			var d := Vector2(x - 47.5, y - 47.5).length()
+			var a := clampf(47.0 - d, 0.0, 1.0)
+			var ring := clampf(1.0 - absf(d - 43.0) / 3.0, 0.0, 1.0)
+			var col := Color(0.02, 0.07, 0.1, 0.8).lerp(Color(0.25, 0.85, 1.0, 1.0), ring)
+			col.a *= a
+			img.set_pixel(x, y, col)
+	var spr := Sprite3D.new()
+	spr.texture = ImageTexture.create_from_image(img)
+	spr.pixel_size = 0.0026
+	spr.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	spr.no_depth_test = true
+	spr.shaded = false
+	spr.render_priority = 10
+	_key3d_label = Label3D.new()
+	_key3d_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_key3d_label.no_depth_test = true
+	_key3d_label.shaded = false
+	_key3d_label.render_priority = 11
+	_key3d_label.font_size = 64
+	_key3d_label.pixel_size = 0.0021
+	_key3d_label.outline_size = 6
+	_key3d_label.outline_modulate = Color(0, 0.05, 0.08, 1)
+	_key3d = Node3D.new()
+	_key3d.visible = false
+	_key3d.add_child(spr)
+	_key3d.add_child(_key3d_label)
+	add_child(_key3d)
+
+# Floats the key prompt over the target: above a person's head, or just above a thing you can use.
+func _show_key3d(t: Node3D) -> void:
+	if _key3d == null:
+		_make_key3d()
+	if t == null:
+		_key3d.visible = false
+		return
+	_key3d_label.text = GameSettings.interact_key()
+	var lift := 2.65 if t is Npc else 0.9
+	_key3d.global_position = t.global_position + Vector3(0, lift, 0)
+	_key3d.visible = true
 
 func _interact() -> void:
 	var t := _nearest_target()
@@ -637,13 +690,14 @@ func _process(delta: float) -> void:
 	if not hud.dialogue_open:
 		var t := _nearest_target()
 		hud.set_prompt("")
-		hud.set_key_prompt("" if t == null else GameSettings.interact_key())
+		hud.set_key_prompt("")
+		_show_key3d(t)
 	_update_barks(delta)
 	_wreck_hints()
 	if player.in_thin_air and player.oxygen < 0.7:
 		hud.set_prompt("Thin air! Oxygen is dropping. Move away from the wreck.")
 	if hud.dialogue_open:
-		hud.set_key_prompt("")
+		_show_key3d(null)
 	if hud.debug_label.visible:
 		var ft := Vector2(player.global_position.x, player.global_position.z) / WorldData.FT
 		hud.debug_label.text = "FPS %d   pos %d, %d ft   height %d ft\nterrain: %s\nradius %d ft   oxygen line %d ft" % [Engine.get_frames_per_second(), ft.x, ft.y, int(player.global_position.y / WorldData.FT), crater.terrain.source_note, ft.length(), WorldData.OXYGEN_LINE_FT]
