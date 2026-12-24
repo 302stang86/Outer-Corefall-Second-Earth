@@ -131,6 +131,8 @@ func _on_start_game(g: String) -> void:
 # there is no story, no opening and no saving. Esc > Restart the test goes back to the title screen.
 const _TestWorldScript = preload("res://scripts/test_world.gd")
 var test_world: Node3D = null
+const _PaintedLookScript = preload("res://scripts/painted_look.gd")
+var _painted = null   # painted-look preview (Test World only); F8 swaps it on and off
 
 func _on_start_test_world(g: String, full: bool = false) -> void:
 	GameState.gender = g
@@ -157,13 +159,16 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		# The very same crater as the real game (same code, nothing copied), no opening, no saving. Starts at the shed
 		# with the story items already found (same as the F7 shortcut).
 		_on_test_jump("shed")
+		_painted = _PaintedLookScript.new()
+		_painted.apply(crater)
+		_painted_env(true)
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO
 	_game_started = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if full:
-		hud.toast("Test world: the real crater, no opening, no saving. F3 numbers, F4 speed test, Esc menu.", 8.0)
+		hud.toast("Test world: the real crater in the muted painted look (preview). F8 swaps painted / realistic, F3 numbers, F4 speed test, Esc menu.", 9.0)
 		return
 	hud.toast("Test pad: houses A, B, C, a shed and the repair shop on flat ground. F3 numbers, F4 speed test, Esc menu.", 8.0)
 
@@ -301,12 +306,22 @@ func _perf_step() -> void:
 		label = "5: + half resolution"
 	hud.toast("Speed test " + label, 6.0)
 
+# Painted preview: slightly softer colour and contrast on the whole picture (Test World only).
+func _painted_env(on: bool) -> void:
+	env.adjustment_enabled = on
+	env.adjustment_saturation = 0.82
+	env.adjustment_contrast = 1.04
+
 # ---------------------------------------------------------------- input
 func _unhandled_input(event: InputEvent) -> void:
 	if menu != null:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F6:
+		if event.keycode == KEY_F8 and _painted != null:
+			_painted.set_on(not _painted.painted_on)
+			_painted_env(_painted.painted_on)
+			hud.toast("Look: " + ("painted preview" if _painted.painted_on else "realistic"), 3.0)
+		elif event.keycode == KEY_F6:
 			_on_test_jump("wreck")
 		elif event.keycode == KEY_F7:
 			_on_test_jump("shed")
