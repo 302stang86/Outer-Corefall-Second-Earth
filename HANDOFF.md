@@ -25,6 +25,14 @@ Anything the next AI must not change:
 
 ---
 
+## 2026-12-24 - ChatGPT Task 1 delivery, installed by Claude
+Six Poly Haven CC0 2048x2048 webp (pixel-exact conversions, per ChatGPT's check): ground_soil (Stony Dirt Path), ground_dirt (Gravel Road),
+ground_rock (Rock Face 04) with _n normals. Sources: polyhaven.com/a/stony_dirt_path, /gravel_road, /rock_face_04. License CC0.
+Installed by Claude into assets/textures/ (old versions are in git; rollback branch field-test-11 = state before install).
+Claude also changed shaders/ground.gdshader: soil x1.55, dirt x0.72, rock x1.2 brightness balance (new soil was much darker, dirt brighter), normal depth 1.1 -> 0.9.
+NOT checked: Godot appearance, FPS and memory (textures are 4x larger). Texture scale unchanged (soil/dirt repeat every 10.5 ft, rock 13.1 ft).
+Task 2 on hold until the user accepts Task 1.
+
 ## 2026-12-24 - ChatGPT (verification session, no changes made)
 Session goal: read the user's ChatGPT instructions and verify this HANDOFF.md before any asset work.
 Files changed: none (only its own handoff log). No game files, textures, settings, code or branches touched.
