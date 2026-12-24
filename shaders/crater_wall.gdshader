@@ -11,6 +11,25 @@ uniform float day_glow = 1.6;
 uniform float night_glow = 5.0;
 uniform vec3 vein_color : source_color = vec3(0.745, 0.92, 0.235);   // yellow-lime green
 uniform float normal_strength = 1.0;
+// Where veins and widened mineral pockets appear is chosen by slow noise in world space (not by the 16 ft tile),
+// so most of the wall stays dark and the lit formations are spaced irregularly.
+uniform float active_thr = 0.50;          // higher = fewer lit formations (about 45 percent of the wall at 0.50)
+uniform float pocket_thr = 0.62;          // higher = fewer widened pockets (roughly 10 to 20 percent of the lit formations)
+uniform float pocket_gain = 1.7;
+
+float hash31(vec3 p) {
+	p = fract(p * 0.1031);
+	p += dot(p, p.zyx + 31.32);
+	return fract((p.x + p.y) * p.z);
+}
+
+float vnoise(vec3 p) {
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(hash31(i), hash31(i + vec3(1, 0, 0)), f.x), mix(hash31(i + vec3(0, 1, 0)), hash31(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(hash31(i + vec3(0, 0, 1)), hash31(i + vec3(1, 0, 1)), f.x), mix(hash31(i + vec3(0, 1, 1)), hash31(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
 
 varying vec3 wp;
 varying vec3 wn;
@@ -39,6 +58,26 @@ void fragment() {
 	float vein_raw = textureLod(wall_vein, uvx, lod).r * w.x + textureLod(wall_vein, uvy, lod).r * w.y + textureLod(wall_vein, uvz, lod).r * w.z;
 	float vein_sharp = texture(wall_vein, uvx).r * w.x + texture(wall_vein, uvy).r * w.y + texture(wall_vein, uvz).r * w.z;
 	float vein = clamp(max(vein_sharp, vein_raw * boost), 0.0, 1.0);
+
+	// Which formations are lit, and which of those widen into mineral pockets.
+	float act_n = vnoise(wp * 0.035) * 0.65 + vnoise(wp * 0.09 + 17.0) * 0.35;
+	float lit = smoothstep(active_thr - 0.05, active_thr + 0.05, act_n);
+	float pk_n = vnoise(wp * 0.075 + 53.0) * 0.7 + vnoise(wp * 0.2 + 9.0) * 0.3;
+	float pocket_zone = lit * smoothstep(pocket_thr - 0.06, pocket_thr + 0.06, pk_n);
+
+	// Pocket = the vein spread out sideways (a blurrier level of the same mask), kept inside the dark fracture
+	// bands of the base colour so it never spills onto intact metal.
+	float blurred = textureLod(wall_vein, uvx, 4.0).r * w.x + textureLod(wall_vein, uvy, 4.0).r * w.y + textureLod(wall_vein, uvz, 4.0).r * w.z;
+	float lum = dot(col, vec3(0.3, 0.59, 0.11));
+	float crevice = clamp((1.0 - smoothstep(0.12, 0.37, lum)) * 1.6, 0.0, 1.0);
+	float spread = clamp((blurred - 0.02) / 0.12, 0.0, 1.0) * crevice;
+	// uneven, wedge-like edges and a textured, brighter core
+	float grain = vnoise(wp * 1.9) * 0.55 + vnoise(wp * 5.3) * 0.45;
+	float core = smoothstep(0.08, 0.28, blurred);
+	float pocket = spread * smoothstep(0.25, 0.6, spread * (0.55 + 0.9 * grain)) * (0.4 + 0.6 * grain) * (1.0 + 1.1 * core) * pocket_gain;
+	// far away, pockets stay visible with the widened vein
+	float shown = max(vein * lit, pocket * pocket_zone);
+	vein = clamp(shown, 0.0, 1.6);
 
 	// Triplanar normal blend (whiteout), tangent-space normals are OpenGL (+Y up).
 	vec3 tx = (texture(wall_n, uvx).xyz * 2.0 - 1.0);
