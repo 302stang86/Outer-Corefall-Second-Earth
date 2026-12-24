@@ -25,6 +25,16 @@ Anything the next AI must not change:
 
 ---
 
+## 2026-12-24 - ChatGPT (verification session, no changes made)
+Session goal: read the user's ChatGPT instructions and verify this HANDOFF.md before any asset work.
+Files changed: none (only its own handoff log). No game files, textures, settings, code or branches touched.
+Checked by ChatGPT, then re-checked by Claude against the repo: branch head matches (edf556b), field-test-10 matches (6daf0adf),
+.gitignore excludes most GLBs so GitHub is not a full backup, ground.gdshader has anti-tiling, backdrop default is off.
+Not checked: Godot F5 run of the graphics, rut, step-up and anti-tiling changes.
+Blocked/waiting on the user: Task 1 (six 2048x2048 webp: soil, dirt, fractured rock, colour + normal) not started; Task 2 on hold.
+Needs the user to confirm: (1) full PC folder backed up elsewhere, (2) incoming and handoff folders created, (3) Task 1 approved.
+Rule kept: ChatGPT delivers files only; Claude alone installs, tests and commits.
+
 ## 2026-12-24 - Claude
 Session goal: graphics quality, anti-tiling, handoff setup.
 Changed: GameSettings.quality (Medium default/High/Ultra) with menu buttons; rut depth lowered to about 1.2 ft;
