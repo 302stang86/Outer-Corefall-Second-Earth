@@ -188,70 +188,132 @@ func _dist_to_polyline_ft(p: Vector2, pts: Array) -> float:
 	return best
 
 var _edge_noise: FastNoiseLite
+var _width_noise: FastNoiseLite
+var _mask_img: Image
 
 func _wobble(p: Vector2) -> float:
 	if _edge_noise == null:
 		_edge_noise = FastNoiseLite.new()
 		_edge_noise.seed = 311
 		_edge_noise.frequency = 0.09
+		_width_noise = FastNoiseLite.new()
+		_width_noise.seed = 523
+		_width_noise.frequency = 0.02
 	return _edge_noise.get_noise_2d(p.x, p.y) * 2.2
 
-func _min_dist_lines(p: Vector2, lines: Array) -> float:
-	var best := 1e9
-	for ln in lines:
-		best = min(best, _dist_to_polyline_ft(p, ln))
-	return best
+# Slow change in road width along its length (feet).
+func _width_var(p: Vector2) -> float:
+	_wobble(p)
+	return _width_noise.get_noise_2d(p.x, p.y) * 1.6
 
-# How much gravel road (x) and how much worn dirt path (y) there is at a point, 0 to 1.
-func path_weights(p: Vector2) -> Vector2:
-	var w := _wobble(p)
-	var gd := _min_dist_lines(p, WorldData.GRAVEL_ROADS_FT) + w
-	var gravel: float = 1.0 - smoothstep(5.0, 7.6, gd)
-	var wd: float = min(_min_dist_lines(p, WorldData.WORN_PATHS_FT), min(_dist_to_polyline_ft(p, WorldData.MAIN_ROAD_FT), _dist_to_polyline_ft(p, WorldData.RUINS_ROAD_FT))) + w * 0.7
-	var worn: float = 1.0 - smoothstep(2.6, 5.4, wd)
-	return Vector2(gravel, worn * (1.0 - gravel))
+func _seg_dist(p: Vector2, a: Vector2, ab: Vector2, inv_len2: float) -> float:
+	var t: float = clamp((p - a).dot(ab) * inv_len2, 0.0, 1.0)
+	return p.distance_to(a + ab * t)
 
 const MASK_PX := 2048
 const MASK_HALF_FT := 1800.0
+const MASK_PAD_FT := 11.0
+
+func _mask_px(v_ft: float) -> int:
+	return int(floor((v_ft + MASK_HALF_FT) / (MASK_HALF_FT * 2.0 / MASK_PX)))
+
+# For every picture pixel near a line, remembers how far that pixel is from the line.
+func _raster_lines(lines: Array, dist: PackedFloat32Array, touched: PackedInt32Array) -> void:
+	var ft_per_px := MASK_HALF_FT * 2.0 / MASK_PX
+	for ln in lines:
+		var pts: Array = ln
+		for i in pts.size() - 1:
+			var a: Vector2 = pts[i]
+			var b: Vector2 = pts[i + 1]
+			var ab := b - a
+			var inv := 1.0 / maxf(ab.length_squared(), 0.0001)
+			var x0 := maxi(_mask_px(minf(a.x, b.x) - MASK_PAD_FT), 0)
+			var x1 := mini(_mask_px(maxf(a.x, b.x) + MASK_PAD_FT), MASK_PX - 1)
+			var y0 := maxi(_mask_px(minf(a.y, b.y) - MASK_PAD_FT), 0)
+			var y1 := mini(_mask_px(maxf(a.y, b.y) + MASK_PAD_FT), MASK_PX - 1)
+			for py in range(y0, y1 + 1):
+				for px in range(x0, x1 + 1):
+					var d := _seg_dist(Vector2((px + 0.5) * ft_per_px - MASK_HALF_FT, (py + 0.5) * ft_per_px - MASK_HALF_FT), a, ab, inv)
+					var idx := py * MASK_PX + px
+					if d < dist[idx]:
+						if dist[idx] > 1e8:
+							touched.append(idx)
+						dist[idx] = d
+
+# Weight of the shop's gravel parking pad at a point: a rounded, slightly irregular oval.
+func pad_weight(p: Vector2) -> float:
+	var q := (p - WorldData.PARK_CENTER_FT).rotated(-WorldData.PARK_TURN)
+	var e := sqrt(pow(q.x / WorldData.PARK_HALF_FT.x, 2.0) + pow(q.y / WorldData.PARK_HALF_FT.y, 2.0))
+	e *= 1.0 + _wobble(p) * 0.045
+	return 1.0 - smoothstep(0.84, 1.08, e)
 
 # Paints a picture of where the gravel roads (red) and worn paths (green) are, so the ground shader can
-# draw them sharply at any width instead of being limited to the coarse terrain grid.
+# draw them sharply at any width. Blue marks the strip where no grass or trees may grow.
 func _bake_path_mask() -> void:
-	var img := Image.create(MASK_PX, MASK_PX, false, Image.FORMAT_RG8)
+	var img := Image.create(MASK_PX, MASK_PX, false, Image.FORMAT_RGB8)
 	var ft_per_px := MASK_HALF_FT * 2.0 / MASK_PX
-	var lines: Array = []
-	for ln in WorldData.GRAVEL_ROADS_FT:
-		lines.append(ln)
-	for ln in WorldData.WORN_PATHS_FT:
-		lines.append(ln)
-	lines.append(WorldData.MAIN_ROAD_FT)
-	lines.append(WorldData.RUINS_ROAD_FT)
-	var seen := {}
-	for ln in lines:
-		for i in (ln as Array).size() - 1:
-			var a: Vector2 = ln[i]
-			var b: Vector2 = ln[i + 1]
-			var lo := Vector2(min(a.x, b.x), min(a.y, b.y)) - Vector2(11.0, 11.0)
-			var hi := Vector2(max(a.x, b.x), max(a.y, b.y)) + Vector2(11.0, 11.0)
-			var x0 := int(floor((lo.x + MASK_HALF_FT) / ft_per_px))
-			var x1 := int(ceil((hi.x + MASK_HALF_FT) / ft_per_px))
-			var y0 := int(floor((lo.y + MASK_HALF_FT) / ft_per_px))
-			var y1 := int(ceil((hi.y + MASK_HALF_FT) / ft_per_px))
-			for py in range(max(y0, 0), min(y1, MASK_PX - 1) + 1):
-				for px in range(max(x0, 0), min(x1, MASK_PX - 1) + 1):
-					var key := py * MASK_PX + px
-					if seen.has(key):
-						continue
-					seen[key] = true
-					var pw := path_weights(Vector2((px + 0.5) * ft_per_px - MASK_HALF_FT, (py + 0.5) * ft_per_px - MASK_HALF_FT))
-					if pw.x > 0.0 or pw.y > 0.0:
-						img.set_pixel(px, py, Color(pw.x, pw.y, 0.0))
-	img.generate_mipmaps()
-	var tex := ImageTexture.create_from_image(img)
+	var gd := PackedFloat32Array()
+	var wd := PackedFloat32Array()
+	gd.resize(MASK_PX * MASK_PX)
+	wd.resize(MASK_PX * MASK_PX)
+	gd.fill(1e9)
+	wd.fill(1e9)
+	var gt := PackedInt32Array()
+	var wt := PackedInt32Array()
+	_raster_lines(WorldData.gravel_lines(), gd, gt)
+	var worn_all: Array = WorldData.worn_lines().duplicate()
+	worn_all.append(WorldData.MAIN_ROAD_FT)
+	worn_all.append(WorldData.RUINS_ROAD_FT)
+	_raster_lines(worn_all, wd, wt)
+	var all := {}
+	for i in gt:
+		all[i] = true
+	for i in wt:
+		all[i] = true
+	for idx in all.keys():
+		var px: int = idx % MASK_PX
+		var py: int = idx / MASK_PX
+		var p := Vector2((px + 0.5) * ft_per_px - MASK_HALF_FT, (py + 0.5) * ft_per_px - MASK_HALF_FT)
+		var w := _wobble(p)
+		var wv := _width_var(p)
+		var gw: float = 1.0 - smoothstep(5.0, 7.6, gd[idx] + w - wv)
+		var ww: float = 1.0 - smoothstep(2.6, 5.4, wd[idx] + w * 0.7 - wv * 0.5)
+		var clear := 1.0 if (gd[idx] < 10.0 or wd[idx] < 5.5) else 0.0
+		img.set_pixel(px, py, Color(gw, ww * (1.0 - gw), clear))
+	# Shop parking pad
+	var c := WorldData.PARK_CENTER_FT
+	var r := maxf(WorldData.PARK_HALF_FT.x, WorldData.PARK_HALF_FT.y) + 14.0
+	for py in range(maxi(_mask_px(c.y - r), 0), mini(_mask_px(c.y + r), MASK_PX - 1) + 1):
+		for px in range(maxi(_mask_px(c.x - r), 0), mini(_mask_px(c.x + r), MASK_PX - 1) + 1):
+			var p := Vector2((px + 0.5) * ft_per_px - MASK_HALF_FT, (py + 0.5) * ft_per_px - MASK_HALF_FT)
+			var pw := pad_weight(p)
+			var pc := 1.0 if pw > 0.0 or pad_weight_edge(p) else 0.0
+			if pw > 0.0 or pc > 0.0:
+				var old := img.get_pixel(px, py)
+				img.set_pixel(px, py, Color(maxf(old.r, pw), old.g * (1.0 - pw), 1.0))
+	_mask_img = img
+	var mip := img.duplicate() as Image
+	mip.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(mip)
 	var m := GroundLook.ground_material()
 	m.set_shader_parameter("path_mask", tex)
 	m.set_shader_parameter("mask_origin", Vector2(-MASK_HALF_FT, -MASK_HALF_FT) * FT)
 	m.set_shader_parameter("mask_size", MASK_HALF_FT * 2.0 * FT)
+
+# Slightly larger than the pad, used to keep grass and trees off its edge.
+func pad_weight_edge(p: Vector2) -> bool:
+	var q := (p - WorldData.PARK_CENTER_FT).rotated(-WorldData.PARK_TURN)
+	return sqrt(pow(q.x / (WorldData.PARK_HALF_FT.x + 8.0), 2.0) + pow(q.y / (WorldData.PARK_HALF_FT.y + 8.0), 2.0)) < 1.0
+
+# True where the picture says gravel, worn path or the clear strip beside them.
+func on_path(p_ft: Vector2) -> bool:
+	if _mask_img == null:
+		return false
+	var px := _mask_px(p_ft.x)
+	var py := _mask_px(p_ft.y)
+	if px < 0 or py < 0 or px >= MASK_PX or py >= MASK_PX:
+		return false
+	return _mask_img.get_pixel(px, py).b > 0.5
 
 func _color_at(gx: int, gz: int, slope: float) -> Color:
 	var x_ft := (gx - (GRID - 1) * 0.5) * cell / FT
@@ -395,8 +457,7 @@ func grass_ok(x: float, z: float) -> bool:
 	var fd := (p - WorldData.FIELD_FT).abs()
 	if fd.x < WorldData.FIELD_SIZE_FT.x * 0.5 + 6.0 and fd.y < WorldData.FIELD_SIZE_FT.y * 0.5 + 6.0:
 		return false
-	var pw := path_weights(p)
-	if pw.x > 0.0 or pw.y > 0.0 or _min_dist_lines(p, WorldData.GRAVEL_ROADS_FT) < 9.0 or _dist_to_polyline_ft(p, WorldData.MAIN_ROAD_FT) < 6.0:
+	if on_path(p):
 		return false
 	var hx := (x / cell) + (GRID - 1) * 0.5
 	var hz := (z / cell) + (GRID - 1) * 0.5

@@ -61,3 +61,9 @@ Decisions: crater wall seen in play comes from the rock channel of ground.gdshad
 (the procedural backdrop using cliff.png/grass.png is off by default; docs/IMAGE_FIX_BRIEF.md section 1 is superseded by this).
 Must not change: storyline, quests, heightmap, collision, skeletons, saves.
 Rollback points: field-test-1 .. field-test-10 (field-test-10 = automatic step-up commit).
+
+## 2026-12-24 Claude: road and path redesign (field-test-13 = state before)
+- Source: ChatGPT brief handoff/HANDOFF_entry_2026-12-24_chatgpt_roads.md (read-only). Assumptions: "shop should have a parking lot", "she" = shed, worn route gravel -> pen -> shed -> pond dock.
+- world_data.gd: GRAVEL_CTRL_FT / WORN_CTRL_FT control points smoothed with Catmull-Rom (smooth()); PARK_* parking pad (45x30 ft) at the shop door.
+- terrain.gd: _bake_path_mask rebuilt (RGB8; blue = no grass strip, includes pad), width variation, grass_ok uses mask. No heightmap, collision, NPC, quest or model changes.
+- Not yet tested in Godot.
