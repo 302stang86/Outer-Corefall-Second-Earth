@@ -132,7 +132,7 @@ func _on_start_game(g: String) -> void:
 const _TestWorldScript = preload("res://scripts/test_world.gd")
 var test_world: Node3D = null
 
-func _on_start_test_world(g: String) -> void:
+func _on_start_test_world(g: String, full: bool = false) -> void:
 	GameState.gender = g
 	GameState.test_world_active = true
 	player.set_gender(g)
@@ -140,23 +140,32 @@ func _on_start_test_world(g: String) -> void:
 	player.camera.fov = GameSettings.fov
 	menu.queue_free()
 	menu = null
-	crater.visible = false
-	crater.process_mode = Node.PROCESS_MODE_DISABLED
-	test_world = _TestWorldScript.new()
-	add_child(test_world)
-	test_world.build()
+	if not full:
+		crater.visible = false
+		crater.process_mode = Node.PROCESS_MODE_DISABLED
+		test_world = _TestWorldScript.new()
+		add_child(test_world)
+		test_world.build()
 	get_viewport().disable_3d = false
 	hud.set_process_unhandled_input(true)
 	hud.game_hud.visible = true
-	hud.compass.visible = false
+	hud.compass.visible = full
 	hud.debug_label.visible = true
 	haze.set_strength(0.0, 0.1)
 	player.frozen = false
-	player.global_position = test_world.spawn_point
-	player.velocity = Vector3.ZERO
+	if full:
+		# The very same crater as the real game (same code, nothing copied), no opening, no saving. Starts at the shed
+		# with the story items already found (same as the F7 shortcut).
+		_on_test_jump("shed")
+	else:
+		player.global_position = test_world.spawn_point
+		player.velocity = Vector3.ZERO
 	_game_started = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.toast("Test world: houses A, B, C, a shed and the repair shop on flat ground. F3 numbers, F4 speed test, Esc menu.", 8.0)
+	if full:
+		hud.toast("Test world: the real crater, no opening, no saving. F3 numbers, F4 speed test, Esc menu.", 8.0)
+		return
+	hud.toast("Test pad: houses A, B, C, a shed and the repair shop on flat ground. F3 numbers, F4 speed test, Esc menu.", 8.0)
 
 func load_crater(id: String) -> void:
 	# Only one crater is ever loaded. A ship jump calls this after unloading the old one.
