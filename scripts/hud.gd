@@ -22,6 +22,8 @@ var slot_panels: Array = []
 var slot_labels: Array = []
 var prompt_panel: CyberPanel
 var prompt_label: Label
+var key_ring: Panel
+var key_label: Label
 var objective_panel: CyberPanel
 var objective_label: Label
 var clock_label: Label
@@ -118,6 +120,25 @@ func _ready() -> void:
 	prompt_label.add_theme_font_size_override("font_size", 20)
 	prompt_panel.add_child(prompt_label)
 	game_hud.add_child(prompt_panel)
+
+	# Small round key prompt: just the letter in a circle, shown next to a person or a thing you can use
+	key_ring = Panel.new()
+	var ring_style := StyleBoxFlat.new()
+	ring_style.bg_color = Color(0.02, 0.07, 0.1, 0.78)
+	ring_style.border_color = CyberDraw.ACCENT
+	ring_style.set_border_width_all(2)
+	ring_style.set_corner_radius_all(24)
+	key_ring.add_theme_stylebox_override("panel", ring_style)
+	UITheme.anchor(key_ring, Control.PRESET_CENTER, -24, 120, 24, 168)
+	key_ring.visible = false
+	key_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	key_label = Label.new()
+	key_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	key_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	key_label.add_theme_font_size_override("font_size", 22)
+	key_ring.add_child(key_label)
+	game_hud.add_child(key_ring)
 
 	# Toast (pickups, quest messages)
 	toast_panel = CyberPanel.new(8)
@@ -340,6 +361,10 @@ func set_slots(items: Array, selected: int) -> void:
 func set_prompt(t: String) -> void:
 	prompt_label.text = t
 	prompt_panel.visible = t != ""
+
+func set_key_prompt(key: String) -> void:
+	key_label.text = key
+	key_ring.visible = key != ""
 
 func set_objective(t: String) -> void:
 	objective_label.text = t

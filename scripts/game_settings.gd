@@ -140,6 +140,9 @@ static func interact_key() -> String:
 static func interact_prompt() -> String:
 	return "[" + pad_label("pad_interact", true) + "]" if pad_mode else "[E or click]"
 
+static func interact_key() -> String:
+	return pad_label("pad_interact", true) if pad_mode else "E"
+
 static func controls_text() -> String:
 	if pad_mode:
 		return "Left stick  walk      Right stick  look      %s  run      %s  crouch      %s  jump\n%s  talk, search, open      %s  attack      %s  block\n%s and %s  change item      Start  pause menu      D-pad and A in menus" % [

@@ -320,7 +320,8 @@ func _say(t: String, seconds: float = 3.5) -> void:
 # ---------------------------------------------------------------- interaction
 func _nearest_target() -> Node3D:
 	var best: Node3D = null
-	var best_d := 2.8
+	# People: about 5 ft. Things (doors, search spots): about 6.5 ft. The closest one wins.
+	var best_d := 2.0
 	for n in get_tree().get_nodes_in_group("interactable"):
 		var d: float = n.global_position.distance_to(player.global_position)
 		if d < best_d:
@@ -329,7 +330,7 @@ func _nearest_target() -> Node3D:
 	for n in get_tree().get_nodes_in_group("npc"):
 		if n is Npc and not n.gone and not n.hostile and not n.fleeing:
 			var d2: float = n.global_position.distance_to(player.global_position)
-			if d2 < best_d:
+			if d2 < minf(best_d, 1.6):
 				best_d = d2
 				best = n
 	return best
@@ -635,16 +636,14 @@ func _process(delta: float) -> void:
 			_freeze(false)
 	if not hud.dialogue_open:
 		var t := _nearest_target()
-		if t == null:
-			hud.set_prompt("")
-		elif t is Npc:
-			hud.set_prompt(GameSettings.interact_prompt() + " " + t.get_prompt())
-		else:
-			hud.set_prompt(GameSettings.interact_prompt() + " " + t.get_prompt())
+		hud.set_prompt("")
+		hud.set_key_prompt("" if t == null else GameSettings.interact_key())
 	_update_barks(delta)
 	_wreck_hints()
 	if player.in_thin_air and player.oxygen < 0.7:
 		hud.set_prompt("Thin air! Oxygen is dropping. Move away from the wreck.")
+	if hud.dialogue_open:
+		hud.set_key_prompt("")
 	if hud.debug_label.visible:
 		var ft := Vector2(player.global_position.x, player.global_position.z) / WorldData.FT
 		hud.debug_label.text = "FPS %d   pos %d, %d ft   height %d ft\nterrain: %s\nradius %d ft   oxygen line %d ft" % [Engine.get_frames_per_second(), ft.x, ft.y, int(player.global_position.y / WorldData.FT), crater.terrain.source_note, ft.length(), WorldData.OXYGEN_LINE_FT]
