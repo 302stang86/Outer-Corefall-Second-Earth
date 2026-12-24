@@ -121,3 +121,6 @@ Rollback: field-test-19 (prototype only). NOT tested in Godot. Check the load ti
 
 ## 2026-12-24 - Claude: rollback point and painted panorama brief
 Rollback branch field-test-20 = full 26-section wall ring (aa856e2 + handoff log). User asked for Option 1 (painted panorama of the whole wall). Brief for ChatGPT: handoff/Crater_Wall_Painted_Panorama_Brief.md (albedo + vein mask, 8192x1024 each, u = angle from east toward south, wraps). Claude will wire it into crater_wall.gdshader when the files arrive.
+
+## 2026-12-24 - Claude: painted panorama installed (ChatGPT entry HANDOFF_entry_2026-12-24_crater-wall-panorama)
+Files verified (sizes and SHA-256 match): assets/textures/crater_wall_panorama_a.webp (5,864,554 B) and crater_wall_panorama_vein.webp (6,632 B), 8192x1024. shaders/crater_wall.gdshader rewritten: colour from the panorama (u = angle around the crater from east toward south, v = foot to rim by radius, seam handled with matching gradients), blended to the old tiled albedo inside 30 to 110 m; normal and ORM still tiled; glow only from the panorama vein mask (the old tiled vein mask and the capsule formations are gone, so crater_wall.gd lost _set_formations; one shared material per crater with crater_centre, r_foot_m, r_rim_m). Old textures crater_wall_vein_mask.webp is now unused (kept). Rollback: field-test-20. NOT tested in Godot.

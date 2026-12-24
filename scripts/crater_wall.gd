@@ -1,9 +1,10 @@
 class_name CraterWall
 extends Node3D
 # Crater wall theme: tarnished silver-metal skin laid over the whole wall ring of a crater, with rim spikes, boulders
-# and pointed debris at the foot, and a few glowing yellow-lime vein formations per section. The heightmap and the
-# terrain mesh are not changed. Built in sections around the ring; every section has its own copy of the wall material
-# (same textures) so each can have its own lit formations.
+# and pointed debris at the foot. The heightmap and the terrain mesh are not changed. Built in sections around the ring.
+# The colour and the sparse glowing yellow-lime veins come from one painted panorama of the whole wall
+# (assets/textures/crater_wall_panorama_a.webp + _vein.webp, read by shaders/crater_wall.gdshader); close up it blends
+# into the tiled detail textures.
 # Everything is generic: build(terrain, centre_ft, r_foot_ft, r_rim_ft, seed) can be used for any crater.
 # Collision: the wall itself cannot be climbed (player.gd), so the skin only needs collision at the very bottom;
 # foot boulders and debris are solid (convex hulls). All of it is in group "no_climb".
@@ -15,32 +16,33 @@ const R_FOOT_FT := 1385.0
 const R_RIM_FT := 1722.0
 const PROTO_CENTRE_FT := Vector2(-1440.0, 300.0)   # the first section is centred here (the approved west-wall prototype)
 
-# The hand-placed formations of the prototype section: [across 0..1, up the wall 0..1, angle, length m, radius m, pocket].
-const PROTO_FORMATIONS := [
-	[0.22, 0.30, 0.05, 11.0, 1.6, false],
-	[0.72, 0.42, 0.55, 9.0, 1.5, false],
-	[0.46, 0.57, -0.35, 12.0, 2.4, true],
-	[0.16, 0.72, 0.20, 8.0, 1.4, false],
-	[0.84, 0.22, -0.15, 7.0, 1.4, false],
-]
-
 static var _mat: ShaderMaterial = null
 static var _mats: Array = []
+
+static func _load_tex(name: String, single_channel: bool) -> ImageTexture:
+	var t := load("res://assets/textures/%s.webp" % name) as Texture2D
+	if t == null:
+		return null
+	var img := t.get_image()
+	if img.is_compressed():
+		img.decompress()
+	if single_channel:
+		img.convert(Image.FORMAT_R8)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
 
 static func material() -> ShaderMaterial:
 	if _mat == null:
 		_mat = ShaderMaterial.new()
 		_mat.shader = load("res://shaders/crater_wall.gdshader")
-		var names := {"wall_a": "crater_wall_a", "wall_n": "crater_wall_n", "wall_orm": "crater_wall_orm", "wall_vein": "crater_wall_vein_mask"}
+		var names := {"wall_a": "crater_wall_a", "wall_n": "crater_wall_n", "wall_orm": "crater_wall_orm", "pano_a": "crater_wall_panorama_a"}
 		for k in names:
-			var t := load("res://assets/textures/%s.webp" % names[k]) as Texture2D
-			if t == null:
-				continue
-			var img := t.get_image()
-			if img.is_compressed():
-				img.decompress()
-			img.generate_mipmaps()
-			_mat.set_shader_parameter(k, ImageTexture.create_from_image(img))
+			var tex := _load_tex(names[k], false)
+			if tex != null:
+				_mat.set_shader_parameter(k, tex)
+		var vt := _load_tex("crater_wall_panorama_vein", true)
+		if vt != null:
+			_mat.set_shader_parameter("pano_vein", vt)
 	return _mat
 
 # Called every frame by Main: 0 by day, 1 at night. Only the wall veins react.
@@ -75,8 +77,13 @@ func build(t: Terrain, centre: Vector2 = Vector2.ZERO, foot_ft: float = R_FOOT_F
 	_noise_c.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_noise_c.frequency = 0.03
 	_th0 = atan2(PROTO_CENTRE_FT.y - centre.y, PROTO_CENTRE_FT.x - centre.x)
+	var mat := material().duplicate() as ShaderMaterial
+	_mats.append(mat)
+	mat.set_shader_parameter("crater_centre", centre * FT)
+	mat.set_shader_parameter("r_foot_m", foot_ft * FT)
+	mat.set_shader_parameter("r_rim_m", rim_ft * FT)
 	for i in SECTORS:
-		_build_sector(i, seed_i)
+		_build_sector(i, mat)
 	print("CraterWall: %d sections built in %d ms" % [SECTORS, Time.get_ticks_msec() - t0])
 
 func _h(x_m: float, z_m: float) -> float:
@@ -105,7 +112,7 @@ func _offset_ft(x: float, h: float, z: float) -> float:
 	var cleft := (1.0 - smoothstep(0.0, 0.09, cr)) * 9.5
 	return maxf(plates + bump + ledge + fine - cleft, 0.0)
 
-func _build_sector(i: int, seed_i: int) -> void:
+func _build_sector(i: int, mat: ShaderMaterial) -> void:
 	var th_c := _th0 + float(i) * _step
 	var half := _step * 0.5
 	var mid_r := 0.5 * (r_foot + r_rim)
@@ -115,9 +122,6 @@ func _build_sector(i: int, seed_i: int) -> void:
 	node.position = Vector3(origin_m.x, 0.0, origin_m.y)
 	add_child(node)
 	var shift := Vector3(origin_m.x, 0.0, origin_m.y)
-	var mat := material().duplicate() as ShaderMaterial
-	_mats.append(mat)
-	_set_formations(mat, th_c, half, i, seed_i)
 	_skin(node, shift, th_c, half, mat)
 	_rim(node, shift, th_c, half, i, mat)
 	_foot(node, shift, th_c, half, i, mat)
@@ -309,43 +313,3 @@ func _commit(node: Node3D, piece_name: String, verts: PackedVector3Array, idx: P
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(mi)
 	return mi
-
-# Chooses and places the lit vein formations of one section (world-space capsules read by the shader).
-func _set_formations(mat: ShaderMaterial, th_c: float, half: float, i: int, seed_i: int) -> void:
-	var list: Array = []
-	if i == 0:
-		list = PROTO_FORMATIONS
-	else:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seed_i * 31 + i * 7919
-		var us := [0.14, 0.34, 0.58, 0.82]
-		var pocket_at := rng.randi_range(0, 3) if i % 4 == 2 else -1     # a widened pocket in about one section in four
-		for k in 4:
-			list.append([us[k] + rng.randf_range(-0.07, 0.07), rng.randf_range(0.2, 0.78), rng.randf_range(-0.55, 0.55), rng.randf_range(7.0, 12.0), rng.randf_range(1.4, 1.7) + (0.8 if k == pocket_at else 0.0), k == pocket_at])
-	var fa := PackedVector4Array()
-	var fb := PackedVector4Array()
-	var mid_r := 0.5 * (r_foot + r_rim)
-	for f in list:
-		var th: float = th_c + lerpf(-half, half, float(f[0]))
-		var r_ft: float = lerpf(r_foot, r_rim, float(f[1]))
-		var p := _pt(th, r_ft)
-		var h := _h(p.x, p.y)
-		var n := _n(p.x, p.y)
-		var centre := Vector3(p.x, h, p.y) + n * (_offset_ft(p.x / FT, h / FT, p.y / FT) * FT * 0.9 + 0.15)
-		var tang := Vector3(-sin(th), 0.0, cos(th))
-		var up_slope := n.cross(tang).normalized()
-		if up_slope.y < 0.0:
-			up_slope = -up_slope
-		var ang: float = f[2]
-		var dir := (tang * cos(ang) + up_slope * sin(ang)).normalized()
-		var hl: float = float(f[3]) * 0.5
-		var rad: float = f[4]
-		fa.append(Vector4(centre.x - dir.x * hl, centre.y - dir.y * hl, centre.z - dir.z * hl, rad))
-		fb.append(Vector4(centre.x + dir.x * hl, centre.y + dir.y * hl, centre.z + dir.z * hl, 1.0 if f[5] else 0.0))
-	var count := fa.size()
-	while fa.size() < 8:
-		fa.append(Vector4.ZERO)
-		fb.append(Vector4.ZERO)
-	mat.set_shader_parameter("form_count", count)
-	mat.set_shader_parameter("form_a", fa)
-	mat.set_shader_parameter("form_b", fb)

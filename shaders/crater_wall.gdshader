@@ -1,36 +1,23 @@
 shader_type spatial;
-// Crater wall skin: tarnished silver metal, triplanar (no UV needed), with sparse yellow-lime glowing veins.
-// One shared coordinate frame for all four maps, so the vein mask always lines up with the cracks in the normal map.
+// Crater wall skin: tarnished silver metal. Far and mid distance use one painted panorama of the whole wall (pano_a) that
+// wraps around the crater (u = angle, 0 east then south, west, north; v = up the wall, foot to rim). Close up it blends
+// into the tiled triplanar textures for fine detail. The glowing veins come ONLY from the panorama's vein mask.
 uniform sampler2D wall_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D wall_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D wall_orm : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D wall_vein : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform float tile_m = 4.8768;            // 16 ft per texture repeat
+uniform sampler2D pano_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D pano_vein : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec2 crater_centre = vec2(0.0);   // meters (x, z)
+uniform float r_foot_m = 422.1;           // wall foot radius, meters
+uniform float r_rim_m = 524.9;            // rim radius, meters
+uniform float tile_m = 4.8768;            // 16 ft per tiled texture repeat
+uniform float close_start = 30.0;         // meters: tiled detail is fully used inside this distance
+uniform float close_end = 110.0;          // meters: only the panorama is used beyond this distance
 uniform float night_k = 0.0;              // 0 by day, 1 at night (set from the game clock)
 uniform float day_glow = 1.6;
 uniform float night_glow = 5.0;
 uniform vec3 vein_color : source_color = vec3(0.745, 0.92, 0.235);   // yellow-lime green
 uniform float normal_strength = 1.0;
-// Only a few chosen formations are lit (set by crater_wall.gd, fixed in world space). Each is a capsule:
-// form_a = start point (xyz, meters) + radius, form_b = end point + 1.0 if it also widens into a mineral pocket.
-uniform int form_count = 0;
-uniform vec4 form_a[8];
-uniform vec4 form_b[8];
-uniform float pocket_gain = 1.7;
-
-float hash31(vec3 p) {
-	p = fract(p * 0.1031);
-	p += dot(p, p.zyx + 31.32);
-	return fract((p.x + p.y) * p.z);
-}
-
-float vnoise(vec3 p) {
-	vec3 i = floor(p);
-	vec3 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(mix(hash31(i), hash31(i + vec3(1, 0, 0)), f.x), mix(hash31(i + vec3(0, 1, 0)), hash31(i + vec3(1, 1, 0)), f.x), f.y),
-		mix(mix(hash31(i + vec3(0, 0, 1)), hash31(i + vec3(1, 0, 1)), f.x), mix(hash31(i + vec3(0, 1, 1)), hash31(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-}
 
 varying vec3 wp;
 varying vec3 wn;
@@ -48,51 +35,35 @@ void fragment() {
 	vec2 uvy = wp.xz / tile_m;
 	vec2 uvz = wp.xy / tile_m;
 
-	vec3 col = texture(wall_a, uvx).rgb * w.x + texture(wall_a, uvy).rgb * w.y + texture(wall_a, uvz).rgb * w.z;
+	// Panorama coordinates: angle around the crater and height fraction up the wall.
+	vec2 dd = wp.xz - crater_centre;
+	float ang = atan(dd.y, dd.x) / TAU;                 // -0.5 .. 0.5, 0 = east, positive toward south
+	float v = 1.0 - clamp((length(dd) - r_foot_m) / (r_rim_m - r_foot_m), 0.0, 1.0);
+	v = clamp(v, 0.002, 0.998);
+	float ua = fract(ang);                              // jumps at east (the image seam, which wraps)
+	float ub = ang;                                     // jumps at west
+	vec2 pa = vec2(ua, v);
+	vec2 pb = vec2(ub, v);
+	vec2 gax = dFdx(pa);
+	vec2 gay = dFdy(pa);
+	vec2 gbx = dFdx(pb);
+	vec2 gby = dFdy(pb);
+	bool use_b = (abs(gax.x) + abs(gay.x)) > (abs(gbx.x) + abs(gby.x));   // pick the gradient that does not straddle a jump
+	vec2 gx = use_b ? gbx : gax;
+	vec2 gy = use_b ? gby : gay;
+
+	vec3 pano = textureGrad(pano_a, pa, gx, gy).rgb;
+	vec3 tiled = texture(wall_a, uvx).rgb * w.x + texture(wall_a, uvy).rgb * w.y + texture(wall_a, uvz).rgb * w.z;
 	vec3 orm = texture(wall_orm, uvx).rgb * w.x + texture(wall_orm, uvy).rgb * w.y + texture(wall_orm, uvz).rgb * w.z;
-	// The veins are thin (a few texels), so from far away they would vanish in the mip levels. Sample a blurrier level
-	// the farther away the wall is and brighten to compensate, so the veins stay visible as glowing seams.
 	float dist = length(VERTEX);
-	float extra = clamp(log2(max(dist, 1.0) / 25.0), 0.0, 5.0);
-	float lod = 1.0 + extra;
-	float boost = 1.0 + 1.6 * extra;
-	float vein_raw = textureLod(wall_vein, uvx, lod).r * w.x + textureLod(wall_vein, uvy, lod).r * w.y + textureLod(wall_vein, uvz, lod).r * w.z;
-	float vein_sharp = texture(wall_vein, uvx).r * w.x + texture(wall_vein, uvy).r * w.y + texture(wall_vein, uvz).r * w.z;
-	float vein = clamp(max(vein_sharp, vein_raw * boost), 0.0, 1.0);
+	float close = 1.0 - smoothstep(close_start, close_end, dist);
+	vec3 col = mix(pano, tiled, close);
 
-	// Which formations are lit: distance to each chosen capsule, tapering toward both ends.
-	float lit = 0.0;
-	float pocket_zone = 0.0;
-	for (int i = 0; i < 8; i++) {
-		if (i >= form_count) {
-			break;
-		}
-		vec3 pa = form_a[i].xyz;
-		vec3 pb = form_b[i].xyz;
-		vec3 ab = pb - pa;
-		float tt = clamp(dot(wp - pa, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
-		float d = length(wp - (pa + ab * tt));
-		float rad = form_a[i].w;
-		float f = (1.0 - smoothstep(0.5 * rad, rad, d)) * smoothstep(0.0, 0.2, tt) * (1.0 - smoothstep(0.8, 1.0, tt));
-		lit = max(lit, f);
-		if (form_b[i].w > 0.5) {
-			pocket_zone = max(pocket_zone, f);
-		}
-	}
-
-	// Pocket = the vein spread out sideways (a blurrier level of the same mask), kept inside the dark fracture
-	// bands of the base colour so it never spills onto intact metal.
-	float blurred = textureLod(wall_vein, uvx, 4.0).r * w.x + textureLod(wall_vein, uvy, 4.0).r * w.y + textureLod(wall_vein, uvz, 4.0).r * w.z;
-	float lum = dot(col, vec3(0.3, 0.59, 0.11));
-	float crevice = clamp((1.0 - smoothstep(0.12, 0.37, lum)) * 1.6, 0.0, 1.0);
-	float spread = clamp((blurred - 0.02) / 0.12, 0.0, 1.0) * crevice;
-	// uneven, wedge-like edges and a textured, brighter core
-	float grain = vnoise(wp * 1.9) * 0.55 + vnoise(wp * 5.3) * 0.45;
-	float core = smoothstep(0.08, 0.28, blurred);
-	float pocket = spread * smoothstep(0.25, 0.6, spread * (0.55 + 0.9 * grain)) * (0.4 + 0.6 * grain) * (1.0 + 1.1 * core) * pocket_gain;
-	// far away, pockets stay visible with the widened vein
-	float shown = max(vein * lit, pocket * pocket_zone);
-	vein = clamp(shown, 0.0, 1.6);
+	// Veins: thin lines in the mask, so from far away read a blurrier level and brighten to compensate.
+	float extra = clamp(log2(max(dist, 1.0) / 150.0), 0.0, 3.0);
+	float v_sharp = textureGrad(pano_vein, pa, gx, gy).r;
+	float v_soft = textureLod(pano_vein, pa, extra + 0.5).r * (1.0 + 1.5 * extra);
+	float vein = clamp(max(v_sharp, v_soft), 0.0, 1.6);
 
 	// Triplanar normal blend (whiteout), tangent-space normals are OpenGL (+Y up).
 	vec3 tx = (texture(wall_n, uvx).xyz * 2.0 - 1.0);
