@@ -739,6 +739,14 @@ func _process(delta: float) -> void:
 	if hud.debug_label.visible:
 		var ft := Vector2(player.global_position.x, player.global_position.z) / WorldData.FT
 		hud.debug_label.text = "BUILD 10b   FPS %d   pos %d, %d ft   height %d ft\nterrain: %s\nradius %d ft   oxygen line %d ft" % [Engine.get_frames_per_second(), ft.x, ft.y, int(player.global_position.y / WorldData.FT), crater.terrain.source_note, ft.length(), WorldData.OXYGEN_LINE_FT]
+		var rid := get_viewport().get_viewport_rid()
+		hud.debug_label.text += "\ndraw calls %d   objects %d   triangles %dk   video mem %d MB\nscript %.1f ms   physics %.1f ms   nodes %d   physics bodies %d" % [
+			RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+			RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
+			RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000,
+			int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576),
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+			int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS))]
 
 
 func _wreck_hints() -> void:

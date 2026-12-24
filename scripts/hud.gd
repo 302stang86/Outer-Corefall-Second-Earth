@@ -170,7 +170,7 @@ func _ready() -> void:
 	game_hud.add_child(bark_panel)
 
 	debug_label = Label.new()
-	UITheme.anchor(debug_label, Control.PRESET_BOTTOM_LEFT, 16, -110, 600, -20)
+	UITheme.anchor(debug_label, Control.PRESET_BOTTOM_LEFT, 16, -150, 640, -20)
 	debug_label.visible = false
 	game_hud.add_child(debug_label)
 
