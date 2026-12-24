@@ -291,6 +291,10 @@ func _build_settings() -> void:
 	fs.button_pressed = GameSettings.fullscreen
 	fs.toggled.connect(func(on): GameSettings.fullscreen = on; GameSettings.apply())
 	v.add_child(fs)
+	var q_btn: Button = _button(v, "Graphics quality: " + GameSettings.quality_name(), func(): pass)
+	q_btn.pressed.connect(func():
+		GameSettings.cycle_quality()
+		q_btn.text = "Graphics quality: " + GameSettings.quality_name())
 	v.add_child(_label("Controls", 20, CyberDraw.ACCENT))
 	_mode_btn2 = _button(v, _mode_text(), func(): _set_pad_mode(not GameSettings.pad_mode))
 	_slider(v, "Controller look speed", 1.5, 6.0, 0.1, GameSettings.pad_look, func(x): GameSettings.pad_look = x)

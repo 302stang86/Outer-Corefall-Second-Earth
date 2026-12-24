@@ -212,7 +212,7 @@ func _plant(mesh: ArrayMesh, count: int, rng: RandomNumberGenerator, noise_off: 
 	mi.multimesh = mm
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = 220.0
+	mi.visibility_range_end = GameSettings.plant_range()
 	add_child(mi)
 
 # ------------------------------------------------------------------ fish

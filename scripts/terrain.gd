@@ -119,11 +119,11 @@ func rut_at(wx: float, wz: float) -> Vector2:
 	var t: float = clamp((zs - lz) / (zs - ze), 0.0, 1.0)
 	var cx := 2.4 * sin(t * 5.5) * (1.0 - t)
 	var hw := lerpf(2.6, 4.4, pow(t, 0.6))
-	var d := lerpf(0.2, 0.85, smoothstep(0.0, 1.0, t))
+	var d := lerpf(0.12, 0.37, smoothstep(0.0, 1.0, t))      # up to about 1.2 ft deep
 	var along := smoothstep(0.0, 0.12, (zs - lz) / (zs - ze)) * smoothstep(6.0, 16.0, lz)
 	var s := absf(lx - cx) / hw
 	var trench := -d * (1.0 - smoothstep(0.35, 1.0, s))
-	var lip := 0.22 * exp(-pow((s - 1.35) / 0.32, 2.0))
+	var lip := 0.14 * exp(-pow((s - 1.35) / 0.32, 2.0))
 	return Vector2((trench + lip) * along, (1.0 - smoothstep(0.6, 1.4, s)) * along)
 
 func _carve_rut() -> void:

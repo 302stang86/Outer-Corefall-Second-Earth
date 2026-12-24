@@ -11,6 +11,7 @@ static var fullscreen := false
 static var fov := 70.0
 static var pad_mode := false          # false = keyboard and mouse, true = Xbox controller
 static var pad_look := 3.2            # right stick turn speed, radians per second
+static var quality := 0               # 0 Medium (the starting setting), 1 High, 2 Ultra
 static var pad_binds := {}            # action -> {"t": "b" button or "a" trigger axis, "i": index}; missing = default
 
 static func load_settings() -> void:
@@ -23,6 +24,7 @@ static func load_settings() -> void:
 		fov = cf.get_value("game", "fov", fov)
 		pad_mode = cf.get_value("game", "pad_mode", pad_mode)
 		pad_look = cf.get_value("game", "pad_look", pad_look)
+		quality = clampi(int(cf.get_value("game", "quality", quality)), 0, 2)
 		var pb = cf.get_value("pad", "binds", {})
 		if pb is Dictionary:
 			for a in PAD_DEFAULT:
@@ -40,12 +42,45 @@ static func save_settings() -> void:
 	cf.set_value("game", "fov", fov)
 	cf.set_value("game", "pad_mode", pad_mode)
 	cf.set_value("game", "pad_look", pad_look)
+	cf.set_value("game", "quality", quality)
 	cf.set_value("pad", "binds", pad_binds)
 	cf.save(PATH)
 
 static func apply() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(max(volume, 0.0001)))
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+
+# ---------------------------------------------------------------- graphics quality
+static func quality_name() -> String:
+	return ["Medium", "High", "Ultra"][quality]
+
+static func cycle_quality() -> void:
+	quality = (quality + 1) % 3
+
+# How many room lamps cast shadows while you are inside a building.
+static func room_shadows() -> int:
+	return [1, 2, 3][quality]
+
+# How far away the pond reeds and cattails are drawn, in metres.
+static func plant_range() -> float:
+	return [110.0, 200.0, 320.0][quality]
+
+# Applies the quality level to the window, the sun and the sky/lighting settings.
+static func apply_quality(vp: Viewport, sun: DirectionalLight3D, env: Environment) -> void:
+	var atlas: int = [2048, 4096, 4096][quality]
+	RenderingServer.directional_shadow_atlas_set_size(atlas, true)
+	if vp != null:
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if quality == 0 else Viewport.SCALING_3D_MODE_BILINEAR
+		vp.scaling_3d_scale = 0.85 if quality == 0 else 1.0
+		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][quality]
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality == 0 else Viewport.SCREEN_SPACE_AA_DISABLED
+	if sun != null:
+		sun.directional_shadow_max_distance = [90.0, 160.0, 250.0][quality]
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if quality == 0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	if env != null:
+		env.ssao_enabled = quality >= 1
+		env.ssao_radius = 1.2 if quality == 1 else 1.8
+		env.ssao_intensity = 1.6
 
 # ---------------------------------------------------------------- controller bindings
 const PAD_ACTIONS := ["move_left", "move_right", "move_forward", "move_back", "jump", "crouch", "run", "block",

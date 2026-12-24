@@ -47,6 +47,7 @@ func _ready() -> void:
 	GameState.set_flag("black_box", "intro")
 	_setup_input()
 	_setup_environment()
+	GameSettings.apply_quality(get_viewport(), sun, env)
 	load_crater("vespera")
 	_setup_player()
 	quest2 = Quest2.new()
@@ -88,7 +89,7 @@ func _ready() -> void:
 	if crater.door2_note != null:
 		crater.door2_note.on_interact = func(_p): _say("The kitchen door is stuck. Shela wants to talk before you go outside.", 4.0)
 	hud.save_requested.connect(save_to_slot)
-	hud.settings_changed.connect(func(): player.mouse_sensitivity = GameSettings.mouse_sensitivity; player.camera.fov = GameSettings.fov)
+	hud.settings_changed.connect(func(): player.mouse_sensitivity = GameSettings.mouse_sensitivity; player.camera.fov = GameSettings.fov; GameSettings.apply_quality(get_viewport(), sun, env))
 	hud.load_requested.connect(_on_load_requested)
 	if SaveGame.load_slot >= 0:
 		var slot := SaveGame.load_slot

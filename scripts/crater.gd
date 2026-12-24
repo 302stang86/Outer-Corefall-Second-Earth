@@ -399,7 +399,7 @@ func _update_room_lights(pp: Vector3, delta: float) -> void:
 				if is_instance_valid(l):
 					dists.append((l as OmniLight3D).global_position.distance_to(pp))
 			dists.sort()
-		var shadow_limit: float = float(dists[mini(1, dists.size() - 1)]) if not dists.is_empty() else -1.0
+		var shadow_limit: float = float(dists[mini(GameSettings.room_shadows() - 1, dists.size() - 1)]) if not dists.is_empty() else -1.0
 		for l in grp["lights"]:
 			var rl: OmniLight3D = l
 			if not is_instance_valid(rl):
@@ -407,7 +407,7 @@ func _update_room_lights(pp: Vector3, delta: float) -> void:
 			var base: float = rl.get_meta("base_e", 1.0)
 			var target: float = base * (1.15 if inside else 0.45 * outside_glow)
 			rl.light_energy = lerpf(rl.light_energy, target, clampf(delta * 4.0, 0.0, 1.0))
-			rl.shadow_enabled = inside and rl.global_position.distance_to(pp) <= shadow_limit   # only the two nearest lamps cast shadows
+			rl.shadow_enabled = inside and rl.global_position.distance_to(pp) <= shadow_limit   # only the nearest lamps cast shadows (how many depends on graphics quality)
 
 func _add_indoor_zone(g: Vector3, x0: float, x1: float, z0: float, z1: float, ceil_y: float) -> void:
 	indoor_zones.append([g, x0, x1, z0, z1, ceil_y])

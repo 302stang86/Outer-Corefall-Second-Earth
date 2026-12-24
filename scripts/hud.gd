@@ -254,6 +254,11 @@ func _ready() -> void:
 	fs.button_pressed = GameSettings.fullscreen
 	fs.toggled.connect(func(on): GameSettings.fullscreen = on; GameSettings.apply())
 	sv.add_child(fs)
+	var q_btn: Button = _menu_button(sv, "Graphics quality: " + GameSettings.quality_name(), func(): pass)
+	q_btn.pressed.connect(func():
+		GameSettings.cycle_quality()
+		q_btn.text = "Graphics quality: " + GameSettings.quality_name()
+		settings_changed.emit())
 	_menu_button(sv, "Controller buttons...", func(): set_panel.visible = false; bind_panel.visible = true)
 	_menu_button(sv, "Parental controls...", func(): ParentalUI.open(self, "settings"))
 	_menu_button(sv, "Back", func(): GameSettings.save_settings(); set_panel.visible = false; pause_panel.visible = true)
