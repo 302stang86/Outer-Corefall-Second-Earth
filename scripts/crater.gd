@@ -109,11 +109,11 @@ void fragment() {
 	vec4 wv = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
 	wv.xyz /= wv.w;
 	float diff = max(-wv.z - (-VERTEX.z), 0.0);
-	float k = clamp(diff / 1.8, 0.0, 1.0);
+	float k = clamp(diff / 1.0, 0.0, 1.0);
 	vec3 col = mix(shallow_col, deep_col, k);
 	float foam = (1.0 - smoothstep(0.0, 0.07, diff)) * (0.4 + 0.5 * n2.r);
 	ALBEDO = col + vec3(0.8) * foam * 0.35;
-	ALPHA = clamp(diff * 5.0, 0.0, 1.0) * mix(0.78, 0.97, k);
+	ALPHA = clamp(diff * 12.0, 0.0, 1.0) * mix(0.85, 0.97, k);
 	ROUGHNESS = 0.1 + foam * 0.5;
 	SPECULAR = 0.32;
 	METALLIC = 0.0;
@@ -244,7 +244,7 @@ func _build_pond_edges(c: Vector2) -> void:
 		var sr: float = PondShape.shore_r(a)
 		for j in rings + 1:
 			var f := float(j) / float(rings)
-			var r := lerpf(sr * 0.94, sr * 1.2, f) * FT * wob
+			var r := lerpf(sr * 0.98, sr * 1.1, f) * FT * wob
 			var p := cm + Vector2(cos(a), sin(a)) * r
 			verts.append(Vector3(p.x, terrain.height_at(p.x, p.y) + 0.035, p.y))
 			norms.append(Vector3.UP)

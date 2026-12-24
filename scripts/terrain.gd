@@ -60,10 +60,10 @@ func _carve_ponds() -> void:
 # Outside the shoreline the bank is cut or built up to meet the old ground, always a little above the water.
 func _pond_depth(nn: float) -> float:
 	var u: float = clampf(1.0 - nn, 0.0, 1.0)
-	var shallow: float = 0.75 * u / 0.14            # metres: 0.75 m (about 2.4 ft) at the foot of the ramp
-	if u < 0.14:
+	var shallow: float = 0.75 * u / 0.09            # metres: 0.75 m (about 2.4 ft) at the foot of the ramp
+	if u < 0.09:
 		return shallow
-	var s: float = clampf((u - 0.14) / 0.30, 0.0, 1.0)
+	var s: float = clampf((u - 0.09) / 0.26, 0.0, 1.0)
 	return lerpf(0.75, 3.05, s * s * (3.0 - 2.0 * s))
 
 func _dig_pond() -> void:
@@ -210,7 +210,14 @@ func _color_at(gx: int, gz: int, slope: float) -> Color:
 	var fd := (p - WorldData.FIELD_FT).abs()
 	if fd.x < WorldData.FIELD_SIZE_FT.x * 0.5 and fd.y < WorldData.FIELD_SIZE_FT.y * 0.5:
 		col = Color(0.27, 0.20, 0.14)
-	if PondShape.n(p) < 1.2 or p.distance_to(WorldData.DRY_POND_FT) < 70.0:
+	var pn: float = PondShape.n(p)
+	if pn < 1.0:
+		col = Color(0.07, 0.065, 0.055)         # dark wet bed under the water
+		road_w = 0.0
+	elif pn < 1.08:
+		col = Color(0.16, 0.14, 0.11)           # a thin band of wet mud right at the water line
+		road_w = 0.4
+	elif p.distance_to(WorldData.DRY_POND_FT) < 70.0:
 		col = Color(0.25, 0.22, 0.18)
 		road_w = max(road_w, 0.6)
 	var rk: float = rut_at(p.x * FT, p.y * FT).y

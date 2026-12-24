@@ -700,7 +700,7 @@ func _process(delta: float) -> void:
 		_show_key3d(null)
 	if hud.debug_label.visible:
 		var ft := Vector2(player.global_position.x, player.global_position.z) / WorldData.FT
-		hud.debug_label.text = "FPS %d   pos %d, %d ft   height %d ft\nterrain: %s\nradius %d ft   oxygen line %d ft" % [Engine.get_frames_per_second(), ft.x, ft.y, int(player.global_position.y / WorldData.FT), crater.terrain.source_note, ft.length(), WorldData.OXYGEN_LINE_FT]
+		hud.debug_label.text = "BUILD 10b   FPS %d   pos %d, %d ft   height %d ft\nterrain: %s\nradius %d ft   oxygen line %d ft" % [Engine.get_frames_per_second(), ft.x, ft.y, int(player.global_position.y / WorldData.FT), crater.terrain.source_note, ft.length(), WorldData.OXYGEN_LINE_FT]
 
 
 func _wreck_hints() -> void:
