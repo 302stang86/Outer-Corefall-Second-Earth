@@ -1,5 +1,6 @@
 class_name Npc
 extends CharacterBody3D
+const _StepUp = preload("res://scripts/step_up.gd")
 # A person in the world. Uses your GLB if it is in assets/models/, otherwise a colored capsule.
 # Rook can be made hostile: he chases and swings, flees at low health, and never dies.
 
@@ -236,7 +237,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move.x * speed
 	velocity.z = move.z * speed
 	if speed > 0.1:
-		StepUp.try_step(self, velocity, delta, 0.5)
+		_StepUp.try_step(self, velocity, delta, 0.5)
 	move_and_slide()
 	_check_stuck_and_fall(delta, speed)
 	if move.length() > 0.1:

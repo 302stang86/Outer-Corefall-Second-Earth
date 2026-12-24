@@ -1,5 +1,6 @@
 class_name Player
 extends CharacterBody3D
+const _StepUp = preload("res://scripts/step_up.gd")
 # Third-person main character: walk, run, crouch, jump, climb (stamina limited), melee, oxygen.
 
 const GRAVITY := 18.0
@@ -295,7 +296,7 @@ func _physics_process(delta: float) -> void:
 		stamina -= 5.0
 		_jump_playing = 0.6
 	if not climbing and velocity.y < 0.5:
-		StepUp.try_step(self, velocity, delta)
+		_StepUp.try_step(self, velocity, delta)
 	move_and_slide()
 	_shove_people()
 
