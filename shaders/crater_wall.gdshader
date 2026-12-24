@@ -7,8 +7,8 @@ uniform sampler2D wall_orm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D wall_vein : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tile_m = 4.8768;            // 16 ft per texture repeat
 uniform float night_k = 0.0;              // 0 by day, 1 at night (set from the game clock)
-uniform float day_glow = 0.35;
-uniform float night_glow = 3.0;
+uniform float day_glow = 1.6;
+uniform float night_glow = 5.0;
 uniform vec3 vein_color : source_color = vec3(0.745, 0.92, 0.235);   // yellow-lime green
 uniform float normal_strength = 1.0;
 
@@ -30,7 +30,15 @@ void fragment() {
 
 	vec3 col = texture(wall_a, uvx).rgb * w.x + texture(wall_a, uvy).rgb * w.y + texture(wall_a, uvz).rgb * w.z;
 	vec3 orm = texture(wall_orm, uvx).rgb * w.x + texture(wall_orm, uvy).rgb * w.y + texture(wall_orm, uvz).rgb * w.z;
-	float vein = texture(wall_vein, uvx).r * w.x + texture(wall_vein, uvy).r * w.y + texture(wall_vein, uvz).r * w.z;
+	// The veins are thin (a few texels), so from far away they would vanish in the mip levels. Sample a blurrier level
+	// the farther away the wall is and brighten to compensate, so the veins stay visible as glowing seams.
+	float dist = length(VERTEX);
+	float extra = clamp(log2(max(dist, 1.0) / 25.0), 0.0, 5.0);
+	float lod = 1.0 + extra;
+	float boost = 1.0 + 1.6 * extra;
+	float vein_raw = textureLod(wall_vein, uvx, lod).r * w.x + textureLod(wall_vein, uvy, lod).r * w.y + textureLod(wall_vein, uvz, lod).r * w.z;
+	float vein_sharp = texture(wall_vein, uvx).r * w.x + texture(wall_vein, uvy).r * w.y + texture(wall_vein, uvz).r * w.z;
+	float vein = clamp(max(vein_sharp, vein_raw * boost), 0.0, 1.0);
 
 	// Triplanar normal blend (whiteout), tangent-space normals are OpenGL (+Y up).
 	vec3 tx = (texture(wall_n, uvx).xyz * 2.0 - 1.0);
