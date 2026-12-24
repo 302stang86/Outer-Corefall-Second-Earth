@@ -124,3 +124,6 @@ Rollback branch field-test-20 = full 26-section wall ring (aa856e2 + handoff log
 
 ## 2026-12-24 - Claude: painted panorama installed (ChatGPT entry HANDOFF_entry_2026-12-24_crater-wall-panorama)
 Files verified (sizes and SHA-256 match): assets/textures/crater_wall_panorama_a.webp (5,864,554 B) and crater_wall_panorama_vein.webp (6,632 B), 8192x1024. shaders/crater_wall.gdshader rewritten: colour from the panorama (u = angle around the crater from east toward south, v = foot to rim by radius, seam handled with matching gradients), blended to the old tiled albedo inside 30 to 110 m; normal and ORM still tiled; glow only from the panorama vein mask (the old tiled vein mask and the capsule formations are gone, so crater_wall.gd lost _set_formations; one shared material per crater with crater_centre, r_foot_m, r_rim_m). Old textures crater_wall_vein_mask.webp is now unused (kept). Rollback: field-test-20. NOT tested in Godot.
+
+## 2026-12-24 - Claude: wall build time
+User recording of the panorama test: game runs, no shader error on screen, wall build was 12.2 s and 9.9 s in earlier runs, FPS 10 to 19 on Medium. Skin grid cut from 72x96 to 52x64 per section (about half the vertices and triangles, still finer than the 8 ft terrain cells); collision band kept at the same height (9 rows). Veins in the panorama show as small short dashes.

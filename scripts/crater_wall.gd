@@ -127,8 +127,8 @@ func _build_sector(i: int, mat: ShaderMaterial) -> void:
 	_foot(node, shift, th_c, half, i, mat)
 
 func _skin(node: Node3D, shift: Vector3, th_c: float, half: float, mat: ShaderMaterial) -> void:
-	var NA := 72
-	var NR := 96
+	var NA := 52
+	var NR := 64
 	var verts := PackedVector3Array()
 	var idx := PackedInt32Array()
 	verts.resize((NA + 1) * (NR + 1))
@@ -154,7 +154,7 @@ func _skin(node: Node3D, shift: Vector3, th_c: float, half: float, mat: ShaderMa
 	var mi := _commit(node, "Skin", verts, idx, mat, false)
 	# collision only for the lowest band of the wall (the player cannot climb above it anyway)
 	var faces := PackedVector3Array()
-	for ir in 14:
+	for ir in 9:
 		for ia in NA:
 			var a := ir * (NA + 1) + ia
 			var b := a + 1
