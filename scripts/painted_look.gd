@@ -16,7 +16,7 @@ const SKIP_WORDS := ["norm", "_n", "orm", "mask", "vein", "pano", "height", "rou
 var _tex_cache := {}      # source texture -> painted texture
 var _mat_cache := {}      # source material -> painted material
 var _swaps: Array = []    # [MeshInstance3D, surface, original override, painted]
-var _mm_swaps: Array = [] # [Mesh, surface, original, painted]
+var _mm_swaps: Array = [] # [MultiMesh, original mesh, painted mesh copy]  (cached meshes are never edited)
 var painted_on := false
 
 func apply(root: Node) -> void:
@@ -32,9 +32,9 @@ func set_on(on: bool) -> void:
 		if is_instance_valid(mi):
 			mi.set_surface_override_material(s[1], s[3] if on else s[2])
 	for s in _mm_swaps:
-		var m: Mesh = s[0]
-		if m != null:
-			m.surface_set_material(s[1], s[3] if on else s[2])
+		var mm: MultiMesh = s[0]
+		if mm != null:
+			mm.mesh = s[2] if on else s[1]
 
 func _walk(n: Node) -> void:
 	if n is MeshInstance3D:
@@ -51,14 +51,19 @@ func _walk(n: Node) -> void:
 	elif n is MultiMeshInstance3D:
 		var mmi := n as MultiMeshInstance3D
 		if mmi.multimesh != null and mmi.multimesh.mesh != null:
-			var m := mmi.multimesh.mesh
-			for i in m.get_surface_count():
-				var src := m.surface_get_material(i)
+			var orig: Mesh = mmi.multimesh.mesh
+			var copy: Mesh = orig.duplicate()   # shared/cached meshes must never be edited
+			var changed := false
+			for i in copy.get_surface_count():
+				var src := orig.surface_get_material(i)
 				if src != null:
 					var pm := _paint_material(src)
 					if pm != null:
-						_mm_swaps.append([m, i, src, pm])
-						m.surface_set_material(i, pm)
+						copy.surface_set_material(i, pm)
+						changed = true
+			if changed:
+				_mm_swaps.append([mmi.multimesh, orig, copy])
+				mmi.multimesh.mesh = copy
 	for c in n.get_children():
 		_walk(c)
 
