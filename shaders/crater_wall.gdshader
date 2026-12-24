@@ -11,8 +11,8 @@ uniform vec2 crater_centre = vec2(0.0);   // meters (x, z)
 uniform float r_foot_m = 422.1;           // wall foot radius, meters
 uniform float r_rim_m = 524.9;            // rim radius, meters
 uniform float tile_m = 4.8768;            // 16 ft per tiled texture repeat
-uniform float close_start = 30.0;         // meters: tiled detail is fully used inside this distance
-uniform float close_end = 110.0;          // meters: only the panorama is used beyond this distance
+uniform float close_start = 20.0;         // meters: tiled detail is fully used inside this distance
+uniform float close_end = 85.0;           // meters (about 280 ft): beyond this only the panorama is read (cheap)
 uniform float night_k = 0.0;              // 0 by day, 1 at night (set from the game clock)
 uniform float day_glow = 1.6;
 uniform float night_glow = 5.0;
@@ -53,29 +53,43 @@ void fragment() {
 	vec2 gy = use_b ? gby : gay;
 
 	vec3 pano = textureGrad(pano_a, pa, gx, gy).rgb;
-	vec3 tiled = texture(wall_a, uvx).rgb * w.x + texture(wall_a, uvy).rgb * w.y + texture(wall_a, uvz).rgb * w.z;
-	vec3 orm = texture(wall_orm, uvx).rgb * w.x + texture(wall_orm, uvy).rgb * w.y + texture(wall_orm, uvz).rgb * w.z;
 	float dist = length(VERTEX);
-	float close = 1.0 - smoothstep(close_start, close_end, dist);
-	vec3 col = mix(pano, tiled, close);
+	// Gradients for the tiled maps are taken here (uniform flow) so the near/far branch below cannot disturb the mip levels.
+	vec2 dxx = dFdx(uvx);
+	vec2 dxy = dFdy(uvx);
+	vec2 dyx = dFdx(uvy);
+	vec2 dyy = dFdy(uvy);
+	vec2 dzx = dFdx(uvz);
+	vec2 dzy = dFdy(uvz);
 
-	// Veins: thin lines in the mask, so from far away read a blurrier level and brighten to compensate.
+	vec3 col = pano;
+	vec3 orm = vec3(0.90, 0.57, 0.81);       // average of the tiled ORM map, used far away
+	vec3 world_n = n;
+	if (dist < close_end) {
+		// Close up: tiled detail (colour, roughness/metal, bump), blended into the panorama toward the far edge.
+		vec3 tiled = textureGrad(wall_a, uvx, dxx, dxy).rgb * w.x + textureGrad(wall_a, uvy, dyx, dyy).rgb * w.y + textureGrad(wall_a, uvz, dzx, dzy).rgb * w.z;
+		float close = 1.0 - smoothstep(close_start, close_end, dist);
+		col = mix(pano, tiled, close);
+		vec3 orm_t = textureGrad(wall_orm, uvx, dxx, dxy).rgb * w.x + textureGrad(wall_orm, uvy, dyx, dyy).rgb * w.y + textureGrad(wall_orm, uvz, dzx, dzy).rgb * w.z;
+		orm = mix(orm, orm_t, close);
+		// Triplanar normal blend (whiteout), tangent-space normals are OpenGL (+Y up).
+		vec3 tx = (textureGrad(wall_n, uvx, dxx, dxy).xyz * 2.0 - 1.0);
+		vec3 ty = (textureGrad(wall_n, uvy, dyx, dyy).xyz * 2.0 - 1.0);
+		vec3 tz = (textureGrad(wall_n, uvz, dzx, dzy).xyz * 2.0 - 1.0);
+		tx.xy *= normal_strength * close;
+		ty.xy *= normal_strength * close;
+		tz.xy *= normal_strength * close;
+		tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x);
+		ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y);
+		tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
+		world_n = normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
+	}
+
+	// Veins (panorama only): thin lines in the mask, so from far away read a blurrier level and brighten to compensate.
 	float extra = clamp(log2(max(dist, 1.0) / 150.0), 0.0, 3.0);
 	float v_sharp = textureGrad(pano_vein, pa, gx, gy).r;
 	float v_soft = textureLod(pano_vein, pa, extra + 0.5).r * (1.0 + 1.5 * extra);
 	float vein = clamp(max(v_sharp, v_soft), 0.0, 1.6);
-
-	// Triplanar normal blend (whiteout), tangent-space normals are OpenGL (+Y up).
-	vec3 tx = (texture(wall_n, uvx).xyz * 2.0 - 1.0);
-	vec3 ty = (texture(wall_n, uvy).xyz * 2.0 - 1.0);
-	vec3 tz = (texture(wall_n, uvz).xyz * 2.0 - 1.0);
-	tx.xy *= normal_strength;
-	ty.xy *= normal_strength;
-	tz.xy *= normal_strength;
-	tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x);
-	ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y);
-	tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
-	vec3 world_n = normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
 
 	ALBEDO = col;
 	AO = orm.r;
