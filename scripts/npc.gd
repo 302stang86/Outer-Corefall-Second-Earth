@@ -235,6 +235,8 @@ func _physics_process(delta: float) -> void:
 		speed = WANDER_SPEED
 	velocity.x = move.x * speed
 	velocity.z = move.z * speed
+	if speed > 0.1:
+		StepUp.try_step(self, velocity, delta, 0.5)
 	move_and_slide()
 	_check_stuck_and_fall(delta, speed)
 	if move.length() > 0.1:

@@ -294,6 +294,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_SPEED
 		stamina -= 5.0
 		_jump_playing = 0.6
+	if not climbing and velocity.y < 0.5:
+		StepUp.try_step(self, velocity, delta)
 	move_and_slide()
 	_shove_people()
 
