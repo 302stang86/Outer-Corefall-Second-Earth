@@ -90,3 +90,7 @@ Rollback points: field-test-1 .. field-test-10 (field-test-10 = automatic step-u
 - world_data.gd: GRAVEL_CTRL_FT / WORN_CTRL_FT control points smoothed with Catmull-Rom (smooth()); PARK_* parking pad (45x30 ft) at the shop door.
 - terrain.gd: _bake_path_mask rebuilt (RGB8; blue = no grass strip, includes pad), width variation, grass_ok uses mask. No heightmap, collision, NPC, quest or model changes.
 - Not yet tested in Godot.
+
+## 2026-12-24 - ChatGPT crater wall design approved; Claude technical report written
+ChatGPT's approved design (yellow-lime veins, restrained day / stronger night glow, rim spikes, impassable boundary, starting crater only, localized geometry) saved in handoff/ (Crater_Wall_Approved_Design.md and entry). Nothing installed, no game files changed.
+Claude's report: Crater_Wall_Technical_Report_for_ChatGPT.md (copied to handoff/). Key findings: wall is 1200 ft tall over about 320 ft at 75-83 degrees on a coarse 8 ft grid; current wall is climbable (oxygen mechanic) with a hard rim limit at 1718.5 ft; rock channel is shared with terrain rock; wreck sits at the north wall foot; proposed prototype on the west wall. Awaiting the user's answers before any build.
