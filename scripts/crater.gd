@@ -53,6 +53,7 @@ func build(heightmap_path: String) -> void:
 	_build_people()
 	Landmarks.build(self)
 	var wall_proto := _CraterWall.new()
+	wall_proto.name = "CraterWallRing"
 	add_child(wall_proto)
 	wall_proto.build(terrain)
 

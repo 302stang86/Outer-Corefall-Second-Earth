@@ -127,3 +127,6 @@ Files verified (sizes and SHA-256 match): assets/textures/crater_wall_panorama_a
 
 ## 2026-12-24 - Claude: wall build time
 User recording of the panorama test: game runs, no shader error on screen, wall build was 12.2 s and 9.9 s in earlier runs, FPS 10 to 19 on Medium. Skin grid cut from 72x96 to 52x64 per section (about half the vertices and triangles, still finer than the 8 ft terrain cells); collision band kept at the same height (9 rows). Veins in the panorama show as small short dashes.
+
+## 2026-12-24 - Claude: F4 speed test
+Recording after the far-wall change: FPS still 15 to 17 even looking at bare ground, so the wall is not the bottleneck. Added F4 in main.gd: each press switches off one more thing (0 all on, 1 grass, 2 + sun shadows, 3 + ambient occlusion, 4 + crater wall, 5 + half resolution), cycling. crater.gd names the wall node CraterWallRing. Debug aid only; remove later.

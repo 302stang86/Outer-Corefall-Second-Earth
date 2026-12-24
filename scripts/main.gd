@@ -227,6 +227,39 @@ func _update_time(delta: float) -> void:
 		env.ambient_light_energy = 0.1      # the shuttle cabin is lit by its own lights
 		sun.light_energy = 0.0
 
+# ---------------------------------------------------------------- speed test (F4)
+# Each press switches off one more feature, so the F3 FPS shows what each one costs. After the last step it resets.
+var _perf_i := 0
+
+func _perf_step() -> void:
+	var vp := get_viewport()
+	_perf_i = (_perf_i + 1) % 6
+	# start from everything on
+	crater.grass.visible = true
+	var ring := crater.get_node_or_null("CraterWallRing") as Node3D
+	if ring != null:
+		ring.visible = true
+	sun.shadow_enabled = true
+	env.ssao_enabled = GameSettings.quality >= 1
+	vp.scaling_3d_scale = 0.85 if GameSettings.quality == 0 else 1.0
+	var label := "0: everything on"
+	if _perf_i >= 1:
+		crater.grass.visible = false
+		label = "1: grass off"
+	if _perf_i >= 2:
+		sun.shadow_enabled = false
+		label = "2: grass + sun shadows off"
+	if _perf_i >= 3:
+		env.ssao_enabled = false
+		label = "3: + ambient occlusion off"
+	if _perf_i >= 4 and ring != null:
+		ring.visible = false
+		label = "4: + crater wall off"
+	if _perf_i >= 5:
+		vp.scaling_3d_scale = 0.5
+		label = "5: + half resolution"
+	hud.toast("Speed test " + label, 6.0)
+
 # ---------------------------------------------------------------- input
 func _unhandled_input(event: InputEvent) -> void:
 	if menu != null:
@@ -238,6 +271,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_test_jump("shed")
 		elif event.keycode == KEY_F3:
 			hud.debug_label.visible = not hud.debug_label.visible
+		elif event.keycode == KEY_F4:
+			_perf_step()
 		elif event.keycode >= KEY_1 and event.keycode <= KEY_6 and not hud.dialogue_open:
 			_use_slot(event.keycode - KEY_1)
 		elif event.is_action_pressed("interact") and not hud.dialogue_open and not player.dead:
