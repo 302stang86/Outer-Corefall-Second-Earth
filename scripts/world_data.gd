@@ -42,5 +42,19 @@ const MAIN_ROAD_FT := [Vector2(-200, 1050), Vector2(-120, 700), Vector2(-50, 300
 const SURVIVOR_ROAD_FT := [Vector2(-200, 1050), Vector2(100, 1000), Vector2(500, 900)]
 const RUINS_ROAD_FT := [Vector2(-50, 300), Vector2(250, 250), Vector2(450, 150)]
 
+# Gravel roads: Shela's house to the three survivor houses, house to house, and out to the repair shop.
+const GRAVEL_ROADS_FT := [
+	[Vector2(-200, 1068), Vector2(-175, 1110), Vector2(-120, 1138), Vector2(0, 1142), Vector2(160, 1142), Vector2(300, 1110), Vector2(380, 1060), Vector2(380, 1003)],
+	[Vector2(380, 1040), Vector2(440, 1062), Vector2(500, 1062), Vector2(500, 1049)],
+	[Vector2(500, 1062), Vector2(570, 1045), Vector2(620, 1030), Vector2(620, 1004)],
+	[Vector2(-200, 1068), Vector2(-150, 1058), Vector2(-150, 900), Vector2(-120, 700), Vector2(-250, 520), Vector2(-420, 330), Vector2(-600, 60), Vector2(-715, -170), Vector2(-746, -238)],
+]
+# Worn dirt paths (no grass): from Shela's door to the field, the goat pen and the shed.
+const WORN_PATHS_FT := [
+	[Vector2(-190, 1062), Vector2(-100, 1055), Vector2(-45, 1050)],
+	[Vector2(-200, 1066), Vector2(-205, 1100), Vector2(-210, 1140)],
+	[Vector2(-200, 1066), Vector2(-160, 1075), Vector2(-125, 1086)],
+]
+
 static func ft_to_m(p: Vector2) -> Vector2:
 	return p * FT

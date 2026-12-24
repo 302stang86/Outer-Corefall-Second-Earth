@@ -8,6 +8,9 @@ uniform sampler2D dirt_n : hint_normal, filter_linear_mipmap_anisotropic, repeat
 uniform sampler2D rock_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D path_mask : filter_linear_mipmap;
+uniform vec2 mask_origin = vec2(0.0);
+uniform float mask_size = 1.0;
 varying vec3 wp;
 varying vec3 wn;
 
@@ -36,12 +39,27 @@ void fragment() {
 	soil *= 1.55;
 	dirt *= 0.72;
 	rock *= 1.2 * mix(0.8, 1.2, n1);
-	float dirt_w = smoothstep(0.3, 0.7, COLOR.a + (n2 - 0.5) * 0.4);
+	vec2 pm = texture(path_mask, (wp.xz - mask_origin) / mask_size).rg;
+	float gravel = smoothstep(0.35, 0.65, pm.r + (n2 - 0.5) * 0.25);
+	float worn = smoothstep(0.35, 0.65, pm.g + (n2 - 0.5) * 0.25) * (1.0 - gravel);
+	float dirt_w = max(smoothstep(0.3, 0.7, COLOR.a + (n2 - 0.5) * 0.4), gravel);
 	float rock_w = smoothstep(0.28, 0.5, 1.0 - wn.y + (n2 - 0.5) * 0.1);
+	gravel *= 1.0 - rock_w;
+	worn *= 1.0 - rock_w;
+	// Grass cover: olive green over plain soil, patchy, but never on roads, worn paths, rock, the field or the pond.
+	float cover = smoothstep(0.29, 0.32, COLOR.r) * (1.0 - dirt_w) * (1.0 - rock_w) * (1.0 - worn);
+	cover *= smoothstep(0.15, 0.55, n1 + 0.25 * n2);
+	vec3 lawn = vec3(0.16, 0.21, 0.06) * mix(0.75, 1.35, n2);
+	soil = mix(soil, lawn, cover * 0.7);
+	// Worn path: packed, pale, flattened soil with no grass.
+	float lum = dot(soil, vec3(0.3, 0.5, 0.2));
+	vec3 trodden = mix(soil, vec3(lum), 0.45) * vec3(1.35, 1.2, 1.0) * 0.9;
+	soil = mix(soil, trodden, worn);
 	vec3 col = mix(soil, dirt, dirt_w);
 	col = mix(col, rock, rock_w);
 	vec3 nm = mix(texture(soil_n, uv).rgb, texture(dirt_n, uv).rgb, dirt_w);
 	nm = mix(nm, texture(rock_n, wp.xz / 4.0).rgb, rock_w);
+	nm = mix(nm, vec3(0.5, 0.5, 1.0), worn * 0.6);
 	// Zone tint from the vertex color (about 0.33 is neutral soil).
 	vec3 tint = COLOR.rgb / vec3(0.33, 0.26, 0.19);
 	col *= mix(vec3(1.0), clamp(tint, 0.5, 1.7), 0.75 * (1.0 - rock_w));

@@ -32,7 +32,7 @@ void vertex() {
 void fragment() {
 	// Dry olive and straw tones for the survivors' crater.
 	vec3 base = mix(vec3(0.06, 0.07, 0.02), vec3(0.10, 0.10, 0.03), tone);
-	vec3 tip = mix(vec3(0.24, 0.30, 0.07), vec3(0.50, 0.42, 0.16), smoothstep(0.35, 1.0, tone));
+	vec3 tip = mix(vec3(0.27, 0.36, 0.09), vec3(0.50, 0.44, 0.17), smoothstep(0.45, 1.0, tone));
 	ALBEDO = mix(base, tip, smoothstep(0.05, 1.0, h));
 	NORMAL = normalize(FRONT_FACING ? NORMAL : -NORMAL);
 	ROUGHNESS = 0.85;

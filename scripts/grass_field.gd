@@ -61,7 +61,7 @@ func _rebuild(center: Vector3) -> void:
 			if not terrain.grass_ok(x, z):
 				continue
 			var y := terrain.height_at(x, z) - 0.03
-			var tall := (0.10 + 0.17 * _hash(gx, gz, 4)) * (0.6 + 0.8 * terrain.grass_patch(x, z))
+			var tall := (0.16 + 0.24 * _hash(gx, gz, 4)) * (0.6 + 0.8 * terrain.grass_patch(x, z))
 			var yaw := _hash(gx, gz, 5) * TAU
 			var b := Basis(Vector3.UP, yaw).scaled(Vector3(0.9, tall, 0.9))
 			data.append_array(PackedFloat32Array([

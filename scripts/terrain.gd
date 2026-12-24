@@ -187,6 +187,72 @@ func _dist_to_polyline_ft(p: Vector2, pts: Array) -> float:
 		best = min(best, p.distance_to(a + ab * t))
 	return best
 
+var _edge_noise: FastNoiseLite
+
+func _wobble(p: Vector2) -> float:
+	if _edge_noise == null:
+		_edge_noise = FastNoiseLite.new()
+		_edge_noise.seed = 311
+		_edge_noise.frequency = 0.09
+	return _edge_noise.get_noise_2d(p.x, p.y) * 2.2
+
+func _min_dist_lines(p: Vector2, lines: Array) -> float:
+	var best := 1e9
+	for ln in lines:
+		best = min(best, _dist_to_polyline_ft(p, ln))
+	return best
+
+# How much gravel road (x) and how much worn dirt path (y) there is at a point, 0 to 1.
+func path_weights(p: Vector2) -> Vector2:
+	var w := _wobble(p)
+	var gd := _min_dist_lines(p, WorldData.GRAVEL_ROADS_FT) + w
+	var gravel: float = 1.0 - smoothstep(5.0, 7.6, gd)
+	var wd := min(_min_dist_lines(p, WorldData.WORN_PATHS_FT), min(_dist_to_polyline_ft(p, WorldData.MAIN_ROAD_FT), _dist_to_polyline_ft(p, WorldData.RUINS_ROAD_FT))) + w * 0.7
+	var worn: float = 1.0 - smoothstep(2.6, 5.4, wd)
+	return Vector2(gravel, worn * (1.0 - gravel))
+
+const MASK_PX := 2048
+const MASK_HALF_FT := 1800.0
+
+# Paints a picture of where the gravel roads (red) and worn paths (green) are, so the ground shader can
+# draw them sharply at any width instead of being limited to the coarse terrain grid.
+func _bake_path_mask() -> void:
+	var img := Image.create(MASK_PX, MASK_PX, false, Image.FORMAT_RG8)
+	var ft_per_px := MASK_HALF_FT * 2.0 / MASK_PX
+	var lines: Array = []
+	for ln in WorldData.GRAVEL_ROADS_FT:
+		lines.append(ln)
+	for ln in WorldData.WORN_PATHS_FT:
+		lines.append(ln)
+	lines.append(WorldData.MAIN_ROAD_FT)
+	lines.append(WorldData.RUINS_ROAD_FT)
+	var seen := {}
+	for ln in lines:
+		for i in (ln as Array).size() - 1:
+			var a: Vector2 = ln[i]
+			var b: Vector2 = ln[i + 1]
+			var lo := Vector2(min(a.x, b.x), min(a.y, b.y)) - Vector2(11.0, 11.0)
+			var hi := Vector2(max(a.x, b.x), max(a.y, b.y)) + Vector2(11.0, 11.0)
+			var x0 := int(floor((lo.x + MASK_HALF_FT) / ft_per_px))
+			var x1 := int(ceil((hi.x + MASK_HALF_FT) / ft_per_px))
+			var y0 := int(floor((lo.y + MASK_HALF_FT) / ft_per_px))
+			var y1 := int(ceil((hi.y + MASK_HALF_FT) / ft_per_px))
+			for py in range(max(y0, 0), min(y1, MASK_PX - 1) + 1):
+				for px in range(max(x0, 0), min(x1, MASK_PX - 1) + 1):
+					var key := py * MASK_PX + px
+					if seen.has(key):
+						continue
+					seen[key] = true
+					var pw := path_weights(Vector2((px + 0.5) * ft_per_px - MASK_HALF_FT, (py + 0.5) * ft_per_px - MASK_HALF_FT))
+					if pw.x > 0.0 or pw.y > 0.0:
+						img.set_pixel(px, py, Color(pw.x, pw.y, 0.0))
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	var m := GroundLook.ground_material()
+	m.set_shader_parameter("path_mask", tex)
+	m.set_shader_parameter("mask_origin", Vector2(-MASK_HALF_FT, -MASK_HALF_FT) * FT)
+	m.set_shader_parameter("mask_size", MASK_HALF_FT * 2.0 * FT)
+
 func _color_at(gx: int, gz: int, slope: float) -> Color:
 	var x_ft := (gx - (GRID - 1) * 0.5) * cell / FT
 	var z_ft := (gz - (GRID - 1) * 0.5) * cell / FT
@@ -202,11 +268,7 @@ func _color_at(gx: int, gz: int, slope: float) -> Color:
 		col = Color(0.42, 0.38, 0.34)
 	col = col.lerp(rock, clamp((slope - 0.5) * 1.5, 0.0, 1.0))
 	# Roads, field, pond
-	var road: float = min(_dist_to_polyline_ft(p, WorldData.MAIN_ROAD_FT), min(_dist_to_polyline_ft(p, WorldData.SURVIVOR_ROAD_FT), _dist_to_polyline_ft(p, WorldData.RUINS_ROAD_FT)))
 	var road_w := 0.0
-	if road < 7.0:
-		col = col.lerp(Color(0.50, 0.40, 0.28), 1.0 - road / 7.0)
-		road_w = 1.0 - road / 7.0
 	var fd := (p - WorldData.FIELD_FT).abs()
 	if fd.x < WorldData.FIELD_SIZE_FT.x * 0.5 and fd.y < WorldData.FIELD_SIZE_FT.y * 0.5:
 		col = Color(0.27, 0.20, 0.14)
@@ -262,6 +324,7 @@ func _add_mesh() -> void:
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_bake_path_mask()
 	mesh.surface_set_material(0, GroundLook.ground_material())
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
@@ -332,8 +395,8 @@ func grass_ok(x: float, z: float) -> bool:
 	var fd := (p - WorldData.FIELD_FT).abs()
 	if fd.x < WorldData.FIELD_SIZE_FT.x * 0.5 + 6.0 and fd.y < WorldData.FIELD_SIZE_FT.y * 0.5 + 6.0:
 		return false
-	var road: float = min(_dist_to_polyline_ft(p, WorldData.MAIN_ROAD_FT), min(_dist_to_polyline_ft(p, WorldData.SURVIVOR_ROAD_FT), _dist_to_polyline_ft(p, WorldData.RUINS_ROAD_FT)))
-	if road < 9.0:
+	var pw := path_weights(p)
+	if pw.x > 0.0 or pw.y > 0.0 or _min_dist_lines(p, WorldData.GRAVEL_ROADS_FT) < 9.0 or _dist_to_polyline_ft(p, WorldData.MAIN_ROAD_FT) < 6.0:
 		return false
 	var hx := (x / cell) + (GRID - 1) * 0.5
 	var hz := (z / cell) + (GRID - 1) * 0.5
