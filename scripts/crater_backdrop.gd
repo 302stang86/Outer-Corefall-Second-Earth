@@ -57,8 +57,10 @@ void fragment() {
 	float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
 	// cliff rock: the painted strata and glowing green veins, projected from two sides
 	vec3 aw = pow(abs(N), vec3(4.0));
-	vec3 cx = texture(cliff_tex, lpos.zy * 0.0032).rgb;
-	vec3 cz = texture(cliff_tex, lpos.xy * 0.0032).rgb;
+	vec2 cuy = vec2(0.0032, 0.0085);
+	float cw = mix(0.3, 0.7, textureLod(noise_tex, lpos.xz * 0.004, 0.0).r);
+	vec3 cx = mix(texture(cliff_tex, lpos.zy * cuy).rgb, texture(cliff_tex, (lpos.zy * cuy).yx * vec2(0.9, 0.9) + 0.37).rgb, cw);
+	vec3 cz = mix(texture(cliff_tex, lpos.xy * cuy).rgb, texture(cliff_tex, (lpos.xy * cuy).yx * vec2(0.9, 0.9) + 0.61).rgb, cw);
 	vec3 cliff = (cx * aw.x + cz * aw.z) / (aw.x + aw.z + 0.0001);
 	float rock = textureLod(noise_tex, lpos.xz * 0.012, 0.0).r;
 	vec3 base = mix(vec3(0.045, 0.045, 0.065), vec3(0.2, 0.21, 0.26), rock);
@@ -70,7 +72,8 @@ void fragment() {
 	float vein = max(cliff.g - max(cliff.r, cliff.b) * 1.05, 0.0) * 5.0 * smoothstep(0.1, 0.5, 1.0 - N.y);
 	rockcol += vec3(0.45, 1.0, 0.1) * vein;
 	// the basin floor is green
-	vec3 grass = texture(grass_tex, lpos.xz * 0.013).rgb;
+	vec2 guv = lpos.xz * vec2(0.013, 0.035);
+	vec3 grass = mix(texture(grass_tex, guv).rgb, texture(grass_tex, guv.yx * 0.8 + 0.3).rgb, 0.45);
 	vec3 grasscol = grass * (0.4 + diff * 0.3);
 	float flatness = smoothstep(0.78, 0.95, N.y);
 	float floorm = (1.0 - smoothstep(4.0, 30.0, hh)) * flatness;
