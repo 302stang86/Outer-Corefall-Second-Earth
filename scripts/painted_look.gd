@@ -1,7 +1,7 @@
 extends RefCounted
 # Quick "muted hand-painted" look PREVIEW, used only in the Test World (New Game > Test World). It does not change any game
 # file: at run time it swaps the materials of everything in the crater (except skinned characters and animals) for painted
-# versions, and F8 swaps back and forth so the two looks can be compared on the same spot.
+# versions, and the L key swaps back and forth so the two looks can be compared on the same spot.
 # Painted version of a material = colours softened (small texture, no micro detail) and pulled toward the 18-colour palette,
 # no normal / roughness / metal / AO maps, one constant matte response. Characters and animals are left alone for now.
 

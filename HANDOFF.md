@@ -142,3 +142,5 @@ ChatGPT delivered the Act 1 muted hand-painted design specifications (Art Style 
 
 ## 2026-12-24 - Claude: Test World is now the full crater, with a muted painted-look PREVIEW
 New Game > Test World = the real crater (same code), no opening, no saving, starts at the shed. The old flat pad is "Test Pad". New scripts/painted_look.gd (Test World only, nothing in the real game or on disk changes): at run time swaps materials of everything in the crater except skinned characters/animals for painted versions (textures cut to 128 px and pulled toward the 18-colour palette, no normal/rough/metal/AO maps, matte) and F8 swaps painted/realistic. This is a quick preview, NOT the ChatGPT atlas batches (Batch 0/1 not started). Rollback: realistic-v1. Not run in Godot.
+
+Note 2026-12-24: the painted preview key is L, not F8: F8 is Godot's own Stop button and closed the game. (Earlier entries that say F8 mean L.)

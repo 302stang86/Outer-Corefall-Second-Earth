@@ -132,7 +132,7 @@ func _on_start_game(g: String) -> void:
 const _TestWorldScript = preload("res://scripts/test_world.gd")
 var test_world: Node3D = null
 const _PaintedLookScript = preload("res://scripts/painted_look.gd")
-var _painted = null   # painted-look preview (Test World only); F8 swaps it on and off
+var _painted = null   # painted-look preview (Test World only); L swaps it on and off
 
 func _on_start_test_world(g: String, full: bool = false) -> void:
 	GameState.gender = g
@@ -168,7 +168,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 	_game_started = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if full:
-		hud.toast("Test world: the real crater in the muted painted look (preview). F8 swaps painted / realistic, F3 numbers, F4 speed test, Esc menu.", 9.0)
+		hud.toast("Test world: the real crater in the muted painted look (preview). L swaps painted / realistic, F3 numbers, F4 speed test, Esc menu.", 9.0)
 		return
 	hud.toast("Test pad: houses A, B, C, a shed and the repair shop on flat ground. F3 numbers, F4 speed test, Esc menu.", 8.0)
 
@@ -317,7 +317,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if menu != null:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F8 and _painted != null:
+		if event.keycode == KEY_L and _painted != null:
 			_painted.set_on(not _painted.painted_on)
 			_painted_env(_painted.painted_on)
 			hud.toast("Look: " + ("painted preview" if _painted.painted_on else "realistic"), 3.0)
