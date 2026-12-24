@@ -7,6 +7,9 @@ extends Node3D
 const FT := 0.3048
 const SIZE_FT := 4096.0
 const MAX_FT := 1300.0
+# The crater wall is built 50 percent lower than the heightmap file (user decision 2026-12-24). The file itself is not changed.
+const WALL_HEIGHT_SCALE := 0.5
+
 const GRID := 513                      # vertices per side. 513 gives about 8 ft squares.
 
 var cell: float = SIZE_FT * FT / (GRID - 1)
@@ -15,6 +18,7 @@ var source_note := ""
 
 func build(path: String) -> void:
 	_load_heights(path)
+	_lower_wall()
 	_carve_ponds()
 	_carve_rut()
 	_add_mesh()
@@ -47,6 +51,18 @@ func _load_heights(path: String) -> void:
 					h = 1203.0
 				heights[gz * GRID + gx] = h * FT
 		source_note = "generated bowl (no heightmap file found)"
+
+# Scales the wall and the plateau beyond it down vertically. The floor (inside 1380 ft) is not touched; the change fades in between 1380 and 1420 ft.
+func _lower_wall() -> void:
+	for gz in GRID:
+		for gx in GRID:
+			var x := (gx - (GRID - 1) * 0.5) * cell / FT
+			var z := (gz - (GRID - 1) * 0.5) * cell / FT
+			var r := sqrt(x * x + z * z)
+			var k: float = smoothstep(1380.0, 1420.0, r)
+			if k > 0.0:
+				var i := gz * GRID + gx
+				heights[i] *= lerpf(1.0, WALL_HEIGHT_SCALE, k)
 
 var pond_water_y := 0.0      # meters: the level the farm pond fills to
 var _patches: Array = []     # [gx0, gz0, gx1, gz1]: steep areas whose collision is built from the exact visible triangles
