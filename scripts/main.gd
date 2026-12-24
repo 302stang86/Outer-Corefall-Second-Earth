@@ -23,6 +23,7 @@ var quest2: Quest2
 var free_play: FreePlay
 var _last_q2 := ""
 
+const _CraterWallScript = preload("res://scripts/crater_wall.gd")
 var hour := WorldData.START_HOUR
 var day := WorldData.START_DAY
 var stage := Stage.INTRO
@@ -221,6 +222,7 @@ func _update_time(delta: float) -> void:
 	env.ambient_light_energy *= 1.0 - 0.55 * _inside_k
 	if crater != null:
 		crater.outside_glow = 1.0 - k
+		_CraterWallScript.set_night(1.0 - k)
 	if opening != null and is_instance_valid(opening) and opening.running:
 		env.ambient_light_energy = 0.1      # the shuttle cabin is lit by its own lights
 		sun.light_energy = 0.0

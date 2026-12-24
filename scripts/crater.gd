@@ -32,6 +32,8 @@ var outside_glow := 0.0               # 0 by day, 1 at night: how brightly lit r
 var _light_groups: Array = []         # {zone, lights}: room lamps that follow whether the player is inside
 var examine_spots: Array = []         # {node: Interactable, text: String} set up by Landmarks; Main wires the text
 
+const _CraterWall = preload("res://scripts/crater_wall.gd")
+
 func build(heightmap_path: String) -> void:
 	terrain = Terrain.new()
 	add_child(terrain)
@@ -50,6 +52,9 @@ func build(heightmap_path: String) -> void:
 	_build_trees()
 	_build_people()
 	Landmarks.build(self)
+	var wall_proto := _CraterWall.new()
+	add_child(wall_proto)
+	wall_proto.build(terrain)
 
 func unload() -> void:
 	queue_free()
