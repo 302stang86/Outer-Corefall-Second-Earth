@@ -133,3 +133,6 @@ Recording after the far-wall change: FPS still 15 to 17 even looking at bare gro
 
 ## 2026-12-24 - Claude: rollback point and art-style handoff
 Branch realistic-v1 = HEAD 13bd0dc (realistic art, panorama wall, F4 speed test, F3 draw-call overlay). User asked for a ChatGPT handoff to rebuild Act 1 in a chosen art style: handoff/Art_Style_Conversion_Handoff_for_ChatGPT.md (Stage 1: ChatGPT shows 6 style options and stops; Stage 2: full conversion handoff for Claude). Findings behind it: FPS limit is mostly CPU/draw calls, not GPU fill (F4 test: 19 FPS all on, 26 with wall, grass, shadows, AO off and half resolution).
+
+## 2026-12-24 - Claude: detail rule added to the art-style handoff
+Owner decision: medium polygon detail for everything except main character, NPCs and animals, which keep full detail and are restyled through materials and palette only. handoff/Art_Style_Conversion_Handoff_for_ChatGPT.md updated (rule 7, notes in Stage 1 and inventory).
