@@ -1,4 +1,3 @@
-class_name TestWorld
 extends Node3D
 # A small flat field-test area, reached from New Game > Test World. It hangs high above the crater (the crater is hidden
 # and switched off while you are here) so nothing in the real game is touched. It holds a few of the real buildings on

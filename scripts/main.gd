@@ -129,7 +129,8 @@ func _on_start_game(g: String) -> void:
 
 # New Game > Test World: a small flat field-test pad high above the crater. The crater is hidden and switched off,
 # there is no story, no opening and no saving. Esc > Restart the test goes back to the title screen.
-var test_world: TestWorld = null
+const _TestWorldScript = preload("res://scripts/test_world.gd")
+var test_world: Node3D = null
 
 func _on_start_test_world(g: String) -> void:
 	GameState.gender = g
@@ -141,7 +142,7 @@ func _on_start_test_world(g: String) -> void:
 	menu = null
 	crater.visible = false
 	crater.process_mode = Node.PROCESS_MODE_DISABLED
-	test_world = TestWorld.new()
+	test_world = _TestWorldScript.new()
 	add_child(test_world)
 	test_world.build()
 	get_viewport().disable_3d = false
