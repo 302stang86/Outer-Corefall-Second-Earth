@@ -94,3 +94,7 @@ Rollback points: field-test-1 .. field-test-10 (field-test-10 = automatic step-u
 ## 2026-12-24 - ChatGPT crater wall design approved; Claude technical report written
 ChatGPT's approved design (yellow-lime veins, restrained day / stronger night glow, rim spikes, impassable boundary, starting crater only, localized geometry) saved in handoff/ (Crater_Wall_Approved_Design.md and entry). Nothing installed, no game files changed.
 Claude's report: Crater_Wall_Technical_Report_for_ChatGPT.md (copied to handoff/). Key findings: wall is 1200 ft tall over about 320 ft at 75-83 degrees on a coarse 8 ft grid; current wall is climbable (oxygen mechanic) with a hard rim limit at 1718.5 ft; rock channel is shared with terrain rock; wreck sits at the north wall foot; proposed prototype on the west wall. Awaiting the user's answers before any build.
+
+## 2026-12-24 - Claude: crater wall lowered and made unclimbable
+User decisions: whole crater wall cannot be climbed (player.gd: terrain beyond 1340 ft excluded from climbing); wall height cut to about 600 ft (half), same footprint (floor 1400 ft, rim 1722 ft). Done in code at load: terrain.gd WALL_HEIGHT_SCALE = 0.5 applied beyond 1380-1420 ft; vespera_heightmap.r16 is unchanged. Rollback: field-test-14 (before climb change), field-test-15 (before height change).
+Effect for ChatGPT's wall design: wall is now about 600 ft tall over about 320 ft, average slope about 62 degrees (steepest about 70), not 75-83. The crater_wall textures are unaffected; Claude's skin pieces will add near-vertical faces. Not tested in Godot.
