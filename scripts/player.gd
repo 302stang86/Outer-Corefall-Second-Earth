@@ -189,6 +189,11 @@ func _climbable_wall() -> bool:
 		var col := c.get_collider()
 		if col is Node and (col as Node).is_in_group("no_climb"):
 			continue
+		# The crater wall itself cannot be climbed (design decision 2026-12-24); buildings and ordinary rock still can.
+		if col is Node and (col as Node).is_in_group("terrain"):
+			var flat := Vector2(global_position.x, global_position.z) / WorldData.FT
+			if flat.length() > WorldData.FLOOR_RADIUS_FT - 60.0:
+				continue
 		_wall_normal = n
 		return true
 	return false
