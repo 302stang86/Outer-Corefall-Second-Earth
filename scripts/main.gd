@@ -168,7 +168,10 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 	_game_started = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if full:
-		hud.toast("Test world: the real crater in the muted painted look (preview). L swaps painted / realistic, F3 numbers, F4 speed test, Esc menu.", 9.0)
+		if _painted != null and not _painted.missing.is_empty():
+			hud.toast("Painted pictures not found (%d). Close and reopen the Godot project so it imports them. L swaps looks." % _painted.missing.size(), 12.0)
+		else:
+			hud.toast("Test world: the real crater in the Painted Frontier look. L swaps painted / realistic, F3 numbers, F4 speed test, Esc menu.", 9.0)
 		return
 	hud.toast("Test pad: houses A, B, C, a shed and the repair shop on flat ground. F3 numbers, F4 speed test, Esc menu.", 8.0)
 
@@ -306,11 +309,12 @@ func _perf_step() -> void:
 		label = "5: + half resolution"
 	hud.toast("Speed test " + label, 6.0)
 
-# Painted preview: slightly softer colour and contrast on the whole picture (Test World only).
+# Painted Frontier: slightly richer colour on the whole picture (Test World only).
 func _painted_env(on: bool) -> void:
 	env.adjustment_enabled = on
-	env.adjustment_saturation = 0.82
-	env.adjustment_contrast = 1.04
+	env.adjustment_saturation = 1.12
+	env.adjustment_contrast = 1.03
+	env.adjustment_brightness = 1.05
 
 # ---------------------------------------------------------------- input
 func _unhandled_input(event: InputEvent) -> void:
@@ -770,6 +774,8 @@ func _on_player_died() -> void:
 
 # ---------------------------------------------------------------- frame
 func _process(delta: float) -> void:
+	if _painted != null and _painted.painted_on and player != null:
+		_painted.tick(player.global_position)
 	if player == null or hud == null:
 		return
 	_update_time(delta)

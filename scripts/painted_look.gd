@@ -1,23 +1,30 @@
 extends RefCounted
-# Quick "muted hand-painted" look PREVIEW, used only in the Test World (New Game > Test World). It does not change any game
-# file: at run time it swaps the materials of everything in the crater (except skinned characters and animals) for painted
-# versions, and the L key swaps back and forth so the two looks can be compared on the same spot.
-# Painted version of a material = colours softened (small texture, no micro detail) and pulled toward the 18-colour palette,
-# no normal / roughness / metal / AO maps, one constant matte response. Characters and animals are left alone for now.
+# "Painted Frontier" look, used only in the Test World (New Game > Test World). It does not change any game file:
+# at run time it swaps the materials of everything in the crater (except skinned characters and animals) for painted
+# versions made from the ChatGPT texture set in res://assets/textures/painted/, matched by material role (brick, siding,
+# grass, bark ...). The L key swaps painted <-> realistic. Anything with no painted match falls back to a softened,
+# palette-pulled copy of its own colour. Shared or cached resources are never edited: materials are duplicated, and the
+# crater-wall material (built per crater) has its textures swapped back on L.
 
+const DIR := "res://assets/textures/painted/"
 const PALETTE: Array[Color] = [
-	Color("292E32"), Color("46525A"), Color("69777C"), Color("9AA6A4"), Color("C3C9C0"), Color("B4ABA0"),
-	Color("956859"), Color("77634D"), Color("B39A70"), Color("46543B"), Color("75835B"), Color("9BA779"),
-	Color("526D87"), Color("42484B"), Color("B98B70"), Color("65878E"),
+	Color("30333D"), Color("49546C"), Color("64798A"), Color("899DA4"), Color("C0C9C3"), Color("496345"),
+	Color("71944F"), Color("A9BB64"), Color("6F563F"), Color("A47D54"), Color("D0AE79"), Color("B16F59"),
+	Color("C3B5A0"), Color("466B91"), Color("444851"), Color("55959A"),
 ]
-const TEX_SIZE := 128
 const SKIP_WORDS := ["norm", "_n", "orm", "mask", "vein", "pano", "height", "rough", "metal", "noise", "flow"]
 
-var _tex_cache := {}      # source texture -> painted texture
+var _tex := {}            # painted picture name -> Texture2D (or null if the file is missing)
+var _flat_n: Texture2D = null
+var _tex_cache := {}      # source texture -> softened texture (fallback only)
 var _mat_cache := {}      # source material -> painted material
 var _swaps: Array = []    # [MeshInstance3D, surface, original override, painted]
-var _mm_swaps: Array = [] # [MultiMesh, original mesh, painted mesh copy]  (cached meshes are never edited)
+var _ov_swaps: Array = [] # [GeometryInstance3D, original material_override, painted]
+var _mm_swaps: Array = [] # [MultiMesh, original mesh, painted mesh copy]
+var _param_swaps: Array = [] # [ShaderMaterial, parameter, original, painted]
+var _grass_mats: Array = []
 var painted_on := false
+var missing: Array = []
 
 func apply(root: Node) -> void:
 	_walk(root)
@@ -31,35 +38,58 @@ func set_on(on: bool) -> void:
 		var mi: MeshInstance3D = s[0]
 		if is_instance_valid(mi):
 			mi.set_surface_override_material(s[1], s[3] if on else s[2])
+	for s in _ov_swaps:
+		var gi: GeometryInstance3D = s[0]
+		if is_instance_valid(gi):
+			gi.material_override = s[2] if on else s[1]
 	for s in _mm_swaps:
 		var mm: MultiMesh = s[0]
 		if mm != null:
 			mm.mesh = s[2] if on else s[1]
+	for s in _param_swaps:
+		var sm: ShaderMaterial = s[0]
+		if sm != null:
+			sm.set_shader_parameter(s[1], s[3] if on else s[2])
 
+# Called every frame from main while painted: the painted grass needs the walker position to bend under your feet.
+func tick(p: Vector3) -> void:
+	for m in _grass_mats:
+		(m as ShaderMaterial).set_shader_parameter("walker_pos", p)
+
+# ---------------------------------------------------------------- walking the scene
 func _walk(n: Node) -> void:
+	if n is MeshInstance3D and (n as MeshInstance3D).skin != null:
+		return   # characters and animals are left alone
+	if n is GeometryInstance3D:
+		var gi := n as GeometryInstance3D
+		if gi.material_override != null:
+			var pm := _paint_material(gi.material_override)
+			if pm != null:
+				_ov_swaps.append([gi, gi.material_override, pm])
+				gi.material_override = pm
 	if n is MeshInstance3D:
 		var mi := n as MeshInstance3D
-		if mi.mesh != null and mi.skin == null:
+		if mi.mesh != null:
 			for i in mi.mesh.get_surface_count():
 				var src := mi.get_active_material(i)
 				if src == null:
 					continue
-				var pm := _paint_material(src)
-				if pm != null:
-					_swaps.append([mi, i, mi.get_surface_override_material(i), pm])
-					mi.set_surface_override_material(i, pm)
+				var pm2 := _paint_material(src)
+				if pm2 != null:
+					_swaps.append([mi, i, mi.get_surface_override_material(i), pm2])
+					mi.set_surface_override_material(i, pm2)
 	elif n is MultiMeshInstance3D:
 		var mmi := n as MultiMeshInstance3D
 		if mmi.multimesh != null and mmi.multimesh.mesh != null:
 			var orig: Mesh = mmi.multimesh.mesh
-			var copy: Mesh = orig.duplicate()   # shared/cached meshes must never be edited
+			var copy: Mesh = orig.duplicate()   # shared or cached meshes must never be edited
 			var changed := false
 			for i in copy.get_surface_count():
-				var src := orig.surface_get_material(i)
-				if src != null:
-					var pm := _paint_material(src)
-					if pm != null:
-						copy.surface_set_material(i, pm)
+				var src2 := orig.surface_get_material(i)
+				if src2 != null:
+					var pm3 := _paint_material(src2)
+					if pm3 != null:
+						copy.surface_set_material(i, pm3)
 						changed = true
 			if changed:
 				_mm_swaps.append([mmi.multimesh, orig, copy])
@@ -67,49 +97,195 @@ func _walk(n: Node) -> void:
 	for c in n.get_children():
 		_walk(c)
 
+# ---------------------------------------------------------------- materials
 func _paint_material(src: Material) -> Material:
 	if _mat_cache.has(src):
 		return _mat_cache[src]
 	var out: Material = null
 	if src is StandardMaterial3D:
-		var m := (src as StandardMaterial3D).duplicate() as StandardMaterial3D
-		if m.albedo_texture != null:
-			m.albedo_texture = _paint_tex(m.albedo_texture)
-		m.albedo_color = _pull(m.albedo_color, 0.35)
-		m.normal_enabled = false
-		m.normal_texture = null
-		m.roughness_texture = null
-		m.metallic_texture = null
-		m.ao_enabled = false
-		m.ao_texture = null
-		m.rim_enabled = false
-		m.clearcoat_enabled = false
-		m.anisotropy_enabled = false
-		m.metallic = 0.0
-		m.metallic_specular = 0.2
-		m.roughness = 0.95
-		out = m
+		out = _paint_standard(src as StandardMaterial3D)
 	elif src is ShaderMaterial:
-		var sm := src as ShaderMaterial
-		if sm.shader == null or sm.shader.resource_path.find("crater_wall") >= 0:
-			out = null   # the wall is already a painted panorama
-		else:
-			var m := sm.duplicate() as ShaderMaterial
-			for u in sm.shader.get_shader_uniform_list():
-				var nm := String(u["name"]).to_lower()
-				var skip := false
-				for w in SKIP_WORDS:
-					if nm.find(w) >= 0:
-						skip = true
-				var v = sm.get_shader_parameter(u["name"])
-				if v is Texture2D and not skip:
-					m.set_shader_parameter(u["name"], _paint_tex(v))
-				elif v is Color and nm.find("emi") < 0 and nm.find("glow") < 0:
-					m.set_shader_parameter(u["name"], _pull(v, 0.35))
-			out = m
+		out = _paint_shader(src as ShaderMaterial)
 	_mat_cache[src] = out
 	return out
 
+func _paint_standard(src: StandardMaterial3D) -> StandardMaterial3D:
+	var m := src.duplicate() as StandardMaterial3D
+	var role := _role(String(src.resource_name))
+	var tex: Texture2D = null
+	if not role.is_empty():
+		tex = _t(role[0])
+	if tex != null:
+		m.albedo_texture = tex
+		m.albedo_color = role[1]
+	else:
+		if m.albedo_texture != null:
+			m.albedo_texture = _soften(m.albedo_texture)
+		m.albedo_color = _pull(m.albedo_color, 0.35)
+	m.normal_enabled = false
+	m.normal_texture = null
+	m.roughness_texture = null
+	m.metallic_texture = null
+	m.ao_enabled = false
+	m.ao_texture = null
+	m.rim_enabled = false
+	m.clearcoat_enabled = false
+	m.anisotropy_enabled = false
+	m.metallic = 0.0
+	m.metallic_specular = 0.2
+	m.roughness = 0.95
+	return m
+
+func _paint_shader(sm: ShaderMaterial) -> Material:
+	if sm.shader == null:
+		return null
+	var path := sm.shader.resource_path
+	if path.ends_with("crater_wall.gdshader"):
+		_paint_wall(sm)   # in place: this material is built per crater and also gets the night glow updates
+		return null
+	var m := sm.duplicate() as ShaderMaterial
+	if path.ends_with("/ground.gdshader"):
+		_set_pair(m, "soil", "soil")
+		_set_pair(m, "dirt", "dirt")
+		_set_pair(m, "rock", "rock_ground")
+		_set_pair(m, "gravel", "gravel")
+		_set_pair(m, "grass", "grass")
+		return m
+	if path.ends_with("/bark.gdshader"):
+		var b := _t("bark")
+		if b != null:
+			m.set_shader_parameter("albedo_tex", b)
+			m.set_shader_parameter("normal_tex", _flat())
+			return m
+	elif path.ends_with("/leaves.gdshader"):
+		var lf := _t("leaves")
+		if lf != null:
+			m.shader = load("res://shaders/painted_leaves.gdshader")
+			m.set_shader_parameter("leaf_tex", lf)
+			return m
+	elif path.ends_with("/grass.gdshader"):
+		m.shader = load("res://shaders/painted_grass.gdshader")
+		_grass_mats.append(m)
+		return m
+	elif path.ends_with("/reeds.gdshader"):
+		m.shader = load("res://shaders/painted_reeds.gdshader")
+		return m
+	elif sm.shader.code.find("shallow_col") >= 0:
+		m.set_shader_parameter("shallow_col", _lin("55959A", 0.95))
+		m.set_shader_parameter("deep_col", _lin("2F6F78", 0.55))
+		return m
+	# anything else: soften its picture uniforms and colours
+	for u in sm.shader.get_shader_uniform_list():
+		var nm := String(u["name"]).to_lower()
+		var skip := false
+		for w in SKIP_WORDS:
+			if nm.find(w) >= 0:
+				skip = true
+		var v = sm.get_shader_parameter(u["name"])
+		if v is Texture2D and not skip:
+			m.set_shader_parameter(u["name"], _soften(v))
+		elif v is Color and nm.find("emi") < 0 and nm.find("glow") < 0:
+			m.set_shader_parameter(u["name"], _pull(v, 0.35))
+	return m
+
+func _set_pair(m: ShaderMaterial, key: String, tile: String) -> void:
+	var t := _t(tile)
+	if t != null:
+		m.set_shader_parameter(key + "_a", t)
+		m.set_shader_parameter(key + "_n", _flat())
+
+func _paint_wall(sm: ShaderMaterial) -> void:
+	var pairs := {"pano_a": _t("wall_panorama"), "pano_vein": _t("wall_panorama_vein"), "wall_a": _t("wall_plates"), "wall_n": _flat()}
+	for k in pairs:
+		var tex: Texture2D = pairs[k]
+		if tex == null:
+			continue
+		for done in _param_swaps:
+			if done[0] == sm and done[1] == k:
+				tex = null
+		if tex == null:
+			continue
+		_param_swaps.append([sm, k, sm.get_shader_parameter(k), tex])
+		sm.set_shader_parameter(k, tex)
+
+# What each existing material name (from the model files) becomes. [painted picture, colour tint]
+func _role(n: String) -> Array:
+	var W := Color(1, 1, 1)
+	match n:
+		"concrete", "concrete_oil": return ["foundation", W]
+		"brick": return ["brick", W]
+		"vinyl_a": return ["siding_warm", W]
+		"vinyl_b": return ["siding_cool", W]
+		"metal_gray": return ["metal_panel", W]
+		"metal_rust": return ["roof", Color(1.0, 0.9, 0.82)]
+		"steel_dark", "plastic_black", "rubber", "M_Black": return ["hardware", W]
+		"chrome": return ["appliance_metal", W]
+		"glass_cracked", "glass_dark": return ["glass", W]
+		"plaster_in": return ["wall_plaster", W]
+		"plastic_white", "ceramic", "ceramic_burnt": return ["trim", W]
+		"wood_brown", "wood_gray", "wood_dark", "wood_inner", "pallet", "low_wooden_wall", "WoodMetal": return ["wood", W]
+		"fabric_a", "fabric_b": return ["fabric", W]
+		"tile": return ["floor", W]
+		"paint_blue": return ["door", W]
+		"paint_red": return ["brick", W]
+		"paint_yellow": return ["trim", Color(1.0, 0.82, 0.42)]
+		"paint_orange": return ["trim", Color(1.0, 0.62, 0.32)]
+		"paint_green": return ["trim", Color(0.55, 0.78, 0.5)]
+		"cardboard", "CardboardPaper", "MI_Props_Crates", "MI_Props_Batch1", "MI_Props_Batch2", "MiscTrash1": return ["crate_barrel", W]
+		"tarp": return ["cloth_bag", W]
+		"MinesTrim", "MI_Trim_01", "MI_Trim_02", "MI_Trim_03", "MI_Trim_03_Dark": return ["trim", W]
+		"rock": return ["rock_ground", W]
+		"bark_char": return ["bark", W]
+		"hull_sooty", "hull_burnt", "ship_dark_soot", "ship_dark", "ship_burnt", "ship_light_soot": return ["hull_dark", W]
+		"hull_clean", "ship_light_old", "ship_light": return ["hull_plates", W]
+		"ship_trim": return ["hardware", W]
+		# furniture and appliances are named after the object
+		"bed3", "couchBig", "couchSmall": return ["fabric", W]
+		"tableSmall3", "tableSmall2", "table3", "table2", "chair4", "sideboard", "sideboard2", "bookshelf", "cabinetHigh", "cabinetLow", "cabinetSink": return ["wood", W]
+		"bathtub", "toilet", "bathroomSink", "bathroomSink2", "tableLamp", "lamp": return ["trim", W]
+		"fridge", "oven": return ["appliance_metal", W]
+		"tv", "radio": return ["hardware", W]
+	return []
+
+# ---------------------------------------------------------------- pictures
+func _t(name: String) -> Texture2D:
+	if _tex.has(name):
+		return _tex[name]
+	var ext := "png" if name == "wall_panorama_vein" else "webp"
+	var path := "%sact1_painted_%s_v1.%s" % [DIR, name, ext]
+	var t: Texture2D = null
+	if ResourceLoader.exists(path):
+		var src := load(path) as Texture2D
+		if src != null:
+			var img := src.get_image()
+			if img != null and not img.is_empty():
+				if img.is_compressed():
+					img.decompress()
+				if name == "wall_panorama_vein":
+					img.convert(Image.FORMAT_R8)
+				if not img.has_mipmaps():
+					img.generate_mipmaps()
+				t = ImageTexture.create_from_image(img)
+			else:
+				t = src
+	else:
+		missing.append(path)
+	_tex[name] = t
+	return t
+
+func _flat() -> Texture2D:
+	if _flat_n == null:
+		var img := Image.create(4, 4, true, Image.FORMAT_RGB8)
+		img.fill(Color(0.5, 0.5, 1.0))
+		img.generate_mipmaps()
+		_flat_n = ImageTexture.create_from_image(img)
+	return _flat_n
+
+func _lin(hex: String, k: float) -> Vector3:
+	var c := Color(hex).srgb_to_linear() * k
+	return Vector3(c.r, c.g, c.b)
+
+# ---------------------------------------------------------------- fallback for anything with no painted match
 func _pull(c: Color, k: float) -> Color:
 	var best := PALETTE[0]
 	var bd := 1e9
@@ -119,12 +295,12 @@ func _pull(c: Color, k: float) -> Color:
 			bd = d
 			best = p
 	var grey := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
-	var soft := Color(c.r, c.g, c.b, c.a).lerp(Color(grey, grey, grey, c.a), 0.22)
+	var soft := Color(c.r, c.g, c.b, c.a).lerp(Color(grey, grey, grey, c.a), 0.15)
 	var r := soft.lerp(best, k)
 	r.a = c.a
 	return r
 
-func _paint_tex(t: Texture2D) -> Texture2D:
+func _soften(t: Texture2D) -> Texture2D:
 	if _tex_cache.has(t):
 		return _tex_cache[t]
 	var out: Texture2D = t
@@ -134,8 +310,8 @@ func _paint_tex(t: Texture2D) -> Texture2D:
 			img.decompress()
 		img.clear_mipmaps()
 		img.convert(Image.FORMAT_RGBA8)
-		if img.get_width() > TEX_SIZE:
-			img.resize(TEX_SIZE, maxi(8, TEX_SIZE * img.get_height() / img.get_width()), Image.INTERPOLATE_LANCZOS)
+		if img.get_width() > 128:
+			img.resize(128, maxi(8, 128 * img.get_height() / img.get_width()), Image.INTERPOLATE_LANCZOS)
 		var data := img.get_data()
 		var n := data.size() / 4
 		for i in n:
