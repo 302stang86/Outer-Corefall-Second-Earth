@@ -132,9 +132,9 @@ func _paint_tex(t: Texture2D) -> Texture2D:
 	if img != null and not img.is_empty() and img.get_width() > 16:
 		if img.is_compressed():
 			img.decompress()
+		img.clear_mipmaps()
 		img.convert(Image.FORMAT_RGBA8)
 		if img.get_width() > TEX_SIZE:
-			img.generate_mipmaps()
 			img.resize(TEX_SIZE, maxi(8, TEX_SIZE * img.get_height() / img.get_width()), Image.INTERPOLATE_LANCZOS)
 		var data := img.get_data()
 		var n := data.size() / 4
