@@ -7,6 +7,12 @@ uniform sampler2D dirt_a : source_color, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D dirt_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D gravel_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D gravel_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float use_grass_tex = 0.0;
+uniform float use_gravel_tex = 0.0;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D path_mask : filter_linear_mipmap;
 uniform vec2 mask_origin = vec2(0.0);
@@ -49,15 +55,23 @@ void fragment() {
 	// Grass cover: olive green over plain soil, patchy, but never on roads, worn paths, rock, the field or the pond.
 	float cover = smoothstep(0.29, 0.32, COLOR.r) * (1.0 - dirt_w) * (1.0 - rock_w) * (1.0 - worn);
 	cover *= smoothstep(0.15, 0.55, n1 + 0.25 * n2);
-	vec3 lawn = vec3(0.16, 0.21, 0.06) * mix(0.75, 1.35, n2);
-	soil = mix(soil, lawn, cover * 0.7);
+	vec2 guv = wp.xz / 2.5;
+	vec3 lawn_tex = mix(texture(grass_a, guv).rgb, texture(grass_a, turn(guv, 1.3, 0.43, vec2(0.7, 0.3))).rgb, mixw) * vec3(0.95, 1.0, 0.8);
+	vec3 lawn = mix(vec3(0.16, 0.21, 0.06) * mix(0.75, 1.35, n2), lawn_tex, use_grass_tex);
+	soil = mix(soil, lawn, cover * 0.85);
 	// Worn path: packed, pale, flattened soil with no grass.
 	float lum = dot(soil, vec3(0.3, 0.5, 0.2));
 	vec3 trodden = mix(soil, vec3(lum), 0.45) * vec3(1.35, 1.2, 1.0) * 0.9;
 	soil = mix(soil, trodden, worn);
+	// Gravel roads use the real gravel picture; dirt_w still covers the pond mud bands.
+	vec2 gv = wp.xz / 2.4;
+	vec3 gtex = texture(gravel_a, gv).rgb * vec3(1.06, 1.0, 0.88) * 0.85 * mix(0.9, 1.1, n2);
+	dirt = mix(dirt, gtex, gravel * use_gravel_tex);
 	vec3 col = mix(soil, dirt, dirt_w);
 	col = mix(col, rock, rock_w);
 	vec3 nm = mix(texture(soil_n, uv).rgb, texture(dirt_n, uv).rgb, dirt_w);
+	nm = mix(nm, texture(grass_n, guv).rgb, cover * 0.85 * use_grass_tex);
+	nm = mix(nm, texture(gravel_n, gv).rgb, gravel * use_gravel_tex);
 	nm = mix(nm, texture(rock_n, wp.xz / 4.0).rgb, rock_w);
 	nm = mix(nm, vec3(0.5, 0.5, 1.0), worn * 0.6);
 	// Zone tint from the vertex color (about 0.33 is neutral soil).

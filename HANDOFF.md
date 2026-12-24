@@ -25,6 +25,13 @@ Anything the next AI must not change:
 
 ---
 
+## 2026-12-24 - ChatGPT Task 2 batch 2A, installed by Claude
+Four new 2048x2048 CC0 webp, pixel-exact per ChatGPT: ground_gravel (+_n) = ambientCG Gravel 035 (ambientcg.com/view?id=Gravel035);
+ground_grass_patch (+_n) = Poly Haven Grass Ground (polyhaven.com/a/grass_ground). Rollback branch before install: field-test-12.
+Wired in by Claude: gravel roads use ground_gravel; the green ground cover uses ground_grass_patch (shaders/ground.gdshader, scripts/ground_look.gd; falls back to old look if files missing).
+NOT checked in Godot: appearance, scale (gravel 2.4 m tile, grass 2.5 m tile), FPS, memory (+about 32 MB of files, decoded to uncompressed textures at start).
+Batch 2B (soil_b, dirt_b, rock_b variants) waits for the user to accept 2A.
+
 ## 2026-12-24 - ChatGPT Task 1 delivery, installed by Claude
 Six Poly Haven CC0 2048x2048 webp (pixel-exact conversions, per ChatGPT's check): ground_soil (Stony Dirt Path), ground_dirt (Gravel Road),
 ground_rock (Rock Face 04) with _n normals. Sources: polyhaven.com/a/stony_dirt_path, /gravel_road, /rock_face_04. License CC0.
