@@ -168,7 +168,11 @@ func height_at(x: float, z: float) -> float:
 	var h10 := heights[iz * GRID + ix + 1]
 	var h01 := heights[(iz + 1) * GRID + ix]
 	var h11 := heights[(iz + 1) * GRID + ix + 1]
-	return lerp(lerp(h00, h10, tx), lerp(h01, h11, tx), tz)
+	# The same two triangles per square that the ground mesh and its collision use (diagonal from the
+	# east-north corner to the west-south one), so things placed on the ground sit exactly on what you see.
+	if tx + tz <= 1.0:
+		return h00 + (h10 - h00) * tx + (h01 - h00) * tz
+	return h11 + (h01 - h11) * (1.0 - tx) + (h10 - h11) * (1.0 - tz)
 
 func height_at_ft(p: Vector2) -> float:
 	return height_at(p.x * FT, p.y * FT)

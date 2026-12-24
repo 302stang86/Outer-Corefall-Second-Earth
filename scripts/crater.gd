@@ -95,8 +95,8 @@ const WATER_SHADER := "shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, specular_schlick_ggx;
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D ripples : repeat_enable, filter_linear_mipmap;
-uniform vec3 shallow_col = vec3(0.2, 0.36, 0.33);
-uniform vec3 deep_col = vec3(0.03, 0.11, 0.17);
+uniform vec3 shallow_col = vec3(0.13, 0.24, 0.2);
+uniform vec3 deep_col = vec3(0.015, 0.06, 0.08);
 void fragment() {
 	float t = TIME;
 	vec2 uv = UV;
@@ -111,11 +111,11 @@ void fragment() {
 	float diff = max(-wv.z - (-VERTEX.z), 0.0);
 	float k = clamp(diff / 1.8, 0.0, 1.0);
 	vec3 col = mix(shallow_col, deep_col, k);
-	float foam = (1.0 - smoothstep(0.0, 0.16, diff)) * (0.5 + 0.5 * n2.r);
-	ALBEDO = col + vec3(0.8) * foam * 0.5;
+	float foam = (1.0 - smoothstep(0.0, 0.07, diff)) * (0.4 + 0.5 * n2.r);
+	ALBEDO = col + vec3(0.8) * foam * 0.35;
 	ALPHA = clamp(diff * 5.0, 0.0, 1.0) * mix(0.78, 0.97, k);
-	ROUGHNESS = 0.06 + foam * 0.5;
-	SPECULAR = 0.7;
+	ROUGHNESS = 0.1 + foam * 0.5;
+	SPECULAR = 0.32;
 	METALLIC = 0.0;
 }
 "
@@ -300,11 +300,14 @@ func _build_house() -> void:
 	var wall := Color(0.45, 0.38, 0.3)
 	var model := ModelUtil.spawn("bld_shela_house")
 	if model != null:
+		ModelUtil.soften_metal(model)
 		model.position = g
 		add_child(model)
 		_no_vis = true
 	_add_indoor_zone(g, -w * 0.5, w * 0.5, -d * 0.5 - 10.0 * FT, d * 0.5, h - 0.35)
 	var roof_model := ModelUtil.spawn("bld_shela_roof")
+	if roof_model != null:
+		ModelUtil.soften_metal(roof_model)
 	if roof_model != null:
 		roof_model.position = g
 		add_child(roof_model)
@@ -414,6 +417,7 @@ func build_model_building(model_name: String, g: Vector3, boxes: Array, lights: 
 	var wall := Color(0.4, 0.36, 0.3)
 	var model := ModelUtil.spawn(model_name)
 	if model != null:
+		ModelUtil.soften_metal(model)
 		model.position = g
 		add_child(model)
 	var prev := _no_vis

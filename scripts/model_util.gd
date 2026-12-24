@@ -7,6 +7,21 @@ extends RefCounted
 const MODEL_DIR := "res://assets/models/"
 const LOOPING := ["idle", "walk", "run", "crouch", "crouchwalk", "climb", "talk", "sitidle", "meleeready", "aimidle", "push"]
 
+# Buildings reflect the bright procedural sky like mirrors when their metal is left at full strength
+# (the sheet walls look like crumpled foil). This tones the metal and the shine down.
+static func soften_metal(root: Node) -> void:
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		for i in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(i)
+			if mat is StandardMaterial3D:
+				var sm := mat as StandardMaterial3D
+				sm.metallic = minf(sm.metallic, 0.3)
+				sm.metallic_specular = 0.3
+				sm.roughness = maxf(sm.roughness, 0.9)
+
 static func spawn(model_name: String, prefer_lod: bool = false) -> Node3D:
 	# Characters use the full-detail file (the light copy can show holes in clothing).
 	# Animals and crowds can pass prefer_lod = true. A missing file falls back to the other kind.

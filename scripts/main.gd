@@ -384,7 +384,7 @@ func _show_key3d(t: Node3D) -> void:
 		_key3d.visible = false
 		return
 	_key3d_label.text = GameSettings.interact_key()
-	var lift := 2.65 if t is Npc else 0.9
+	var lift := 2.65 if t is Npc else 1.3
 	_key3d.global_position = t.global_position + Vector3(0, lift, 0)
 	_key3d.visible = true
 
