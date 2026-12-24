@@ -207,7 +207,7 @@ func path_weights(p: Vector2) -> Vector2:
 	var w := _wobble(p)
 	var gd := _min_dist_lines(p, WorldData.GRAVEL_ROADS_FT) + w
 	var gravel: float = 1.0 - smoothstep(5.0, 7.6, gd)
-	var wd := min(_min_dist_lines(p, WorldData.WORN_PATHS_FT), min(_dist_to_polyline_ft(p, WorldData.MAIN_ROAD_FT), _dist_to_polyline_ft(p, WorldData.RUINS_ROAD_FT))) + w * 0.7
+	var wd: float = min(_min_dist_lines(p, WorldData.WORN_PATHS_FT), min(_dist_to_polyline_ft(p, WorldData.MAIN_ROAD_FT), _dist_to_polyline_ft(p, WorldData.RUINS_ROAD_FT))) + w * 0.7
 	var worn: float = 1.0 - smoothstep(2.6, 5.4, wd)
 	return Vector2(gravel, worn * (1.0 - gravel))
 
