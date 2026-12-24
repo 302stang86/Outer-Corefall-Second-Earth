@@ -5,6 +5,7 @@ extends CanvasLayer
 
 signal start_game(gender: String)
 signal load_game(slot: int)
+signal start_test_world(gender: String)
 
 var gender := ""
 var _root: Control
@@ -240,6 +241,7 @@ func _build_character() -> void:
 	_female_btn = _button(v, "Female", func(): _pick("female"))
 	_start_btn = _button(v, "Start Game", func(): _begin())
 	_start_btn.disabled = true
+	_button(v, "Test World (field testing)", func(): _begin_test())
 	_button(v, "Back", func(): _show("main"))
 	v.add_child(_label("Pick a name and a character to start.", 14, CyberDraw.DIM))
 
@@ -257,6 +259,12 @@ func _refresh_start() -> void:
 func _begin() -> void:
 	GameState.player_name = _name_edit.text.strip_edges()
 	start_game.emit(gender)
+
+# The test world needs no name or choice: it uses what is picked, otherwise a default.
+func _begin_test() -> void:
+	var nm := _name_edit.text.strip_edges()
+	GameState.player_name = nm if nm != "" else "Tester"
+	start_test_world.emit(gender if gender != "" else "female")
 
 func _process(delta: float) -> void:
 	if not _page_char.visible:

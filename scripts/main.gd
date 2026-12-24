@@ -113,6 +113,7 @@ func _show_menu() -> void:
 	add_child(menu)
 	menu.start_game.connect(_on_start_game)
 	menu.load_game.connect(_on_menu_load)
+	menu.start_test_world.connect(_on_start_test_world)
 
 func _on_start_game(g: String) -> void:
 	GameState.gender = g
@@ -125,6 +126,36 @@ func _on_start_game(g: String) -> void:
 	hud.set_process_unhandled_input(true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_start_opening()
+
+# New Game > Test World: a small flat field-test pad high above the crater. The crater is hidden and switched off,
+# there is no story, no opening and no saving. Esc > Restart the test goes back to the title screen.
+var test_world: TestWorld = null
+
+func _on_start_test_world(g: String) -> void:
+	GameState.gender = g
+	GameState.test_world_active = true
+	player.set_gender(g)
+	player.mouse_sensitivity = GameSettings.mouse_sensitivity
+	player.camera.fov = GameSettings.fov
+	menu.queue_free()
+	menu = null
+	crater.visible = false
+	crater.process_mode = Node.PROCESS_MODE_DISABLED
+	test_world = TestWorld.new()
+	add_child(test_world)
+	test_world.build()
+	get_viewport().disable_3d = false
+	hud.set_process_unhandled_input(true)
+	hud.game_hud.visible = true
+	hud.compass.visible = false
+	hud.debug_label.visible = true
+	haze.set_strength(0.0, 0.1)
+	player.frozen = false
+	player.global_position = test_world.spawn_point
+	player.velocity = Vector3.ZERO
+	_game_started = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	hud.toast("Test world: houses A, B, C, a shed and the repair shop on flat ground. F3 numbers, F4 speed test, Esc menu.", 8.0)
 
 func load_crater(id: String) -> void:
 	# Only one crater is ever loaded. A ship jump calls this after unloading the old one.

@@ -6,6 +6,7 @@ extends RefCounted
 static var flags: Dictionary = {}
 static var gender: String = "male"      # chosen on the title screen
 static var skip_menu := false          # set when restarting a test so the title screen is skipped
+static var test_world_active := false  # true while the New Game > Test World pad is in use (Restart then returns to the title)
 static var player_name: String = ""   # chosen in the first conversation with Shela
 
 static func reset() -> void:

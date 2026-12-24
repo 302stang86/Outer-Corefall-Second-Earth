@@ -136,3 +136,6 @@ Branch realistic-v1 = HEAD 13bd0dc (realistic art, panorama wall, F4 speed test,
 
 ## 2026-12-24 - Claude: detail rule added to the art-style handoff
 Owner decision: medium polygon detail for everything except main character, NPCs and animals, which keep full detail and are restyled through materials and palette only. handoff/Art_Style_Conversion_Handoff_for_ChatGPT.md updated (rule 7, notes in Stage 1 and inventory).
+
+## 2026-12-24 - Claude: Test World added under New Game
+ChatGPT delivered the Act 1 muted hand-painted design specifications (Art Style 1) and its handoff entry; both only read, nothing installed yet (Batch 0/1 not started). Owner asked: change nothing in the game, just add a Test World under New Game for field testing. New: scripts/test_world.gd (a 240 m flat pad 700 m above the crater with houses A, B, C, the shed and the repair shop, same collision boxes and room lights as the crater); main_menu.gd (button "Test World (field testing)" on the New Game page, signal start_test_world); main.gd (_on_start_test_world hides and switches off the crater, no opening/quests/saving); game_state.gd (test_world_active); hud.gd (Restart the test returns to the title when in the test world). The real game flow is unchanged. Rollback: realistic-v1. NOT run in Godot.
