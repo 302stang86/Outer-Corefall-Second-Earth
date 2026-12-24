@@ -1,5 +1,12 @@
 # Outer Corefall: Second Earth - Crater wall technical verification
-Date: 2026-12-24. Author: Claude. Answers the six items in Crater_Wall_Approved_Design.md.
+Date: 2026-12-24.
+
+## UPDATE (later the same day) - user decisions that override the numbers below
+- The crater wall can NOT be climbed anywhere (already changed in the game).
+- The wall is now about 600 ft tall (half), same footprint (floor 1400 ft, rim 1722 ft), average slope about 62 degrees, steepest about 70. Wherever this report says 1200 ft or 75 to 83 degrees, use the new figures. Textures are not affected.
+- Prototype section: west wall near (-1440, 300) ft. Claude builds the geometry in code; ChatGPT makes the textures only.
+- Skip the optional macro texture (ChatGPT's choice, to save memory).
+ Author: Claude. Answers the six items in Crater_Wall_Approved_Design.md.
 Checked against GitHub branch first-slice (commit ed269ed) by reading the code and measuring the real heightmap file. Not run in Godot. Nothing was changed by this report.
 
 ## 1. Starting crater: geometry, units, source, boundary
