@@ -18,6 +18,7 @@ var _fish_state := "idle"              # idle, waiting, bite, rest
 var _fish_t := 0.0
 var _fish_talked := false
 var _shop_talked := false
+var pond_life: PondLife
 
 # night ship
 var _ship: Node3D
@@ -31,6 +32,9 @@ func setup(c: Crater, p: Player, m: Node) -> void:
 	player = p
 	main = m
 	_build_fishing()
+	pond_life = PondLife.new()
+	add_child(pond_life)
+	pond_life.setup(crater, player)
 	_build_caches()
 	_build_salvage()
 	_build_repair_shop()
@@ -122,6 +126,7 @@ func _fish(_p: Player) -> void:
 			_fish_t = 20.0
 			_fish_spot.prompt = "Fish in the pond (the line is tangled)"
 			if randf() < 0.7:
+				pond_life.catch_one()
 				main.inventory["ration"] += 1
 				main._say("Caught a pond fish. Added to your rations.", 4.0)
 				main._sync_flags()
