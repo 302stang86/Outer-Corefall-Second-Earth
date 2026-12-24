@@ -5,11 +5,30 @@ Newest entry first. Claude keeps this file; ChatGPT's session entries are pasted
 
 ## Rules
 - GitHub (this repo, branch first-slice) is the master copy. Only Claude commits code.
-- ChatGPT makes plans and image/texture files only. It never edits this repo.
-- Player, NPC and goat GLB models are NOT in GitHub (.gitignore). The PC folder is their only copy:
-  C:\Users\mitch\Downloads\Outer world game files\Outer World Game\
-- Before merging outside assets Claude makes a rollback branch (field-test-N).
-- Assets arrive in the PC folder "incoming" and are installed by Claude only after the user says so.
+- ChatGPT makes plans and image/texture files only. It never edits this repo, the tool repos (CB-assetslow, CB-human, CB-monster) or any game setting.
+- Player, NPC and animal GLB models are NOT in GitHub (.gitignore). The PC folder is their only copy.
+- Before merging outside assets Claude makes a rollback branch (field-test-N). Latest: field-test-13 (before the road redesign).
+- Every ChatGPT change must exist as a saved file plus a handoff entry. Claude installs only after the user says so.
+
+## Where things live on the PC (updated 2026-12-24 after the Downloads cleanup)
+Base folder (the clean folder, same place as before): C:\Users\mitch\Downloads\Outer world game files\
+- Outer World Game\            the Godot project (project.godot, scripts, shaders, assets, docs). Claude deploys here.
+- Outer World Game\assets\models\   29 GLB files that are NOT in GitHub (player, NPCs, animals). Only copy: back up.
+- Save folders\                 original source GLBs, map documents, map scripts, old pictures. Back up.
+- Outer Corefall documents\     story, dialogue, NPC and phase documents. Back up (not in GitHub).
+- Hand off 12-20-26\            older handoff files.
+- ChatGPT handoff 12-24\        ChatGPT work. incoming\ = files it makes (textures, images). handoff\ = its handoff entries (.md).
+- Old versions\                 old field-test zips and the first-slice copy.
+- Terrain\                      Vespera heightmap files and the TerreSculptor program.
+- Voice Booth\                  Voice Booth app files.
+- Tools\                        Character Studio, Creature Studio, CB-human zips, Backup_Outer_Corefall.ps1.
+- Reference pictures\ and Reference videos\   shuttle photos, ortho views, intro and test recordings.
+- Loose model copies\           stray copies of main-female.glb and shuttle GLBs (the game copies are in the project).
+- Keep safe\                    github-recovery-codes.txt. Do not delete or share.
+Not game files: C:\Users\mitch\Downloads\_Review\ holds everything else from Downloads (work files, installers, asset packs, Stronghold Architect, GAME files.zip) until the user deletes it.
+GitHub repos: 302stang86/Outer-Corefall-Second-Earth (branch first-slice), CB-assetslow, CB-human, CB-monster.
+Backup: run Tools\Backup_Outer_Corefall.ps1 (makes a dated zip on the Desktop, skips the .godot cache). Last full backup: 2026-12-24, redo after the cleanup.
+Local clone used by Claude: /home/claude/outer-world-second-earth (cloud workspace, not the PC).
 
 ## Entry template
 Date and time:
@@ -24,6 +43,10 @@ Questions the user still needs to answer:
 Anything the next AI must not change:
 
 ---
+
+## 2026-12-24 - Claude: Downloads cleanup and folder map
+User backed up, then ran Clean_Downloads_Outer_Corefall.ps1. Game project path unchanged. See 'Where things live on the PC' above.
+New ChatGPT rule set (9 rules) pasted by the user: every ChatGPT change must be a saved file plus a handoff entry in ChatGPT handoff 12-24\\incoming and \\handoff.
 
 ## 2026-12-24 - ChatGPT Task 2 batch 2A, installed by Claude
 Four new 2048x2048 CC0 webp, pixel-exact per ChatGPT: ground_gravel (+_n) = ambientCG Gravel 035 (ambientcg.com/view?id=Gravel035);
