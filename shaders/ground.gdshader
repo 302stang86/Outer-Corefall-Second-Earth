@@ -32,7 +32,10 @@ void fragment() {
 	vec3 soil = mix(texture(soil_a, uv).rgb, texture(soil_a, turn(uv, 0.9, 0.37, vec2(0.4, 0.17))).rgb, mixw) * mix(0.8, 1.25, n1);
 	vec3 dirt = mix(texture(dirt_a, uv).rgb, texture(dirt_a, turn(uv, 2.1, 0.41, vec2(0.2, 0.61))).rgb, mixw) * mix(0.85, 1.15, n2);
 	vec3 rock = texture(rock_a, wp.xz / 4.0).rgb * 0.5 + texture(rock_a, wp.xy / 4.0).rgb * 0.25 + texture(rock_a, wp.zy / 4.0).rgb * 0.25;
-	rock *= mix(0.8, 1.2, n1);
+	// The 2048 photo textures have different overall brightness than the old ones; these keep the look balanced.
+	soil *= 1.55;
+	dirt *= 0.72;
+	rock *= 1.2 * mix(0.8, 1.2, n1);
 	float dirt_w = smoothstep(0.3, 0.7, COLOR.a + (n2 - 0.5) * 0.4);
 	float rock_w = smoothstep(0.28, 0.5, 1.0 - wn.y + (n2 - 0.5) * 0.1);
 	vec3 col = mix(soil, dirt, dirt_w);
@@ -44,6 +47,6 @@ void fragment() {
 	col *= mix(vec3(1.0), clamp(tint, 0.5, 1.7), 0.75 * (1.0 - rock_w));
 	ALBEDO = col;
 	NORMAL_MAP = nm;
-	NORMAL_MAP_DEPTH = 1.1;
+	NORMAL_MAP_DEPTH = 0.9;
 	ROUGHNESS = 0.95;
 }
