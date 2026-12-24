@@ -11,10 +11,11 @@ uniform float day_glow = 1.6;
 uniform float night_glow = 5.0;
 uniform vec3 vein_color : source_color = vec3(0.745, 0.92, 0.235);   // yellow-lime green
 uniform float normal_strength = 1.0;
-// Where veins and widened mineral pockets appear is chosen by slow noise in world space (not by the 16 ft tile),
-// so most of the wall stays dark and the lit formations are spaced irregularly.
-uniform float active_thr = 0.50;          // higher = fewer lit formations (about 45 percent of the wall at 0.50)
-uniform float pocket_thr = 0.62;          // higher = fewer widened pockets (roughly 10 to 20 percent of the lit formations)
+// Only a few chosen formations are lit (set by crater_wall.gd, fixed in world space). Each is a capsule:
+// form_a = start point (xyz, meters) + radius, form_b = end point + 1.0 if it also widens into a mineral pocket.
+uniform int form_count = 0;
+uniform vec4 form_a[8];
+uniform vec4 form_b[8];
 uniform float pocket_gain = 1.7;
 
 float hash31(vec3 p) {
@@ -59,11 +60,25 @@ void fragment() {
 	float vein_sharp = texture(wall_vein, uvx).r * w.x + texture(wall_vein, uvy).r * w.y + texture(wall_vein, uvz).r * w.z;
 	float vein = clamp(max(vein_sharp, vein_raw * boost), 0.0, 1.0);
 
-	// Which formations are lit, and which of those widen into mineral pockets.
-	float act_n = vnoise(wp * 0.035) * 0.65 + vnoise(wp * 0.09 + 17.0) * 0.35;
-	float lit = smoothstep(active_thr - 0.05, active_thr + 0.05, act_n);
-	float pk_n = vnoise(wp * 0.075 + 53.0) * 0.7 + vnoise(wp * 0.2 + 9.0) * 0.3;
-	float pocket_zone = lit * smoothstep(pocket_thr - 0.06, pocket_thr + 0.06, pk_n);
+	// Which formations are lit: distance to each chosen capsule, tapering toward both ends.
+	float lit = 0.0;
+	float pocket_zone = 0.0;
+	for (int i = 0; i < 8; i++) {
+		if (i >= form_count) {
+			break;
+		}
+		vec3 pa = form_a[i].xyz;
+		vec3 pb = form_b[i].xyz;
+		vec3 ab = pb - pa;
+		float tt = clamp(dot(wp - pa, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+		float d = length(wp - (pa + ab * tt));
+		float rad = form_a[i].w;
+		float f = (1.0 - smoothstep(0.5 * rad, rad, d)) * smoothstep(0.0, 0.2, tt) * (1.0 - smoothstep(0.8, 1.0, tt));
+		lit = max(lit, f);
+		if (form_b[i].w > 0.5) {
+			pocket_zone = max(pocket_zone, f);
+		}
+	}
 
 	// Pocket = the vein spread out sideways (a blurrier level of the same mask), kept inside the dark fracture
 	// bands of the base colour so it never spills onto intact metal.

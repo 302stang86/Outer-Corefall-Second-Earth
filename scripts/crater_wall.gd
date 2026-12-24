@@ -53,6 +53,7 @@ func build(t: Terrain) -> void:
 	_build_skin()
 	_build_rim()
 	_build_foot()
+	_place_formations()
 
 func _centre_angle() -> float:
 	return atan2(CENTER_FT.y, CENTER_FT.x)
@@ -252,3 +253,46 @@ func _commit(piece_name: String, verts: PackedVector3Array, idx: PackedInt32Arra
 	cs.shape = mesh.create_trimesh_shape()
 	body.add_child(cs)
 	mi.add_child(body)
+
+# The few lit vein formations: [u across the section 0..1, v up the wall 0..1, angle (0 = level, + = up to the right), length m, radius m, pocket].
+# Fixed positions, spread out at different heights; everything else on the wall stays dark.
+const FORMATIONS := [
+	[0.22, 0.30, 0.05, 11.0, 1.6, false],
+	[0.72, 0.42, 0.55, 9.0, 1.5, false],
+	[0.46, 0.57, -0.35, 12.0, 2.4, true],
+	[0.16, 0.72, 0.20, 8.0, 1.4, false],
+	[0.84, 0.22, -0.15, 7.0, 1.4, false],
+]
+
+func _place_formations() -> void:
+	var th0 := _centre_angle()
+	var fa := PackedVector4Array()
+	var fb := PackedVector4Array()
+	for f in FORMATIONS:
+		var th: float = th0 + lerpf(-HALF_ARC, HALF_ARC, float(f[0]))
+		var r_ft: float = lerpf(R_FOOT_FT, R_RIM_FT, float(f[1]))
+		var x := cos(th) * r_ft * FT
+		var z := sin(th) * r_ft * FT
+		var h := _h(x, z)
+		var n := _n(x, z)
+		var mid_r := 0.5 * (R_FOOT_FT + R_RIM_FT)
+		var arc_ft := (th - th0) * mid_r
+		var centre := Vector3(x, h, z) + n * (_offset_ft(arc_ft, h / FT) * FT * 0.9 + 0.15)
+		var tang := Vector3(-sin(th), 0.0, cos(th))
+		var up_slope := n.cross(tang).normalized()
+		if up_slope.y < 0.0:
+			up_slope = -up_slope
+		var ang: float = f[2]
+		var dir := (tang * cos(ang) + up_slope * sin(ang)).normalized()
+		var half: float = float(f[3]) * 0.5
+		var rad: float = f[4]
+		fa.append(Vector4(centre.x - dir.x * half, centre.y - dir.y * half, centre.z - dir.z * half, rad))
+		fb.append(Vector4(centre.x + dir.x * half, centre.y + dir.y * half, centre.z + dir.z * half, 1.0 if f[5] else 0.0))
+	var count := fa.size()
+	while fa.size() < 8:
+		fa.append(Vector4.ZERO)
+		fb.append(Vector4.ZERO)
+	var m := material()
+	m.set_shader_parameter("form_count", count)
+	m.set_shader_parameter("form_a", fa)
+	m.set_shader_parameter("form_b", fb)
