@@ -27,7 +27,7 @@ const SPECIES := {
 	"fox": {"n": 3, "scale": 0.32, "walk": 1.2, "run": 7.5, "flee": 14.0, "hp": 14.0, "meat": 0, "clip": "Walk", "run_clip": "Run", "cap": [0.2, 0.5],
 		"prey": ["rabbit"], "hunt": 20.0, "zones": [[Vector2(-500, 0), 500.0], [Vector2(500, -200), 500.0], [Vector2(0, -600), 450.0]]},
 	"wolf": {"n": 2, "scale": 0.62, "walk": 1.4, "run": 8.0, "flee": 0.0, "hp": 45.0, "meat": 0, "clip": "Walk", "run_clip": "Run", "cap": [0.35, 1.0],
-		"prey": ["rabbit", "deer"], "hunt": 32.0, "aggro": 22.0, "bite": 9.0, "fights": true, "zones": [[Vector2(-500, -300), 450.0], [Vector2(550, -350), 450.0]]},
+		"prey": ["rabbit", "deer"], "hunt": 32.0, "aggro": 22.0, "bite": 9.0, "fights": true, "zones": [[Vector2(-680, -250), 300.0], [Vector2(720, -300), 260.0]]},
 }
 
 var crater: Crater
@@ -36,6 +36,14 @@ var main: Node
 var _animals: Array = []
 var _respawn: Array = []             # [time left, species, zone index]
 var _rng := RandomNumberGenerator.new()
+
+# Story ground where wolves never go for the player: the crash site and its trail, Shela's farm, the survivors' camp, the shed and the main road between them.
+static func story_safe(p: Vector3) -> bool:
+	var f := Vector2(p.x, p.z) / FT
+	for k in [Vector2(100, -1350), Vector2(-200, 1050), Vector2(500, 900), Vector2(60, 1050), Vector2(-350, 960)]:
+		if f.distance_to(k) < 330.0:
+			return true
+	return absf(f.x - 40.0) < 170.0 and f.y > -1450.0 and f.y < 1150.0
 
 static func spawn(m: Node, c: Crater, p: Player) -> TwWildlife:
 	var w := TwWildlife.new()
@@ -283,7 +291,7 @@ class Animal extends CharacterBody3D:
 				if d < bd:
 					bd = d
 					best = an
-			if spec.has("aggro") and player != null and not player.dead:
+			if spec.has("aggro") and player != null and not player.dead and not TwWildlife.story_safe(player.global_position):
 				var dp := global_position.distance_to(player.global_position)
 				if dp < float(spec["aggro"]) and dp < bd:
 					bd = dp
