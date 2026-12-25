@@ -153,3 +153,6 @@ Wall: painted copy of the crater wall shader (shaders/painted_crater_wall.gdshad
 
 ## 2026-12-24 - Claude: warm tints + F4 steps 8-10 (Test World)
 F4 result from the field test: hiding all crater drawing (scripts running) = 60 FPS, 0.3M triangles; grass/shadows/AO/wall/half-res each gave only +2-5 FPS. So geometry drawing (~2.1M triangles left after wall/grass off) is the cost, not scripts. New F4 steps: 8 trees hidden, 9 terrain hidden, 10 everything except terrain/trees/grass hidden. Painted shed/house materials (metal_gray, vinyl_b, concrete, plaster_in, tile) tinted warmer; painted ground lawn colour less lime.
+
+## 2026-12-24 - Claude: F4 test bug fix
+Step 7 (crater scripts stopped) disabled the crater node, which also switched off its collision, so the player fell under the world and the step 8-10 readings were taken from below ground (not valid). Step 7 now stops only the per-frame scripts and keeps collision; each F4 step also puts the player back if they ever end up below the starting height. Valid results so far: step 6 (all crater drawing hidden) = 60 FPS, 0.3M triangles.

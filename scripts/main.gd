@@ -281,6 +281,27 @@ func _update_time(delta: float) -> void:
 var _perf_i := 0
 var _clock_i := -1
 var _perf_hidden: Array = []
+var _perf_pos := Vector3.ZERO
+
+var _perf_stopped: Array = []   # [node, was processing, was physics processing]
+
+# Step 7 helper: switches off the per-frame scripts under a node (collision stays), remembering exactly what it stopped.
+func _perf_stop_scripts(n: Node) -> void:
+	var pr := n.is_processing()
+	var ph := n.is_physics_processing()
+	if pr or ph:
+		_perf_stopped.append([n, pr, ph])
+		n.set_process(false)
+		n.set_physics_process(false)
+	for c in n.get_children():
+		_perf_stop_scripts(c)
+
+func _perf_restart_scripts() -> void:
+	for e in _perf_stopped:
+		if is_instance_valid(e[0]):
+			(e[0] as Node).set_process(e[1])
+			(e[0] as Node).set_physics_process(e[2])
+	_perf_stopped.clear()
 
 func _perf_hide(nodes: Array) -> void:
 	for n in nodes:
@@ -291,9 +312,13 @@ func _perf_hide(nodes: Array) -> void:
 func _perf_step() -> void:
 	var vp := get_viewport()
 	_perf_i = (_perf_i + 1) % 11
+	if _perf_i == 1:
+		_perf_pos = player.global_position
+	elif player.global_position.y < _perf_pos.y - 8.0:
+		player.respawn(_perf_pos + Vector3(0, 0.5, 0))   # a step must never leave you under the world
 	# start from everything on
 	crater.visible = true
-	crater.process_mode = Node.PROCESS_MODE_INHERIT
+	_perf_restart_scripts()
 	for hn in _perf_hidden:
 		if is_instance_valid(hn):
 			(hn as Node3D).visible = true
@@ -326,7 +351,7 @@ func _perf_step() -> void:
 		crater.visible = false
 		label = "6: ALL crater drawing hidden, its scripts still run (the world disappears: that is expected)"
 	elif _perf_i == 7:
-		crater.process_mode = Node.PROCESS_MODE_DISABLED
+		_perf_stop_scripts(crater)
 		label = "7: crater scripts stopped, drawing still on (things freeze: expected)"
 	elif _perf_i >= 8:
 		var trees: Array = []
