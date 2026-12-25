@@ -781,10 +781,17 @@ func _seat_velocity(seat: Node3D) -> Vector3:
 func _eject(rolled: bool, pre: Vector3) -> void:
 	var left := global_transform.basis.x
 	var sp := Vector2(pre.x, pre.z).length()
-	var lift := (1.0 + 0.05 * sp) if rolled else (2.2 + 0.04 * sp)
+	# The quad may be nearly stopped (a tree) or on its side, so the push away from it is worked out flat: the driver goes out one
+	# side and the passenger the other, with enough hop to clear the seat.
+	var side := Vector3(left.x, 0.0, left.z)
+	if side.length() < 0.3:
+		var fwd := Vector3(global_transform.basis.z.x, 0.0, global_transform.basis.z.z)
+		side = fwd.cross(Vector3.UP) if fwd.length() > 0.1 else Vector3.RIGHT
+	side = side.normalized()
+	var lift := maxf((1.0 + 0.05 * sp) if rolled else (2.2 + 0.04 * sp), 3.2)
 	if driver != null:
 		var pl := player
-		var v := (_seat_velocity(_seat_d) if rolled else pre) * E_KEEP + left * 0.4
+		var v := (_seat_velocity(_seat_d) if rolled else pre) * E_KEEP + side * 2.2
 		_remove_pose(pl.model)
 		_stand_upright(pl.model_holder)
 		pl.collision_layer = _player_layers[0]
@@ -793,10 +800,10 @@ func _eject(rolled: bool, pre: Vector3) -> void:
 		var t := TwThrown.new()
 		t.distance_log = true
 		add_child(t)
-		t.begin(pl, pl.model_holder, pl.model, self, v, maxf(lift, v.y), 0.8, func(): pl.riding = null)
+		t.begin(pl, pl.model_holder, pl.model, self, v, maxf(lift, v.y), 0.8, func(): pl.riding = null, side)
 	if passenger != null:
 		var n := passenger
-		var v2 := (_seat_velocity(_seat_p) if rolled else pre) * E_KEEP - left * 0.4
+		var v2 := (_seat_velocity(_seat_p) if rolled else pre) * E_KEEP - side * 2.2
 		_remove_pose(n.model)
 		_stand_upright(n.model)
 		n.collision_layer = _shela_layers[0]
@@ -805,7 +812,7 @@ func _eject(rolled: bool, pre: Vector3) -> void:
 		var t2 := TwThrown.new()
 		t2.distance_log = true
 		add_child(t2)
-		t2.begin(n, n.model, n.model, self, v2, maxf(lift, v2.y), 1.0, func(): n.riding = null)
+		t2.begin(n, n.model, n.model, self, v2, maxf(lift, v2.y), 1.0, func(): n.riding = null, -side)
 	if shela != null and is_instance_valid(shela):
 		shela.ride_to = null
 	_phase = 0
