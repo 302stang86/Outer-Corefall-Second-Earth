@@ -12,12 +12,29 @@ var foot_r: Callable
 var lean := 0.3           # forward lean of the spine, radians
 var knee_out := 0.45      # how far the knees point outward
 var elbow_out := 0.5
+const NECK_SHORT := 0.6
 var _bones := {}
 
 func _bone(n: String) -> int:
 	if not _bones.has(n):
 		_bones[n] = get_skeleton().find_bone(n)
 	return _bones[n]
+
+func _set_neck_scale(k: float) -> void:
+	var sk := get_skeleton()
+	if sk == null:
+		return
+	var ni := _bone("Neck")
+	var hi := _bone("Head")
+	if ni < 0 or hi < 0:
+		return
+	sk.set_bone_pose_scale(ni, Vector3(1.0, k, 1.0))
+	sk.set_bone_pose_scale(hi, Vector3(1.0, 1.0 / k, 1.0))
+
+func _exit_tree() -> void:
+	var sk := get_skeleton()
+	if sk != null and is_instance_valid(sk) and _bone("Neck") >= 0:
+		_set_neck_scale(1.0)
 
 func _g(n: String) -> Transform3D:
 	return get_skeleton().get_bone_global_pose(_bone(n))
@@ -81,7 +98,10 @@ func _process_modification() -> void:
 	_rotate_bone("Spine", Basis(Vector3.RIGHT, lean * 0.10))
 	_rotate_bone("Chest", Basis(Vector3.RIGHT, lean * 0.06))
 	if _bone("Neck") >= 0:
-		_rotate_bone("Neck", Basis(Vector3.RIGHT, -lean * 0.55))
+		_rotate_bone("Neck", Basis(Vector3.RIGHT, -lean * 0.85))
+		# The model's neck is long, so seated forward it still looks stretched: shorten it while riding (the head is scaled back up by the
+		# same amount so it keeps its size). Reset when the pose is removed.
+		_set_neck_scale(NECK_SHORT)
 	for side in [["L", 1.0, foot_l, hand_l], ["R", -1.0, foot_r, hand_r]]:
 		var s: String = side[0]
 		var sg: float = side[1]
