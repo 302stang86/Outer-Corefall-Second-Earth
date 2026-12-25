@@ -408,6 +408,7 @@ func dismount() -> void:
 		p.y = crater.terrain.height_at(p.x, p.z) + 0.1
 		player.global_position = p
 		player.velocity = Vector3.ZERO
+		_stand_upright(player.model_holder)
 		ModelUtil.play(player.model, "Idle")
 		driver = null
 	if passenger != null:
@@ -420,12 +421,25 @@ func dismount() -> void:
 		p2.y = crater.terrain.height_at(p2.x, p2.z) + 0.1
 		n.global_position = p2
 		n.velocity = Vector3.ZERO
+		_stand_upright(n.model)
 		ModelUtil.play(n.model, "Idle")
 		passenger = null
 	if shela != null and is_instance_valid(shela):
 		shela.ride_to = null
 	_phase = 0
 	_prompt.add_to_group("interactable")
+
+# While riding, the person is tilted with the quad. Whenever they leave it (thrown, rolled off, or getting off) they are stood
+# back upright first, keeping only the way they were facing; otherwise they would land and walk away lying on their side.
+func _stand_upright(n: Node3D) -> void:
+	if n == null:
+		return
+	var sc := n.scale
+	var f := n.global_transform.basis.z
+	f.y = 0.0
+	var yaw := atan2(f.x, f.z) if f.length() > 0.05 else 0.0
+	n.global_basis = Basis(Vector3.UP, yaw)
+	n.scale = sc
 
 func _remove_pose(model: Node) -> void:
 	var sk := _skeleton(model)
@@ -770,6 +784,7 @@ func _eject(rolled: bool, pre: Vector3) -> void:
 		var pl := player
 		var v := (_seat_velocity(_seat_d) if rolled else pre) * E_KEEP + left * 0.4
 		_remove_pose(pl.model)
+		_stand_upright(pl.model_holder)
 		pl.collision_layer = _player_layers[0]
 		pl.collision_mask = _player_layers[1]
 		driver = null
@@ -781,6 +796,7 @@ func _eject(rolled: bool, pre: Vector3) -> void:
 		var n := passenger
 		var v2 := (_seat_velocity(_seat_p) if rolled else pre) * E_KEEP - left * 0.4
 		_remove_pose(n.model)
+		_stand_upright(n.model)
 		n.collision_layer = _shela_layers[0]
 		n.collision_mask = _shela_layers[1]
 		passenger = null
