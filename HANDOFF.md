@@ -209,3 +209,6 @@ Recording_2026-12-25_004712: player pinned at the starboard casing's rear face (
 
 ## 2026-12-25 - Claude: engine casings use convex prisms (second stuck fix)
 Mitchell: the same pin/jump loop happened again after the no_climb change, so the climb grab was not the (only) cause. Godot's CylinderShape3D is known to jitter and catch a walking capsule, so the three casings are now 12-sided convex prisms (ConvexPolygonShape3D) with the same centres, radii and lengths. no_climb group kept. Needs a field test; if it still pins, record where (hull-local) and what the player did.
+
+## 2026-12-25 - Claude: engine casings as plain boxes (third try)
+Mitchell: the character hops by itself (no jump key) and loops at the starboard casing, also with prisms. The only shapes proven with the walking capsule here are boxes, so the three casings are now BoxShape3D: centre 2.6 x 2.6 x 2.0 at (0,1.03,6.5), sides 1.5 x 1.5 x 1.8 at (+-2.25,0.53,6.4), hull space. no_climb kept. Cause still unproven; if it persists the collision should be taken out and diagnosed in the editor (Debug > Visible Collision Shapes).
