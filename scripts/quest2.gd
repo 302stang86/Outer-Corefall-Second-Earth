@@ -59,12 +59,12 @@ func _build_pen() -> void:
 	for i in range(-4, 5):                      # north side with a gate gap in the middle
 		if abs(i) <= 0:
 			continue
-		_box(_pen_center + Vector3(i * half.x / 4.0, 0, -half.y), Vector3(half.x / 4.2, h, 0.1), wood)
+		TwProps.tag(_box(_pen_center + Vector3(i * half.x / 4.0, 0, -half.y), Vector3(half.x / 4.2, h, 0.1), wood), "tw_pen_rail_h", Vector3(0, -h * 0.5, 0))
 	for i in range(-4, 5):
-		_box(_pen_center + Vector3(i * half.x / 4.0, 0, half.y), Vector3(half.x / 4.2, h, 0.1), wood)
+		TwProps.tag(_box(_pen_center + Vector3(i * half.x / 4.0, 0, half.y), Vector3(half.x / 4.2, h, 0.1), wood), "tw_pen_rail_h", Vector3(0, -h * 0.5, 0))
 	for j in range(-2, 3):
-		_box(_pen_center + Vector3(-half.x, 0, j * half.y / 2.0), Vector3(0.1, h, half.y / 2.2), wood)
-		_box(_pen_center + Vector3(half.x, 0, j * half.y / 2.0), Vector3(0.1, h, half.y / 2.2), wood)
+		TwProps.tag(_box(_pen_center + Vector3(-half.x, 0, j * half.y / 2.0), Vector3(0.1, h, half.y / 2.2), wood), "tw_pen_rail_v", Vector3(0, -h * 0.5, 0), PI * 0.5)
+		TwProps.tag(_box(_pen_center + Vector3(half.x, 0, j * half.y / 2.0), Vector3(0.1, h, half.y / 2.2), wood), "tw_pen_rail_v", Vector3(0, -h * 0.5, 0), PI * 0.5)
 	_pen_gate = _pen_center + Vector3(0, 0, -half.y - 1.0)
 
 func _build_plots() -> void:
@@ -76,6 +76,7 @@ func _build_plots() -> void:
 		it.position = _g(p)
 		it.one_shot = false
 		_part(it, Vector3(0, 0.03, 0), Vector3(1.4, 0.06, 1.4), Color(0.2, 0.14, 0.09))
+		TwProps.tag(it.get_child(it.get_child_count() - 1), "tw_plot", Vector3(0, -0.03, 0))
 		it.on_interact = _plant.bind(i)
 		add_child(it)
 		_plots.append({"node": it, "idx": i, "sprout": null, "grow": 0.0})

@@ -182,7 +182,7 @@ func _build_caches() -> void:
 		var holder := Node3D.new()
 		holder.position = g
 		add_child(holder)
-		_blk(holder, Vector3(0, 0.12, 0), Vector3(0.55, 0.24, 0.4), Color(0.3, 0.25, 0.17), false)
+		TwProps.tag(_blk(holder, Vector3(0, 0.12, 0), Vector3(0.55, 0.24, 0.4), Color(0.3, 0.25, 0.17), false), "tw_cache", Vector3(0, -0.12, 0))
 		var it := Interactable.new()
 		it.prompt = e[3]
 		it.position = Vector3(0, 0.4, 0)

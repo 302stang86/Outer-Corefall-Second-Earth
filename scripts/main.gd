@@ -170,8 +170,11 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 				if has_mm:
 					lod_groups += TreeMaker.add_far_lod(c as Node3D)
 		_shed_floor_patch()
+		TwProps.apply(self, crater)         # stand-in boxes become painted-style models (Test World only), before the painted look is applied
 		_painted = _PaintedLookScript.new()
 		_painted.apply(crater)
+		_painted.apply(free_play)           # caches, dock and the shop door live under these two, not under the crater
+		_painted.apply(quest2)
 		_painted.apply_modern(crater)
 		_painted.apply_shutters(crater)
 		_painted.fix_hull_overlaps(crater)

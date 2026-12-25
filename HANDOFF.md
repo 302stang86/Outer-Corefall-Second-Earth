@@ -212,3 +212,8 @@ Mitchell: the same pin/jump loop happened again after the no_climb change, so th
 
 ## 2026-12-25 - Claude: engine casings as plain boxes (third try)
 Mitchell: the character hops by itself (no jump key) and loops at the starboard casing, also with prisms. The only shapes proven with the walking capsule here are boxes, so the three casings are now BoxShape3D: centre 2.6 x 2.6 x 2.0 at (0,1.03,6.5), sides 1.5 x 1.5 x 1.8 at (+-2.25,0.53,6.4), hull space. no_climb kept. Cause still unproven; if it persists the collision should be taken out and diagnosed in the editor (Debug > Visible Collision Shapes).
+
+## Test World props pass (Dec 25)
+- New scripts/tw_props.gd + 22 assets/models/tw_*.glb (built by tools/tw_props). Test World only: stand-in boxes tagged with TwProps.tag are hidden and replaced by medium-detail models; collision kept.
+- Also new in Test World: hand pump at the pond shore, repair shop fence yard with old truck, old car and corrugated shed.
+- painted_look roles added: soil, straw, toy_red. main.gd also paints free_play and quest2 nodes.

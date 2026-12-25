@@ -559,8 +559,10 @@ func _build_ruins() -> void:
 		var p := Vector2(230.0 + rng.randf() * 320.0, 120.0 + rng.randf() * 200.0)
 		var g := ground(p)
 		var rot := rng.randf() * PI
-		_box(g, Vector3(5.0, 1.0 + rng.randf() * 1.8, 0.3), Color(0.38, 0.33, 0.28), true, rot)
-		_box(g + Vector3(2.0, 0, 2.0), Vector3(0.3, 0.8 + rng.randf() * 1.5, 4.0), Color(0.38, 0.33, 0.28), true, rot)
+		var h1 := 1.0 + rng.randf() * 1.8
+		TwProps.tag(_box(g, Vector3(5.0, h1, 0.3), Color(0.38, 0.33, 0.28), true, rot), "tw_ruin_wall_a" if i % 2 == 0 else "tw_ruin_wall_b", Vector3(0, -h1 * 0.5, 0), 0.0, Vector3(1.0, h1 / 2.0, 1.0))
+		var h2 := 0.8 + rng.randf() * 1.5
+		TwProps.tag(_box(g + Vector3(2.0, 0, 2.0), Vector3(0.3, h2, 4.0), Color(0.38, 0.33, 0.28), true, rot), "tw_ruin_wall_b" if i % 2 == 0 else "tw_ruin_wall_a", Vector3(0, -h2 * 0.5, 0), PI * 0.5, Vector3(0.8, h2 / 2.0, 1.0))
 
 const FENCE_PANELS := ["fence_open", "fence_open_alt", "fence_crossed", "fence_closed", "fence_open", "fence_open_alt"]
 const FENCE_STEP := 2.05
@@ -662,6 +664,7 @@ func _build_crops() -> void:
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.material_override = _mat(Color(0.3, 0.24, 0.14))
+	mi.set_meta("tw_crops", true)      # Test World swaps these boxes for dried stalks
 	add_child(mi)
 
 func _build_wreck() -> void:
@@ -673,7 +676,7 @@ func _build_wreck() -> void:
 	shuttle_root = site["hull"]
 	# Fallen team members: brief and respectful, shown as covered shapes.
 	for off in [Vector3(-8.0, 0, 7.6), Vector3(-6.6, 0, 8.6), Vector3(7.5, 0, 9.0)]:
-		_box(g + off, Vector3(1.8, 0.3, 0.6), Color(0.45, 0.44, 0.42), false, 0.5)
+		TwProps.tag(_box(g + off, Vector3(1.8, 0.3, 0.6), Color(0.45, 0.44, 0.42), false, 0.5), "tw_covered_body", Vector3(0, -0.15, 0), 0.0, Vector3(0.9, 1.0, 0.8))
 	# Searchable items (E to search). Each sits outside the hull so it can be seen, with a small colored glow.
 	_add_item("kit", "Search wreck: first aid kit", hull_pos(Vector3(-0.7, 0.4, 3.0)), Color(0.85, 0.15, 0.15))
 	_add_item("knife", "Search wreck: weapon", _on_ground(hull_pos(Vector3(-3.0, 0.0, 1.9)), 0.4), Color(0.7, 0.7, 0.75))

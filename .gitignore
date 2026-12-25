@@ -11,3 +11,4 @@ assets/models/*.glb
 !assets/models/item_*.glb
 !assets/models/trail_*.glb
 !assets/models/crash_tree.glb
+!assets/models/tw_*.glb
