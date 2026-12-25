@@ -483,6 +483,7 @@ var _sh_nodes: Array = []    # added shutter and glass nodes
 var _sh_mat: StandardMaterial3D
 var _sh_glass: StandardMaterial3D
 var shutter_count := 0
+var _door_gaps: Array = []   # [{nz, outer, a, b}] wall stretches that must stay clear of shutters
 
 func apply_shutters(crater: Node) -> void:
 	_sh_mat = StandardMaterial3D.new()
@@ -504,10 +505,9 @@ func apply_shutters(crater: Node) -> void:
 	var he = _find_building(crater, crater.house_center, "bed3")
 	if he != null:
 		var wins := _strip_boards(he as Node3D)
+		_door_gaps = [{"nz": true, "outer": -9.0, "a": 3.85, "b": 5.65}, {"nz": true, "outer": 6.0, "a": -0.9, "b": 0.9}]
 		_add_shutters(he as Node3D, wins, true)
-	var sh = _find_building(crater, crater.shed_center, "MI_Props_Crates")
-	if sh != null:
-		_add_shutters(sh as Node3D, _glass_windows(sh as Node3D, 0.06, 0.10, 0.10), false)
+		_door_gaps = []
 	var doors := ["paint_green", "paint_blue", "paint_orange"]
 	for d in doors:
 		var others: Array = []
@@ -741,6 +741,10 @@ func _sh_box(b: Node3D, nz: bool, along: float, y: float, plane: float, w: float
 
 # True when an open leaf at this spot would land on top of the next window on the same wall.
 func _side_blocked(wins: Array, w: Dictionary, at: float, leaf_w: float) -> bool:
+	for d in _door_gaps:
+		if d["nz"] == w["nz"] and absf((d["outer"] as float) - (w["outer"] as float)) < 0.6:
+			if at + leaf_w * 0.5 > (d["a"] as float) - 0.05 and at - leaf_w * 0.5 < (d["b"] as float) + 0.05:
+				return true
 	for o in wins:
 		if o == w:
 			continue
