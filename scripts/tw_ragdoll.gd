@@ -193,12 +193,12 @@ func _physics_process(delta: float) -> void:
 			(b as PhysicalBone3D).linear_velocity = Vector3.ZERO
 		_recover()
 		return
-	_calm = _calm + delta if fast < 0.35 else 0.0
+	_calm = _calm + delta if fast < 0.6 else 0.0
 	if player.dead:
 		return                                   # a player who has died stays where they fell
-	if _calm > 1.2 and _t > 1.0 and _rolls < 4 and not _face_down():
+	if _calm > 0.8 and _t > 1.0 and _rolls < 2 and not _face_down():
 		_roll_over()
-	elif (_calm > 1.2 and _t > 1.0) or _t > 14.0:
+	elif (_calm > 0.8 and _t > 1.0) or _t > 8.0:
 		_recover()
 
 # The camera stays behind the body: the player's own camera code is switched off while down, so the look controls and the pull-in
