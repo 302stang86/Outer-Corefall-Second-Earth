@@ -255,7 +255,7 @@ func _role(n: String) -> Array:
 		"cardboard", "CardboardPaper", "MI_Props_Crates", "MI_Props_Batch1", "MI_Props_Batch2", "MiscTrash1": return ["crate_barrel", W]
 		"tarp": return ["cloth_bag", W]
 		"MinesTrim", "MI_Trim_01", "MI_Trim_02", "MI_Trim_03", "MI_Trim_03_Dark": return ["trim", W]
-		"rock": return ["rock_ground", W]
+		"rock": return ["rock_ground", Color(1.08, 1.0, 0.9) if GameState.test_world_active else W]      # Test World: warmer neutral stone, not blue
 		"soil": return ["soil", W]
 		"straw": return ["bark", Color(1.0, 0.86, 0.5)]
 		"toy_red": return ["trim", Color(1.0, 0.42, 0.32)]

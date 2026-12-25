@@ -185,6 +185,8 @@ class Animal extends CharacterBody3D:
 			model = ModelUtil.placeholder(Color(0.6, 0.55, 0.45))
 		model.scale = Vector3.ONE * float(spec["scale"])
 		add_child(model)
+		if GameState.test_world_active and (key == "fox" or key == "wolf"):
+			_paint_coat(model)      # Test World: painted palette for the fox and wolf (ChatGPT painted fur spec)
 		var ap := ModelUtil.find_player(model) as AnimationPlayer
 		_ap = ap
 		if ap != null:
@@ -276,6 +278,21 @@ class Animal extends CharacterBody3D:
 		queue_free()
 
 	# Runs twice a second: a hungry predator picks something to chase, and prey notices a predator close by.
+	func _paint_coat(root: Node) -> void:
+		var sh := load("res://shaders/tw_animal_coat.gdshader") as Shader
+		if sh == null:
+			return
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		if key == "wolf":
+			m.set_shader_parameter("c0", Vector3(0.0423, 0.0452, 0.0382))      # 3A3C37 darkest guard hair
+			m.set_shader_parameter("c1", Vector3(0.0908, 0.0953, 0.0802))      # 555750 back and saddle
+			m.set_shader_parameter("c2", Vector3(0.2195, 0.2086, 0.1714))      # 817E73 base coat
+			m.set_shader_parameter("c3", Vector3(0.4179, 0.3813, 0.2961))      # ADA694 neck and flank highlights
+			m.set_shader_parameter("stops", Vector4(0.05, 0.125, 0.22, 0.34))
+		for mi in root.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = m
+
 	func _look_around() -> void:
 		var now := Time.get_ticks_msec()
 		if spec.has("prey"):

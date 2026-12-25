@@ -13,6 +13,7 @@ uniform float r_rim_m = 524.9;            // rim radius, meters
 uniform float tile_m = 4.8768;            // 16 ft per tiled texture repeat
 uniform float close_start = 20.0;         // meters: tiled detail is fully used inside this distance
 uniform float close_end = 85.0;           // meters (about 280 ft): beyond this only the panorama is read (cheap)
+uniform float rock_mode = 0.0;            // 1 for loose rock at the wall foot (Test World): muted grey stone instead of wall plate
 uniform float night_k = 0.0;              // 0 by day, 1 at night (set from the game clock)
 uniform float day_glow = 1.6;
 uniform float night_glow = 5.0;
@@ -118,6 +119,23 @@ void fragment() {
 	col = mix(col, debris, contact * 0.8);
 	col = mix(col, vec3(0.16, 0.21, 0.09), contact * smoothstep(0.62, 0.8, fnz2) * 0.4);
 	vein *= 1.0 - contact;
+	if (rock_mode > 0.5) {
+		// Weathered mineral stone: warm slate grey with broad cooler patches, dark only in crevices, sparse pale chips, a little dust.
+		vec3 st_main = vec3(0.227, 0.250, 0.235);
+		vec3 st_cool = vec3(0.156, 0.188, 0.216);
+		vec3 st_dark = vec3(0.072, 0.084, 0.091);
+		vec3 st_chip = vec3(0.392, 0.402, 0.352);
+		vec3 st_dust = vec3(0.323, 0.283, 0.195);
+		float r1 = vnoise(wp.xz * 0.9 + wp.y * 0.7);
+		float r2 = vnoise(wp.xz * 3.1 + wp.y * 2.3);
+		float r3 = vnoise(wp.xz * 6.5 + wp.y * 5.1);
+		vec3 stone = mix(st_main, st_cool, smoothstep(0.35, 0.72, r1));
+		stone = mix(stone, st_dust, smoothstep(0.55, 0.9, fnz) * 0.35);
+		stone = mix(stone, st_dark, smoothstep(0.72, 0.92, r2) * 0.55);
+		stone = mix(stone, st_chip, smoothstep(0.8, 0.95, r3) * 0.4);
+		col = stone;
+		vein = 0.0;
+	}
 	ALBEDO = col;
 	AO = orm.r;
 	AO_LIGHT_AFFECT = 0.6;

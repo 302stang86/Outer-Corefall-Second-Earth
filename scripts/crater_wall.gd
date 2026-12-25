@@ -128,7 +128,15 @@ func _build_sector(i: int, mat: ShaderMaterial) -> void:
 	var shift := Vector3(origin_m.x, 0.0, origin_m.y)
 	_skin(node, shift, th_c, half, mat)
 	_rim(node, shift, th_c, half, i, mat)
-	_foot(node, shift, th_c, half, i, mat)
+	var fmat := mat
+	if GameState.test_world_active:
+		# Test World: the broken rock at the wall foot reads as grey mineral stone, not wall plate (ChatGPT painted rock colour spec)
+		if _foot_mat == null:
+			_foot_mat = mat.duplicate() as ShaderMaterial
+			_foot_mat.set_shader_parameter("rock_mode", 1.0)
+			_mats.append(_foot_mat)
+		fmat = _foot_mat
+	_foot(node, shift, th_c, half, i, fmat)
 
 func _skin(node: Node3D, shift: Vector3, th_c: float, half: float, mat: ShaderMaterial) -> void:
 	var NA := 52
@@ -267,6 +275,8 @@ func _rim(node: Node3D, shift: Vector3, th_c: float, half: float, i: int, mat: S
 		_add_column(verts, idx, Vector3(p.x, _h(p.x, p.y) - 5.0, p.y) - shift, hh * FT, rng.randf_range(4.5, 9.0) * FT, inward * rng.randf_range(0.0, 5.0) * FT, 1000 + i * 100 + k, 10, 20)
 	var mi := _commit(node, "RimSpikes", verts, idx, mat, true)
 	mi.visibility_range_end = 0.0
+
+var _foot_mat: ShaderMaterial = null
 
 func _foot(node: Node3D, shift: Vector3, th_c: float, half: float, i: int, mat: ShaderMaterial) -> void:
 	var verts := PackedVector3Array()
