@@ -146,11 +146,11 @@ static func apply(t: Terrain) -> void:
 					t.relief_dirt[i] = maxf(t.relief_dirt[i], clampf(w * 1.6, 0.0, 1.0) * k)
 	# ---- long low ridges
 	for rd in RIDGES:
-		var a := Vector2(float(rd[0]), float(rd[1]))
-		var b := Vector2(float(rd[2]), float(rd[3]))
-		var c2 := Vector2(float(rd[4]), float(rd[5]))
-		var hw := float(rd[6])
-		var h2 := float(rd[7])
+		var a := Vector2(float(rd[0][0]), float(rd[0][1]))
+		var b := Vector2(float(rd[1][0]), float(rd[1][1]))
+		var c2 := Vector2(float(rd[2][0]), float(rd[2][1]))
+		var hw := float(rd[3])
+		var h2 := float(rd[4])
 		var lo := Vector2(minf(a.x, minf(b.x, c2.x)), minf(a.y, minf(b.y, c2.y))) - Vector2(hw * 1.4, hw * 1.4)
 		var hi := Vector2(maxf(a.x, maxf(b.x, c2.x)), maxf(a.y, maxf(b.y, c2.y))) + Vector2(hw * 1.4, hw * 1.4)
 		for gz in range(maxi(int(floor(lo.y / cf + half)), 0), mini(int(ceil(hi.y / cf + half)), g - 1) + 1):
