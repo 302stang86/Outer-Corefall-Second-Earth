@@ -175,8 +175,6 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		# with the story items already found (same as the F7 shortcut).
 		_on_test_jump("shed")
 		_apply_world_upgrades()
-		if _ragdoll == null:
-			_ragdoll = TwRagdoll.spawn(self, player)      # Test World only: ragdoll for the Main Character (G key, severe quad crashes, some wolf bites)
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO
@@ -221,7 +219,9 @@ func _apply_world_upgrades() -> void:
 	_ship_engine_colliders()
 	TwQuad.spawn(self, crater, player, crater.shela)   # Test World only: the drivable quad beside the shed
 	TwWildlife.spawn(self, crater, player)             # Test World only: rabbits, deer, stray dogs and cats
-	TwNpcLife.spawn(self, crater, player)              # Test World only: the survivors have chores, meet to talk, go home at night
+	TwNpcLife.spawn(self, crater, player)              # the survivors have chores, meet to talk, go home at night
+	if _ragdoll == null:
+		_ragdoll = TwRagdoll.spawn(self, player)         # the Main Character, Shela and survivors can go down as ragdolls (quad crashes, wolves)
 	_painted_env(true)
 	_shadow_i = 5   # the Test World starts on shadow look 6 (painted soft fade); K still tries the others
 	_shadow_step(true)

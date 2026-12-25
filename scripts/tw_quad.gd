@@ -798,7 +798,7 @@ func _eject(rolled: bool, pre: Vector3) -> void:
 		pl.collision_mask = _player_layers[1]
 		driver = null
 		pl.riding = null
-		if GameState.test_world_active and TwRagdoll.knock(pl, Vector3(v.x, maxf(lift, v.y), v.z), self):
+		if TwRagdoll.knock(pl, Vector3(v.x, maxf(lift, v.y), v.z), self):
 			pass                                   # Test World: the player goes down as a ragdoll
 		else:
 			pl.riding = self
@@ -815,7 +815,7 @@ func _eject(rolled: bool, pre: Vector3) -> void:
 		n.collision_mask = _shela_layers[1]
 		passenger = null
 		n.riding = null
-		if GameState.test_world_active and TwRagdoll.knock_npc(n, Vector3(v2.x, maxf(lift, v2.y), v2.z), self):
+		if TwRagdoll.knock_npc(n, Vector3(v2.x, maxf(lift, v2.y), v2.z), self):
 			pass                                   # Test World: she goes down as a ragdoll too
 		else:
 			n.riding = self
@@ -863,7 +863,7 @@ func _strike_people(delta: float, lin: Vector3) -> void:
 			n.shove(away * 0.9)                        # a stumble out of the way
 			continue
 		var k := 0.6 if closing < IMPACT_SEVERE else 0.9
-		if GameState.test_world_active and TwRagdoll.knock_npc(n, vh * k + away * 1.5 + Vector3(0, 1.2 + 0.05 * closing, 0), self):
+		if TwRagdoll.knock_npc(n, vh * k + away * 1.5 + Vector3(0, 1.2 + 0.05 * closing, 0), self):
 			apply_central_impulse(-vh * mass * (0.15 if closing < IMPACT_SEVERE else 0.25))
 			continue                                   # Test World: they go down as a ragdoll
 		n.riding = self                                # their own walking is paused while they are down
