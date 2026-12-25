@@ -197,3 +197,6 @@ Mitchell: shutters look great on houses; none on the shed; none beside Shela's k
 
 ## 2026-12-25 - Claude: shadow look 6 stripe fix
 Mitchell keeps look 6; flicker seen only up close on house walls (stripes) and at the wrecked ship = shadow acne. Look 6 (and 7/8) now also sets shadow bias 0.3 (default 0.1), normal bias 3.5 (default 2.0) and cascade blending on; _shadow_reset restores Godot defaults for looks 0-5. Test World only.
+
+## 2026-12-25 - Claude: wrecked ship rear flicker (Test World only)
+Mitchell's recording: white/grey flicker at the rear of the wrecked ship. Cause: shuttle_hull.glb has ship_burnt cap triangles lying exactly on ship_light_old (119) and ship_dark (25) triangles at hull z 5.5-5.8 (z-fighting), found by comparing coplanar triangle pairs. painted_look.gd fix_hull_overlaps(): on mesh copies, drops the light/dark plate triangles under the burnt cap (output line "hull overlap fix: removed N ..."). Other coplanar overlaps in the hull (about 100 tris, trim/steel/glass under plates in the middle) are left alone.

@@ -752,3 +752,113 @@ func _side_blocked(wins: Array, w: Dictionary, at: float, leaf_w: float) -> bool
 			if absf((o["c"] as float) - at) < leaf_w * 0.5 + (o["fw"] as float) * 0.5 + 0.03:
 				return true
 	return false
+
+
+# ---------------------------------------------------------------- wrecked ship rear flicker (Test World only)
+# The hull model holds a burnt end cap whose triangles sit exactly on top of the light-grey and dark hull plates (about 140
+# pairs, all at the rear end). Two surfaces in the same place fight over which one is drawn, so the rear flickers between
+# white and grey. This drops the plate triangles that lie under the burnt cap, on a copy of the meshes; the model file is
+# never edited.
+var hull_overlaps_removed := 0
+
+func _tri_info(P: PackedVector3Array, I: PackedInt32Array, t: int, xf: Transform3D) -> Array:
+	var a: Vector3 = xf * P[I[t * 3]]
+	var b: Vector3 = xf * P[I[t * 3 + 1]]
+	var c: Vector3 = xf * P[I[t * 3 + 2]]
+	var cen := (a + b + c) / 3.0
+	var nrm := (b - a).cross(c - a)
+	if nrm.length() < 0.000001:
+		return []
+	return [cen, nrm.normalized()]
+
+func fix_hull_overlaps(crater: Node) -> void:
+	var hull := crater.get_node_or_null("ShuttleHull") as Node3D
+	if hull == null:
+		return
+	var cell := 0.05
+	var over := {}
+	var insts: Array = []
+	for node in hull.find_children("*", "MeshInstance3D", true, false):
+		var m := node as MeshInstance3D
+		if m.mesh != null and m.mesh is ArrayMesh:
+			insts.append(m)
+	for m in insts:
+		var mi := m as MeshInstance3D
+		var xf: Transform3D = hull.global_transform.affine_inverse() * mi.global_transform
+		for s in mi.mesh.get_surface_count():
+			var mt := mi.mesh.surface_get_material(s)
+			if mt == null or String(mt.resource_name) != "ship_burnt":
+				continue
+			var arr := mi.mesh.surface_get_arrays(s)
+			if arr[Mesh.ARRAY_INDEX] == null:
+				continue
+			var P: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			for t in I.size() / 3:
+				var inf := _tri_info(P, I, t, xf)
+				if inf.is_empty():
+					continue
+				var cen: Vector3 = inf[0]
+				var k := Vector3i(floori(cen.x / cell), floori(cen.y / cell), floori(cen.z / cell))
+				if not over.has(k):
+					over[k] = []
+				(over[k] as Array).append(inf)
+	if over.is_empty():
+		return
+	for m in insts:
+		var mi := m as MeshInstance3D
+		var names: Array = []
+		var any := false
+		for s in mi.mesh.get_surface_count():
+			var mt := mi.mesh.surface_get_material(s)
+			var nmx := String(mt.resource_name) if mt != null else ""
+			names.append(nmx)
+			if nmx == "ship_light_old" or nmx == "ship_dark":
+				any = true
+		if not any:
+			continue
+		var xf: Transform3D = hull.global_transform.affine_inverse() * mi.global_transform
+		var nm := ArrayMesh.new()
+		var removed := 0
+		for s in mi.mesh.get_surface_count():
+			var arr := mi.mesh.surface_get_arrays(s)
+			if (names[s] == "ship_light_old" or names[s] == "ship_dark") and arr[Mesh.ARRAY_INDEX] != null:
+				var P: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+				var keep := PackedInt32Array()
+				for t in I.size() / 3:
+					var inf := _tri_info(P, I, t, xf)
+					var drop := false
+					if not inf.is_empty() and (inf[0] as Vector3).z > 5.0:
+						var cen: Vector3 = inf[0]
+						var nrm: Vector3 = inf[1]
+						var k := Vector3i(floori(cen.x / cell), floori(cen.y / cell), floori(cen.z / cell))
+						for dx in range(-1, 2):
+							for dy in range(-1, 2):
+								for dz in range(-1, 2):
+									var key := Vector3i(k.x + dx, k.y + dy, k.z + dz)
+									if over.has(key):
+										for o in over[key]:
+											var oc: Vector3 = o[0]
+											if nrm.dot(o[1] as Vector3) > 0.97 and absf((oc - cen).dot(nrm)) < 0.012 and oc.distance_to(cen) < 0.05:
+												drop = true
+					if drop:
+						removed += 1
+					else:
+						keep.append(I[t * 3])
+						keep.append(I[t * 3 + 1])
+						keep.append(I[t * 3 + 2])
+				if keep.size() == 0:
+					keep = PackedInt32Array([0, 0, 0])
+				arr[Mesh.ARRAY_INDEX] = keep
+			nm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			nm.surface_set_material(s, mi.mesh.surface_get_material(s))
+		if removed > 0:
+			var ovs: Array = []
+			for s in mi.mesh.get_surface_count():
+				ovs.append(mi.get_surface_override_material(s))
+			mi.mesh = nm
+			for s in nm.get_surface_count():
+				mi.set_surface_override_material(s, ovs[s])
+			hull_overlaps_removed += removed
+	print("hull overlap fix: removed ", hull_overlaps_removed, " plate triangles under the burnt cap")
