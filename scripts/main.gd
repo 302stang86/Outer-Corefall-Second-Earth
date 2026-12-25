@@ -171,7 +171,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		if _painted != null and not _painted.missing.is_empty():
 			hud.toast("Painted pictures not found (%d). Close and reopen the Godot project so it imports them. L swaps looks." % _painted.missing.size(), 12.0)
 		else:
-			hud.toast("Test world: the real crater in the Painted Frontier look. L swaps painted / realistic, F3 numbers, F4 speed test, Esc menu.", 9.0)
+			hud.toast("Test world: the real crater in the Painted Frontier look. L swaps painted / realistic, T changes the time of day, F3 numbers, F4 speed test, Esc menu.", 9.0)
 		return
 	hud.toast("Test pad: houses A, B, C, a shed and the repair shop on flat ground. F3 numbers, F4 speed test, Esc menu.", 8.0)
 
@@ -279,11 +279,15 @@ func _update_time(delta: float) -> void:
 # ---------------------------------------------------------------- speed test (F4)
 # Each press switches off one more feature, so the F3 FPS shows what each one costs. After the last step it resets.
 var _perf_i := 0
+var _clock_i := -1
 
 func _perf_step() -> void:
 	var vp := get_viewport()
-	_perf_i = (_perf_i + 1) % 6
+	_perf_i = (_perf_i + 1) % 8
 	# start from everything on
+	crater.visible = true
+	crater.process_mode = Node.PROCESS_MODE_INHERIT
+	var cum := _perf_i if _perf_i <= 5 else 0
 	crater.grass.visible = true
 	var ring := crater.get_node_or_null("CraterWallRing") as Node3D
 	if ring != null:
@@ -292,21 +296,27 @@ func _perf_step() -> void:
 	env.ssao_enabled = GameSettings.quality >= 1
 	vp.scaling_3d_scale = 0.85 if GameSettings.quality == 0 else 1.0
 	var label := "0: everything on"
-	if _perf_i >= 1:
+	if cum >= 1:
 		crater.grass.visible = false
 		label = "1: grass off"
-	if _perf_i >= 2:
+	if cum >= 2:
 		sun.shadow_enabled = false
 		label = "2: grass + sun shadows off"
-	if _perf_i >= 3:
+	if cum >= 3:
 		env.ssao_enabled = false
 		label = "3: + ambient occlusion off"
-	if _perf_i >= 4 and ring != null:
+	if cum >= 4 and ring != null:
 		ring.visible = false
 		label = "4: + crater wall off"
-	if _perf_i >= 5:
+	if cum >= 5:
 		vp.scaling_3d_scale = 0.5
 		label = "5: + half resolution"
+	if _perf_i == 6:
+		crater.visible = false
+		label = "6: ALL crater drawing hidden, its scripts still run (the world disappears: that is expected)"
+	elif _perf_i == 7:
+		crater.process_mode = Node.PROCESS_MODE_DISABLED
+		label = "7: crater scripts stopped, drawing still on (things freeze: expected)"
 	hud.toast("Speed test " + label, 6.0)
 
 # Painted Frontier: slightly richer colour on the whole picture (Test World only).
@@ -325,6 +335,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_painted.set_on(not _painted.painted_on)
 			_painted_env(_painted.painted_on)
 			hud.toast("Look: " + ("painted preview" if _painted.painted_on else "realistic"), 3.0)
+		elif event.keycode == KEY_T and GameState.test_world_active:
+			var hrs := [12.0, 17.5, 22.0, 5.0]
+			_clock_i = (_clock_i + 1) % hrs.size()
+			hour = hrs[_clock_i]
+			hud.toast("Test clock: %02d:00 (T cycles midday, evening, night, dawn)" % int(hour), 4.0)
 		elif event.keycode == KEY_F6:
 			_on_test_jump("wreck")
 		elif event.keycode == KEY_F7:

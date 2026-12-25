@@ -22,6 +22,8 @@ var _swaps: Array = []    # [MeshInstance3D, surface, original override, painted
 var _ov_swaps: Array = [] # [GeometryInstance3D, original material_override, painted]
 var _mm_swaps: Array = [] # [MultiMesh, original mesh, painted mesh copy]
 var _param_swaps: Array = [] # [ShaderMaterial, parameter, original, painted]
+var _shader_swaps: Array = [] # [ShaderMaterial, original shader, painted shader]
+var _flat_orm: Texture2D
 var _grass_mats: Array = []
 var painted_on := false
 var missing: Array = []
@@ -50,6 +52,10 @@ func set_on(on: bool) -> void:
 		var sm: ShaderMaterial = s[0]
 		if sm != null:
 			sm.set_shader_parameter(s[1], s[3] if on else s[2])
+	for s in _shader_swaps:
+		var sw: ShaderMaterial = s[0]
+		if sw != null:
+			sw.shader = s[2] if on else s[1]
 
 # Called every frame from main while painted: the painted grass needs the walker position to bend under your feet.
 func tick(p: Vector3) -> void:
@@ -145,6 +151,7 @@ func _paint_shader(sm: ShaderMaterial) -> Material:
 		return null
 	var m := sm.duplicate() as ShaderMaterial
 	if path.ends_with("/ground.gdshader"):
+		m.shader = load("res://shaders/painted_ground.gdshader")   # same as the real one but with smaller picture tiles
 		_set_pair(m, "soil", "soil")
 		_set_pair(m, "dirt", "dirt")
 		_set_pair(m, "rock", "rock_ground")
@@ -195,18 +202,29 @@ func _set_pair(m: ShaderMaterial, key: String, tile: String) -> void:
 		m.set_shader_parameter(key + "_n", _flat())
 
 func _paint_wall(sm: ShaderMaterial) -> void:
-	var pairs := {"pano_a": _t("wall_panorama"), "pano_vein": _t("wall_panorama_vein"), "wall_a": _t("wall_plates"), "wall_n": _flat()}
+	for done in _shader_swaps:
+		if done[0] == sm:
+			return
+	# Matte, non-metal wall (the old shine map made it a mirror of the sky) and a quieter daytime vein glow.
+	var pairs := {"pano_a": _t("wall_panorama"), "pano_vein": _t("wall_panorama_vein"), "wall_a": _t("wall_plates"), "wall_n": _flat(), "wall_orm": _orm_flat(), "day_glow": 0.6}
 	for k in pairs:
-		var tex: Texture2D = pairs[k]
-		if tex == null:
+		var val = pairs[k]
+		if val == null:
 			continue
-		for done in _param_swaps:
-			if done[0] == sm and done[1] == k:
-				tex = null
-		if tex == null:
-			continue
-		_param_swaps.append([sm, k, sm.get_shader_parameter(k), tex])
-		sm.set_shader_parameter(k, tex)
+		_param_swaps.append([sm, k, sm.get_shader_parameter(k), val])
+		sm.set_shader_parameter(k, val)
+	var ps = load("res://shaders/painted_crater_wall.gdshader")
+	if ps != null:
+		_shader_swaps.append([sm, sm.shader, ps])
+		sm.shader = ps
+
+func _orm_flat() -> Texture2D:
+	if _flat_orm == null:
+		var img := Image.create(4, 4, true, Image.FORMAT_RGB8)
+		img.fill(Color(0.95, 0.9, 0.0))
+		img.generate_mipmaps()
+		_flat_orm = ImageTexture.create_from_image(img)
+	return _flat_orm
 
 # What each existing material name (from the model files) becomes. [painted picture, colour tint]
 func _role(n: String) -> Array:
