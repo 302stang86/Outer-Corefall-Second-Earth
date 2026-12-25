@@ -280,13 +280,24 @@ func _update_time(delta: float) -> void:
 # Each press switches off one more feature, so the F3 FPS shows what each one costs. After the last step it resets.
 var _perf_i := 0
 var _clock_i := -1
+var _perf_hidden: Array = []
+
+func _perf_hide(nodes: Array) -> void:
+	for n in nodes:
+		if n is Node3D and (n as Node3D).visible:
+			(n as Node3D).visible = false
+			_perf_hidden.append(n)
 
 func _perf_step() -> void:
 	var vp := get_viewport()
-	_perf_i = (_perf_i + 1) % 8
+	_perf_i = (_perf_i + 1) % 11
 	# start from everything on
 	crater.visible = true
 	crater.process_mode = Node.PROCESS_MODE_INHERIT
+	for hn in _perf_hidden:
+		if is_instance_valid(hn):
+			(hn as Node3D).visible = true
+	_perf_hidden.clear()
 	var cum := _perf_i if _perf_i <= 5 else 0
 	crater.grass.visible = true
 	var ring := crater.get_node_or_null("CraterWallRing") as Node3D
@@ -317,6 +328,29 @@ func _perf_step() -> void:
 	elif _perf_i == 7:
 		crater.process_mode = Node.PROCESS_MODE_DISABLED
 		label = "7: crater scripts stopped, drawing still on (things freeze: expected)"
+	elif _perf_i >= 8:
+		var trees: Array = []
+		var other: Array = []
+		for c in crater.get_children():
+			if not (c is Node3D) or c == crater.terrain or c == crater.grass:
+				continue
+			var is_tree := c.get_class() == "Node3D"
+			if is_tree:
+				var has_mm := false
+				for cc in c.get_children():
+					if cc is MultiMeshInstance3D:
+						has_mm = true
+				is_tree = has_mm
+			(trees if is_tree else other).append(c)
+		if _perf_i == 8:
+			_perf_hide(trees)
+			label = "8: only the trees hidden (%d groups)" % trees.size()
+		elif _perf_i == 9:
+			_perf_hide([crater.terrain])
+			label = "9: only the ground (terrain) hidden"
+		else:
+			_perf_hide(other)
+			label = "10: everything except ground, trees and grass hidden (%d things)" % other.size()
 	hud.toast("Speed test " + label, 6.0)
 
 # Painted Frontier: slightly richer colour on the whole picture (Test World only).

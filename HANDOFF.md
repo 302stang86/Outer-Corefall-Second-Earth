@@ -150,3 +150,6 @@ ZIP SHA-256 aed5dfbf88cca77aee292f3f06dab30c74aab248c46722903171279db725c3aa; al
 
 ## 2026-12-24 - Claude: Test World fixes after the first Painted Frontier field test
 Wall: painted copy of the crater wall shader (shaders/painted_crater_wall.gdshader) with a flat matte shine map (old map was ~81% metal and mirrored the sky), daytime vein glow 1.6 -> 0.6; swapped in place and restored by L. Ground: shaders/painted_ground.gdshader (smaller picture tiles: grass 0.9 m, soil 2.0 m, gravel 1.6 m). New Test World key T cycles game time midday / evening / night / dawn. F4 speed test gained step 6 (crater drawing hidden, scripts run) and step 7 (crater scripts stopped, drawing on). Shed floor green strip: present in realistic mode too (existing gap/terrain poking through); not fixed, cause not yet confirmed.
+
+## 2026-12-24 - Claude: warm tints + F4 steps 8-10 (Test World)
+F4 result from the field test: hiding all crater drawing (scripts running) = 60 FPS, 0.3M triangles; grass/shadows/AO/wall/half-res each gave only +2-5 FPS. So geometry drawing (~2.1M triangles left after wall/grass off) is the cost, not scripts. New F4 steps: 8 trees hidden, 9 terrain hidden, 10 everything except terrain/trees/grass hidden. Painted shed/house materials (metal_gray, vinyl_b, concrete, plaster_in, tile) tinted warmer; painted ground lawn colour less lime.

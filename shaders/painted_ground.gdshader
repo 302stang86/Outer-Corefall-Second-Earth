@@ -56,7 +56,7 @@ void fragment() {
 	float cover = smoothstep(0.29, 0.32, COLOR.r) * (1.0 - dirt_w) * (1.0 - rock_w) * (1.0 - worn);
 	cover *= smoothstep(0.15, 0.55, n1 + 0.25 * n2);
 	vec2 guv = wp.xz / 0.9;
-	vec3 lawn_tex = mix(texture(grass_a, guv).rgb, texture(grass_a, turn(guv, 1.3, 0.43, vec2(0.7, 0.3))).rgb, mixw) * vec3(0.95, 1.0, 0.8);
+	vec3 lawn_tex = mix(texture(grass_a, guv).rgb, texture(grass_a, turn(guv, 1.3, 0.43, vec2(0.7, 0.3))).rgb, mixw) * vec3(0.95, 0.92, 0.66);
 	vec3 lawn = mix(vec3(0.16, 0.21, 0.06) * mix(0.75, 1.35, n2), lawn_tex, use_grass_tex);
 	soil = mix(soil, lawn, cover * 0.85);
 	// Worn path: packed, pale, flattened soil with no grass.
