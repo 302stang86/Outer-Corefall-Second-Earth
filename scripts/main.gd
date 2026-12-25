@@ -175,6 +175,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_painted.apply_modern(crater)
 		_painted.apply_shutters(crater)
 		_painted.fix_hull_overlaps(crater)
+		_ship_engine_colliders()
 		_painted_env(true)
 		_shadow_i = 5   # the Test World starts on shadow look 6 (painted soft fade); K still tries the others
 		_shadow_step()
@@ -440,6 +441,26 @@ func _perf_step() -> void:
 # ---------------------------------------------------------------- shadow test (K, Test World only)
 # Each press tries a softer / sharper shadow setting so the shed shadow edge can be compared. Everything is applied at run
 # time only and put back by step 0 and when this scene is closed; nothing is saved.
+# Wrecked ship (Test World only): the three rear engine casings run out to z 7.6 but the shipped collision boxes stop at
+# z 5.55, so the player walked into them. Round casings get round collision (cylinders along the ship's length).
+func _ship_engine_colliders() -> void:
+	var hull := crater.get_node_or_null("ShuttleHull") as Node3D
+	if hull == null:
+		return
+	var body := StaticBody3D.new()
+	body.name = "EngineCasings"
+	hull.add_child(body)
+	# [x, y, z centre, radius, length] in hull space: centre casing, then port and starboard casings
+	for e in [[0.0, 1.03, 6.5, 1.45, 2.0], [-2.25, 0.53, 6.4, 0.8, 1.8], [2.25, 0.53, 6.4, 0.8, 1.8]]:
+		var cs := CollisionShape3D.new()
+		var cy := CylinderShape3D.new()
+		cy.radius = e[3]
+		cy.height = e[4]
+		cs.shape = cy
+		cs.position = Vector3(e[0], e[1], e[2])
+		cs.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+		body.add_child(cs)
+
 var _shadow_i := 0
 var _steady_sun := false   # Test World shadow test only: the sun turns in small steps instead of every frame
 

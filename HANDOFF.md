@@ -200,3 +200,6 @@ Mitchell keeps look 6; flicker seen only up close on house walls (stripes) and a
 
 ## 2026-12-25 - Claude: wrecked ship rear flicker (Test World only)
 Mitchell's recording: white/grey flicker at the rear of the wrecked ship. Cause: shuttle_hull.glb has ship_burnt cap triangles lying exactly on ship_light_old (119) and ship_dark (25) triangles at hull z 5.5-5.8 (z-fighting), found by comparing coplanar triangle pairs. painted_look.gd fix_hull_overlaps(): on mesh copies, drops the light/dark plate triangles under the burnt cap (output line "hull overlap fix: removed N ..."). Other coplanar overlaps in the hull (about 100 tris, trim/steel/glass under plates in the middle) are left alone.
+
+## 2026-12-25 - Claude: wrecked ship engine collision (Test World only)
+Mitchell approved (Test World only). Diagnostic: visible rear engine cluster spans hull z 5.52-7.60, x +-3.5, y -1.0..2.65; shuttle_layout HULL boxes stop at z 5.55, so the back ~2 m of each casing had no collision (matches both recordings). main.gd _ship_engine_colliders(): StaticBody3D "EngineCasings" under ShuttleHull with three cylinders along z: centre (0,1.03,6.5) r1.45 len2.0; sides (+-2.25,0.53,6.4) r0.8 len1.8. Small lower thrusters (r about 0.5 at y -0.47) left without collision. Mitchell: likes the Test World; may promote everything to the real game later.
