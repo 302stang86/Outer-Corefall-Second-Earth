@@ -2,10 +2,12 @@ class_name TwQuad
 extends CharacterBody3D
 # Test World only: a drivable two-seat quad bike parked beside the shed.
 # E near it: the player gets on and drives (W/S throttle and brake, A/D steer). Shela, when within range, runs over and rides behind.
-# Jump: both riders get off. Front of the quad is +Z, the same way the characters face.
+# Hold Shift (run) while driving for full speed; without it the quad cruises at normal speed. Jump: both riders get off. Front of the quad is +Z, the same way the characters face.
 
 const RANGE := 45.0                 # metres: Shela only answers the call from this close (about 150 ft)
-const MAX_FWD := 11.6               # forward top speed (about 10.5 m/s is reached once rolling resistance is counted)
+const MAX_FWD := 11.6               # full speed (Shift / the run action held); about 11 m/s once rolling resistance is counted
+const CRUISE := 7.5                 # normal driving speed cap (about 7 m/s, roughly 16 mph) without Shift
+const BOOST_ACCEL := 1.3            # extra push while Shift is held
 const MAX_REV := 4.4                # reverse cap, about 38% of forward
 const ACCEL := 7.0
 const ROLLING := 1.0                # m/s2 lost to rolling resistance
@@ -407,8 +409,12 @@ func _physics_process(delta: float) -> void:
 	if not grounded:
 		brake_amt = 0.0
 		drive = 0.0
+	var boost := driver != null and Input.is_action_pressed("run")
+	var cap_f := MAX_FWD if boost else CRUISE
 	if drive > 0.0:
-		_vel += fwd * ACCEL * (1.0 - pow(clampf(lng / MAX_FWD, 0.0, 1.0), 3.0)) * absf(throttle) * delta
+		_vel += fwd * ACCEL * (BOOST_ACCEL if boost else 1.0) * (1.0 - pow(clampf(lng / cap_f, 0.0, 1.0), 3.0)) * absf(throttle) * delta
+		if lng > cap_f:
+			_vel = _vel.move_toward(Vector3.ZERO, 3.0 * delta)      # let off Shift at full speed: settle back to normal speed
 	elif drive < 0.0:
 		_vel -= fwd * ACCEL * 0.6 * (1.0 - pow(clampf(-lng / MAX_REV, 0.0, 1.0), 3.0)) * absf(throttle) * delta
 	if grounded:
@@ -494,7 +500,7 @@ func _physics_process(delta: float) -> void:
 		w.rotation.y = -_steer
 	if _bar != null:
 		_bar.rotation.y = -_steer
-	_update_lights(brake_amt > 0.5, drive > 0.0, delta)
+	_update_lights(brake_amt > 0.5, drive > 0.0 and boost, delta)
 	_move_riders()
 
 func _move_riders() -> void:
