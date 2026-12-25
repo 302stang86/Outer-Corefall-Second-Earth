@@ -1,30 +1,57 @@
 class_name TwQuad
-extends CharacterBody3D
+extends RigidBody3D
 # Test World only: a drivable two-seat quad bike parked beside the shed.
 # E near it: the player gets on and drives (W/S throttle and brake, A/D steer). Shela, when within range, runs over and rides behind.
 # Hold Shift (run) while driving for full speed; without it the quad cruises at normal speed. Jump: both riders get off. Front of the quad is +Z, the same way the characters face.
+#
+# This is a real physics vehicle: a rigid body (mass, centre of mass, inertia) carried on four independent spring-and-damper wheels.
+# Every wheel looks at the ground with a few short rays, pushes the body up with its own spring, and pushes along the ground with its own
+# tyre force (drive, brake, sideways grip), applied where the tyre touches. Nothing about leaning, bouncing, lifting a wheel or rolling
+# over is scripted: it all comes from those forces acting on the body at the wheel positions (weight moves to the outside wheels in a hard
+# turn, the inside wheels unload and can lift, a bump during a slide can roll the quad). The earlier kinematic version is kept in git
+# (tag quad-kinematic-v1, commit 7e2919c).
 
 const RANGE := 45.0                 # metres: Shela only answers the call from this close (about 150 ft)
-const MAX_FWD := 11.6               # full speed (Shift / the run action held); about 11 m/s once rolling resistance is counted
-const CRUISE := 7.5                 # normal driving speed cap (about 7 m/s, roughly 16 mph) without Shift
+const MAX_FWD := 16.2               # full speed (Shift / the run action held): about 35 mph once drag is counted
+const CRUISE := 9.4                 # normal driving speed cap: about 20 mph once drag is counted, without Shift
 const BOOST_ACCEL := 1.3            # extra push while Shift is held
 const MAX_REV := 4.4                # reverse cap, about 38% of forward
-const ACCEL := 7.0
+const ACCEL := 7.0                  # engine push, m/s2
 const ROLLING := 1.0                # m/s2 lost to rolling resistance
 const ENGINE_BRAKE := 1.3           # extra m/s2 lost when the throttle is released
-const PARK_DECEL := 6.0             # an empty quad rolls to a stop
-const BRAKE_DECEL := 10.0
+const PARK_DECEL := 6.0             # holding force when empty or standing still (keeps it from creeping on a slope)
+const BRAKE_DECEL := 7.5            # braking, m/s2 (the tyres can give about 7.8 on level ground)
 const WHEELBASE := 1.3
 const WHEEL_R := 0.31
-const GRIP_ACCEL := 10.5            # most sideways m/s2 the tyres can give
-const GRIP_RATE := 7.0              # how fast sideways speed is pulled back in line when grip is not exceeded
 const STOP_ENTER := 0.6             # moving faster than this against the key = brake first
 const STOP_EXIT := 0.35             # slower than this = stopped, reverse (or forward) may begin
 const IMPACT_MINOR := 0.15 * MAX_FWD    # closing speed into a solid object, as a share of full speed: under 15 percent is just a bump
 const IMPACT_NORMAL := 0.35 * MAX_FWD   # 35 percent: a clear accident (riders stay seated)
 const IMPACT_SEVERE := 0.75 * MAX_FWD   # 75 percent or more, head on: both riders are thrown off
-const TIP_ANGLE := 0.62                 # sideways lean of the ground (radians, about 35 degrees) that tips the quad over
 const DUSK_MARGIN := 0.5            # game hours: the lamp comes on this long before sunset and goes off this long after sunrise
+
+# ---- body and suspension (all tuning in one place)
+const EMPTY_MASS := 300.0           # kg
+const RIDER_MASS := 70.0            # kg each, added at the seat (this raises the centre of mass, so a loaded quad rolls more easily)
+const EMPTY_COM_Y := 0.42           # centre of mass height of the bare quad (m above the ground it stands on)
+const SUSP_UP := 0.22               # each wheel can rise this far from its resting spot (bump travel)
+const SUSP_DOWN := 0.16             # and drop this far below it (droop, when the ground falls away)
+const SPRING_K := 26.0              # spring rate per wheel, as m/s2 pushed per metre of compression (mass-independent)
+const SPRING_FREE := SUSP_UP + 9.81 / (4.0 * SPRING_K)   # where the spring is relaxed; the quad sags this much under its own weight
+const DAMP_COMP := 1.6              # damping while the spring compresses (1/s)
+const DAMP_REB := 2.4               # damping while it extends: more than compression, so a bump gives one or two rebounds, not a pogo
+const BUMP_FROM := 0.27             # compression where the rubber bump stop starts to push hard
+const BUMP_K := 500.0
+const MAX_SPRING_ACCEL := 70.0      # one wheel never pushes harder than this (m/s2), a guard against a bad ground reading
+const MU := 0.8                     # sideways tyre grip: most force a tyre gives, as a share of the load on it
+const MU_LONG := 1.05               # grip along the tyre (driving and braking); using it up takes sideways grip away
+const CORNER := 9.0                 # how quickly sideways force builds with sideways slip (rear tyres get a little more, so it understeers)
+const ROLL_UP_DOT := 0.3            # body tilted more than about 72 degrees from upright, with riders on: a rollover, they are thrown
+const TIPPED_DOT := 0.6             # lying over like this and still: needs setting upright
+const E_KEEP := 0.75                # share of the quad's speed a thrown rider keeps (about 30 ft from a full-speed head-on hit)
+const LAUNCH_TIME := 0.9            # standing start with Shift held: the rear wheels spin and throw dirt for this long before they bite
+const SPEED_GUARD := 30.0           # numeric safety limits
+const SPIN_GUARD := 14.0
 
 var crater: Crater
 var player: Player
@@ -34,38 +61,24 @@ var passenger: Npc
 var _call_timer := 0.0
 var _pillion_goal := Vector3.ZERO
 var _has_goal := false
-var _tilt: Node3D
 var _model: Node3D
 var _prompt: Interactable
 var _steer := 0.0
 var _wheels: Array[Node3D] = []
-var _front: Array[Node3D] = []
 var _bar: Node3D
 var _seat_d: Node3D
 var _seat_p: Node3D
 var _grip: Array[Node3D] = [null, null]
 var _board: Array[Node3D] = [null, null]
 var _peg: Array[Node3D] = [null, null]
-var _vel := Vector3.ZERO            # ground-plane velocity of the quad (the body is moved by this, so it keeps its momentum)
 var _phase := 0                     # 0 normal, 1 braking before a change of direction
 var _brake_vis := 0.0
 var _light_k := 0.0
-var _floor_basis := Basis.IDENTITY
-var _pitch := 0.0
-var _roll := 0.0
-var _jp := 0.0                      # impact jolt springs
-var _jv := 0.0
-var _prev_lng := 0.0
-var _a_long := 0.0
-var _yawdot := 0.0
 var _hit_cd := 0.0
-var _air_t := 0.0
-var _fall_v := 0.0
-var _flip := 0.0                    # extra roll of the body when it tips over (radians)
-var _flip_dir := 0.0
-var _flip_target := 0.0
-var _flip_state := 0                # 0 upright, 1 tipping over, 2 lying down, 3 being set upright
-var _tip_t := 0.0
+var _roll_t := 0.0
+var _tipped := false
+var _wheels_on := true
+var _mass_key := -1
 var _mount_after := false
 var _struck := {}                   # people the quad has just hit: instance id -> seconds left before they can be hit again
 var _hl: SpotLight3D
@@ -74,6 +87,29 @@ var _tail_mats: Array[StandardMaterial3D] = []
 var _exhaust: CPUParticles3D
 var _player_layers := [2, 1]
 var _shela_layers := [4, 1]
+# wheels: index 0 front left, 1 front right, 2 rear left, 3 rear right (left is +X)
+var _wl: Array[Vector3] = []        # wheel centre at rest, in the body's own space
+var _hp: Array[Vector3] = []        # suspension top (where each wheel's rays start)
+var _rest_rel: Array[Basis] = []
+var _wg: Array[bool] = [false, false, false, false]
+var _wd: Array[float] = [0.22, 0.22, 0.22, 0.22]    # wheel centre distance below the suspension top
+var _wdv: Array[float] = [0.22, 0.22, 0.22, 0.22]   # the same, smoothed for drawing
+var _wn: Array[Vector3] = [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]
+var _wc: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+var _wcomp: Array[float] = [-99.0, -99.0, -99.0, -99.0]
+var _wspin: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _wrate: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _ray_offs: Array[float] = [0.0, 0.25, -0.25]
+var _rq: PhysicsRayQueryParameters3D
+var _ex: Array[RID] = []
+var _hist: Array[Vector3] = []      # recent velocities, to know how fast we were going just before a hit
+var _impact := 0.0
+var _impact_pre := Vector3.ZERO
+var _impact_side := 0.0
+var _lift_prev := 0
+var _launch_t := 0.0
+var _launch_ready := true
+var _dirt: Array[CPUParticles3D] = []
 
 static func spawn(parent: Node, c: Crater, p: Player, s: Npc) -> TwQuad:
 	var q := TwQuad.new()
@@ -90,19 +126,29 @@ static func spawn(parent: Node, c: Crater, p: Player, s: Npc) -> TwQuad:
 func _ready() -> void:
 	collision_layer = 1
 	collision_mask = 1
-	floor_max_angle = deg_to_rad(50.0)
-	floor_snap_length = 0.5
+	contact_monitor = true
+	max_contacts_reported = 8
+	can_sleep = false
+	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	linear_damp = 0.02
+	angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	angular_damp = 0.7
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	mass = EMPTY_MASS
+	center_of_mass = Vector3(0.0, EMPTY_COM_Y, 0.0)
+	var pm := PhysicsMaterial.new()
+	pm.friction = 0.5
+	pm.bounce = 0.05
+	physics_material_override = pm
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
-	bs.size = Vector3(1.2, 0.9, 2.2)
+	bs.size = Vector3(1.2, 0.72, 2.2)
 	cs.shape = bs
-	cs.position = Vector3(0, 0.5, 0)
+	cs.position = Vector3(0, 0.64, 0)       # underside 0.28 m above the ground, so the wheels carry the quad until it bottoms out
 	add_child(cs)
-	_tilt = Node3D.new()
-	add_child(_tilt)
 	var wrap := Node3D.new()
 	wrap.rotation.y = PI            # the model's front is -Z; the quad drives toward +Z
-	_tilt.add_child(wrap)
+	add_child(wrap)
 	_model = ModelUtil.spawn("tw_quad_bike")
 	if _model == null:
 		push_warning("TwQuad: tw_quad_bike.glb missing")
@@ -113,17 +159,30 @@ func _ready() -> void:
 	_seat_d = _model.find_child("Seat_Driver", true, false) as Node3D
 	_seat_p = _model.find_child("Seat_Passenger", true, false) as Node3D
 	_bar = _model.find_child("handlebar_pivot", true, false) as Node3D
+	var inv := global_transform.affine_inverse()
+	var inv_b := global_transform.basis.orthonormalized().inverse()
 	for n in ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"]:
 		var w := _model.find_child(n, true, false) as Node3D
-		if w != null:
-			_wheels.append(w)
-			if n.begins_with("wheel_f"):
-				_front.append(w)
+		if w == null:
+			push_warning("TwQuad: wheel node %s missing" % n)
+			queue_free()
+			return
+		_wheels.append(w)
+		var wc: Vector3 = inv * w.global_position
+		_wl.append(wc)
+		_hp.append(wc + Vector3(0.0, SUSP_UP, 0.0))
+		_rest_rel.append(inv_b * w.global_transform.basis)
 	for i in 2:
 		var s := "l" if i == 0 else "r"
 		_grip[i] = _model.find_child("grip_" + s, true, false) as Node3D
 		_board[i] = _model.find_child("footboard_" + s, true, false) as Node3D
 		_peg[i] = _model.find_child("passenger_footpeg_" + s, true, false) as Node3D
+	for k in 2:
+		_dirt.append(_make_dirt(_wl[2 + k]))
+	_ex = [get_rid()]
+	_rq = PhysicsRayQueryParameters3D.new()
+	_rq.collision_mask = 1
+	_rq.exclude = _ex
 	_build_lights_and_exhaust()
 	_prompt = Interactable.new()
 	_prompt.prompt = "Ride the quad"
@@ -253,7 +312,7 @@ func _wp(n: Node3D, off: Vector3) -> Vector3:
 func board() -> void:
 	if driver != null or player == null or player.dead or _seat_d == null:
 		return
-	if _flip_state != 0:
+	if _tipped:
 		_try_recover()
 		return
 	driver = player
@@ -380,11 +439,61 @@ func _flash(t: String) -> void:
 	if m != null and m.has_method("_say"):
 		m.call("_say", t, 3.0)
 
+
+# Dirt thrown back by a spinning rear wheel (standing start with Shift held).
+func _make_dirt(wheel_local: Vector3) -> CPUParticles3D:
+	var ps := CPUParticles3D.new()
+	ps.position = Vector3(wheel_local.x, 0.08, wheel_local.z - 0.25)
+	ps.amount = 28
+	ps.lifetime = 0.8
+	ps.local_coords = false
+	ps.direction = Vector3(0.0, 0.7, -1.0).normalized()
+	ps.spread = 22.0
+	ps.initial_velocity_min = 2.5
+	ps.initial_velocity_max = 5.5
+	ps.gravity = Vector3(0.0, -9.8, 0.0)
+	ps.scale_amount_min = 0.04
+	ps.scale_amount_max = 0.10
+	var sm := SphereMesh.new()
+	sm.radius = 0.5
+	sm.height = 1.0
+	sm.radial_segments = 6
+	sm.rings = 3
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = Color(0.36, 0.27, 0.18)
+	pm.roughness = 1.0
+	sm.material = pm
+	ps.mesh = sm
+	ps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ps.visibility_range_end = 60.0
+	ps.emitting = false
+	add_child(ps)
+	return ps
+
+# ---------------------------------------------------------------- mass
+# Riders add weight at their seats, which also raises the centre of mass.
+func _update_mass() -> void:
+	var key := (1 if driver != null else 0) + (2 if passenger != null else 0)
+	if key == _mass_key:
+		return
+	_mass_key = key
+	var m := EMPTY_MASS
+	var moment := Vector3(0.0, EMPTY_COM_Y, 0.0) * EMPTY_MASS
+	if driver != null and _seat_d != null:
+		m += RIDER_MASS
+		moment += (to_local(_seat_d.global_position) + Vector3(0.0, 0.05, 0.0)) * RIDER_MASS
+	if passenger != null and _seat_p != null:
+		m += RIDER_MASS
+		moment += (to_local(_seat_p.global_position) + Vector3(0.0, 0.05, 0.0)) * RIDER_MASS
+	mass = m
+	center_of_mass = moment / m
+
 # ---------------------------------------------------------------- driving
-# The quad keeps its own velocity. Engine force, braking, rolling resistance and tyre grip change that velocity a little each
-# frame; the heading turns with the steering (bicycle model), and sideways grip pulls the velocity back in line with the heading.
-# When a turn asks for more sideways force than the tyres give, the rear steps out and the quad drifts, then recovers on its own.
+# Throttle, brake and steering only decide the tyre forces. Where the quad goes after that (how it leans, lifts a wheel, slides or rolls)
+# is whatever the forces on the rigid body add up to.
 func _physics_process(delta: float) -> void:
+	if _wheels.size() < 4 or _dirt.size() < 2:
+		return
 	var throttle := 0.0
 	var steer_in := 0.0
 	if driver != null:
@@ -400,13 +509,29 @@ func _physics_process(delta: float) -> void:
 		if _call_timer <= 0.0:
 			shela.ride_to = null
 	_hit_cd = maxf(_hit_cd - delta, 0.0)
-	_update_flip(delta)
-	var fwd := global_transform.basis.z
-	var left := global_transform.basis.x
-	var grounded := is_on_floor()
-	var lng := _vel.dot(fwd)
-	var lat := _vel.dot(left)
-	var gspeed := _vel.length()
+	_update_mass()
+	var xf := global_transform
+	var bas := xf.basis.orthonormalized()
+	var up := bas.y
+	var fwd := bas.z
+	var lin := linear_velocity
+	var ang := angular_velocity
+	if lin.length() > SPEED_GUARD or not lin.is_finite():
+		lin = lin.normalized() * SPEED_GUARD if lin.is_finite() else Vector3.ZERO
+		linear_velocity = lin
+	if ang.length() > SPIN_GUARD or not ang.is_finite():
+		ang = ang.normalized() * SPIN_GUARD if ang.is_finite() else Vector3.ZERO
+		angular_velocity = ang
+	_hist.push_back(lin)
+	if _hist.size() > 5:
+		_hist.pop_front()
+	var lng := lin.dot(fwd)
+	var gspeed := Vector2(lin.x, lin.z).length()
+	_tipped = up.y < TIPPED_DOT
+	_wheels_on = up.y > (0.35 if _wheels_on else 0.55)
+	var want_prompt := "Set the quad upright" if (_tipped and driver == null) else "Ride the quad"
+	if _prompt != null and _prompt.prompt != want_prompt:
+		_prompt.prompt = want_prompt
 	var want := signf(throttle) if absf(throttle) > 0.05 else 0.0
 	# Opposite key while moving: brake first, and only start the other direction once nearly stopped and the key is still held.
 	if _phase == 0:
@@ -423,194 +548,224 @@ func _physics_process(delta: float) -> void:
 			brake_amt = 1.0
 		else:
 			drive = want
-	if not grounded:
-		brake_amt = 0.0
-		drive = 0.0
 	var boost := driver != null and Input.is_action_pressed("run")
 	var cap_f := MAX_FWD if boost else CRUISE
+	var a_cmd := 0.0
 	if drive > 0.0:
-		_vel += fwd * ACCEL * (BOOST_ACCEL if boost else 1.0) * (1.0 - pow(clampf(lng / cap_f, 0.0, 1.0), 3.0)) * absf(throttle) * delta
+		a_cmd = ACCEL * (BOOST_ACCEL if boost else 1.0) * (1.0 - pow(clampf(lng / cap_f, 0.0, 1.0), 3.0)) * absf(throttle)
 		if lng > cap_f:
-			_vel = _vel.move_toward(Vector3.ZERO, 3.0 * delta)      # let off Shift at full speed: settle back to normal speed
+			a_cmd = -3.0                                  # let off Shift at full speed: settle back to normal speed
 	elif drive < 0.0:
-		_vel -= fwd * ACCEL * 0.6 * (1.0 - pow(clampf(-lng / MAX_REV, 0.0, 1.0), 3.0)) * absf(throttle) * delta
-	if grounded:
-		var dec := ROLLING + BRAKE_DECEL * brake_amt
-		if drive == 0.0 and brake_amt == 0.0:
-			dec += ENGINE_BRAKE if driver != null else PARK_DECEL
-		_vel = _vel.move_toward(Vector3.ZERO, dec * delta)
-		# slopes help and hinder; a quad standing still on a gentle slope stays put
-		var n := get_floor_normal()
-		var g := Vector3(0.0, -9.8, 0.0)
-		var along := g - n * g.dot(n)
-		along.y = 0.0
-		if not (n.y > 0.92 and gspeed < 0.6 and drive == 0.0):
-			_vel += along * 0.7 * delta
-		# tyre grip: pulls sideways speed back in line, up to a limit that shrinks a little under hard braking
-		var cap := GRIP_ACCEL * (1.0 - 0.4 * brake_amt * clampf(gspeed / 6.0, 0.0, 1.0))
-		var dv := -_vel.dot(left) * (1.0 - exp(-GRIP_RATE * delta))
-		var lim := cap * delta * (0.0 if _flip_state == 1 or _flip_state == 2 else 1.0)
-		if _flip_state == 1 or _flip_state == 2:
-			_vel = _vel.move_toward(Vector3.ZERO, 1.5 * delta)       # a quad on its side or roof drags harder
-		_vel += left * clampf(dv, -lim, lim)
-		if drive == 0.0 and brake_amt == 0.0 and _vel.length() < 0.15:
-			_vel = Vector3.ZERO
-	lng = _vel.dot(fwd)
-	lat = _vel.dot(left)
+		a_cmd = -ACCEL * 0.6 * (1.0 - pow(clampf(-lng / MAX_REV, 0.0, 1.0), 3.0)) * absf(throttle)
+	var hold := 0.0
+	if drive == 0.0 and brake_amt == 0.0:
+		hold = ENGINE_BRAKE if (driver != null and gspeed > 0.3) else PARK_DECEL
 	# steering: tighter when slow, much less lock at speed; wheels turn even when standing still
 	var sp := clampf(absf(lng) / MAX_FWD, 0.0, 1.0)
 	var lock := 0.55 - 0.483 * sp if sp <= 0.6 else 0.26 - 0.3375 * (sp - 0.6)
 	var target := steer_in * lock
 	var rate := lerpf(4.5, 2.2, sp) * (1.6 if absf(target) < absf(_steer) else 1.0)
 	_steer = move_toward(_steer, target, rate * delta)
-	_yawdot = 0.0
-	if grounded:
-		var slip := absf(atan2(lat, absf(lng) + 0.5))
-		var damp := clampf(1.0 - (slip - 0.25) / 0.6, 0.3, 1.0)
-		var yaw := clampf(lng * tan(_steer) / WHEELBASE * damp, -2.2, 2.2)
-		rotation.y -= yaw * delta
-		_yawdot = -yaw
-	# move the body
-	var vy := velocity.y
-	if grounded:
-		# follow the slope of the ground, so a rise or a bank at speed launches the quad instead of gluing it down
-		var fn := get_floor_normal()
-		vy = clampf(-(fn.x * _vel.x + fn.z * _vel.z) / maxf(fn.y, 0.3), -8.0, 8.0) - 0.4
+	# standing start with Shift held: the rear wheels spin and throw dirt, then bite
+	if boost and drive > 0.0 and lng < 5.0:
+		if _launch_ready and gspeed < 1.5:
+			_launch_t = LAUNCH_TIME
+			_launch_ready = false
+		_launch_t = maxf(_launch_t - delta, 0.0)
 	else:
-		vy -= 18.0 * delta
-		_air_t += delta
-		_fall_v = minf(_fall_v, vy)
-	velocity = Vector3(_vel.x, vy, _vel.z)
-	move_and_slide()
-	if is_on_floor():
-		if _air_t > 0.12 and _fall_v < -3.0:
-			_jv += clampf(-_fall_v * 0.05, 0.0, 0.6)          # a thump on landing
-		# coming down hard while sliding sideways rolls the quad
-		var lat_land := _vel.dot(left)
-		if _flip_state == 0 and _air_t > 0.35 and absf(lat_land) > 3.2 and _vel.length() > 6.0 and (driver != null or passenger != null):
-			_roll_over(-signf(lat_land))
-		_air_t = 0.0
-		_fall_v = 0.0
-	_check_tip(delta, grounded, lat)
-	_strike_people(delta)
-	# solid hits: the wall takes the closing speed out of the velocity, the harder the hit the more is lost and the more the body jolts
-	var impact := 0.0
-	var touching := false
-	var pre_vel := _vel
-	var hit_side := 0.0
-	for i in get_slide_collision_count():
-		var cn := get_slide_collision(i).get_normal()
-		if cn.y > 0.7:
-			continue
-		var nh := Vector3(cn.x, 0.0, cn.z)
-		if nh.length() < 0.01:
-			continue
-		touching = true
-		nh = nh.normalized()
-		var vn := _vel.dot(nh)
-		if vn < 0.0:
-			if -vn > impact:
-				impact = -vn
-				hit_side = signf(left.dot(nh))
-			_vel -= nh * vn * 1.08
-	if touching:
-		_vel *= maxf(1.0 - 1.2 * delta, 0.0)
-	if impact > 1.5 and _hit_cd <= 0.0:
-		_hit_cd = 0.35
-		_vel *= clampf(1.0 - impact * 0.035, 0.45, 1.0)
-		_jv += clampf(impact * 0.05, 0.0, 0.7)
-		if impact >= IMPACT_NORMAL:
-			rotation.y += clampf(impact * 0.012, 0.0, 0.1) * hit_side      # the nose kicks away from where it hit
-		if OS.is_debug_build():
-			print("TwQuad impact %.1f m/s (%.0f%% of full speed)%s" % [impact, impact / MAX_FWD * 100.0, "  SEVERE" if impact >= IMPACT_SEVERE else ""])
-		if impact >= IMPACT_SEVERE and _flip_state == 0 and (driver != null or passenger != null):
-			_hit_cd = 0.8
-			_eject(pre_vel, false, 0.0)
-	# body motion: follows the ground, dips under braking, squats under power, rolls outward in turns, rocks on a hit
-	if grounded:
-		var nl := global_transform.basis.inverse() * get_floor_normal()
-		_floor_basis = _floor_basis.slerp(Basis(Quaternion(Vector3.UP, nl.normalized())), clampf(8.0 * delta, 0.0, 1.0))
-	var a := (lng - _prev_lng) / maxf(delta, 0.0001)
-	_prev_lng = lng
-	_a_long = lerpf(_a_long, clampf(a, -14.0, 14.0), 1.0 - exp(-8.0 * delta))
-	var k := 1.0 - exp(-7.0 * delta)
-	_pitch = lerpf(_pitch, clampf(-_a_long * 0.009, -0.06, 0.08), k)
-	_roll = lerpf(_roll, clampf(lng * _yawdot * 0.006, -0.08, 0.08), k)
-	_jv += (-80.0 * _jp - 8.0 * _jv) * delta
-	_jp += _jv * delta
-	_tilt.basis = _floor_basis * Basis(Vector3.RIGHT, _pitch + _jp) * Basis(Vector3(0.0, 0.0, 1.0), _roll + _flip)
-	if absf(_flip) > 0.001:
-		# a tipped quad turns about its middle and is lifted so its side or roof rests on the ground instead of sinking into it
-		var piv := Vector3(0.0, 0.45, 0.0)
-		var lift := 0.6 * absf(sin(_flip)) + 0.45 * absf(cos(_flip)) - 0.45
-		_tilt.position = piv - _tilt.basis * piv + Vector3(0.0, lift, 0.0)
+		_launch_t = 0.0
+		if gspeed < 0.8:
+			_launch_ready = true
+	var bite := 1.0 - _launch_t / LAUNCH_TIME           # 0 at the start of the spin, 1 when the tyres grip
+	# wheels and tyre forces
+	var lifted := 0
+	if _wheels_on:
+		_cast_wheels(xf, up, fwd)
+		var com_w: Vector3 = xf * center_of_mass
+		var m := mass
+		var f_drive := m * a_cmd
+		var res_per := m * (ROLLING + BRAKE_DECEL * brake_amt + hold) * 0.25
+		for i in 4:
+			if not _wg[i]:
+				_wcomp[i] = -99.0
+				lifted += 1
+				_wrate[i] *= exp(-1.2 * delta)
+				continue
+			var n: Vector3 = _wn[i]
+			var cp: Vector3 = _wc[i]
+			# the spring (and its damper) pushes the body up from the top of this wheel's suspension
+			var comp: float = SPRING_FREE - _wd[i]
+			var crate := 0.0
+			if _wcomp[i] > -50.0:
+				crate = clampf((comp - _wcomp[i]) / maxf(delta, 0.0001), -6.0, 6.0)
+			_wcomp[i] = comp
+			var acc := SPRING_K * comp
+			if comp > BUMP_FROM:
+				acc += BUMP_K * (comp - BUMP_FROM)
+			acc -= (DAMP_COMP if crate > 0.0 else DAMP_REB) * crate
+			acc = clampf(acc, 0.0, MAX_SPRING_ACCEL)
+			var fs := m * acc
+			apply_force(up * fs, xf * _hp[i] - xf.origin)
+			# the tyre: drive on the rear wheels, braking and rolling drag on all four, sideways grip from the slip
+			var wf := fwd
+			if i < 2:
+				wf = Basis(up, -_steer) * fwd
+			var fl := wf - n * wf.dot(n)
+			if fl.length() < 0.05:
+				continue
+			var f := fl.normalized()
+			var l := n.cross(f)
+			var v := lin + ang.cross(cp - com_w)
+			var vf := v.dot(f)
+			var vl := v.dot(l)
+			_wrate[i] = vf / WHEEL_R
+			if i >= 2 and _launch_t > 0.0:
+				_wrate[i] = maxf(vf / WHEEL_R, 0.0) + 30.0 * (1.0 - bite)
+			var lim_x := MU_LONG * fs
+			var fx := 0.0
+			if i >= 2:
+				fx += f_drive * 0.5
+			fx -= res_per * clampf(vf / 0.3, -1.0, 1.0)
+			var tr := 1.0
+			if i >= 2 and _launch_t > 0.0:
+				tr = 0.45 + 0.55 * bite                  # spinning tyres push with less than full grip
+			fx = clampf(fx, -lim_x * tr, lim_x * tr)
+			var used := fx / maxf(lim_x, 0.001)
+			var lat_lim := MU * fs * sqrt(maxf(1.0 - used * used, 0.0))
+			if i >= 2 and _launch_t > 0.0:
+				lat_lim *= 0.7 + 0.3 * bite
+			var stiff := CORNER * (1.25 if i >= 2 else 1.0)
+			var fs_lat := -clampf(vl / maxf(absf(vf), 2.0) * stiff, -1.0, 1.0) * lat_lim
+			apply_force(f * fx + l * fs_lat, cp - xf.origin)
 	else:
-		_tilt.position = Vector3.ZERO
-	for w in _wheels:
-		w.rotation.x -= lng / WHEEL_R * delta
-	for w in _front:
-		w.rotation.y = -_steer
+		for i in 4:
+			_wg[i] = false
+			_wcomp[i] = -99.0
+			lifted += 1
+	if OS.is_debug_build() and lifted != _lift_prev and (driver != null or lin.length() > 3.0):
+		if lifted > 0 or _lift_prev > 0:
+			print("TwQuad wheels off the ground: %d (speed %.1f m/s)" % [lifted, lin.length()])
+		_lift_prev = lifted
+	# drawing: each wheel sits where its spring puts it, steers and spins
+	var bq := bas
+	for i in 4:
+		if _wg[i]:
+			_wdv[i] = _wd[i]
+		else:
+			_wdv[i] = move_toward(_wdv[i], SUSP_UP + SUSP_DOWN, 1.8 * delta)
+		_wspin[i] += _wrate[i] * delta
+		var psi := -_steer if i < 2 else 0.0
+		var wb := bq * Basis(Vector3.UP, psi) * Basis(Vector3.RIGHT, _wspin[i]) * _rest_rel[i]
+		_wheels[i].global_transform = Transform3D(wb, xf * _hp[i] - up * _wdv[i])
 	if _bar != null:
 		_bar.rotation.y = -_steer
+	for k in 2:
+		_dirt[k].emitting = _launch_t > 0.0 and _wg[2 + k]
+	# solid hits (read in _integrate_forces)
+	if _impact > 1.5 and _hit_cd <= 0.0:
+		_hit_cd = 0.35
+		if OS.is_debug_build():
+			print("TwQuad impact %.1f m/s (%.0f%% of full speed)%s" % [_impact, _impact / MAX_FWD * 100.0, "  SEVERE" if _impact >= IMPACT_SEVERE else ""])
+		if _impact >= IMPACT_SEVERE and (driver != null or passenger != null):
+			_hit_cd = 0.8
+			_eject(false, Vector3(_impact_pre.x, 0.0, _impact_pre.z))
+	_impact = 0.0
+	_check_rollover(delta)
+	_strike_people(delta, lin)
 	_update_lights(brake_amt > 0.5, drive > 0.0 and boost, delta)
 	_move_riders()
 
+# Each wheel finds the ground with three short rays (under it, and a little ahead and behind), so it rides up kerbs and rocks instead of
+# sinking in until its centre arrives. The result is how far the wheel centre sits below the top of its suspension, and the ground there.
+func _cast_wheels(xf: Transform3D, up: Vector3, fwd: Vector3) -> void:
+	var space := get_world_3d().direct_space_state
+	var dmax := SUSP_UP + SUSP_DOWN
+	var reach := dmax + WHEEL_R + 0.05
+	var down := -up
+	for i in 4:
+		var hp: Vector3 = xf * _hp[i]
+		var best := 1.0e9
+		var bp := Vector3.ZERO
+		var bn := Vector3.UP
+		for k in 3:
+			var s: float = _ray_offs[k]
+			var from: Vector3 = hp + fwd * s
+			_rq.from = from
+			_rq.to = from + down * reach
+			var hit: Dictionary = space.intersect_ray(_rq)
+			if hit.is_empty():
+				continue
+			var hn: Vector3 = hit["normal"]
+			if hn.y < 0.3:
+				continue                                  # a wall face is not ground
+			var pos: Vector3 = hit["position"]
+			var h: float = (from - pos).dot(up)
+			var d: float = h - sqrt(maxf(WHEEL_R * WHEEL_R - s * s, 0.0))
+			if d < best:
+				best = d
+				bp = pos
+				bn = hn
+		if best <= dmax:
+			_wg[i] = true
+			_wd[i] = maxf(best, 0.0)
+			_wc[i] = bp
+			_wn[i] = bn
+		else:
+			_wg[i] = false
+
 # ---------------------------------------------------------------- accidents
-# Rollover: a sustained sideways lean of the ground, or a very hard sideways slide, tips the quad over. It keeps rolling a moment
-# (all the way to its roof when it was going fast), the riders are thrown, and it comes to rest where it stops.
-func _check_tip(delta: float, grounded: bool, lat: float) -> void:
-	if _flip_state != 0 or not grounded or (driver == null and passenger == null):
-		_tip_t = maxf(_tip_t - 2.0 * delta, 0.0)
+# Hits: the physics engine stops the body against the wall. Here we only measure how fast we were closing on it just before.
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	var cnt := state.get_contact_count()
+	if cnt == 0 or _hist.is_empty():
 		return
-	var nl := global_transform.basis.inverse() * get_floor_normal()
-	var tilt := asin(clampf(nl.x, -1.0, 1.0))
-	var sliding := absf(lat) > 5.5 and _vel.length() > 7.0
-	if absf(tilt) > TIP_ANGLE or sliding:
-		_tip_t += delta
-		if _tip_t > 0.25:
-			_roll_over(-signf(tilt) if absf(tilt) > TIP_ANGLE else -signf(lat))
+	var pre := Vector3.ZERO
+	for v in _hist:
+		if Vector2(v.x, v.z).length() > Vector2(pre.x, pre.z).length():
+			pre = v
+	var origin := state.transform.origin
+	for i in cnt:
+		var cn: Vector3 = state.get_contact_local_normal(i)
+		var cpos: Vector3 = state.get_contact_local_position(i)
+		if cn.dot(origin - cpos) < 0.0:
+			cn = -cn                                      # make it point out of the wall, toward the quad
+		if cn.y > 0.7:
+			continue                                      # ground, not a wall
+		var closing := -pre.dot(Vector3(cn.x, 0.0, cn.z).normalized()) if Vector2(cn.x, cn.z).length() > 0.01 else 0.0
+		if closing > _impact:
+			_impact = closing
+			_impact_pre = pre
+			_impact_side = signf(state.transform.basis.x.dot(cn))
+
+# Rollover: the body is tipped well past on its side with people aboard. They keep the speed their seat had at that instant.
+# A wheel that just lifts and comes back down (a tilt well short of that) throws nobody.
+func _check_rollover(delta: float) -> void:
+	if driver == null and passenger == null:
+		_roll_t = 0.0
+		return
+	if global_transform.basis.y.y < ROLL_UP_DOT:
+		_roll_t += delta
+		if _roll_t > 0.2:
+			_roll_t = 0.0
+			if OS.is_debug_build():
+				print("TwQuad rollover at %.1f m/s" % linear_velocity.length())
+			_eject(true, linear_velocity)
 	else:
-		_tip_t = maxf(_tip_t - 2.0 * delta, 0.0)
+		_roll_t = maxf(_roll_t - 2.0 * delta, 0.0)
 
-func _roll_over(dir: float) -> void:
-	if _flip_state != 0 or dir == 0.0:
-		return
-	var sp := _vel.length()
-	_flip_dir = dir
-	_flip_target = dir * (PI if sp > 8.5 else PI * 0.5)
-	_flip_state = 1
-	_tip_t = 0.0
-	if OS.is_debug_build():
-		print("TwQuad rollover at %.1f m/s" % sp)
-	_eject(_vel, true, dir)
-	_prompt.prompt = "Set the quad upright"
+func _seat_velocity(seat: Node3D) -> Vector3:
+	var com_w: Vector3 = global_transform * center_of_mass
+	return linear_velocity + angular_velocity.cross(seat.global_position - com_w)
 
-func _update_flip(delta: float) -> void:
-	match _flip_state:
-		1:
-			var sp := _vel.length()
-			_flip = move_toward(_flip, _flip_target, (2.0 + sp * 0.4) * delta)
-			if is_equal_approx(_flip, _flip_target):
-				_flip_state = 2
-		3:
-			_flip = move_toward(_flip, 0.0, 3.0 * delta)
-			if absf(_flip) < 0.001:
-				_flip = 0.0
-				_flip_state = 0
-				_prompt.prompt = "Ride the quad"
-				if _mount_after:
-					_mount_after = false
-					board()
-
-# Throws both occupied seats off. Each person keeps the speed their seat had at the instant of release (the quad's own velocity, plus
-# the sideways swing of the seat in a rollover); the hop, the landing and the slide are worked out by TwThrown.
-func _eject(pre: Vector3, rolled: bool, spin: float) -> void:
+# Throws both occupied seats off, once. Each person keeps the speed their seat had at the instant of release; the hop, the landing and the
+# slide are worked out by TwThrown.
+func _eject(rolled: bool, pre: Vector3) -> void:
 	var left := global_transform.basis.x
 	var sp := Vector2(pre.x, pre.z).length()
 	var lift := (1.0 + 0.05 * sp) if rolled else (2.2 + 0.04 * sp)
-	var swing := -left * spin * 1.6 if rolled else Vector3.ZERO
 	if driver != null:
 		var pl := player
+		var v := (_seat_velocity(_seat_d) if rolled else pre) * E_KEEP + left * 0.4
 		_remove_pose(pl.model)
 		pl.collision_layer = _player_layers[0]
 		pl.collision_mask = _player_layers[1]
@@ -618,9 +773,10 @@ func _eject(pre: Vector3, rolled: bool, spin: float) -> void:
 		var t := TwThrown.new()
 		t.distance_log = true
 		add_child(t)
-		t.begin(pl, pl.model_holder, pl.model, self, pre + swing + left * 0.4, lift, 0.8, func(): pl.riding = null)
+		t.begin(pl, pl.model_holder, pl.model, self, v, maxf(lift, v.y), 0.8, func(): pl.riding = null)
 	if passenger != null:
 		var n := passenger
+		var v2 := (_seat_velocity(_seat_p) if rolled else pre) * E_KEEP - left * 0.4
 		_remove_pose(n.model)
 		n.collision_layer = _shela_layers[0]
 		n.collision_mask = _shela_layers[1]
@@ -628,7 +784,7 @@ func _eject(pre: Vector3, rolled: bool, spin: float) -> void:
 		var t2 := TwThrown.new()
 		t2.distance_log = true
 		add_child(t2)
-		t2.begin(n, n.model, n.model, self, pre + swing - left * 0.4, lift, 1.0, func(): n.riding = null)
+		t2.begin(n, n.model, n.model, self, v2, maxf(lift, v2.y), 1.0, func(): n.riding = null)
 	if shela != null and is_instance_valid(shela):
 		shela.ride_to = null
 	_phase = 0
@@ -636,13 +792,13 @@ func _eject(pre: Vector3, rolled: bool, spin: float) -> void:
 
 # A person standing in the way: walked into slowly they are nudged aside, hit at normal speed they are knocked down, hit hard they are
 # thrown. Only the people who are not riding; the speed along the line from the quad to them decides it. No damage, no quest effects.
-func _strike_people(delta: float) -> void:
+func _strike_people(delta: float, lin: Vector3) -> void:
 	for k in _struck.keys():
 		_struck[k] -= delta
 		if _struck[k] <= 0.0:
 			_struck.erase(k)
-	var sp := _vel.length()
-	if sp < IMPACT_MINOR or _flip_state == 3:
+	var vh := Vector3(lin.x, 0.0, lin.z)
+	if vh.length() < IMPACT_MINOR or _tipped:
 		return
 	var inv := global_transform.affine_inverse()
 	for o in get_tree().get_nodes_in_group("npc"):
@@ -660,7 +816,7 @@ func _strike_people(delta: float) -> void:
 		var away := n.global_position - global_position
 		away.y = 0.0
 		away = away.normalized() if away.length() > 0.01 else global_transform.basis.z
-		var closing := maxf(_vel.dot(away), 0.0)
+		var closing := maxf(vh.dot(away), 0.0)
 		if closing < IMPACT_MINOR:
 			continue
 		if OS.is_debug_build():
@@ -673,15 +829,13 @@ func _strike_people(delta: float) -> void:
 		n.velocity = Vector3.ZERO
 		var t := TwThrown.new()
 		add_child(t)
-		t.begin(n, n.model, n.model, self, _vel * k + away * 1.5, 1.2 + 0.05 * closing, 1.2, func(): n.riding = null)
-		_vel *= 0.85 if closing < IMPACT_SEVERE else 0.75
+		t.begin(n, n.model, n.model, self, vh * k + away * 1.5, 1.2 + 0.05 * closing, 1.2, func(): n.riding = null)
+		apply_central_impulse(-vh * mass * (0.15 if closing < IMPACT_SEVERE else 0.25))
 
-# Interacting with a tipped quad sets it upright where it lies (or on the nearest clear spot), then you get on.
+# Interacting with a quad lying over sets it upright where it lies (or on the nearest clear spot), then you get on.
 func _try_recover() -> void:
-	if _flip_state == 1 or _vel.length() > 0.5:
+	if linear_velocity.length() > 0.8 or angular_velocity.length() > 1.0:
 		_flash("Wait for the quad to stop")
-		return
-	if _flip_state == 3:
 		return
 	var space := get_world_3d().direct_space_state
 	var box := BoxShape3D.new()
@@ -692,12 +846,15 @@ func _try_recover() -> void:
 			var ang := TAU * float(a) / 8.0
 			offs.append(Vector3(cos(ang) * r, 0.0, sin(ang) * r))
 	var ex: Array[RID] = [get_rid()]
+	var f := global_transform.basis.z
+	f.y = 0.0
+	var yaw := atan2(f.x, f.z) if f.length() > 0.3 else rotation.y
+	var b := Basis(Vector3.UP, yaw)
 	var corners: Array[Vector3] = [Vector3(0.6, 0, 1.1), Vector3(-0.6, 0, 1.1), Vector3(0.6, 0, -1.1), Vector3(-0.6, 0, -1.1)]
 	for o in offs:
 		var p := global_position + o
 		p.y = crater.terrain.height_at(p.x, p.z)
 		# the ground under the four corners must be about level, and the footprint must be empty
-		var b := global_transform.basis
 		var level := true
 		for c in corners:
 			var cp: Vector3 = p + b * c
@@ -707,27 +864,34 @@ func _try_recover() -> void:
 			continue
 		var q := PhysicsShapeQueryParameters3D.new()
 		q.shape = box
-		q.transform = Transform3D(Basis(Vector3.UP, rotation.y), p + Vector3(0.0, 0.62, 0.0))
+		q.transform = Transform3D(b, p + Vector3(0.0, 0.62, 0.0))
 		q.collision_mask = 1
 		q.exclude = ex
 		if not space.intersect_shape(q, 1).is_empty():
 			continue
-		global_position = p + Vector3(0.0, 0.05, 0.0)
-		_vel = Vector3.ZERO
-		velocity = Vector3.ZERO
-		_flip_state = 3
-		_mount_after = true
+		linear_velocity = Vector3.ZERO
+		angular_velocity = Vector3.ZERO
+		global_transform = Transform3D(b, p + Vector3(0.0, 0.12, 0.0))
+		_tipped = false
+		_hist.clear()
 		_flash("Setting the quad upright")
+		board()
 		return
 	_flash("No room to set the quad upright here")
 
 func _move_riders() -> void:
-	var yaw := global_rotation.y
+	var bq := Basis(global_transform.basis.orthonormalized().get_rotation_quaternion())
 	if driver != null and _seat_d != null:
-		player.global_position = _wp(_seat_d, Vector3(0, 0.1, 0.03)) - Vector3(0, 0.94, 0)
-		player.model_holder.global_rotation = Vector3(0, yaw, 0)
+		player.global_position = _wp(_seat_d, Vector3(0, 0.1, 0.03)) - bq * Vector3(0, 0.94, 0)
+		var h: Node3D = player.model_holder
+		var sc := h.scale
+		h.global_basis = bq
+		h.scale = sc
 		player.velocity = Vector3.ZERO
 	if passenger != null and _seat_p != null:
-		passenger.global_position = _wp(_seat_p, Vector3(0, 0.1, 0.03)) - Vector3(0, 0.94, 0)
-		passenger.model.global_rotation = Vector3(0, yaw, 0)
+		passenger.global_position = _wp(_seat_p, Vector3(0, 0.1, 0.03)) - bq * Vector3(0, 0.94, 0)
+		var pm: Node3D = passenger.model
+		var sc2 := pm.scale
+		pm.global_basis = bq
+		pm.scale = sc2
 		passenger.velocity = Vector3.ZERO
