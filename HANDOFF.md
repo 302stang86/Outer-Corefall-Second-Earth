@@ -156,3 +156,6 @@ F4 result from the field test: hiding all crater drawing (scripts running) = 60 
 
 ## 2026-12-24 - Claude: F4 test bug fix
 Step 7 (crater scripts stopped) disabled the crater node, which also switched off its collision, so the player fell under the world and the step 8-10 readings were taken from below ground (not valid). Step 7 now stops only the per-frame scripts and keeps collision; each F4 step also puts the player back if they ever end up below the starting height. Valid results so far: step 6 (all crater drawing hidden) = 60 FPS, 0.3M triangles.
+
+## 2026-12-24 - Claude: F4 field results (valid run) and steps 11-12
+Valid run, standing still in the Test World: scripts stopped under the crater (step 7) = 60 FPS with all drawing on (2.7M triangles) and physics bodies 7 -> 1; all crater drawing hidden (step 6) = 60 FPS; trees hidden (step 8) ~35 FPS (1.3M triangles); ground hidden ~21-35 (noisy); everything but ground/trees/grass hidden ~21. So a per-frame cost owned by something under the crater (suspect: the 7 full-detail NPCs, animation/skinning) plus trees are the main costs. New F4 steps: 11 = only the people hidden, 12 = only the people frozen but drawn.

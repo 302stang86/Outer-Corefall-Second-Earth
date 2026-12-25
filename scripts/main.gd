@@ -311,7 +311,7 @@ func _perf_hide(nodes: Array) -> void:
 
 func _perf_step() -> void:
 	var vp := get_viewport()
-	_perf_i = (_perf_i + 1) % 11
+	_perf_i = (_perf_i + 1) % 13
 	if _perf_i == 1:
 		_perf_pos = player.global_position
 	elif player.global_position.y < _perf_pos.y - 8.0:
@@ -367,7 +367,19 @@ func _perf_step() -> void:
 						has_mm = true
 				is_tree = has_mm
 			(trees if is_tree else other).append(c)
-		if _perf_i == 8:
+		if _perf_i >= 11:
+			var npcs: Array = []
+			for c in crater.get_children():
+				if c is Npc:
+					npcs.append(c)
+			if _perf_i == 11:
+				_perf_hide(npcs)
+				label = "11: only the %d people hidden" % npcs.size()
+			else:
+				for n in npcs:
+					_perf_stop_scripts(n)
+				label = "12: only the %d people frozen (scripts and animation stopped), still drawn" % npcs.size()
+		elif _perf_i == 8:
 			_perf_hide(trees)
 			label = "8: only the trees hidden (%d groups)" % trees.size()
 		elif _perf_i == 9:
