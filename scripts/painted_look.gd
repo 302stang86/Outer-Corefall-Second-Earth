@@ -7,6 +7,7 @@ extends RefCounted
 # crater-wall material (built per crater) has its textures swapped back on L.
 
 const DIR := "res://assets/textures/painted/"
+const DIR2 := "res://assets/textures/test_world/painted_frontier/"   # modular building set (v2)
 const PALETTE: Array[Color] = [
 	Color("30333D"), Color("49546C"), Color("64798A"), Color("899DA4"), Color("C0C9C3"), Color("496345"),
 	Color("71944F"), Color("A9BB64"), Color("6F563F"), Color("A47D54"), Color("D0AE79"), Color("B16F59"),
@@ -266,11 +267,12 @@ func _role(n: String) -> Array:
 	return []
 
 # ---------------------------------------------------------------- pictures
-func _t(name: String) -> Texture2D:
-	if _tex.has(name):
-		return _tex[name]
+func _t(name: String, v2: bool = false) -> Texture2D:
+	var key := name + ("#v2" if v2 else "")
+	if _tex.has(key):
+		return _tex[key]
 	var ext := "png" if name == "wall_panorama_vein" else "webp"
-	var path := "%sact1_painted_%s_v1.%s" % [DIR, name, ext]
+	var path := ("%sact1_painted_%s_v2.%s" % [DIR2, name, ext]) if v2 else ("%sact1_painted_%s_v1.%s" % [DIR, name, ext])
 	var t: Texture2D = null
 	if ResourceLoader.exists(path):
 		var src := load(path) as Texture2D
@@ -288,7 +290,7 @@ func _t(name: String) -> Texture2D:
 				t = src
 	else:
 		missing.append(path)
-	_tex[name] = t
+	_tex[key] = t
 	return t
 
 func _flat() -> Texture2D:
@@ -343,3 +345,84 @@ func _soften(t: Texture2D) -> Texture2D:
 		out = ImageTexture.create_from_image(pi)
 	_tex_cache[t] = out
 	return out
+
+# ---------------------------------------------------------------- modern modular buildings (Test World only)
+# A second layer on top of the painted look: chosen buildings get the v2 modular set (cream/slate/rust panels, aluminium
+# frames, precast concrete, modern floors and paint). It only replaces the painted material of a surface with a copy that
+# has the v2 picture, so L (painted <-> realistic) still works and nothing shared is edited.
+var themed := 0
+var _theme_cache := {}
+
+func apply_modern(crater: Node) -> void:
+	var sh = _find_building(crater, crater.shed_center, "MI_Props_Crates")
+	if sh != null:
+		_apply_table(sh, _shed_table())
+	var he = _find_building(crater, crater.house_center, "bed3")
+	if he != null:
+		_apply_table(he, _home_table("warm_white", "sand"))
+	if crater.house_roof != null:
+		_apply_table(crater.house_roof, {"metal_gray": "roof_slab", "metal_rust": "roof_slab", "plaster_in": "ceiling_panel"})
+
+func _find_building(crater: Node, center: Vector3, marker: String) -> Node3D:
+	for c in crater.get_children():
+		if c is Node3D and (c as Node3D).position.distance_to(center) < 0.01 and _has_mat(c, marker):
+			return c as Node3D
+	return null
+
+func _has_mat(n: Node, mat_name: String) -> bool:
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		for i in m.mesh.get_surface_count():
+			var sm := m.mesh.surface_get_material(i)
+			if sm != null and String(sm.resource_name) == mat_name:
+				return true
+	return false
+
+func _apply_table(node: Node, table: Dictionary) -> void:
+	for s in _swaps:
+		var mi: MeshInstance3D = s[0]
+		if not is_instance_valid(mi) or not node.is_ancestor_of(mi) or mi.mesh == null:
+			continue
+		var src := mi.mesh.surface_get_material(s[1])
+		if src == null:
+			continue
+		var nm := String(src.resource_name)
+		if not table.has(nm) or not (s[3] is StandardMaterial3D):
+			continue
+		var tex := _t(table[nm], true)
+		if tex == null:
+			continue
+		var ck := [s[3], table[nm]]
+		var tm: StandardMaterial3D = _theme_cache.get(ck)
+		if tm == null:
+			tm = (s[3] as StandardMaterial3D).duplicate() as StandardMaterial3D
+			tm.albedo_texture = tex
+			tm.albedo_color = Color(1, 1, 1)
+			_theme_cache[ck] = tm
+		s[3] = tm
+		themed += 1
+		if painted_on:
+			mi.set_surface_override_material(s[1], tm)
+
+func _shed_table() -> Dictionary:
+	return {
+		"concrete": "concrete_precast", "metal_gray": "wall_panel_rust", "metal_rust": "wall_panel_rust",
+		"steel_dark": "frame_aluminium_sand", "glass_cracked": "glass_window_cracked", "plaster_in": "ceiling_panel",
+		"chrome": "metal_workshop", "plastic_white": "cabinet_painted", "wood_brown": "wood_light",
+	}
+
+func _home_table(wall_paint: String, fab: String) -> Dictionary:
+	var f := "fabric_modern_" + fab
+	var t := {
+		"vinyl_a": "wall_panel_cream", "vinyl_b": "wall_panel_cream", "brick": "concrete_precast", "concrete": "concrete_precast",
+		"metal_gray": "frame_aluminium_light", "metal_rust": "frame_aluminium_dark", "steel_dark": "frame_aluminium_dark",
+		"chrome": "frame_aluminium_light", "glass_cracked": "glass_window", "plaster_in": "wall_paint_" + wall_paint,
+		"tile": "floor_modern_light", "fabric_a": f, "fabric_b": f, "bed3": f, "couchBig": f, "couchSmall": f,
+		"wood_brown": "wood_light", "wood_gray": "wood_light", "wood_dark": "wood_light", "plastic_white": "cabinet_painted",
+		"tableSmall3": "wood_light", "tableSmall2": "wood_light", "table3": "wood_light", "table2": "wood_light", "chair4": "wood_light",
+		"bookshelf": "wood_light", "sideboard": "cabinet_painted", "sideboard2": "cabinet_painted", "cabinetHigh": "cabinet_painted",
+		"cabinetLow": "cabinet_painted", "cabinetSink": "cabinet_painted", "fridge": "cabinet_painted", "oven": "cabinet_painted",
+	}
+	return t

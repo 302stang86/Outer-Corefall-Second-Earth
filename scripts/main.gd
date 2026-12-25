@@ -172,6 +172,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_shed_floor_patch()
 		_painted = _PaintedLookScript.new()
 		_painted.apply(crater)
+		_painted.apply_modern(crater)
 		_painted_env(true)
 	else:
 		player.global_position = test_world.spawn_point
