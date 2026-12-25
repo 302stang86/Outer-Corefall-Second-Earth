@@ -179,6 +179,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_painted.apply_shutters(crater)
 		_painted.fix_hull_overlaps(crater)
 		_ship_engine_colliders()
+		TwQuad.spawn(self, crater, player, crater.shela)   # Test World only: the drivable quad beside the shed
 		_painted_env(true)
 		_shadow_i = 5   # the Test World starts on shadow look 6 (painted soft fade); K still tries the others
 		_shadow_step()
@@ -598,6 +599,8 @@ func _cycle_slot(d: int) -> void:
 			return
 
 func _attack() -> void:
+	if player.riding != null:
+		return
 	var targets: Array = []
 	for n in get_tree().get_nodes_in_group("npc"):
 		if n is Npc and n.attackable and not n.gone:

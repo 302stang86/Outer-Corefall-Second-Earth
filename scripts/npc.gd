@@ -31,6 +31,8 @@ var _wander_origin := Vector3.ZERO
 var wander_points: Array = []        # world positions to stroll between (Shela inside her house)
 var route: Array = []                # one-time walk: points visited in order, then she stays near the last ones
 var after_route: Array = []          # wander points to use once the route is finished
+var riding: Node3D = null            # Test World quad: she is seated on it, the quad places her
+var ride_to: Node3D = null           # Test World quad: she is running over to get on
 var follow_target: Player             # companion mode: walks after this player
 var in_talk := false                 # true during a conversation: stops walking
 var _w_target := -1
@@ -191,6 +193,26 @@ func _check_stuck_and_fall(delta: float, speed: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if gone:
+		return
+	if riding != null:
+		return
+	if ride_to != null and not in_talk:
+		var goal: Vector3 = ride_to.call("pillion_approach")
+		var to_q := goal - global_position
+		to_q.y = 0.0
+		if to_q.length() < 0.9:
+			ride_to.call("mount_passenger", self)
+			return
+		var mv := _steer(to_q, delta)
+		velocity.x = mv.x * 5.4
+		velocity.z = mv.z * 5.4
+		if not is_on_floor():
+			velocity.y -= 18.0 * delta
+		_StepUp.try_step(self, velocity, delta, 0.5)
+		move_and_slide()
+		if mv.length() > 0.1:
+			model.rotation.y = lerp_angle(model.rotation.y, atan2(mv.x, mv.z), 10.0 * delta)
+		ModelUtil.play(model, "Run")
 		return
 	if not is_on_floor():
 		velocity.y -= 18.0 * delta

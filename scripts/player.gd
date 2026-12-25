@@ -25,6 +25,7 @@ var oxygen := 1.0                      # 1.0 full, 0.0 empty
 var in_thin_air := false
 var in_pocket := false                 # the wreck's local thin-air pocket (never deadly)
 var crouching := false
+var riding: Node3D = null              # the Test World quad while the player is on it
 var frozen := false                    # true during dialogue and cutscenes
 var dead := false
 var weapon_name := "Fists"
@@ -247,6 +248,9 @@ func _physics_process(delta: float) -> void:
 		var room := ceiling_y - (global_position.y + cam_pivot.position.y)
 		arm_len = clampf(room / sin(-pitch), 0.4, 3.4)
 	arm.spring_length = arm_len
+	if riding != null:
+		velocity = Vector3.ZERO           # the quad carries the player; it sets our position every frame
+		return
 	if _mantling:
 		return
 	attack_cooldown = max(attack_cooldown - delta, 0.0)
