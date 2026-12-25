@@ -798,7 +798,7 @@ func _eject(rolled: bool, pre: Vector3) -> void:
 		pl.collision_mask = _player_layers[1]
 		driver = null
 		pl.riding = null
-		if GameState.test_world_active and TwRagdoll.knock(pl, Vector3(v.x, maxf(lift, v.y), v.z)):
+		if GameState.test_world_active and TwRagdoll.knock(pl, Vector3(v.x, maxf(lift, v.y), v.z), self):
 			pass                                   # Test World: the player goes down as a ragdoll
 		else:
 			pl.riding = self

@@ -39,6 +39,7 @@ var _calm := 0.0
 var _built := false
 var _rolls := 0
 var _next_knock := 0.0
+var _quad: Node3D = null
 
 static func spawn(m: Node, p: Player) -> TwRagdoll:
 	var r := TwRagdoll.new()
@@ -50,7 +51,7 @@ static func spawn(m: Node, p: Player) -> TwRagdoll:
 
 # Called by the quad (a severe crash) and by wolves (a bite): knocks the player down as a ragdoll with the given push. Returns false when
 # it is not the moment (already down, riding, dead, or knocked down a moment ago).
-static func knock(p: Player, push: Vector3) -> bool:
+static func knock(p: Player, push: Vector3, quad: Node3D = null) -> bool:
 	if p == null or not p.has_meta("tw_ragdoll"):
 		return false
 	var r = p.get_meta("tw_ragdoll")
@@ -58,7 +59,7 @@ static func knock(p: Player, push: Vector3) -> bool:
 		return false
 	if float(Time.get_ticks_msec()) < r._next_knock:
 		return false
-	r._start(push)
+	r._start(push, quad)
 	return true
 
 # Same, from a point: pushed away from it.
@@ -139,7 +140,7 @@ func _build() -> bool:
 			_hips = pb
 	return _hips != null
 
-func _start(push := Vector3.INF) -> void:
+func _start(push := Vector3.INF, quad: Node3D = null) -> void:
 	if not _built:
 		_built = true
 		if not _build():
@@ -158,6 +159,12 @@ func _start(push := Vector3.INF) -> void:
 	var ap := ModelUtil.find_player(player.model) as AnimationPlayer
 	if ap != null:
 		ap.active = false
+	if v.length() > 12.0:
+		v = v.normalized() * 12.0
+	_quad = quad
+	if _quad != null and is_instance_valid(_quad) and _quad is PhysicsBody3D:
+		for b in _bodies:
+			(b as PhysicalBone3D).add_collision_exception_with(_quad)      # people thrown off the quad start inside its shape: never push against it
 	_sim.physical_bones_start_simulation()
 	# the speed they had, plus a little spin so they do not fall as a statue
 	await get_tree().physics_frame
@@ -177,6 +184,15 @@ func _physics_process(delta: float) -> void:
 	var fast := 0.0
 	for b in _bodies:
 		fast = maxf(fast, (b as PhysicalBone3D).linear_velocity.length())
+	# safety net: if the body ever blows apart (a bone far from the hips, or an enormous speed), stop the simulation and get up where the hips are
+	var spread := 0.0
+	for b in _bodies:
+		spread = maxf(spread, (b as PhysicalBone3D).global_position.distance_to(_hips.global_position))
+	if (spread > 2.6 or fast > 45.0) and _t > 0.15:
+		for b in _bodies:
+			(b as PhysicalBone3D).linear_velocity = Vector3.ZERO
+		_recover()
+		return
 	_calm = _calm + delta if fast < 0.35 else 0.0
 	if player.dead:
 		return                                   # a player who has died stays where they fell
@@ -288,6 +304,10 @@ func _recover() -> void:
 	t.lie_time = 0.0
 
 func _up() -> void:
+	if _quad != null and is_instance_valid(_quad) and _quad is PhysicsBody3D:
+		for b in _bodies:
+			(b as PhysicalBone3D).remove_collision_exception_with(_quad)
+	_quad = null
 	player.arm.collision_mask = 1
 	_next_knock = float(Time.get_ticks_msec()) + 6000.0
 	player.collision_layer = 2
