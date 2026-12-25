@@ -49,6 +49,8 @@ func _ready() -> void:
 	_setup_input()
 	_setup_environment()
 	GameSettings.apply_quality(get_viewport(), sun, env)
+	TwRelief.enabled = GameState.relief_world       # Test World only: the crater is built with the relief this one time
+	GameState.relief_world = false
 	load_crater("vespera")
 	_setup_player()
 	quest2 = Quest2.new()
@@ -97,6 +99,10 @@ func _ready() -> void:
 		SaveGame.load_slot = -1
 		GameState.skip_menu = false
 		_apply_save(SaveGame.read(slot))
+	elif GameState.pending_test != "":
+		var pg := GameState.pending_test
+		GameState.pending_test = ""
+		_on_start_test_world(pg, true)
 	elif GameState.skip_menu:
 		GameState.skip_menu = false
 		_start_opening()
@@ -135,13 +141,21 @@ const _PaintedLookScript = preload("res://scripts/painted_look.gd")
 var _painted = null   # painted-look preview (Test World only); L swaps it on and off
 
 func _on_start_test_world(g: String, full: bool = false) -> void:
+	if full and not TwRelief.enabled:
+		# The Test World has hills, banked roads and mud, so the ground has to be built that way from the start:
+		# restart the scene once with the relief switched on and come straight back here.
+		GameState.relief_world = true
+		GameState.pending_test = g
+		get_tree().reload_current_scene()
+		return
 	GameState.gender = g
 	GameState.test_world_active = true
 	player.set_gender(g)
 	player.mouse_sensitivity = GameSettings.mouse_sensitivity
 	player.camera.fov = GameSettings.fov
-	menu.queue_free()
-	menu = null
+	if menu != null:
+		menu.queue_free()
+		menu = null
 	if not full:
 		crater.visible = false
 		crater.process_mode = Node.PROCESS_MODE_DISABLED

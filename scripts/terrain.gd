@@ -15,12 +15,16 @@ const GRID := 513                      # vertices per side. 513 gives about 8 ft
 var cell: float = SIZE_FT * FT / (GRID - 1)
 var heights := PackedFloat32Array()     # meters, GRID * GRID
 var source_note := ""
+var relief_dirt := PackedFloat32Array()     # Test World relief: 0..1 per vertex, dirt mounds and ridges (see TwRelief)
+var relief_mud := PackedFloat32Array()      # Test World relief: 0..1 per vertex, mud hollows
 
 func build(path: String) -> void:
 	_load_heights(path)
 	_lower_wall()
 	_carve_ponds()
 	_carve_rut()
+	if TwRelief.enabled:
+		TwRelief.apply(self)
 	_add_mesh()
 	_add_collision()
 
@@ -280,6 +284,8 @@ func _bake_path_mask() -> void:
 	var worn_all: Array = WorldData.worn_lines().duplicate()
 	worn_all.append(WorldData.MAIN_ROAD_FT)
 	worn_all.append(WorldData.RUINS_ROAD_FT)
+	if TwRelief.enabled:
+		worn_all.append_array(TwRelief.path_lines())
 	_raster_lines(worn_all, wd, wt)
 	var all := {}
 	for i in gt:
@@ -360,6 +366,16 @@ func _color_at(gx: int, gz: int, slope: float) -> Color:
 	elif p.distance_to(WorldData.DRY_POND_FT) < 70.0:
 		col = Color(0.25, 0.22, 0.18)
 		road_w = max(road_w, 0.6)
+	if not relief_dirt.is_empty():
+		var ri := gz * GRID + gx
+		var dw: float = relief_dirt[ri]
+		var mw: float = relief_mud[ri]
+		if dw > 0.0:
+			col = col.lerp(Color(0.34, 0.26, 0.18), dw * 0.6)      # bare dirt on mounds and ridges
+			road_w = maxf(road_w, clampf(dw * 1.5, 0.0, 1.0))
+		if mw > 0.0:
+			col = col.lerp(Color(0.14, 0.105, 0.075), mw * 0.9)    # dark wet mud
+			road_w = maxf(road_w, mw * 0.95)
 	var rk: float = rut_at(p.x * FT, p.y * FT).y
 	if rk > 0.0:
 		col = col.lerp(Color(0.14, 0.11, 0.09), rk * 0.8)
@@ -479,6 +495,8 @@ func grass_ok(x: float, z: float) -> bool:
 	var hz := (z / cell) + (GRID - 1) * 0.5
 	var gx: int = clamp(int(hx), 1, GRID - 2)
 	var gz: int = clamp(int(hz), 1, GRID - 2)
+	if not relief_dirt.is_empty() and (relief_dirt[gz * GRID + gx] > 0.15 or relief_mud[gz * GRID + gx] > 0.05):
+		return false
 	var steep: float = abs(heights[gz * GRID + gx + 1] - heights[gz * GRID + gx - 1]) / (2.0 * cell)
 	return steep < 0.45
 

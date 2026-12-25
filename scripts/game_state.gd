@@ -7,6 +7,8 @@ static var flags: Dictionary = {}
 static var gender: String = "male"      # chosen on the title screen
 static var skip_menu := false          # set when restarting a test so the title screen is skipped
 static var test_world_active := false  # true while the New Game > Test World pad is in use (Restart then returns to the title)
+static var relief_world := false        # set just before a reload so the next crater is built with the Test World relief (TwRelief)
+static var pending_test := ""           # gender chosen for a Test World start that is waiting for that reload
 static var player_name: String = ""   # chosen in the first conversation with Shela
 
 static func reset() -> void:

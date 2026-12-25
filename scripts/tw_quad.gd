@@ -55,6 +55,8 @@ var _prev_lng := 0.0
 var _a_long := 0.0
 var _yawdot := 0.0
 var _hit_cd := 0.0
+var _air_t := 0.0
+var _fall_v := 0.0
 var _hl: SpotLight3D
 var _head_mat: StandardMaterial3D
 var _tail_mats: Array[StandardMaterial3D] = []
@@ -454,11 +456,20 @@ func _physics_process(delta: float) -> void:
 	# move the body
 	var vy := velocity.y
 	if grounded:
-		vy = -1.0
+		# follow the slope of the ground, so a rise or a bank at speed launches the quad instead of gluing it down
+		var fn := get_floor_normal()
+		vy = clampf(-(fn.x * _vel.x + fn.z * _vel.z) / maxf(fn.y, 0.3), -8.0, 8.0) - 0.4
 	else:
 		vy -= 18.0 * delta
+		_air_t += delta
+		_fall_v = minf(_fall_v, vy)
 	velocity = Vector3(_vel.x, vy, _vel.z)
 	move_and_slide()
+	if is_on_floor():
+		if _air_t > 0.12 and _fall_v < -3.0:
+			_jv += clampf(-_fall_v * 0.05, 0.0, 0.6)          # a thump on landing
+		_air_t = 0.0
+		_fall_v = 0.0
 	# solid hits: the wall takes the closing speed out of the velocity, the harder the hit the more is lost and the more the body jolts
 	var impact := 0.0
 	var touching := false
