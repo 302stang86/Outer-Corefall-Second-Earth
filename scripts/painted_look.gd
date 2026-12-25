@@ -367,10 +367,48 @@ func apply_modern(crater: Node) -> void:
 		_apply_table(he, _home_table("warm_white", "sand"))
 	if crater.house_roof != null:
 		_apply_table(crater.house_roof, {"metal_gray": "roof_slab", "metal_rust": "roof_slab", "plaster_in": "ceiling_panel"})
+	# Houses A, B, C (found by their door colour) and the repair shop (found by its cars).
+	var houses := [["paint_green", ["paint_blue", "paint_orange"], "warm_white", "sand"],
+		["paint_blue", ["paint_green", "paint_orange"], "soft_sage", "sage"],
+		["paint_orange", ["paint_green", "paint_blue"], "soft_blue_grey", "slate_blue"]]
+	for h in houses:
+		var hn = _find_by(crater, ["Bin Wheel", h[0]], h[1])
+		if hn != null:
+			var t := _home_table(h[2], h[3])
+			t["metal_gray"] = "frame_aluminium_dark"
+			t["metal_rust"] = "roof_slab"
+			t["steel_dark"] = "ceiling_panel"
+			t["glass_cracked"] = "glass_window@v3"
+			t["vinyl_a"] = "wall_panel_cream_rot90@v3"
+			t["vinyl_b"] = "wall_panel_cream_rot90@v3"
+			t[h[0]] = "door_panel_slate_blue"
+			_apply_table(hn, t)
+	var shop = _find_by(crater, ["Car_01"], [])
+	if shop != null:
+		_apply_table(shop, {
+			"concrete": "concrete_precast", "metal_gray": "wall_panel_slate_blue@v3", "metal_rust": "wall_panel_slate_blue@v3",
+			"steel_dark": "frame_aluminium_dark", "glass_cracked": "glass_window@v3", "plaster_in": "wall_paint_soft_blue_grey",
+			"chrome": "metal_workshop", "plastic_white": "cabinet_painted", "wood_brown": "wood_light",
+		})
 
 func _find_building(crater: Node, center: Vector3, marker: String) -> Node3D:
 	for c in crater.get_children():
 		if c is Node3D and (c as Node3D).position.distance_to(center) < 0.01 and _has_mat(c, marker):
+			return c as Node3D
+	return null
+
+func _find_by(crater: Node, has: Array, lacks: Array) -> Node3D:
+	for c in crater.get_children():
+		if not (c is Node3D):
+			continue
+		var ok := true
+		for m in has:
+			if not _has_mat(c, m):
+				ok = false
+		for m in lacks:
+			if _has_mat(c, m):
+				ok = false
+		if ok:
 			return c as Node3D
 	return null
 
