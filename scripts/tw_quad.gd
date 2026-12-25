@@ -563,7 +563,9 @@ func _physics_process(delta: float) -> void:
 			brake_amt = 1.0
 		else:
 			drive = want
-	var boost := driver != null and Input.is_action_pressed("run")
+	# Boost (and the wheelspin launch) is Shift on the keyboard, or on the Xbox pad either a click of the left stick or the right trigger
+	# (the right trigger does nothing else while riding, and it is far easier to hold while steering with the left stick).
+	var boost := driver != null and (Input.is_action_pressed("run") or (GameSettings.pad_mode and Input.is_action_pressed("pad_attack")))
 	var cap_f := MAX_FWD if boost else CRUISE
 	var a_cmd := 0.0
 	if drive > 0.0:
