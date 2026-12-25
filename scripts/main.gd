@@ -194,6 +194,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_painted.fix_hull_overlaps(crater)
 		_ship_engine_colliders()
 		TwQuad.spawn(self, crater, player, crater.shela)   # Test World only: the drivable quad beside the shed
+		TwWildlife.spawn(self, crater, player)             # Test World only: rabbits, deer, stray dogs and cats
 		_painted_env(true)
 		_shadow_i = 5   # the Test World starts on shadow look 6 (painted soft fade); K still tries the others
 		_shadow_step()
@@ -619,6 +620,8 @@ func _attack() -> void:
 	for n in get_tree().get_nodes_in_group("npc"):
 		if n is Npc and n.attackable and not n.gone:
 			targets.append(n)
+	for a in get_tree().get_nodes_in_group("wildlife"):
+		targets.append(a)                    # Test World animals (the group is empty in the normal game)
 	player.try_attack(targets)
 
 func _use_slot(i: int) -> void:
@@ -657,7 +660,7 @@ func _slot4_text() -> String:
 		bits.append("Seeds x%d" % int(inventory["seed"]))
 	if int(inventory.get("feed", 0)) > 0:
 		bits.append("Goat feed")
-	for k in [["parts", "Parts"], ["cloth", "Cloth"], ["rounds", "Rounds"]]:
+	for k in [["parts", "Parts"], ["cloth", "Cloth"], ["rounds", "Rounds"], ["meat", "Raw meat"]]:
 		if int(inventory.get(k[0], 0)) > 0:
 			bits.append("%s x%d" % [k[1], int(inventory[k[0]])])
 	return ", ".join(bits)

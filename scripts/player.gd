@@ -176,6 +176,12 @@ func _shove_people() -> void:
 			continue
 		var dir: Vector3 = d / dist if dist > 0.01 else Vector3(-sin(yaw), 0.0, -cos(yaw))
 		n.shove(dir * min(reach - dist, 0.12))
+	for a in get_tree().get_nodes_in_group("wildlife"):
+		var d2: Vector3 = a.global_position - global_position
+		d2.y = 0.0
+		var dist2 := d2.length()
+		if dist2 < 0.7:
+			a.shove((d2 / dist2 if dist2 > 0.01 else Vector3(-sin(yaw), 0.0, -cos(yaw))) * min(0.7 - dist2, 0.1))
 
 # True when the player is pressed against a wall they may climb (buildings and rock, not trees).
 var _wall_normal := Vector3.ZERO
