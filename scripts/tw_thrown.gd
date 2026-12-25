@@ -28,6 +28,7 @@ var _lean := 0.0
 var _air := 0.0
 var _start := Vector3.ZERO
 var _out := Vector3.ZERO             # the way away from the quad (sideways), used to keep people from ending up inside it
+var pre_pose := {}                  # set before the get-up starts to blend out of a ragdoll pose
 var _gm: GetUpPose = null           # the pose modifier that drives the get-up
 var _gv := 0                        # get-up style: 0 straight push up, 1 roll onto a side first
 var _roll := 0.0                    # side roll in radians (style 1)
@@ -162,6 +163,8 @@ func _begin_getup() -> bool:
 	_gm.pa = a
 	_gm.pb = b
 	_gm.pc = c
+	_gm.pre = pre_pose
+	_gm.pre_w = 1.0 if not pre_pose.is_empty() else 0.0
 	sk.add_child(_gm)
 	_gv = randi() % 2
 	_roll = (1.2 if randf() < 0.5 else -1.2) if _gv == 1 else 0.0
@@ -173,6 +176,7 @@ func _begin_getup() -> bool:
 func _update_getup() -> void:
 	var t1 := clampf((_t - _g0) / 1.25, 0.0, 1.0)
 	var t2 := clampf((_t - _g0 - 1.25) / 0.6, 0.0, 1.0)
+	_gm.pre_w = 1.0 - clampf(_t / 0.4, 0.0, 1.0) if not pre_pose.is_empty() else 0.0
 	_gm.s1 = t1
 	_gm.s2 = t2
 	if _gv == 1:
@@ -189,6 +193,8 @@ class GetUpPose extends SkeletonModifier3D:
 	var pc := {}
 	var s1 := 0.0               # 0 prone .. 1 crouch
 	var s2 := 0.0               # 0 crouch .. 1 standing
+	var pre := {}               # optional: the pose they were in when the get-up began (bone name -> [position, rotation]), blended out over the first moments
+	var pre_w := 0.0            # 1 = still that pose, 0 = the get-up pose only
 	var _pin := {}
 	const CROUCH_PITCH := 0.35  # how far the hips are still tipped forward in the crouch (radians)
 
@@ -246,6 +252,19 @@ class GetUpPose extends SkeletonModifier3D:
 			sk.set_bone_pose_rotation(i, q)
 
 	func _process_modification() -> void:
+		_core()
+		var sk := get_skeleton()
+		if sk == null or pre.is_empty() or pre_w <= 0.001:
+			return
+		var w := _e(clampf(pre_w, 0.0, 1.0))
+		for i in sk.get_bone_count():
+			var n := sk.get_bone_name(i)
+			if not pre.has(n):
+				continue
+			sk.set_bone_pose_position(i, (pre[n][0] as Vector3).lerp(sk.get_bone_pose_position(i), 1.0 - w))
+			sk.set_bone_pose_rotation(i, (pre[n][1] as Quaternion).slerp(sk.get_bone_pose_rotation(i), 1.0 - w))
+
+	func _core() -> void:
 		var sk := get_skeleton()
 		if sk == null or pa.is_empty():
 			return

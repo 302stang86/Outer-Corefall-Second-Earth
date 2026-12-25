@@ -37,6 +37,7 @@ var _active := false
 var _t := 0.0
 var _calm := 0.0
 var _built := false
+var _rolls := 0
 
 static func spawn(m: Node, p: Player) -> TwRagdoll:
 	var r := TwRagdoll.new()
@@ -126,6 +127,7 @@ func _start() -> void:
 	_active = true
 	_t = 0.0
 	_calm = 0.0
+	_rolls = 0
 	var v := player.velocity
 	player.frozen = true
 	player.set_physics_process(false)
@@ -153,8 +155,38 @@ func _physics_process(delta: float) -> void:
 	for b in _bodies:
 		fast = maxf(fast, (b as PhysicalBone3D).linear_velocity.length())
 	_calm = _calm + delta if fast < 0.35 else 0.0
-	if (_calm > 1.5 and _t > 1.0) or _t > 12.0:
+	if _calm > 1.2 and _t > 1.0 and _rolls < 4 and not _face_down():
+		_roll_over()
+	elif (_calm > 1.2 and _t > 1.0) or _t > 14.0:
 		_recover()
+
+func _chest() -> PhysicalBone3D:
+	for b in _bodies:
+		if (b as PhysicalBone3D).bone_name == "Chest":
+			return b
+	return _hips
+
+# true when the front of the chest points at the ground
+func _face_down() -> bool:
+	return _chest().global_transform.basis.z.y < -0.35
+
+# Lying on the back or a side: spin the whole body over about its long axis (head to hips) so it lies face down, ready to push up.
+func _roll_over() -> void:
+	_rolls += 1
+	_calm = 0.0
+	var head := _hips.global_position
+	for b in _bodies:
+		if (b as PhysicalBone3D).bone_name == "Head":
+			head = (b as PhysicalBone3D).global_position
+	var axis := head - _hips.global_position
+	if axis.length() < 0.05:
+		axis = Vector3.RIGHT
+	axis = axis.normalized()
+	var w := axis * (6.5 if _chest().global_transform.basis.z.y > 0.0 else -6.5)
+	for b in _bodies:
+		var pb := b as PhysicalBone3D
+		pb.angular_velocity = w
+		pb.linear_velocity = w.cross(pb.global_position - _hips.global_position) + Vector3(0, 1.6, 0)
 
 func _recover() -> void:
 	if not _active:
@@ -165,6 +197,23 @@ func _recover() -> void:
 	for b in _bodies:
 		if (b as PhysicalBone3D).bone_name == "Head":
 			head = (b as PhysicalBone3D).global_position
+	# the pose they are lying in, kept for the get-up to blend out of; the hips are turned back by the same amount the character is about to be turned
+	# so that the picture does not jump
+	var fwd0 := head - hp
+	fwd0.y = 0.0
+	var dyaw := 0.0
+	if fwd0.length() > 0.05:
+		dyaw = atan2(fwd0.x, fwd0.z) - player.rotation.y - player.model_holder.rotation.y
+	var unturn := Quaternion(Vector3.UP, -dyaw)
+	var pre := {}
+	for i in _sk.get_bone_count():
+		var n := _sk.get_bone_name(i)
+		var pp := _sk.get_bone_pose_position(i)
+		var qq := _sk.get_bone_pose_rotation(i)
+		if n == "Hips":
+			pp = unturn * pp
+			qq = unturn * qq
+		pre[n] = [pp, qq]
 	_sim.physical_bones_stop_simulation()
 	# stand them where the hips came to rest, on the ground, facing the way the head points
 	var space := player.get_world_3d().direct_space_state
@@ -187,6 +236,7 @@ func _recover() -> void:
 	var t := TwThrown.new()
 	main.add_child(t)
 	t.begin(player, player.model_holder, player.model, null, Vector3.ZERO, 0.0, 0.0, Callable(self, "_up"))
+	t.pre_pose = pre
 	t._state = 2
 	t._t = 2.2                       # straight into the get-up
 	t.lie_time = 0.0
