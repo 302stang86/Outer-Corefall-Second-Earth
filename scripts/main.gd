@@ -195,6 +195,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_ship_engine_colliders()
 		TwQuad.spawn(self, crater, player, crater.shela)   # Test World only: the drivable quad beside the shed
 		TwWildlife.spawn(self, crater, player)             # Test World only: rabbits, deer, stray dogs and cats
+		TwNpcLife.spawn(self, crater, player)              # Test World only: the survivors have chores, meet to talk, go home at night
 		_painted_env(true)
 		_shadow_i = 5   # the Test World starts on shadow look 6 (painted soft fade); K still tries the others
 		_shadow_step()

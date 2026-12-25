@@ -43,6 +43,13 @@ var _ride_replans := 0
 var _ride_bad: Array[Vector3] = []
 var follow_target: Player             # companion mode: walks after this player
 var in_talk := false                 # true during a conversation: stops walking
+# Test World daily life (see TwNpcLife): when life_on is set, this person walks to life_goal, faces life_face and plays life_clip there.
+var life_on := false
+var life_goal := Vector3.ZERO
+var life_face := Vector3.ZERO
+var life_clip := "Idle"
+var life_speed := 1.3
+var life_arrived := false
 var _w_target := -1
 var _w_wait := 1.5
 var _w_stuck := 0.0
@@ -307,6 +314,15 @@ func _physics_process(delta: float) -> void:
 		elif tf.length() > 3.4:
 			move = _steer(tf, delta)
 			speed = 4.6 if tf.length() > 9.0 else 3.4
+	elif life_on and target == null and not hostile and not in_talk and ride_to == null:
+		var tl := life_goal - global_position
+		tl.y = 0.0
+		if tl.length() > 0.7 or (life_arrived and tl.length() > 1.6):
+			move = _steer(tl, delta)
+			speed = life_speed
+			life_arrived = false
+		else:
+			life_arrived = true
 	elif target == null and (not wander_points.is_empty() or not route.is_empty()) and not hostile:
 		move = _wander_step(delta)
 		speed = WANDER_SPEED
@@ -322,7 +338,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		_swing_lock = max(_swing_lock - delta, 0.0)
 		if _swing_lock <= 0.0:
-			ModelUtil.play(model, "Idle")
+			if life_on and life_arrived and not in_talk and target == null and not hostile:
+				var lf := life_face - global_position
+				lf.y = 0.0
+				if lf.length() > 0.1:
+					model.rotation.y = lerp_angle(model.rotation.y, atan2(lf.x, lf.z), 4.0 * delta)
+				ModelUtil.play(model, life_clip)
+			else:
+				ModelUtil.play(model, "Idle")
 
 func _wander_step(delta: float) -> Vector3:
 	if in_talk:
