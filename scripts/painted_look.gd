@@ -272,7 +272,12 @@ func _t(name: String, v2: bool = false) -> Texture2D:
 	if _tex.has(key):
 		return _tex[key]
 	var ext := "png" if name == "wall_panorama_vein" else "webp"
-	var path := ("%sact1_painted_%s_v2.%s" % [DIR2, name, ext]) if v2 else ("%sact1_painted_%s_v1.%s" % [DIR, name, ext])
+	var base := name
+	var ver := "v2"
+	if name.find("@") >= 0:   # "wall_panel_cream_rot90@v3" picks the v3 file
+		base = name.get_slice("@", 0)
+		ver = name.get_slice("@", 1)
+	var path := ("%sact1_painted_%s_%s.%s" % [DIR2, base, ver, ext]) if v2 else ("%sact1_painted_%s_v1.%s" % [DIR, name, ext])
 	var t: Texture2D = null
 	if ResourceLoader.exists(path):
 		var src := load(path) as Texture2D
@@ -408,19 +413,19 @@ func _apply_table(node: Node, table: Dictionary) -> void:
 
 func _shed_table() -> Dictionary:
 	return {
-		"concrete": "concrete_precast", "metal_gray": "wall_panel_rust", "metal_rust": "wall_panel_rust",
-		"steel_dark": "frame_aluminium_sand", "glass_cracked": "glass_window_cracked", "plaster_in": "ceiling_panel",
+		"concrete": "concrete_precast", "metal_gray": "wall_panel_rust@v3", "metal_rust": "wall_panel_rust@v3",
+		"steel_dark": "frame_aluminium_sand", "glass_cracked": "glass_window_cracked@v3", "plaster_in": "ceiling_panel",
 		"chrome": "metal_workshop", "plastic_white": "cabinet_painted", "wood_brown": "wood_light",
 	}
 
 func _home_table(wall_paint: String, fab: String) -> Dictionary:
 	var f := "fabric_modern_" + fab
 	var t := {
-		"vinyl_a": "wall_panel_cream", "vinyl_b": "wall_panel_cream", "brick": "concrete_precast", "concrete": "concrete_precast",
+		"vinyl_a": "wall_panel_cream_rot90@v3", "vinyl_b": "wall_panel_cream_rot90@v3", "brick": "concrete_precast", "concrete": "concrete_precast",
 		"metal_gray": "frame_aluminium_light", "metal_rust": "frame_aluminium_dark", "steel_dark": "frame_aluminium_dark",
 		"chrome": "frame_aluminium_light", "glass_cracked": "glass_window", "plaster_in": "wall_paint_" + wall_paint,
 		"tile": "floor_modern_light", "fabric_a": f, "fabric_b": f, "bed3": f, "couchBig": f, "couchSmall": f,
-		"wood_brown": "wood_light", "wood_gray": "wood_light", "wood_dark": "wood_light", "plastic_white": "cabinet_painted",
+		"wood_brown": "wood_light", "wood_gray": "shutter_board_rot90@v3", "wood_dark": "wood_light", "plastic_white": "cabinet_painted",
 		"tableSmall3": "wood_light", "tableSmall2": "wood_light", "table3": "wood_light", "table2": "wood_light", "chair4": "wood_light",
 		"bookshelf": "wood_light", "sideboard": "cabinet_painted", "sideboard2": "cabinet_painted", "cabinetHigh": "cabinet_painted",
 		"cabinetLow": "cabinet_painted", "cabinetSink": "cabinet_painted", "fridge": "cabinet_painted", "oven": "cabinet_painted",
