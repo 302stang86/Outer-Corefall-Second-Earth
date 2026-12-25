@@ -194,3 +194,6 @@ main.gd: Test World starts on shadow look 6 (painted soft fade); K still cycles 
 
 ## 2026-12-25 - Claude: shutter fixes after field test
 Mitchell: shutters look great on houses; none on the shed; none beside Shela's kitchen back door. painted_look.gd: shed skipped; open leaves skipped where they overlap the kitchen back door (north wall) or front door (south wall) of Shela's house.
+
+## 2026-12-25 - Claude: shadow look 6 stripe fix
+Mitchell keeps look 6; flicker seen only up close on house walls (stripes) and at the wrecked ship = shadow acne. Look 6 (and 7/8) now also sets shadow bias 0.3 (default 0.1), normal bias 3.5 (default 2.0) and cascade blending on; _shadow_reset restores Godot defaults for looks 0-5. Test World only.

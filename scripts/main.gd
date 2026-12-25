@@ -452,6 +452,9 @@ func _shadow_reset() -> void:
 	GameSettings.apply_quality(get_viewport(), sun, env)
 	sun.shadow_blur = 1.0
 	sun.shadow_opacity = 1.0
+	sun.shadow_bias = 0.1            # Godot's defaults
+	sun.shadow_normal_bias = 2.0
+	sun.directional_shadow_blend_splits = false
 	_steady_sun = false
 
 func _shadow_step() -> void:
@@ -476,11 +479,19 @@ func _shadow_step() -> void:
 		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
 		sun.shadow_blur = 2.0
 		sun.shadow_opacity = 0.85
-		label = "6: painted soft fade (filter high, 4096, four layers, blur 2, shadow 85%)"
+		# stripes up close on walls and the wrecked ship = shadow acne: push the shadow off the surface a little more
+		# and blend the shadow layers so their seams do not show
+		sun.shadow_bias = 0.3
+		sun.shadow_normal_bias = 3.5
+		sun.directional_shadow_blend_splits = true
+		label = "6: painted soft fade (filter high, 4096, four layers, blur 2, shadow 85%, stripe fix)"
 	if _shadow_i >= 7:
 		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
 		sun.shadow_blur = 2.0
 		sun.shadow_opacity = 0.85
+		sun.shadow_bias = 0.3
+		sun.shadow_normal_bias = 3.5
+		sun.directional_shadow_blend_splits = true
 		_steady_sun = true
 		label = "7: painted soft fade + steady sun (turns in small steps)"
 	if _shadow_i == 8:
