@@ -1,9 +1,10 @@
 class_name TwRagdoll
-extends Node
+extends Node3D
 # Test World only, first prototype: press G and the Main Character goes limp as a ragdoll (physical bones built at run time on the
 # character's own skeleton, nothing in the model or rig is changed). The body carries the speed it had, tumbles over the ground and
 # buildings, comes to rest, then gets up with the same get-up as the quad crashes. Press G again while down to get up early.
-# Not for the real game: the key only works while the Test World is active.
+# Not for the real game: the key only works while the Test World is active. One of these sits on the player and one on each person the
+# quad throws (Shela, the survivors); a person is held still (riding is set) while down and then gets up the same way.
 
 const MASK_WORLD := 1
 const LAYER_BONES := 16
@@ -27,8 +28,10 @@ const BONES := [
 	["Foot_R", "", 0.07, 1.2, 35.0, 15.0],
 ]
 
-var player: Player
+var player: Player            # set for the player's ragdoll
+var npc: Npc                  # set for a person's ragdoll
 var main: Node
+var _orig_layers := [0, 0]
 var _sk: Skeleton3D
 var _sim: PhysicalBoneSimulator3D
 var _bodies: Array = []
@@ -40,6 +43,39 @@ var _built := false
 var _rolls := 0
 var _next_knock := 0.0
 var _quad: Node3D = null
+
+func _actor() -> CharacterBody3D:
+	return player if player != null else npc
+
+func _model() -> Node3D:
+	return player.model if player != null else npc.model
+
+func _holder() -> Node3D:
+	return player.model_holder if player != null else npc.model
+
+func _is_down_for_good() -> bool:
+	return player != null and player.dead
+
+# A ragdoll for one person the quad has thrown (made the first time they are thrown).
+static func for_npc(n: Npc) -> TwRagdoll:
+	if n.has_meta("tw_ragdoll"):
+		var r0 = n.get_meta("tw_ragdoll")
+		if r0 != null and is_instance_valid(r0):
+			return r0
+	var r := TwRagdoll.new()
+	r.npc = n
+	n.add_child(r)
+	n.set_meta("tw_ragdoll", r)
+	return r
+
+static func knock_npc(n: Npc, push: Vector3, quad: Node3D = null) -> bool:
+	if n == null or n.gone or n.in_talk:
+		return false
+	var r := TwRagdoll.for_npc(n)
+	if r._active or float(Time.get_ticks_msec()) < r._next_knock:
+		return false
+	r._start(push, quad)
+	return true
 
 static func spawn(m: Node, p: Player) -> TwRagdoll:
 	var r := TwRagdoll.new()
@@ -80,7 +116,7 @@ func toggle() -> void:
 	_start()
 
 func _find_skeleton() -> Skeleton3D:
-	var list := player.model.find_children("*", "Skeleton3D", true, false)
+	var list := _model().find_children("*", "Skeleton3D", true, false)
 	return list[0] if not list.is_empty() else null
 
 func _build() -> bool:
@@ -151,12 +187,18 @@ func _start(push := Vector3.INF, quad: Node3D = null) -> void:
 	_t = 0.0
 	_calm = 0.0
 	_rolls = 0
-	var v := player.velocity if push == Vector3.INF else push
-	player.frozen = true
-	player.set_physics_process(false)
-	player.collision_layer = 0
-	player.collision_mask = 0
-	var ap := ModelUtil.find_player(player.model) as AnimationPlayer
+	var a := _actor()
+	var v: Vector3 = a.velocity if push == Vector3.INF else push
+	_orig_layers = [a.collision_layer, a.collision_mask]
+	if player != null:
+		player.frozen = true
+		player.set_physics_process(false)
+	else:
+		npc.riding = self                       # their own walking is paused while they are down
+		npc.velocity = Vector3.ZERO
+	a.collision_layer = 0
+	a.collision_mask = 0
+	var ap := ModelUtil.find_player(_model()) as AnimationPlayer
 	if ap != null:
 		ap.active = false
 	if v.length() > 12.0:
@@ -172,15 +214,17 @@ func _start(push := Vector3.INF, quad: Node3D = null) -> void:
 		var pb := b as PhysicalBone3D
 		pb.linear_velocity = Vector3(v.x, maxf(v.y, 0.0) + (1.0 if push == Vector3.INF else 0.0), v.z)
 		pb.angular_velocity = Vector3(randf_range(-1.5, 1.5), randf_range(-1.0, 1.0), randf_range(-1.5, 1.5)) if pb == _hips else Vector3.ZERO
-	main.hud.toast("Ragdoll test: G again to get up", 3.0)
+	if player != null and main != null:
+		main.hud.toast("Ragdoll test: G again to get up", 3.0)
 
 func _physics_process(delta: float) -> void:
 	if not _active:
 		return
 	_t += delta
-	# the camera follows the body
-	player.global_position = _hips.global_position - Vector3(0, 0.9, 0)
-	_camera()
+	# the body's owner (and the player's camera) follow the hips
+	_actor().global_position = _hips.global_position - Vector3(0, 0.9, 0)
+	if player != null:
+		_camera()
 	var fast := 0.0
 	for b in _bodies:
 		fast = maxf(fast, (b as PhysicalBone3D).linear_velocity.length())
@@ -194,17 +238,17 @@ func _physics_process(delta: float) -> void:
 		_recover()
 		return
 	_calm = _calm + delta if fast < 0.6 else 0.0
-	if player.dead:
+	if _is_down_for_good():
 		return                                   # a player who has died stays where they fell
 	if _calm > 0.8 and _t > 1.0 and _rolls < 2 and not _face_down():
 		_roll_over()
-	elif (_calm > 0.8 and _t > 1.0) or _t > 8.0:
+	elif (_calm > 0.8 and _t > 1.0) or _t > 5.0:
 		_recover()
 
 # The camera stays behind the body: the player's own camera code is switched off while down, so the look controls and the pull-in
 # near walls and furniture are done here (never closer than 2 m, so it cannot end up inside the head).
 func _unhandled_input(event: InputEvent) -> void:
-	if _active and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if player != null and _active and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		player.yaw -= event.relative.x * player.mouse_sensitivity
 		player.pitch = clampf(player.pitch - event.relative.y * player.mouse_sensitivity * (-1.0 if GameSettings.invert_y else 1.0), -1.2, 0.6)
 
@@ -265,7 +309,7 @@ func _recover() -> void:
 	fwd0.y = 0.0
 	var dyaw := 0.0
 	if fwd0.length() > 0.05:
-		dyaw = atan2(fwd0.x, fwd0.z) - player.rotation.y - player.model_holder.rotation.y
+		dyaw = atan2(fwd0.x, fwd0.z) - _actor().rotation.y - _holder().rotation.y
 	var unturn := Quaternion(Vector3.UP, -dyaw)
 	var pre := {}
 	for i in _sk.get_bone_count():
@@ -278,7 +322,7 @@ func _recover() -> void:
 		pre[n] = [pp, qq]
 	_sim.physical_bones_stop_simulation()
 	# stand them where the hips came to rest, on the ground, facing the way the head points
-	var space := player.get_world_3d().direct_space_state
+	var space := _actor().get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(hp + Vector3(0, 1.0, 0), hp + Vector3(0, -3.0, 0), MASK_WORLD)
 	var hit := space.intersect_ray(q)
 	var gp := hp
@@ -286,18 +330,18 @@ func _recover() -> void:
 		gp = hit["position"]
 	else:
 		gp = hp - Vector3(0, 0.3, 0)
-	player.global_position = gp + Vector3(0, 0.1, 0)
-	player.velocity = Vector3.ZERO
+	_actor().global_position = gp + Vector3(0, 0.1, 0)
+	_actor().velocity = Vector3.ZERO
 	var fwd := head - hp
 	fwd.y = 0.0
 	if fwd.length() > 0.05:
-		player.model_holder.rotation.y = atan2(fwd.x, fwd.z) - player.rotation.y
-	var ap := ModelUtil.find_player(player.model) as AnimationPlayer
+		_holder().rotation.y = atan2(fwd.x, fwd.z) - _actor().rotation.y
+	var ap := ModelUtil.find_player(_model()) as AnimationPlayer
 	if ap != null:
 		ap.active = true
 	var t := TwThrown.new()
-	main.add_child(t)
-	t.begin(player, player.model_holder, player.model, null, Vector3.ZERO, 0.0, 0.0, Callable(self, "_up"))
+	_actor().add_child(t)
+	t.begin(_actor(), _holder(), _model(), null, Vector3.ZERO, 0.0, 0.0, Callable(self, "_up"))
 	t.pre_pose = pre
 	t._state = 2
 	t._t = 2.2                       # straight into the get-up
@@ -308,9 +352,13 @@ func _up() -> void:
 		for b in _bodies:
 			(b as PhysicalBone3D).remove_collision_exception_with(_quad)
 	_quad = null
-	player.arm.collision_mask = 1
 	_next_knock = float(Time.get_ticks_msec()) + 6000.0
-	player.collision_layer = 2
-	player.collision_mask = 1
-	player.set_physics_process(true)
-	player.frozen = false
+	var a := _actor()
+	a.collision_layer = int(_orig_layers[0])
+	a.collision_mask = int(_orig_layers[1])
+	if player != null:
+		player.arm.collision_mask = 1
+		player.set_physics_process(true)
+		player.frozen = false
+	else:
+		npc.riding = null
