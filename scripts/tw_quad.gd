@@ -5,14 +5,20 @@ extends CharacterBody3D
 # Jump: both riders get off. Front of the quad is +Z, the same way the characters face.
 
 const RANGE := 45.0                 # metres: Shela only answers the call from this close (about 150 ft)
-const MAX_SPEED := 11.0
-const REVERSE_SPEED := 3.0
-const ACCEL := 6.0
-const BRAKE := 12.0
-const DRAG := 3.0
+const MAX_FWD := 11.6               # forward top speed (about 10.5 m/s is reached once rolling resistance is counted)
+const MAX_REV := 4.4                # reverse cap, about 38% of forward
+const ACCEL := 7.0
+const ROLLING := 1.0                # m/s2 lost to rolling resistance
+const ENGINE_BRAKE := 1.3           # extra m/s2 lost when the throttle is released
+const PARK_DECEL := 6.0             # an empty quad rolls to a stop
+const BRAKE_DECEL := 10.0
 const WHEELBASE := 1.3
-const MAX_STEER := 0.5
 const WHEEL_R := 0.31
+const GRIP_ACCEL := 10.5            # most sideways m/s2 the tyres can give
+const GRIP_RATE := 7.0              # how fast sideways speed is pulled back in line when grip is not exceeded
+const STOP_ENTER := 0.6             # moving faster than this against the key = brake first
+const STOP_EXIT := 0.35             # slower than this = stopped, reverse (or forward) may begin
+const DUSK_MARGIN := 0.5            # game hours: the lamp comes on this long before sunset and goes off this long after sunrise
 
 var crater: Crater
 var player: Player
@@ -25,7 +31,6 @@ var _has_goal := false
 var _tilt: Node3D
 var _model: Node3D
 var _prompt: Interactable
-var _speed := 0.0
 var _steer := 0.0
 var _wheels: Array[Node3D] = []
 var _front: Array[Node3D] = []
@@ -35,6 +40,23 @@ var _seat_p: Node3D
 var _grip: Array[Node3D] = [null, null]
 var _board: Array[Node3D] = [null, null]
 var _peg: Array[Node3D] = [null, null]
+var _vel := Vector3.ZERO            # ground-plane velocity of the quad (the body is moved by this, so it keeps its momentum)
+var _phase := 0                     # 0 normal, 1 braking before a change of direction
+var _brake_vis := 0.0
+var _light_k := 0.0
+var _floor_basis := Basis.IDENTITY
+var _pitch := 0.0
+var _roll := 0.0
+var _jp := 0.0                      # impact jolt springs
+var _jv := 0.0
+var _prev_lng := 0.0
+var _a_long := 0.0
+var _yawdot := 0.0
+var _hit_cd := 0.0
+var _hl: SpotLight3D
+var _head_mat: StandardMaterial3D
+var _tail_mats: Array[StandardMaterial3D] = []
+var _exhaust: CPUParticles3D
 var _player_layers := [2, 1]
 var _shela_layers := [4, 1]
 
@@ -87,12 +109,109 @@ func _ready() -> void:
 		_grip[i] = _model.find_child("grip_" + s, true, false) as Node3D
 		_board[i] = _model.find_child("footboard_" + s, true, false) as Node3D
 		_peg[i] = _model.find_child("passenger_footpeg_" + s, true, false) as Node3D
+	_build_lights_and_exhaust()
 	_prompt = Interactable.new()
 	_prompt.prompt = "Ride the quad"
 	_prompt.one_shot = false
 	_prompt.position = Vector3(0, 0.9, 0)
 	_prompt.on_interact = func(_p): board()
 	add_child(_prompt)
+
+# One headlight (night only, driver aboard), two tail lenses that brighten under braking, and a faint exhaust wisp.
+func _glow(n: Node, color: Color, energy: float) -> StandardMaterial3D:
+	var mi := n as MeshInstance3D
+	if mi == null:
+		return null
+	var m := mi.get_active_material(0) as StandardMaterial3D
+	if m == null:
+		return null
+	var d := m.duplicate() as StandardMaterial3D
+	d.emission_enabled = true
+	d.emission = color
+	d.emission_energy_multiplier = energy
+	mi.set_surface_override_material(0, d)
+	return d
+
+func _build_lights_and_exhaust() -> void:
+	_head_mat = _glow(_model.find_child("headlight_lens", true, false), Color(1.0, 0.95, 0.75), 0.3)
+	for n in ["tail_lens_l", "tail_lens_r"]:
+		var tm := _glow(_model.find_child(n, true, false), Color(1.0, 0.1, 0.08), 0.5)
+		if tm != null:
+			_tail_mats.append(tm)
+	var hm := _model.find_child("Headlight", true, false) as Node3D
+	if hm != null:
+		_hl = SpotLight3D.new()
+		_hl.spot_range = 40.0
+		_hl.spot_angle = 30.0
+		_hl.spot_attenuation = 1.2
+		_hl.light_energy = 0.0
+		_hl.light_color = Color(1.0, 0.95, 0.8)
+		_hl.shadow_enabled = false
+		_hl.rotation_degrees.x = -5.0
+		_hl.visible = false
+		hm.add_child(_hl)
+	var em := _model.find_child("Exhaust_Tip", true, false) as Node3D
+	if em != null:
+		var ps := CPUParticles3D.new()
+		ps.amount = 10
+		ps.lifetime = 0.9
+		ps.local_coords = false
+		ps.direction = Vector3(0.1, 0.25, 1.0).normalized()
+		ps.spread = 12.0
+		ps.initial_velocity_min = 0.5
+		ps.initial_velocity_max = 0.9
+		ps.gravity = Vector3(0.0, 0.3, 0.0)
+		ps.scale_amount_min = 0.05
+		ps.scale_amount_max = 0.08
+		var grow := Curve.new()
+		grow.add_point(Vector2(0.0, 0.5))
+		grow.add_point(Vector2(1.0, 1.8))
+		ps.scale_amount_curve = grow
+		var sm := SphereMesh.new()
+		sm.radius = 0.5
+		sm.height = 1.0
+		sm.radial_segments = 8
+		sm.rings = 4
+		var pm := StandardMaterial3D.new()
+		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		pm.vertex_color_use_as_albedo = true
+		pm.albedo_color = Color(0.85, 0.86, 0.88)
+		sm.material = pm
+		ps.mesh = sm
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.15, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0.0)])
+		ps.color_ramp = g
+		ps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ps.visibility_range_end = 60.0
+		ps.emitting = false
+		em.add_child(ps)
+		_exhaust = ps
+
+func _is_dark() -> bool:
+	var m := get_tree().current_scene
+	if m == null:
+		return false
+	var hv = m.get("hour")
+	if hv == null:
+		return false
+	var h := float(hv)
+	return h < WorldData.SUNRISE_HOUR + DUSK_MARGIN or h >= WorldData.SUNSET_HOUR - DUSK_MARGIN
+
+func _update_lights(braking: bool, throttling: bool, delta: float) -> void:
+	_brake_vis = move_toward(_brake_vis, 1.0 if braking else 0.0, 12.0 * delta)
+	for tm in _tail_mats:
+		tm.emission_energy_multiplier = lerpf(0.5 if driver != null else 0.25, 3.5, _brake_vis)
+	_light_k = move_toward(_light_k, 1.0 if (driver != null and _is_dark()) else 0.0, 6.0 * delta)
+	if _hl != null:
+		_hl.visible = _light_k > 0.01
+		_hl.light_energy = 3.5 * _light_k
+	if _head_mat != null:
+		_head_mat.emission_energy_multiplier = 0.3 + 2.4 * _light_k
+	if _exhaust != null:
+		_exhaust.emitting = driver != null
+		_exhaust.speed_scale = 1.6 if throttling else 1.0
 
 # The painted look is not applied to the quad; this just takes the showroom shine off so it sits in the world.
 func _matte(n: Node) -> void:
@@ -227,6 +346,7 @@ func dismount() -> void:
 		passenger = null
 	if shela != null and is_instance_valid(shela):
 		shela.ride_to = null
+	_phase = 0
 	_prompt.add_to_group("interactable")
 
 func _remove_pose(model: Node) -> void:
@@ -243,6 +363,9 @@ func _flash(t: String) -> void:
 		m.call("_say", t, 3.0)
 
 # ---------------------------------------------------------------- driving
+# The quad keeps its own velocity. Engine force, braking, rolling resistance and tyre grip change that velocity a little each
+# frame; the heading turns with the steering (bicycle model), and sideways grip pulls the velocity back in line with the heading.
+# When a turn asks for more sideways force than the tyres give, the rear steps out and the quad drifts, then recovers on its own.
 func _physics_process(delta: float) -> void:
 	var throttle := 0.0
 	var steer_in := 0.0
@@ -258,34 +381,120 @@ func _physics_process(delta: float) -> void:
 		_call_timer -= delta
 		if _call_timer <= 0.0:
 			shela.ride_to = null
-	if throttle > 0.0:
-		_speed = move_toward(_speed, throttle * MAX_SPEED, (BRAKE if _speed < -0.2 else ACCEL) * delta)
-	elif throttle < 0.0:
-		_speed = move_toward(_speed, throttle * REVERSE_SPEED, (BRAKE if _speed > 0.2 else ACCEL) * delta)
-	else:
-		_speed = move_toward(_speed, 0.0, DRAG * delta)
-	_steer = move_toward(_steer, steer_in * MAX_STEER, 3.5 * delta)
-	rotation.y -= clampf(_speed * tan(_steer) / WHEELBASE, -1.9, 1.9) * delta
+	_hit_cd = maxf(_hit_cd - delta, 0.0)
 	var fwd := global_transform.basis.z
-	velocity.x = fwd.x * _speed
-	velocity.z = fwd.z * _speed
-	if not is_on_floor():
-		velocity.y -= 18.0 * delta
+	var left := global_transform.basis.x
+	var grounded := is_on_floor()
+	var lng := _vel.dot(fwd)
+	var lat := _vel.dot(left)
+	var gspeed := _vel.length()
+	var want := signf(throttle) if absf(throttle) > 0.05 else 0.0
+	# Opposite key while moving: brake first, and only start the other direction once nearly stopped and the key is still held.
+	if _phase == 0:
+		if (want > 0.0 and lng < -STOP_ENTER) or (want < 0.0 and lng > STOP_ENTER):
+			_phase = 1
 	else:
-		velocity.y = -1.0
+		var opposing := (want > 0.0 and lng < 0.0) or (want < 0.0 and lng > 0.0)
+		if want == 0.0 or not opposing or (gspeed < STOP_EXIT * 1.3 and absf(lng) < STOP_EXIT):
+			_phase = 0
+	var brake_amt := 0.0
+	var drive := 0.0
+	if driver != null:
+		if _phase == 1:
+			brake_amt = 1.0
+		else:
+			drive = want
+	if not grounded:
+		brake_amt = 0.0
+		drive = 0.0
+	if drive > 0.0:
+		_vel += fwd * ACCEL * (1.0 - pow(clampf(lng / MAX_FWD, 0.0, 1.0), 3.0)) * absf(throttle) * delta
+	elif drive < 0.0:
+		_vel -= fwd * ACCEL * 0.6 * (1.0 - pow(clampf(-lng / MAX_REV, 0.0, 1.0), 3.0)) * absf(throttle) * delta
+	if grounded:
+		var dec := ROLLING + BRAKE_DECEL * brake_amt
+		if drive == 0.0 and brake_amt == 0.0:
+			dec += ENGINE_BRAKE if driver != null else PARK_DECEL
+		_vel = _vel.move_toward(Vector3.ZERO, dec * delta)
+		# slopes help and hinder; a quad standing still on a gentle slope stays put
+		var n := get_floor_normal()
+		var g := Vector3(0.0, -9.8, 0.0)
+		var along := g - n * g.dot(n)
+		along.y = 0.0
+		if not (n.y > 0.92 and gspeed < 0.6 and drive == 0.0):
+			_vel += along * 0.7 * delta
+		# tyre grip: pulls sideways speed back in line, up to a limit that shrinks a little under hard braking
+		var cap := GRIP_ACCEL * (1.0 - 0.4 * brake_amt * clampf(gspeed / 6.0, 0.0, 1.0))
+		var dv := -_vel.dot(left) * (1.0 - exp(-GRIP_RATE * delta))
+		var lim := cap * delta
+		_vel += left * clampf(dv, -lim, lim)
+		if drive == 0.0 and brake_amt == 0.0 and _vel.length() < 0.15:
+			_vel = Vector3.ZERO
+	lng = _vel.dot(fwd)
+	lat = _vel.dot(left)
+	# steering: tighter when slow, much less lock at speed; wheels turn even when standing still
+	var sp := clampf(absf(lng) / MAX_FWD, 0.0, 1.0)
+	var lock := 0.55 - 0.483 * sp if sp <= 0.6 else 0.26 - 0.3375 * (sp - 0.6)
+	var target := steer_in * lock
+	var rate := lerpf(4.5, 2.2, sp) * (1.6 if absf(target) < absf(_steer) else 1.0)
+	_steer = move_toward(_steer, target, rate * delta)
+	_yawdot = 0.0
+	if grounded:
+		var slip := absf(atan2(lat, absf(lng) + 0.5))
+		var damp := clampf(1.0 - (slip - 0.25) / 0.6, 0.3, 1.0)
+		var yaw := clampf(lng * tan(_steer) / WHEELBASE * damp, -2.2, 2.2)
+		rotation.y -= yaw * delta
+		_yawdot = -yaw
+	# move the body
+	var vy := velocity.y
+	if grounded:
+		vy = -1.0
+	else:
+		vy -= 18.0 * delta
+	velocity = Vector3(_vel.x, vy, _vel.z)
 	move_and_slide()
-	var real := get_real_velocity()
-	_speed = Vector3(real.x, 0.0, real.z).dot(fwd)
-	# the body leans with the ground
-	if is_on_floor():
+	# solid hits: the wall takes the closing speed out of the velocity, the harder the hit the more is lost and the more the body jolts
+	var impact := 0.0
+	var touching := false
+	for i in get_slide_collision_count():
+		var cn := get_slide_collision(i).get_normal()
+		if cn.y > 0.7:
+			continue
+		var nh := Vector3(cn.x, 0.0, cn.z)
+		if nh.length() < 0.01:
+			continue
+		touching = true
+		nh = nh.normalized()
+		var vn := _vel.dot(nh)
+		if vn < 0.0:
+			impact = maxf(impact, -vn)
+			_vel -= nh * vn * 1.08
+	if touching:
+		_vel *= maxf(1.0 - 1.2 * delta, 0.0)
+	if impact > 1.5 and _hit_cd <= 0.0:
+		_hit_cd = 0.35
+		_vel *= clampf(1.0 - impact * 0.035, 0.45, 1.0)
+		_jv += clampf(impact * 0.05, 0.0, 0.7)
+	# body motion: follows the ground, dips under braking, squats under power, rolls outward in turns, rocks on a hit
+	if grounded:
 		var nl := global_transform.basis.inverse() * get_floor_normal()
-		_tilt.basis = _tilt.basis.slerp(Basis(Quaternion(Vector3.UP, nl.normalized())), clampf(8.0 * delta, 0.0, 1.0))
+		_floor_basis = _floor_basis.slerp(Basis(Quaternion(Vector3.UP, nl.normalized())), clampf(8.0 * delta, 0.0, 1.0))
+	var a := (lng - _prev_lng) / maxf(delta, 0.0001)
+	_prev_lng = lng
+	_a_long = lerpf(_a_long, clampf(a, -14.0, 14.0), 1.0 - exp(-8.0 * delta))
+	var k := 1.0 - exp(-7.0 * delta)
+	_pitch = lerpf(_pitch, clampf(-_a_long * 0.009, -0.06, 0.08), k)
+	_roll = lerpf(_roll, clampf(lng * _yawdot * 0.006, -0.08, 0.08), k)
+	_jv += (-80.0 * _jp - 8.0 * _jv) * delta
+	_jp += _jv * delta
+	_tilt.basis = _floor_basis * Basis(Vector3.RIGHT, _pitch + _jp) * Basis(Vector3(0.0, 0.0, 1.0), _roll)
 	for w in _wheels:
-		w.rotation.x -= _speed / WHEEL_R * delta
+		w.rotation.x -= lng / WHEEL_R * delta
 	for w in _front:
 		w.rotation.y = -_steer
 	if _bar != null:
 		_bar.rotation.y = -_steer
+	_update_lights(brake_amt > 0.5, drive > 0.0, delta)
 	_move_riders()
 
 func _move_riders() -> void:
