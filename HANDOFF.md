@@ -248,3 +248,6 @@ Soft transition at the crater wall foot in the painted look (Test World).
 
 ## 2026-12-25 Ragdoll, wildlife, survivor routines
 Full entry (for ChatGPT) is saved as HANDOFF_entry_2026-12-25_ragdoll-animals-survivors.md. Summary: tw_ragdoll.gd (Main Character, Shela, survivors; G key, severe quad crash, some wolf bites, wolf knock-down of survivors), tw_wildlife.gd (rabbits, deer, dogs, cats, foxes, wolves), tw_npc_life.gd (survivor chores, meeting, home at night, run from wolves). Wolves never go for the player on story ground. Rollback branch before-real-game-upgrade.
+
+## 2026-12-25 Real game: ragdoll added
+Ragdoll falls (quad crashes, some wolf bites, survivors and Shela thrown or struck by the quad) now work in the real game too. The G key stays Test World only. Rollback branches: before-ragdoll-real-game (just before this update) and real-game-ragdoll-v1 (this update). Standing rule: anything from ChatGPT goes into the Test World first, and goes to the real game only after Mitchell approves.
