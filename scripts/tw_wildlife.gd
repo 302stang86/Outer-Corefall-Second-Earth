@@ -4,7 +4,9 @@ extends Node
 # houses, stray dogs and cats near them), run from the player (and run sooner from a quad), are stopped by buildings, fences, the pond and
 # the crater wall, can be hit with the player's weapon, can be harvested for raw meat (rabbits and deer), and come back five real
 # minutes after they are gone. Animals far from the player are frozen and hidden so they cost nothing.
-# Counts follow the approved plan (6 deer, 10 rabbits, 4 stray dogs, 4 cats); foxes and wolves wait for their models.
+# Counts follow the approved plan (6 deer, 10 rabbits, 4 stray dogs, 4 cats, 3 foxes, 2 wolves). Foxes hunt rabbits and keep away from people;
+# wolves hunt rabbits and deer and attack the player who comes close. A predator that kills rests for five real minutes before it hunts
+# again, and a wolf that has bitten a few times backs off. (People other than the player are not attacked yet.)
 
 const FT := 0.3048
 const RESPAWN := 300.0               # real seconds
@@ -22,6 +24,10 @@ const SPECIES := {
 		"zones": [[Vector2(-100, 950), 260.0], [Vector2(450, 950), 260.0]]},
 	"cat": {"n": 4, "scale": 0.3, "walk": 1.0, "run": 6.0, "flee": 8.0, "hp": 8.0, "meat": 0, "clip": "Walk", "run_clip": "Run", "cap": [0.2, 0.5],
 		"zones": [[Vector2(-250, 1000), 200.0], [Vector2(500, 930), 220.0], [Vector2(150, 1050), 220.0]]},
+	"fox": {"n": 3, "scale": 0.32, "walk": 1.2, "run": 7.5, "flee": 14.0, "hp": 14.0, "meat": 0, "clip": "Walk", "run_clip": "Run", "cap": [0.2, 0.5],
+		"prey": ["rabbit"], "hunt": 20.0, "zones": [[Vector2(-500, 0), 500.0], [Vector2(500, -200), 500.0], [Vector2(0, -600), 450.0]]},
+	"wolf": {"n": 2, "scale": 0.62, "walk": 1.4, "run": 8.0, "flee": 0.0, "hp": 45.0, "meat": 0, "clip": "Walk", "run_clip": "Run", "cap": [0.35, 1.0],
+		"prey": ["rabbit", "deer"], "hunt": 32.0, "aggro": 22.0, "bite": 9.0, "fights": true, "zones": [[Vector2(-500, -300), 450.0], [Vector2(550, -350), 450.0]]},
 }
 
 var crater: Crater
@@ -51,7 +57,7 @@ func _process(delta: float) -> void:
 	for r in _respawn.duplicate():
 		r[0] -= delta
 		if r[0] <= 0.0:
-			var spot := _free_spot(r[1], r[2], 40.0)
+			var spot := _free_spot(r[1], r[2], 40.0 if not SPECIES[r[1]].has("prey") else 90.0)
 			if spot != Vector3.INF:
 				_respawn.erase(r)
 				_make(r[1], r[2], false, spot)
@@ -93,7 +99,8 @@ static func walkable(p_ft: Vector2) -> bool:
 	return PondShape.n(p_ft) > 1.12
 
 func _make(key: String, zi: int, first: bool, at: Vector3 = Vector3.INF) -> void:
-	var p := at if at != Vector3.INF else _free_spot(key, zi, 25.0 if not first else 15.0)
+	var far := 90.0 if sp_has_prey(key) else (25.0 if not first else 15.0)
+	var p := at if at != Vector3.INF else _free_spot(key, zi, far)
 	if p == Vector3.INF:
 		_respawn.append([5.0, key, zi])
 		return
@@ -106,6 +113,9 @@ func _make(key: String, zi: int, first: bool, at: Vector3 = Vector3.INF) -> void
 	a.position = p + Vector3(0, 0.1, 0)
 	main.add_child(a)
 	_animals.append(a)
+
+func sp_has_prey(key: String) -> bool:
+	return (SPECIES[key] as Dictionary).has("prey")
 
 func gone(a: Animal) -> void:
 	_respawn.append([RESPAWN, a.key, a.zone])
@@ -139,9 +149,17 @@ class Animal extends CharacterBody3D:
 	var _clip := ""
 	var _harvest: Interactable
 	var _ap: AnimationPlayer
+	var _cool_until := 0.0                  # predators: msec timestamp before which they do not hunt
+	var _prey: Node3D = null                # what a hunting predator is after (an animal, or the player)
+	var _bites := 0
+	var _bite_t := 0.0
+	var _pred_pos := Vector3.INF            # nearest predator that scares this animal
+	var _pred_t := 0.0
 
 	func _ready() -> void:
 		add_to_group("wildlife")
+		if spec.has("prey"):
+			add_to_group("predator")
 		collision_layer = 4          # the player never collides with animals; they still stand on and are stopped by layer 1
 		collision_mask = 1
 		floor_snap_length = 0.7
@@ -209,6 +227,10 @@ class Animal extends CharacterBody3D:
 		_dir = _flat(global_position - from).normalized()
 		if hp <= 0.0:
 			_die()
+		elif bool(spec.get("fights", false)) and player != null and not player.dead:
+			_prey = player                       # a wolf that is hit fights back
+			_state = "hunt"
+			_cool_until = 0.0
 		else:
 			_state = "flee"
 			_flee_t = 6.0
@@ -245,6 +267,85 @@ class Animal extends CharacterBody3D:
 		wild.gone(self)
 		queue_free()
 
+	# Runs twice a second: a hungry predator picks something to chase, and prey notices a predator close by.
+	func _look_around() -> void:
+		var now := Time.get_ticks_msec()
+		if spec.has("prey"):
+			if _state == "hunt" or float(now) < _cool_until:
+				return
+			var best: Node3D = null
+			var bd := float(spec["hunt"])
+			for a in get_tree().get_nodes_in_group("wildlife"):
+				var an := a as Animal
+				if an == null or an == self or not an.alive or not (spec["prey"] as Array).has(an.key):
+					continue
+				var d := global_position.distance_to(an.global_position)
+				if d < bd:
+					bd = d
+					best = an
+			if spec.has("aggro") and player != null and not player.dead:
+				var dp := global_position.distance_to(player.global_position)
+				if dp < float(spec["aggro"]) and dp < bd:
+					bd = dp
+					best = player
+			if best != null:
+				_prey = best
+				_state = "hunt"
+				_bites = 0
+		else:
+			var rr := float(spec["flee"]) * 1.2
+			for a in get_tree().get_nodes_in_group("predator"):
+				var an := a as Animal
+				if an != null and an.alive and global_position.distance_to(an.global_position) < rr:
+					_pred_pos = an.global_position
+					_pred_t = 1.0
+					break
+
+	# One step of a hunt; returns the speed to move at.
+	func _hunt_step(delta: float) -> float:
+		if _prey == null or not is_instance_valid(_prey) or float(Time.get_ticks_msec()) < _cool_until:
+			_state = "idle"
+			_t = 2.0
+			return 0.0
+		var an := _prey as Animal
+		if an != null and not an.alive:
+			_state = "idle"
+			_t = 2.0
+			return 0.0
+		if _prey == player and player.dead:
+			_state = "idle"
+			_t = 4.0
+			return 0.0
+		var to := _flat(_prey.global_position - global_position)
+		var d := to.length()
+		if d > float(spec.get("hunt", 30.0)) * 1.6:
+			_state = "idle"                      # lost it
+			_t = 3.0
+			_prey = null
+			return 0.0
+		_dir = _steer(to.normalized()) if d > 0.01 else _dir
+		if d < 1.5:
+			if an != null:
+				an.take_hit(999.0, global_position)          # caught it: the kill stays where it fell, and the predator rests
+				_cool_until = float(Time.get_ticks_msec()) + 300000.0
+				_state = "idle"
+				_t = 8.0
+				_prey = null
+				return 0.0
+			_bite_t -= delta
+			if _bite_t <= 0.0:
+				_bite_t = 1.2
+				player.take_damage(float(spec.get("bite", 8.0)), global_position)
+				_bites += 1
+				if _bites >= 8:
+					_bites = 0
+					_cool_until = float(Time.get_ticks_msec()) + 90000.0
+					_state = "idle"
+					_t = 6.0
+					_prey = null
+			return 0.0
+		return float(spec["run"])
+
 	func _physics_process(delta: float) -> void:
 		if not alive:
 			_body_t -= delta
@@ -262,13 +363,22 @@ class Animal extends CharacterBody3D:
 					_ap.active = _active          # a far animal does not even animate
 		if not _active:
 			return
+		if _check == 0.5:
+			_look_around()
 		var to_p := Vector3.ZERO
 		var dist := 1e9
 		if player != null:
 			to_p = _flat(global_position - player.global_position)
 			dist = to_p.length()
 		var flee_r := float(spec["flee"]) * (1.8 if (player != null and player.riding != null) else 1.0)
-		if dist < flee_r and (key != "dog" and key != "cat" or dist < flee_r * 0.6 or (player != null and player.riding != null)):
+		if _state != "hunt" and _pred_t > 0.0:
+			_pred_t -= delta
+			if _pred_pos != Vector3.INF:
+				_state = "flee"
+				_flee_t = 2.0
+				_dir = _flat(global_position - _pred_pos).normalized()
+				_pred_pos = Vector3.INF
+		if _state != "hunt" and dist < flee_r and (key != "dog" and key != "cat" or dist < flee_r * 0.6 or (player != null and player.riding != null)):
 			_state = "flee"
 			_flee_t = 3.0
 			_dir = to_p.normalized() if dist > 0.01 else _dir
@@ -288,6 +398,8 @@ class Animal extends CharacterBody3D:
 				else:
 					_dir = _steer(to_t.normalized())
 					speed = float(spec["walk"])
+			"hunt":
+				speed = _hunt_step(delta)
 			"flee":
 				_flee_t -= delta
 				_dir = _steer(_dir)
@@ -307,6 +419,6 @@ class Animal extends CharacterBody3D:
 		move_and_slide()
 		if speed > 0.0:
 			rotation.y = lerp_angle(rotation.y, atan2(_dir.x, _dir.z), minf(10.0 * delta, 1.0))
-			_play(String(spec["run_clip"]) if _state == "flee" else String(spec["clip"]))
+			_play(String(spec["run_clip"]) if (_state == "flee" or _state == "hunt") else String(spec["clip"]))
 		else:
 			_play("Idle")
