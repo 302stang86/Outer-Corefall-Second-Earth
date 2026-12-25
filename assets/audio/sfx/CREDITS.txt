@@ -1,0 +1,3 @@
+Impact, creature and cloth sound effects in this folder were taken from the CB-assetslow sound library (CC0 / public domain, see
+https://creativecommons.org/publicdomain/zero/1.0/ and CB-assetslow/library/SOUND_CREDITS.txt for the original sources by file suffix).
+Files are unchanged. Used by scripts/tw_sfx.gd (Test World only).

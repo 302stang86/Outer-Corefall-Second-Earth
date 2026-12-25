@@ -43,6 +43,14 @@ func _ready() -> void:
 		"Tobias": {"home": gate_a + Vector2(14, 0), "st": [[PondShape.shore_point(0.25, 18.0), "Interact", pond], [PondShape.shore_point(1.6, 18.0), "PickUp", pond], [PondShape.shore_point(3.0, 18.0), "Interact", pond], [meet + Vector2(-2, -6), "Talk", meet]]},
 		"Cade": {"home": gate_b + Vector2(14, 0), "st": [[s + Vector2(0, -22), "Idle", s + Vector2(0, -200)], [s + Vector2(-90, -14), "Idle", s + Vector2(-90, -200)], [s + Vector2(90, -14), "Idle", s + Vector2(90, -200)]], "night": true},
 	}
+	if GameState.test_world_active:
+		# Test World (ChatGPT chores spec): two more small chores each, at the places they already visit, with the clips they already have.
+		# No hand props are attached (none exist yet); the animations do the work.
+		(plan["Hollis"]["st"] as Array).append_array([[fld + Vector2(-20, -78), "Crouch", fld], [fld + Vector2(112, 0), "Interact", fld]])          # look over the crop rows, tend the field edge
+		(plan["Brenna"]["st"] as Array).append_array([[s + Vector2(0, 62), "Crouch", s + Vector2(0, 80)], [s + Vector2(110, 18), "PickUp", s + Vector2(110, 40)]])      # check fence posts, sort repair supplies
+		(plan["Tobias"]["st"] as Array).append_array([[PondShape.shore_point(0.25, 18.0), "Crouch", pond], [PondShape.shore_point(3.0, 18.0), "PickUp", pond]])      # inspect the bank, pick up debris
+		(plan["Wren"]["st"] as Array).append_array([[s + Vector2(70, 36), "Interact", s + Vector2(70, 50)], [s + Vector2(-60, 30), "PickUp", s + Vector2(-60, 45)]])      # check supplies, tidy the walkway
+		(plan["Cade"]["st"] as Array).append_array([[s + Vector2(0, -22), "Interact", s + Vector2(0, -200)], [s + Vector2(-90, -14), "Interact", s + Vector2(-90, -200)]])      # check the post equipment
 	for n in crater.survivors:
 		var npc := n as Npc
 		if npc == null or not plan.has(npc.npc_name):

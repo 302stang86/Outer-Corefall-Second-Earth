@@ -157,6 +157,10 @@ class Animal extends CharacterBody3D:
 	var _clip := ""
 	var _harvest: Interactable
 	var _ap: AnimationPlayer
+	var _react := 0                       # Test World: 0 none, 1 flinch, 2 stagger, 3 side fall (ChatGPT animal reaction spec, simple first version)
+	var _react_t := 0.0
+	var _react_dur := 1.0
+	var _react_side := 1.0
 	var _cool_until := 0.0                  # predators: msec timestamp before which they do not hunt
 	var _prey: Node3D = null                # what a hunting predator is after (an animal, or the player)
 	var _bites := 0
@@ -230,11 +234,39 @@ class Animal extends CharacterBody3D:
 				return
 		_target = global_position
 
+	# A hit that does not kill: a quick flinch, a stagger, or a fall onto one side and back up. Only the picture of the animal moves
+	# (the body and the animal's brain are untouched), so nothing can get stuck.
+	func _react_pose() -> void:
+		var u := 1.0 - clampf(_react_t / maxf(_react_dur, 0.01), 0.0, 1.0)
+		var sc := float(spec["scale"])
+		match _react:
+			1:
+				model.position.y = 0.08 * sc * sin(u * PI)
+				model.rotation.x = -0.12 * sin(u * PI)
+			2:
+				model.rotation.z = _react_side * 0.22 * sin(u * PI * 3.0) * (1.0 - u)
+				model.rotation.x = 0.1 * sin(u * PI * 2.0)
+			3:
+				# down in the first 15 percent, lying until 70 percent, then back up
+				var k := smoothstep(0.0, 0.15, u) * (1.0 - smoothstep(0.7, 1.0, u))
+				model.rotation.z = _react_side * 1.2 * k
+				model.position.y = 0.18 * sc * k
+				model.position.x = _react_side * -0.1 * sc * k
+
 	func take_hit(amount: float, from: Vector3) -> void:
 		if not alive:
 			return
 		hp -= amount
+		if key == "fox" and hp > 0.0:
+			TwSfx.play(self, "fox_hit_yelp", global_position, -2.0, 1.15, 0.6)
 		_dir = _flat(global_position - from).normalized()
+		if hp > 0.0 and GameState.test_world_active and _react < 3:
+			var ratio := amount / maxf(float(spec["hp"]), 1.0)
+			_react = 3 if ratio >= 0.5 else (2 if ratio >= 0.2 else 1)
+			_react_dur = [0.0, 0.35, 0.8, 2.4][_react]
+			_react_t = _react_dur
+			var side := global_transform.basis.x.dot(_flat(global_position - from))
+			_react_side = 1.0 if side >= 0.0 else -1.0
 		if hp <= 0.0:
 			_die()
 		elif bool(spec.get("fights", false)) and player != null and not player.dead:
@@ -374,6 +406,7 @@ class Animal extends CharacterBody3D:
 				return 0.0
 			if pn != null:
 				# a person is knocked down, never hurt: the wolf has made its point and backs off
+				TwSfx.play(self, "wolf_knockdown", pn.global_position, 0.0, 0.85, 1.0)
 				TwRagdoll.knock_npc(pn, _flat(pn.global_position - global_position).normalized() * 3.5 + Vector3(0, 2.5, 0))
 				_cool_until = float(Time.get_ticks_msec()) + 60000.0
 				_state = "idle"
@@ -384,7 +417,9 @@ class Animal extends CharacterBody3D:
 			if _bite_t <= 0.0:
 				_bite_t = 1.2
 				player.take_damage(float(spec.get("bite", 8.0)), global_position)
+				TwSfx.play(self, "wolf_bite", global_position, 0.0, 0.9, 0.5)
 				if not player.dead and randf() < 0.4:
+					TwSfx.play(self, "wolf_knockdown", player.global_position, 0.0, 0.85, 1.0)
 					TwRagdoll.knock_from(player, global_position, 3.5, 2.5)      # Test World: some bites knock the player down
 				_bites += 1
 				if _bites >= 8:
@@ -415,6 +450,23 @@ class Animal extends CharacterBody3D:
 			return
 		if _check == 0.5:
 			_look_around()
+		var react_k := 1.0
+		if _react > 0:
+			_react_t -= delta
+			_react_pose()
+			if _react_t <= 0.0:
+				_react = 0
+				model.rotation = Vector3.ZERO
+				model.position = Vector3.ZERO
+			elif _react == 3:
+				velocity.x = 0.0
+				velocity.z = 0.0
+				velocity.y = velocity.y - 14.0 * delta if not is_on_floor() else -1.0
+				move_and_slide()
+				_play("Idle")
+				return
+			elif _react == 2:
+				react_k = 0.3
 		var to_p := Vector3.ZERO
 		var dist := 1e9
 		if player != null:
@@ -462,7 +514,7 @@ class Animal extends CharacterBody3D:
 		if is_on_wall() and _turn_cd <= 0.0 and speed > 0.0:
 			_dir = _dir.rotated(Vector3.UP, (1.0 if randf() < 0.5 else -1.0) * randf_range(1.0, 2.0))
 			_turn_cd = 0.5
-		var h := _dir * speed
+		var h := _dir * speed * react_k
 		velocity.x = h.x
 		velocity.z = h.z
 		velocity.y = velocity.y - 14.0 * delta if not is_on_floor() else -1.0

@@ -28,6 +28,17 @@ const BONES := [
 	["Foot_R", "", 0.07, 1.2, 35.0, 15.0],
 ]
 
+# Knees and elbows (Test World, ChatGPT ragdoll refinement): child bone, parent bone, lowest and highest hinge angle in radians.
+# The hinge angle is turned about the axis that is across the bend (worked out from the bones themselves); positive is toward the front of
+# the body. Knees bend only backward, elbows only forward; sideways bend and twist are held to a few degrees.
+const HINGES := [
+	["Shin_L", "Thigh_L", -2.6, 0.05],
+	["Shin_R", "Thigh_R", -2.6, 0.05],
+	["ForeArm_L", "UpperArm_L", -0.05, 2.6],
+	["ForeArm_R", "UpperArm_R", -0.05, 2.6],
+]
+var _hinge: Array = []         # built from HINGES: [child body, parent body, hinge axis, sideways axis, bone axis, low, high]
+
 var player: Player            # set for the player's ragdoll
 var npc: Npc                  # set for a person's ragdoll
 var main: Node
@@ -115,6 +126,9 @@ func toggle() -> void:
 		return
 	_start()
 
+func nm0_fuller(n: String) -> bool:
+	return n.begins_with("Thigh") or n.begins_with("Shin") or n.begins_with("Foot") or n.begins_with("UpperArm") or n.begins_with("ForeArm")
+
 func _find_skeleton() -> Skeleton3D:
 	var list := _model().find_children("*", "Skeleton3D", true, false)
 	return list[0] if not list.is_empty() else null
@@ -135,6 +149,8 @@ func _build() -> bool:
 		_sim.add_child(pb)
 		var cs := CollisionShape3D.new()
 		var r := float(d[2])
+		if GameState.test_world_active and nm0_fuller(String(d[0])):
+			r *= 1.15      # Test World: the physical legs and arms follow the skin a little more closely so they do not sink into the ground
 		var dir := Vector3.ZERO
 		var cidx := _sk.find_bone(String(d[1])) if String(d[1]) != "" else -1
 		if cidx >= 0:
@@ -174,6 +190,26 @@ func _build() -> bool:
 		_bodies.append(pb)
 		if nm == "Hips":
 			_hips = pb
+	_hinge.clear()
+	for h in HINGES:
+		var cb: PhysicalBone3D = null
+		var pbn: PhysicalBone3D = null
+		for body in _bodies:
+			if (body as PhysicalBone3D).bone_name == String(h[0]):
+				cb = body
+			elif (body as PhysicalBone3D).bone_name == String(h[1]):
+				pbn = body
+		var ci := _sk.find_bone(String(h[0]))
+		var pi := _sk.find_bone(String(h[1]))
+		if cb == null or pbn == null or ci < 0 or pi < 0:
+			continue
+		var dd := _sk.get_bone_global_rest(pi).affine_inverse() * _sk.get_bone_global_rest(ci).origin
+		if dd.length() < 0.05:
+			continue
+		dd = dd.normalized()
+		var ha := dd.cross(Vector3(0, 0, 1))
+		ha = ha.normalized() if ha.length() > 0.2 else Vector3.RIGHT
+		_hinge.append([cb, pbn, ha, dd.cross(ha).normalized(), dd, float(h[2]), float(h[3])])
 	return _hips != null
 
 func _start(push := Vector3.INF, quad: Node3D = null) -> void:
@@ -221,6 +257,9 @@ func _physics_process(delta: float) -> void:
 	if not _active:
 		return
 	_t += delta
+	if GameState.test_world_active:
+		_limit_joints()
+	_fall_sound(delta)
 	# the body's owner (and the player's camera) follow the hips
 	_actor().global_position = _hips.global_position - Vector3(0, 0.9, 0)
 	if player != null:
@@ -244,6 +283,57 @@ func _physics_process(delta: float) -> void:
 		_roll_over()
 	elif (_calm > 0.8 and _t > 1.0) or _t > 5.0:
 		_recover()
+
+# One soft thud when the body hits something hard enough (a sudden drop in the hips' speed), a little cloth scuff for smaller tumbles.
+var _prev_v := Vector3.ZERO
+var _snd_cd := 0.0
+func _fall_sound(delta: float) -> void:
+	_snd_cd -= delta
+	var v := _hips.linear_velocity
+	var drop := (_prev_v - v).length()
+	_prev_v = v
+	if _snd_cd > 0.0 or _t < 0.2:
+		return
+	if drop > 4.0:
+		_snd_cd = 0.5
+		var q := PhysicsRayQueryParameters3D.create(_hips.global_position + Vector3(0, 0.3, 0), _hips.global_position + Vector3(0, -1.2, 0), MASK_WORLD)
+		var hit := _actor().get_world_3d().direct_space_state.intersect_ray(q)
+		var key := "body_grass_thud"
+		if not hit.is_empty():
+			var col = hit["collider"]
+			if col is StaticBody3D and not (col as Node).is_in_group("terrain"):
+				key = "body_hard_thud"
+		TwSfx.play(self, key, _hips.global_position, minf(0.0, -8.0 + drop), 1.0, 0.3)
+	elif drop > 1.6:
+		_snd_cd = 0.4
+		TwSfx.play(self, "body_roll_rustle", _hips.global_position, -6.0, 1.0, 0.4)
+
+# Keeps knees and elbows bending only the natural way: the angle of each child bone against its parent is read about three axes and any
+# part outside its range is pushed back by changing the two bodies' spin (their momentum is kept, nothing is moved).
+func _limit_joints() -> void:
+	for h in _hinge:
+		var c: PhysicalBone3D = h[0]
+		var p: PhysicalBone3D = h[1]
+		var pbas := p.global_transform.basis.orthonormalized()
+		var q := (pbas.inverse() * c.global_transform.basis.orthonormalized()).get_rotation_quaternion()
+		if q.w < 0.0:
+			q = Quaternion(-q.x, -q.y, -q.z, -q.w)
+		var ax := Vector3(q.x, q.y, q.z)
+		if ax.length() < 0.00001:
+			continue
+		var rv := ax.normalized() * (2.0 * acos(clampf(q.w, -1.0, 1.0)))
+		var lims := [[h[2], float(h[5]), float(h[6])], [h[3], -0.17, 0.17], [h[4], -0.3, 0.3]]
+		for k in lims:
+			var axis: Vector3 = k[0]
+			var val := rv.dot(axis)
+			var err := val - clampf(val, float(k[1]), float(k[2]))
+			if absf(err) < 0.005:
+				continue
+			var aw := pbas * axis
+			var rel := (c.angular_velocity - p.angular_velocity).dot(aw)
+			var dw := err * 12.0 + (rel if rel * err > 0.0 else 0.0)
+			c.angular_velocity -= aw * dw * 0.7
+			p.angular_velocity += aw * dw * 0.3
 
 # The camera stays behind the body: the player's own camera code is switched off while down, so the look controls and the pull-in
 # near walls and furniture are done here (never closer than 2 m, so it cannot end up inside the head).
