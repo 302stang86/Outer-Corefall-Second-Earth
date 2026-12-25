@@ -162,3 +162,6 @@ Valid run, standing still in the Test World: scripts stopped under the crater (s
 
 ## 2026-12-24 - Claude: F4 run 2 result and tree LOD trial (Test World only)
 Clean run: scripts stopped = 22 FPS (the earlier 60 was a stale counter reading), people hidden/frozen = 19-20 FPS, wall/buildings hidden = 22 FPS, ground hidden = ~22 FPS, TREES hidden = 29-39 FPS (triangles 2.6M -> 1.2M). Trees (150 x ~9k triangles) are the main cost. TreeMaker now also builds a far version of each tree (trunk + main branches, a third of the leaf cards drawn bigger; the generator already made these low-detail cards but never used them). TreeMaker.add_far_lod() is called only when the Test World (copy of the real crater) starts: trees farther than 110 m swap to the far version. Normal Start Game is unchanged.
+
+## 2026-12-24 - Claude: tree LOD range 110 m -> 61 m (Test World)
+Field result with 110 m: outer crater 28-33 FPS (1.5-1.8M triangles), inner crater (<360 ft from centre) 17-24 FPS (2.5M). Near range cut to 61 m (200 ft). User: no visible pop; painted look at midday looks right; crater wall looks odd at a distance but good up close (far wall uses the painted panorama only).

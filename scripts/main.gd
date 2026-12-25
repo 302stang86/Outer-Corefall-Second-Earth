@@ -159,7 +159,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		# The very same crater as the real game (same code, nothing copied), no opening, no saving. Starts at the shed
 		# with the story items already found (same as the F7 shortcut).
 		_on_test_jump("shed")
-		# Speed trial (Test World only): trees farther than about 360 ft draw as a cheaper copy of the same tree.
+		# Speed trial (Test World only): trees farther than about 200 ft draw as a cheaper copy of the same tree.
 		var lod_groups := 0
 		for c in crater.get_children():
 			if c.get_class() == "Node3D":

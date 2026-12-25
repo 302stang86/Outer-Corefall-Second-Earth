@@ -171,7 +171,7 @@ static func plant(parent: Node3D, trees: Array[Transform3D]) -> void:
 			parent.add_child(node)
 
 # Test World only: trees farther than FAR_M metres swap to the cheap version (same shape, far fewer triangles).
-const FAR_M := 110.0
+const FAR_M := 61.0   # 200 ft
 static func add_far_lod(holder: Node3D) -> int:
 	var a := assets()
 	var near: Array = []
