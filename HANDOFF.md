@@ -165,3 +165,6 @@ Clean run: scripts stopped = 22 FPS (the earlier 60 was a stale counter reading)
 
 ## 2026-12-24 - Claude: tree LOD range 110 m -> 61 m (Test World)
 Field result with 110 m: outer crater 28-33 FPS (1.5-1.8M triangles), inner crater (<360 ft from centre) 17-24 FPS (2.5M). Near range cut to 61 m (200 ft). User: no visible pop; painted look at midday looks right; crater wall looks odd at a distance but good up close (far wall uses the painted panorama only).
+
+## 2026-12-24 - Claude: painted wall, simpler far look
+User: far wall looks like oversized unneeded detail; wants silver, grey, shadow, some green, not blotchy. shaders/painted_crater_wall.gdshader (painted look only; the real wall shader is untouched): beyond about 70-220 m the panorama is read blurred (mip +4.6), turned to silver-grey keeping its light/shadow, with green only where the picture is green; far vein glow reduced to 55%. Close-up wall unchanged.

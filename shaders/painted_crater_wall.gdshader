@@ -62,14 +62,21 @@ void fragment() {
 	vec2 dzx = dFdx(uvz);
 	vec2 dzy = dFdy(uvz);
 
-	vec3 col = pano;
+	// Distant wall (painted look): smooth silver-grey with shadow and a hint of green, no blotchy detail.
+	vec3 soft = textureGrad(pano_a, pa, gx * 24.0, gy * 24.0).rgb;
+	float lum = dot(soft, vec3(0.30, 0.59, 0.11));
+	float greenish = max(soft.g - 0.5 * (soft.r + soft.b), 0.0);
+	vec3 silver = vec3(lum * 1.05) * vec3(0.97, 0.99, 1.0) + vec3(-0.35, 0.6, -0.35) * greenish * 1.5;
+	float farw = smoothstep(68.0, 220.0, dist);
+	vec3 pano_m = mix(pano, silver, farw);
+	vec3 col = pano_m;
 	vec3 orm = vec3(0.95, 0.90, 0.0);       // average of the tiled ORM map, used far away
 	vec3 world_n = n;
 	if (dist < close_end) {
 		// Close up: tiled detail (colour, roughness/metal, bump), blended into the panorama toward the far edge.
 		vec3 tiled = textureGrad(wall_a, uvx, dxx, dxy).rgb * w.x + textureGrad(wall_a, uvy, dyx, dyy).rgb * w.y + textureGrad(wall_a, uvz, dzx, dzy).rgb * w.z;
 		float close = 1.0 - smoothstep(close_start, close_end, dist);
-		col = mix(pano, tiled, close);
+		col = mix(pano_m, tiled, close);
 		vec3 orm_t = textureGrad(wall_orm, uvx, dxx, dxy).rgb * w.x + textureGrad(wall_orm, uvy, dyx, dyy).rgb * w.y + textureGrad(wall_orm, uvz, dzx, dzy).rgb * w.z;
 		orm = mix(orm, orm_t, close);
 		// Triplanar normal blend (whiteout), tangent-space normals are OpenGL (+Y up).
@@ -89,7 +96,7 @@ void fragment() {
 	float extra = clamp(log2(max(dist, 1.0) / 150.0), 0.0, 3.0);
 	float v_sharp = textureGrad(pano_vein, pa, gx, gy).r;
 	float v_soft = textureLod(pano_vein, pa, extra + 0.5).r * (1.0 + 1.5 * extra);
-	float vein = clamp(max(v_sharp, v_soft), 0.0, 1.6);
+	float vein = clamp(max(v_sharp, v_soft), 0.0, 1.6) * mix(1.0, 0.55, farw);
 
 	ALBEDO = col;
 	AO = orm.r;
