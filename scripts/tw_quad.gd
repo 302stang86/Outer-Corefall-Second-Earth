@@ -20,6 +20,10 @@ const GRIP_ACCEL := 10.5            # most sideways m/s2 the tyres can give
 const GRIP_RATE := 7.0              # how fast sideways speed is pulled back in line when grip is not exceeded
 const STOP_ENTER := 0.6             # moving faster than this against the key = brake first
 const STOP_EXIT := 0.35             # slower than this = stopped, reverse (or forward) may begin
+const IMPACT_MINOR := 0.15 * MAX_FWD    # closing speed into a solid object, as a share of full speed: under 15 percent is just a bump
+const IMPACT_NORMAL := 0.35 * MAX_FWD   # 35 percent: a clear accident (riders stay seated)
+const IMPACT_SEVERE := 0.75 * MAX_FWD   # 75 percent or more, head on: both riders are thrown off
+const TIP_ANGLE := 0.62                 # sideways lean of the ground (radians, about 35 degrees) that tips the quad over
 const DUSK_MARGIN := 0.5            # game hours: the lamp comes on this long before sunset and goes off this long after sunrise
 
 var crater: Crater
@@ -57,6 +61,13 @@ var _yawdot := 0.0
 var _hit_cd := 0.0
 var _air_t := 0.0
 var _fall_v := 0.0
+var _flip := 0.0                    # extra roll of the body when it tips over (radians)
+var _flip_dir := 0.0
+var _flip_target := 0.0
+var _flip_state := 0                # 0 upright, 1 tipping over, 2 lying down, 3 being set upright
+var _tip_t := 0.0
+var _mount_after := false
+var _struck := {}                   # people the quad has just hit: instance id -> seconds left before they can be hit again
 var _hl: SpotLight3D
 var _head_mat: StandardMaterial3D
 var _tail_mats: Array[StandardMaterial3D] = []
@@ -242,6 +253,9 @@ func _wp(n: Node3D, off: Vector3) -> Vector3:
 func board() -> void:
 	if driver != null or player == null or player.dead or _seat_d == null:
 		return
+	if _flip_state != 0:
+		_try_recover()
+		return
 	driver = player
 	player.riding = self
 	_player_layers = [player.collision_layer, player.collision_mask]
@@ -386,6 +400,7 @@ func _physics_process(delta: float) -> void:
 		if _call_timer <= 0.0:
 			shela.ride_to = null
 	_hit_cd = maxf(_hit_cd - delta, 0.0)
+	_update_flip(delta)
 	var fwd := global_transform.basis.z
 	var left := global_transform.basis.x
 	var grounded := is_on_floor()
@@ -434,7 +449,9 @@ func _physics_process(delta: float) -> void:
 		# tyre grip: pulls sideways speed back in line, up to a limit that shrinks a little under hard braking
 		var cap := GRIP_ACCEL * (1.0 - 0.4 * brake_amt * clampf(gspeed / 6.0, 0.0, 1.0))
 		var dv := -_vel.dot(left) * (1.0 - exp(-GRIP_RATE * delta))
-		var lim := cap * delta
+		var lim := cap * delta * (0.0 if _flip_state == 1 or _flip_state == 2 else 1.0)
+		if _flip_state == 1 or _flip_state == 2:
+			_vel = _vel.move_toward(Vector3.ZERO, 1.5 * delta)       # a quad on its side or roof drags harder
 		_vel += left * clampf(dv, -lim, lim)
 		if drive == 0.0 and brake_amt == 0.0 and _vel.length() < 0.15:
 			_vel = Vector3.ZERO
@@ -468,11 +485,19 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		if _air_t > 0.12 and _fall_v < -3.0:
 			_jv += clampf(-_fall_v * 0.05, 0.0, 0.6)          # a thump on landing
+		# coming down hard while sliding sideways rolls the quad
+		var lat_land := _vel.dot(left)
+		if _flip_state == 0 and _air_t > 0.35 and absf(lat_land) > 3.2 and _vel.length() > 6.0 and (driver != null or passenger != null):
+			_roll_over(-signf(lat_land))
 		_air_t = 0.0
 		_fall_v = 0.0
+	_check_tip(delta, grounded, lat)
+	_strike_people(delta)
 	# solid hits: the wall takes the closing speed out of the velocity, the harder the hit the more is lost and the more the body jolts
 	var impact := 0.0
 	var touching := false
+	var pre_vel := _vel
+	var hit_side := 0.0
 	for i in get_slide_collision_count():
 		var cn := get_slide_collision(i).get_normal()
 		if cn.y > 0.7:
@@ -484,7 +509,9 @@ func _physics_process(delta: float) -> void:
 		nh = nh.normalized()
 		var vn := _vel.dot(nh)
 		if vn < 0.0:
-			impact = maxf(impact, -vn)
+			if -vn > impact:
+				impact = -vn
+				hit_side = signf(left.dot(nh))
 			_vel -= nh * vn * 1.08
 	if touching:
 		_vel *= maxf(1.0 - 1.2 * delta, 0.0)
@@ -492,6 +519,13 @@ func _physics_process(delta: float) -> void:
 		_hit_cd = 0.35
 		_vel *= clampf(1.0 - impact * 0.035, 0.45, 1.0)
 		_jv += clampf(impact * 0.05, 0.0, 0.7)
+		if impact >= IMPACT_NORMAL:
+			rotation.y += clampf(impact * 0.012, 0.0, 0.1) * hit_side      # the nose kicks away from where it hit
+		if OS.is_debug_build():
+			print("TwQuad impact %.1f m/s (%.0f%% of full speed)%s" % [impact, impact / MAX_FWD * 100.0, "  SEVERE" if impact >= IMPACT_SEVERE else ""])
+		if impact >= IMPACT_SEVERE and _flip_state == 0 and (driver != null or passenger != null):
+			_hit_cd = 0.8
+			_eject(pre_vel, false, 0.0)
 	# body motion: follows the ground, dips under braking, squats under power, rolls outward in turns, rocks on a hit
 	if grounded:
 		var nl := global_transform.basis.inverse() * get_floor_normal()
@@ -504,7 +538,14 @@ func _physics_process(delta: float) -> void:
 	_roll = lerpf(_roll, clampf(lng * _yawdot * 0.006, -0.08, 0.08), k)
 	_jv += (-80.0 * _jp - 8.0 * _jv) * delta
 	_jp += _jv * delta
-	_tilt.basis = _floor_basis * Basis(Vector3.RIGHT, _pitch + _jp) * Basis(Vector3(0.0, 0.0, 1.0), _roll)
+	_tilt.basis = _floor_basis * Basis(Vector3.RIGHT, _pitch + _jp) * Basis(Vector3(0.0, 0.0, 1.0), _roll + _flip)
+	if absf(_flip) > 0.001:
+		# a tipped quad turns about its middle and is lifted so its side or roof rests on the ground instead of sinking into it
+		var piv := Vector3(0.0, 0.45, 0.0)
+		var lift := 0.6 * absf(sin(_flip)) + 0.45 * absf(cos(_flip)) - 0.45
+		_tilt.position = piv - _tilt.basis * piv + Vector3(0.0, lift, 0.0)
+	else:
+		_tilt.position = Vector3.ZERO
 	for w in _wheels:
 		w.rotation.x -= lng / WHEEL_R * delta
 	for w in _front:
@@ -513,6 +554,171 @@ func _physics_process(delta: float) -> void:
 		_bar.rotation.y = -_steer
 	_update_lights(brake_amt > 0.5, drive > 0.0 and boost, delta)
 	_move_riders()
+
+# ---------------------------------------------------------------- accidents
+# Rollover: a sustained sideways lean of the ground, or a very hard sideways slide, tips the quad over. It keeps rolling a moment
+# (all the way to its roof when it was going fast), the riders are thrown, and it comes to rest where it stops.
+func _check_tip(delta: float, grounded: bool, lat: float) -> void:
+	if _flip_state != 0 or not grounded or (driver == null and passenger == null):
+		_tip_t = maxf(_tip_t - 2.0 * delta, 0.0)
+		return
+	var nl := global_transform.basis.inverse() * get_floor_normal()
+	var tilt := asin(clampf(nl.x, -1.0, 1.0))
+	var sliding := absf(lat) > 5.5 and _vel.length() > 7.0
+	if absf(tilt) > TIP_ANGLE or sliding:
+		_tip_t += delta
+		if _tip_t > 0.25:
+			_roll_over(-signf(tilt) if absf(tilt) > TIP_ANGLE else -signf(lat))
+	else:
+		_tip_t = maxf(_tip_t - 2.0 * delta, 0.0)
+
+func _roll_over(dir: float) -> void:
+	if _flip_state != 0 or dir == 0.0:
+		return
+	var sp := _vel.length()
+	_flip_dir = dir
+	_flip_target = dir * (PI if sp > 8.5 else PI * 0.5)
+	_flip_state = 1
+	_tip_t = 0.0
+	if OS.is_debug_build():
+		print("TwQuad rollover at %.1f m/s" % sp)
+	_eject(_vel, true, dir)
+	_prompt.prompt = "Set the quad upright"
+
+func _update_flip(delta: float) -> void:
+	match _flip_state:
+		1:
+			var sp := _vel.length()
+			_flip = move_toward(_flip, _flip_target, (2.0 + sp * 0.4) * delta)
+			if is_equal_approx(_flip, _flip_target):
+				_flip_state = 2
+		3:
+			_flip = move_toward(_flip, 0.0, 3.0 * delta)
+			if absf(_flip) < 0.001:
+				_flip = 0.0
+				_flip_state = 0
+				_prompt.prompt = "Ride the quad"
+				if _mount_after:
+					_mount_after = false
+					board()
+
+# Throws both occupied seats off. Each person keeps the speed their seat had at the instant of release (the quad's own velocity, plus
+# the sideways swing of the seat in a rollover); the hop, the landing and the slide are worked out by TwThrown.
+func _eject(pre: Vector3, rolled: bool, spin: float) -> void:
+	var left := global_transform.basis.x
+	var sp := Vector2(pre.x, pre.z).length()
+	var lift := (1.0 + 0.05 * sp) if rolled else (2.2 + 0.04 * sp)
+	var swing := -left * spin * 1.6 if rolled else Vector3.ZERO
+	if driver != null:
+		var pl := player
+		_remove_pose(pl.model)
+		pl.collision_layer = _player_layers[0]
+		pl.collision_mask = _player_layers[1]
+		driver = null
+		var t := TwThrown.new()
+		t.distance_log = true
+		add_child(t)
+		t.begin(pl, pl.model_holder, pl.model, self, pre + swing + left * 0.4, lift, 0.8, func(): pl.riding = null)
+	if passenger != null:
+		var n := passenger
+		_remove_pose(n.model)
+		n.collision_layer = _shela_layers[0]
+		n.collision_mask = _shela_layers[1]
+		passenger = null
+		var t2 := TwThrown.new()
+		t2.distance_log = true
+		add_child(t2)
+		t2.begin(n, n.model, n.model, self, pre + swing - left * 0.4, lift, 1.0, func(): n.riding = null)
+	if shela != null and is_instance_valid(shela):
+		shela.ride_to = null
+	_phase = 0
+	_prompt.add_to_group("interactable")
+
+# A person standing in the way: walked into slowly they are nudged aside, hit at normal speed they are knocked down, hit hard they are
+# thrown. Only the people who are not riding; the speed along the line from the quad to them decides it. No damage, no quest effects.
+func _strike_people(delta: float) -> void:
+	for k in _struck.keys():
+		_struck[k] -= delta
+		if _struck[k] <= 0.0:
+			_struck.erase(k)
+	var sp := _vel.length()
+	if sp < IMPACT_MINOR or _flip_state == 3:
+		return
+	var inv := global_transform.affine_inverse()
+	for o in get_tree().get_nodes_in_group("npc"):
+		var n := o as Npc
+		if n == null or n.gone or n.riding != null or n.ride_to == self or n == passenger or n.in_talk:
+			continue
+		var l := inv * n.global_position
+		if absf(l.x) > 0.95 or l.z < -1.45 or l.z > 1.45 or l.y < -0.6 or l.y > 1.3:
+			continue
+		var id := n.get_instance_id()
+		var fresh := not _struck.has(id)
+		_struck[id] = 1.5          # one reaction per bump; the clock restarts while they are still touching
+		if not fresh:
+			continue
+		var away := n.global_position - global_position
+		away.y = 0.0
+		away = away.normalized() if away.length() > 0.01 else global_transform.basis.z
+		var closing := maxf(_vel.dot(away), 0.0)
+		if closing < IMPACT_MINOR:
+			continue
+		if OS.is_debug_build():
+			print("TwQuad struck %s at %.1f m/s (%.0f%%)" % [n.npc_name, closing, closing / MAX_FWD * 100.0])
+		if closing < IMPACT_NORMAL:
+			n.shove(away * 0.9)                        # a stumble out of the way
+			continue
+		var k := 0.6 if closing < IMPACT_SEVERE else 0.9
+		n.riding = self                                # their own walking is paused while they are down
+		n.velocity = Vector3.ZERO
+		var t := TwThrown.new()
+		add_child(t)
+		t.begin(n, n.model, n.model, self, _vel * k + away * 1.5, 1.2 + 0.05 * closing, 1.2, func(): n.riding = null)
+		_vel *= 0.85 if closing < IMPACT_SEVERE else 0.75
+
+# Interacting with a tipped quad sets it upright where it lies (or on the nearest clear spot), then you get on.
+func _try_recover() -> void:
+	if _flip_state == 1 or _vel.length() > 0.5:
+		_flash("Wait for the quad to stop")
+		return
+	if _flip_state == 3:
+		return
+	var space := get_world_3d().direct_space_state
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.3, 0.9, 2.3)
+	var offs: Array[Vector3] = [Vector3.ZERO]
+	for r in [0.9, 1.8, 2.7]:
+		for a in 8:
+			var ang := TAU * float(a) / 8.0
+			offs.append(Vector3(cos(ang) * r, 0.0, sin(ang) * r))
+	var ex: Array[RID] = [get_rid()]
+	for o in offs:
+		var p := global_position + o
+		p.y = crater.terrain.height_at(p.x, p.z)
+		# the ground under the four corners must be about level, and the footprint must be empty
+		var b := global_transform.basis
+		var level := true
+		for c in [Vector3(0.6, 0, 1.1), Vector3(-0.6, 0, 1.1), Vector3(0.6, 0, -1.1), Vector3(-0.6, 0, -1.1)]:
+			var cp := p + b * c
+			if absf(crater.terrain.height_at(cp.x, cp.z) - p.y) > 0.45:
+				level = false
+		if not level:
+			continue
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = box
+		q.transform = Transform3D(Basis(Vector3.UP, rotation.y), p + Vector3(0.0, 0.62, 0.0))
+		q.collision_mask = 1
+		q.exclude = ex
+		if not space.intersect_shape(q, 1).is_empty():
+			continue
+		global_position = p + Vector3(0.0, 0.05, 0.0)
+		_vel = Vector3.ZERO
+		velocity = Vector3.ZERO
+		_flip_state = 3
+		_mount_after = true
+		_flash("Setting the quad upright")
+		return
+	_flash("No room to set the quad upright here")
 
 func _move_riders() -> void:
 	var yaw := global_rotation.y

@@ -158,6 +158,8 @@ func _paint_shader(sm: ShaderMaterial) -> Material:
 		_set_pair(m, "rock", "rock_ground")
 		_set_pair(m, "gravel", "gravel")
 		_set_pair(m, "grass", "grass")
+		m.set_shader_parameter("foot_centre", CraterWall.foot_centre_m)
+		m.set_shader_parameter("foot_r_m", CraterWall.foot_r_m)
 		return m
 	if path.ends_with("/bark.gdshader"):
 		var b := _t("bark")

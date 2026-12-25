@@ -16,6 +16,8 @@ const R_FOOT_FT := 1385.0
 const R_RIM_FT := 1722.0
 const PROTO_CENTRE_FT := Vector2(-1440.0, 300.0)   # the first section is centred here (the approved west-wall prototype)
 
+static var foot_centre_m := Vector2.ZERO   # read by the painted ground (Test World) for the wall-foot blend
+static var foot_r_m := 0.0
 static var _mat: ShaderMaterial = null
 static var _mats: Array = []
 
@@ -77,6 +79,8 @@ func build(t: Terrain, centre: Vector2 = Vector2.ZERO, foot_ft: float = R_FOOT_F
 	_noise_c.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_noise_c.frequency = 0.03
 	_th0 = atan2(PROTO_CENTRE_FT.y - centre.y, PROTO_CENTRE_FT.x - centre.x)
+	foot_centre_m = centre * FT
+	foot_r_m = foot_ft * FT
 	var mat := material().duplicate() as ShaderMaterial
 	_mats.append(mat)
 	mat.set_shader_parameter("crater_centre", centre * FT)

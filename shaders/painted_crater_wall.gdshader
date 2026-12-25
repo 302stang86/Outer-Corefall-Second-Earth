@@ -19,6 +19,16 @@ uniform float night_glow = 5.0;
 uniform vec3 vein_color : source_color = vec3(0.745, 0.92, 0.235);   // yellow-lime green
 uniform float normal_strength = 1.0;
 
+float h21(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
 varying vec3 wp;
 varying vec3 wn;
 
@@ -98,6 +108,16 @@ void fragment() {
 	float v_soft = textureLod(pano_vein, pa, extra + 0.5).r * (1.0 + 1.5 * extra);
 	float vein = clamp(max(v_sharp, v_soft), 0.0, 1.6) * mix(1.0, 0.55, farw);
 
+	// Wall foot (Test World): the lowest few meters take the colour of the gravel and cool debris the floor blends into, darker in the
+	// crevices with a little muted moss, so the skin does not end on a clean line against the meadow.
+	float rd = length(dd) - r_foot_m;
+	float fnz = vnoise(wp.xz * 0.45 + wp.y * 0.15);
+	float fnz2 = vnoise(wp.xz * 1.7);
+	float contact = 1.0 - smoothstep(0.0, 4.5, rd + (fnz - 0.5) * 3.6);
+	vec3 debris = mix(vec3(0.20, 0.23, 0.28), vec3(0.34, 0.36, 0.38), fnz2);
+	col = mix(col, debris, contact * 0.8);
+	col = mix(col, vec3(0.16, 0.21, 0.09), contact * smoothstep(0.62, 0.8, fnz2) * 0.4);
+	vein *= 1.0 - contact;
 	ALBEDO = col;
 	AO = orm.r;
 	AO_LIGHT_AFFECT = 0.6;
