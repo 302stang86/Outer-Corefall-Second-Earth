@@ -692,14 +692,15 @@ func _try_recover() -> void:
 			var ang := TAU * float(a) / 8.0
 			offs.append(Vector3(cos(ang) * r, 0.0, sin(ang) * r))
 	var ex: Array[RID] = [get_rid()]
+	var corners: Array[Vector3] = [Vector3(0.6, 0, 1.1), Vector3(-0.6, 0, 1.1), Vector3(0.6, 0, -1.1), Vector3(-0.6, 0, -1.1)]
 	for o in offs:
 		var p := global_position + o
 		p.y = crater.terrain.height_at(p.x, p.z)
 		# the ground under the four corners must be about level, and the footprint must be empty
 		var b := global_transform.basis
 		var level := true
-		for c in [Vector3(0.6, 0, 1.1), Vector3(-0.6, 0, 1.1), Vector3(0.6, 0, -1.1), Vector3(-0.6, 0, -1.1)]:
-			var cp := p + b * c
+		for c in corners:
+			var cp: Vector3 = p + b * c
 			if absf(crater.terrain.height_at(cp.x, cp.z) - p.y) > 0.45:
 				level = false
 		if not level:
