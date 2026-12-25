@@ -449,6 +449,7 @@ func _ship_engine_colliders() -> void:
 		return
 	var body := StaticBody3D.new()
 	body.name = "EngineCasings"
+	body.add_to_group("no_climb")   # round casings have no flat top to climb onto, so the climb grab only trapped the player
 	hull.add_child(body)
 	# [x, y, z centre, radius, length] in hull space: centre casing, then port and starboard casings
 	for e in [[0.0, 1.03, 6.5, 1.45, 2.0], [-2.25, 0.53, 6.4, 0.8, 1.8], [2.25, 0.53, 6.4, 0.8, 1.8]]:

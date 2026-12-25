@@ -203,3 +203,6 @@ Mitchell's recording: white/grey flicker at the rear of the wrecked ship. Cause:
 
 ## 2026-12-25 - Claude: wrecked ship engine collision (Test World only)
 Mitchell approved (Test World only). Diagnostic: visible rear engine cluster spans hull z 5.52-7.60, x +-3.5, y -1.0..2.65; shuttle_layout HULL boxes stop at z 5.55, so the back ~2 m of each casing had no collision (matches both recordings). main.gd _ship_engine_colliders(): StaticBody3D "EngineCasings" under ShuttleHull with three cylinders along z: centre (0,1.03,6.5) r1.45 len2.0; sides (+-2.25,0.53,6.4) r0.8 len1.8. Small lower thrusters (r about 0.5 at y -0.47) left without collision. Mitchell: likes the Test World; may promote everything to the real game later.
+
+## 2026-12-25 - Claude: engine casing stuck fix
+Recording_2026-12-25_004712: player pinned at the starboard casing's rear face (hull-local about x 2.8, z 7.8) in the climbing pose, HUD position unchanged for 27 s, jump animation looping. Cause: casings counted as climbable walls (player.gd _climbable_wall), but a round casing has no flat top for _try_mantle, so the player climbed, lost the wall, fell and re-grabbed. Fix: EngineCasings body joins group "no_climb". Other hull parts unchanged (still climbable).
