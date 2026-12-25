@@ -860,6 +860,30 @@ func _strike_people(delta: float, lin: Vector3) -> void:
 		t.begin(n, n.model, n.model, self, vh * k + away * 1.5, 1.2 + 0.05 * closing, 1.2, func(): n.riding = null)
 		apply_central_impulse(-vh * mass * (0.15 if closing < IMPACT_SEVERE else 0.25))
 
+	# Animals hit head on: slow ones are hurt, fast hits kill (rabbits and foxes at any real speed, deer and wolves at high speed).
+	for o in get_tree().get_nodes_in_group("wildlife"):
+		var a := o as Node3D
+		if a == null or not a.has_method("take_hit"):
+			continue
+		var l2 := inv * a.global_position
+		if absf(l2.x) > 1.0 or l2.z < -1.5 or l2.z > 1.5 or l2.y < -0.8 or l2.y > 1.4:
+			continue
+		var id2 := a.get_instance_id()
+		var fresh2 := not _struck.has(id2)
+		_struck[id2] = 1.5
+		if not fresh2:
+			continue
+		var away2 := a.global_position - global_position
+		away2.y = 0.0
+		away2 = away2.normalized() if away2.length() > 0.01 else global_transform.basis.z
+		var closing2 := maxf(vh.dot(away2), 0.0)
+		if closing2 < IMPACT_MINOR:
+			continue
+		a.take_hit(closing2 * 4.0, global_position)
+		if a.has_method("shove") and a.get("alive") == true:
+			a.shove(away2 * 0.8)
+		apply_central_impulse(-vh * mass * 0.05)
+
 # Interacting with a quad lying over sets it upright where it lies (or on the nearest clear spot), then you get on.
 func _try_recover() -> void:
 	if linear_velocity.length() > 0.8 or angular_velocity.length() > 1.0:
