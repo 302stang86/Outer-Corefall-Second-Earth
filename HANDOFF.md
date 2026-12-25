@@ -217,3 +217,25 @@ Mitchell: the character hops by itself (no jump key) and loops at the starboard 
 - New scripts/tw_props.gd + 22 assets/models/tw_*.glb (built by tools/tw_props). Test World only: stand-in boxes tagged with TwProps.tag are hidden and replaced by medium-detail models; collision kept.
 - Also new in Test World: hand pump at the pond shore, repair shop fence yard with old truck, old car and corrugated shed.
 - painted_look roles added: soil, straw, toy_red. main.gd also paints free_play and quest2 nodes.
+
+## 2026-12-25 - Claude: Test World fence, goat pen, survivor houses, remaining Act 1 objects (1eb82d8, 51d37f4)
+Low door fence (reads as a fence, not a small wall), bigger goat pen, two more survivor houses, and painted-style models for the remaining Act 1 crater objects. Test World only; normal Start Game unchanged.
+
+## 2026-12-25 - Claude: Test World quad (55f81d6 .. 772c996, quad model tw_quad_bike.glb v3)
+- Drivable two-rider quad beside the shed (E to board; Space / A to get off). Shela is called when within range, finds a route round obstacles (TwPath A*), sits behind the driver with her hands on the driver's waist; she gets off with the player. Riders use RidePose (SkeletonModifier3D: pelvis on seat, feet on pegs, hands on grips); lean from the pelvis, neck shortened while riding (reset on exit).
+- Lights: one headlight (driver aboard and dark only), brake lights, exhaust puffs.
+- Physics (Path B, 772c996, damper sign fixed in ba57e78): TwQuad is a RigidBody3D with a custom raycast vehicle (not VehicleBody3D): four independent spring wheels, tyre forces with a friction ellipse, weight transfer, wheel lift, rollover. Mass 300 kg + 70 kg per rider. Speeds: normal 20 mph, full 35 mph (Shift / run, or right trigger on the Xbox pad). Standing start with boost held: rear wheels spin and throw dirt. Checked offline in a standalone simulation only; field feel confirmed by Mitchell ("happy with the quad"). The older kinematic controller is at commit 7e2919c. The quad model stays in the Asset Forge.
+- Xbox pad: left stick throttle/brake/steer, A get off, X board, L3 or RT boost, right stick camera.
+
+## 2026-12-25 - Claude: Test World terrain relief (ca5b95d, 45d6381)
+tw_relief.gd: banked sunken roads and paths, dirt mounds, ridges, mud hollows, natural paths, applied during terrain build over the whole crater floor; Test World start reloads once so the ground is built with it. Normal game unchanged.
+
+## 2026-12-25 - Claude: crater wall-to-floor blend (91ded32)
+Soft transition at the crater wall foot in the painted look (Test World).
+
+## 2026-12-25 - Claude: quad crashes, ejection and get-up (91ded32, c092c29, 446a093, 8385828)
+- Impact severity from closing speed into solids (minor 15 percent of full speed, normal 35, severe 75); severe head-on or a rollover (body tipped past about 72 degrees for 0.2 s) throws both riders. No damage, no quest effects. Empty tipped quad: interact recovers it upright.
+- People standing in the way are nudged, knocked down or thrown (TwThrown).
+- Fixes after field tests: riders are stood upright when they leave the quad (they used to land tilted into the ground); at release they are pushed out to opposite sides with a hop, tumble forward about the hips in the air, and slide clear if they end up inside the quad's footprint (the quad is ignored by their collision so it cannot snag them).
+- Get-up (TwThrown, state 3): built from the character's own Defeated, Crouch and Idle clips (no files edited). Hips pitch from 90 degrees to a crouch then upright, legs fold, hands stay planted with two-bone arm IK. Random: straight push up (about 2.4 s) or roll onto a side first (about 3.1 s). Falls back to the old reversed fall if the clips or bones are missing.
+- Not built: a true ragdoll (PhysicalBone3D). ChatGPT docs (unified character ragdoll proposal, quad ejection review) are reference only.
