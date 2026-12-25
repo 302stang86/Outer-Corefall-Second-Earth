@@ -20,6 +20,8 @@ var shela: Npc
 var driver: Node3D
 var passenger: Npc
 var _call_timer := 0.0
+var _pillion_goal := Vector3.ZERO
+var _has_goal := false
 var _tilt: Node3D
 var _model: Node3D
 var _prompt: Interactable
@@ -128,7 +130,7 @@ func board() -> void:
 	if sk != null:
 		var rp := RidePose.new()
 		rp.name = "RidePose"
-		rp.lean = 0.3
+		rp.lean = 0.62
 		rp.hips = func(): return _wp(_seat_d, Vector3(0, 0.1, 0.03))
 		if _grip[0] != null and _grip[1] != null:
 			rp.hand_l = func(): return _wp(_grip[0], Vector3.ZERO)
@@ -141,16 +143,40 @@ func board() -> void:
 	if shela != null and is_instance_valid(shela) and not shela.gone and not shela.in_talk and not shela.hostile \
 			and shela.global_position.distance_to(global_position) <= RANGE:
 		shela.ride_to = self
-		_call_timer = 18.0
+		_call_timer = 40.0
 	_flash("Jump to get off")
 
 func pillion_approach() -> Vector3:
+	if _has_goal:
+		return _pillion_goal
 	return global_position - global_transform.basis.z * 0.5 - global_transform.basis.x * 1.3
+
+# Walkable route for Shela from where she stands to a free spot beside the back seat (left side first, then right, then behind).
+# Called by her once when she starts out and again if she gets jammed. Empty when no way through is found.
+func route_from(n: Npc, bad: Array[Vector3]) -> PackedVector3Array:
+	var ex: Array[RID] = [get_rid(), n.get_rid()]
+	var pf := TwPath.new(get_world_3d().direct_space_state, crater.terrain, ex, 1, bad)
+	var b := global_transform.basis
+	var cands: Array[Vector3] = [
+		global_position - b.z * 0.5 - b.x * 1.3,
+		global_position - b.z * 0.5 + b.x * 1.3,
+		global_position - b.z * 2.3,
+		global_position - b.z * 0.5 - b.x * 2.2,
+		global_position - b.z * 0.5 + b.x * 2.2]
+	for c in cands:
+		var path := pf.find(n.global_position, c)
+		if not path.is_empty():
+			_pillion_goal = c
+			_has_goal = true
+			return path
+	_has_goal = false
+	return PackedVector3Array()
 
 func mount_passenger(n: Npc) -> void:
 	if passenger != null or driver == null or _seat_p == null:
 		return
 	passenger = n
+	_has_goal = false
 	n.ride_to = null
 	n.riding = self
 	_shela_layers = [n.collision_layer, n.collision_mask]
@@ -162,15 +188,15 @@ func mount_passenger(n: Npc) -> void:
 	if sk != null and dsk != null:
 		var rp := RidePose.new()
 		rp.name = "RidePose"
-		rp.lean = 0.45
+		rp.lean = 0.5
 		rp.hips = func(): return _wp(_seat_p, Vector3(0, 0.1, 0.03))
 		if _peg[0] != null and _peg[1] != null:
 			rp.foot_l = func(): return _wp(_peg[0], Vector3(0, 0.1, 0.0))
 			rp.foot_r = func(): return _wp(_peg[1], Vector3(0, 0.1, 0.0))
-		# Hands rest on the driver's outer hips, measured on the driver's own skeleton, so they follow whoever is driving.
-		var hi := dsk.find_bone("Hips")
-		rp.hand_l = func(): return dsk.global_transform * (dsk.get_bone_global_pose(hi).origin + Vector3(0.22, 0.12, 0.0))
-		rp.hand_r = func(): return dsk.global_transform * (dsk.get_bone_global_pose(hi).origin + Vector3(-0.22, 0.12, 0.0))
+		# Hands rest on the sides of the driver's waist, measured on the driver's own Spine bone, so they follow whoever is driving.
+		var hi := dsk.find_bone("Spine")
+		rp.hand_l = func(): return dsk.global_transform * (dsk.get_bone_global_pose(hi).origin + Vector3(0.2, 0.02, 0.05))
+		rp.hand_r = func(): return dsk.global_transform * (dsk.get_bone_global_pose(hi).origin + Vector3(-0.2, 0.02, 0.05))
 		sk.add_child(rp)
 
 func dismount() -> void:

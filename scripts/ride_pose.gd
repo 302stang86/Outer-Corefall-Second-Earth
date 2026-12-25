@@ -22,17 +22,26 @@ func _bone(n: String) -> int:
 func _g(n: String) -> Transform3D:
 	return get_skeleton().get_bone_global_pose(_bone(n))
 
-func _set_global(n: String, xf: Transform3D) -> void:
+# Only the pelvis is ever moved. Every other bone is only turned and keeps its own length and offset, so nothing can stretch.
+func _set_hips(pos: Vector3) -> void:
 	var sk := get_skeleton()
-	var i := _bone(n)
+	var i := _bone("Hips")
 	var p := sk.get_bone_parent(i)
-	var local := xf if p < 0 else sk.get_bone_global_pose(p).affine_inverse() * xf
+	var local := Transform3D(Basis.IDENTITY, pos)
+	if p >= 0:
+		local = sk.get_bone_global_pose(p).affine_inverse() * local
 	sk.set_bone_pose_position(i, local.origin)
 	sk.set_bone_pose_rotation(i, local.basis.orthonormalized().get_rotation_quaternion())
 
+func _set_rot(n: String, basis: Basis) -> void:
+	var sk := get_skeleton()
+	var i := _bone(n)
+	var p := sk.get_bone_parent(i)
+	var local := basis if p < 0 else sk.get_bone_global_pose(p).basis.orthonormalized().inverse() * basis
+	sk.set_bone_pose_rotation(i, local.orthonormalized().get_rotation_quaternion())
+
 func _rotate_bone(n: String, b: Basis) -> void:
-	var t := _g(n)
-	_set_global(n, Transform3D(b * t.basis, t.origin))
+	_set_rot(n, b * _g(n).basis.orthonormalized())
 
 func _ik(a: String, b: String, c: String, target: Vector3, pole: Vector3) -> void:
 	var ta := _g(a)
@@ -52,30 +61,33 @@ func _ik(a: String, b: String, c: String, target: Vector3, pole: Vector3) -> voi
 	var mid := root + u * x + pd * h
 	var cur := (tb.origin - root).normalized()
 	var want := (mid - root).normalized()
-	_set_global(a, Transform3D(Basis(Quaternion(cur, want)) * ta.basis, root))
+	_set_rot(a, Basis(Quaternion(cur, want)) * ta.basis.orthonormalized())
 	tb = _g(b)
 	tc = _g(c)
 	var cur2 := (tc.origin - tb.origin).normalized()
 	var want2 := (root + u * d - tb.origin).normalized()
-	_set_global(b, Transform3D(Basis(Quaternion(cur2, want2)) * tb.basis, tb.origin))
+	_set_rot(b, Basis(Quaternion(cur2, want2)) * tb.basis.orthonormalized())
 
 func _process_modification() -> void:
 	var sk := get_skeleton()
 	if sk == null or not hips.is_valid() or _bone("Hips") < 0:
 		return
 	var inv := sk.global_transform.affine_inverse()
-	_set_global("Hips", Transform3D(Basis.IDENTITY, inv * (hips.call() as Vector3)))
-	_rotate_bone("Spine", Basis(Vector3.RIGHT, lean * 0.5))
-	_rotate_bone("Chest", Basis(Vector3.RIGHT, lean * 0.5))
-	_rotate_bone("Head", Basis(Vector3.RIGHT, -lean * 0.7))
+	_set_hips(inv * (hips.call() as Vector3))
+	# Lean the upper body toward the front of the quad (the torso takes most of it), then bring the neck and head back
+	# up so the rider still looks straight ahead instead of craning out.
+	_rotate_bone("Spine", Basis(Vector3.RIGHT, lean * 0.45))
+	_rotate_bone("Chest", Basis(Vector3.RIGHT, lean * 0.45))
+	if _bone("Neck") >= 0:
+		_rotate_bone("Neck", Basis(Vector3.RIGHT, -lean * 0.25))
+	_rotate_bone("Head", Basis(Vector3.RIGHT, -lean * 0.4))
 	for side in [["L", 1.0, foot_l, hand_l], ["R", -1.0, foot_r, hand_r]]:
 		var s: String = side[0]
 		var sg: float = side[1]
 		var th := _g("Thigh_" + s)
 		if (side[2] as Callable).is_valid():
 			_ik("Thigh_" + s, "Shin_" + s, "Foot_" + s, inv * ((side[2] as Callable).call() as Vector3), th.origin + Vector3(sg * knee_out, 0.15, 1.0))
-			var ft := _g("Foot_" + s)
-			_set_global("Foot_" + s, Transform3D(Basis.IDENTITY, ft.origin))
+			_set_rot("Foot_" + s, Basis.IDENTITY)
 		var ua := _g("UpperArm_" + s)
 		if (side[3] as Callable).is_valid():
 			_ik("UpperArm_" + s, "ForeArm_" + s, "Hand_" + s, inv * ((side[3] as Callable).call() as Vector3), ua.origin + Vector3(sg * elbow_out, -0.35, -0.3))

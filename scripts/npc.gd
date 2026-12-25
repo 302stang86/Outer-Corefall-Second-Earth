@@ -33,6 +33,14 @@ var route: Array = []                # one-time walk: points visited in order, t
 var after_route: Array = []          # wander points to use once the route is finished
 var riding: Node3D = null            # Test World quad: she is seated on it, the quad places her
 var ride_to: Node3D = null           # Test World quad: she is running over to get on
+var _ride_for: Node3D = null
+var _ride_path := PackedVector3Array()
+var _ride_i := 0
+var _ride_planned := false
+var _ride_failed := false
+var _ride_stuck := 0.0
+var _ride_replans := 0
+var _ride_bad: Array[Vector3] = []
 var follow_target: Player             # companion mode: walks after this player
 var in_talk := false                 # true during a conversation: stops walking
 var _w_target := -1
@@ -191,28 +199,74 @@ func _check_stuck_and_fall(delta: float, speed: float) -> void:
 		global_position = _last_good + Vector3(0, 0.3, 0)
 		velocity = Vector3.ZERO
 
+# Test World quad: run to the pillion spot by a route that goes round walls, fences and rocks (see TwPath).
+func _ride_step(delta: float) -> void:
+	if _ride_for != ride_to:
+		_ride_for = ride_to
+		_ride_path = PackedVector3Array()
+		_ride_i = 0
+		_ride_planned = false
+		_ride_failed = false
+		_ride_stuck = 0.0
+		_ride_replans = 0
+		_ride_bad.clear()
+	if not _ride_planned:
+		_ride_planned = true
+		_ride_path = ride_to.call("route_from", self, _ride_bad)
+		_ride_i = 0
+		_ride_failed = _ride_path.is_empty()
+	var goal: Vector3 = ride_to.call("pillion_approach")
+	var to_goal := goal - global_position
+	to_goal.y = 0.0
+	if to_goal.length() < 0.9:
+		ride_to.call("mount_passenger", self)
+		return
+	var want := to_goal
+	if not _ride_failed:
+		while _ride_i < _ride_path.size() - 1:
+			var d := _ride_path[_ride_i] - global_position
+			d.y = 0.0
+			if d.length() > 0.55:
+				break
+			_ride_i += 1
+		want = _ride_path[mini(_ride_i, _ride_path.size() - 1)] - global_position
+		want.y = 0.0
+	var mv := Vector3.ZERO
+	if _ride_failed:
+		mv = _steer(to_goal, delta)
+	elif want.length() > 0.01:
+		mv = want.normalized()
+	velocity.x = mv.x * 5.4
+	velocity.z = mv.z * 5.4
+	if not is_on_floor():
+		velocity.y -= 18.0 * delta
+	_StepUp.try_step(self, velocity, delta, 0.5)
+	move_and_slide()
+	if mv.length() > 0.1:
+		model.rotation.y = lerp_angle(model.rotation.y, atan2(mv.x, mv.z), 10.0 * delta)
+	ModelUtil.play(model, "Run")
+	# jammed against something the search thought was clear: mark the spot and plan again
+	if not _ride_failed:
+		if is_on_floor() and get_real_velocity().length() < 0.5:
+			_ride_stuck += delta
+			if _ride_stuck > 0.9:
+				_ride_stuck = 0.0
+				_ride_replans += 1
+				_ride_bad.append(global_position + mv * 0.7)
+				_ride_planned = _ride_replans > 6
+				_ride_failed = _ride_replans > 6
+		else:
+			_ride_stuck = maxf(_ride_stuck - delta, 0.0)
+
 func _physics_process(delta: float) -> void:
 	if gone:
 		return
 	if riding != null:
 		return
-	if ride_to != null and not in_talk:
-		var goal: Vector3 = ride_to.call("pillion_approach")
-		var to_q := goal - global_position
-		to_q.y = 0.0
-		if to_q.length() < 0.9:
-			ride_to.call("mount_passenger", self)
-			return
-		var mv := _steer(to_q, delta)
-		velocity.x = mv.x * 5.4
-		velocity.z = mv.z * 5.4
-		if not is_on_floor():
-			velocity.y -= 18.0 * delta
-		_StepUp.try_step(self, velocity, delta, 0.5)
-		move_and_slide()
-		if mv.length() > 0.1:
-			model.rotation.y = lerp_angle(model.rotation.y, atan2(mv.x, mv.z), 10.0 * delta)
-		ModelUtil.play(model, "Run")
+	if ride_to == null:
+		_ride_for = null
+	elif not in_talk:
+		_ride_step(delta)
 		return
 	if not is_on_floor():
 		velocity.y -= 18.0 * delta
