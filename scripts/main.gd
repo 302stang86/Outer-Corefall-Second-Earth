@@ -183,7 +183,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		if _painted != null and not _painted.missing.is_empty():
 			hud.toast("Painted pictures not found (%d). Close and reopen the Godot project so it imports them. L swaps looks." % _painted.missing.size(), 12.0)
 		else:
-			hud.toast("Test world: the real crater in the Painted Frontier look. L swaps painted / realistic, T changes the time of day, F3 numbers, F4 speed test, Esc menu.", 9.0)
+			hud.toast("Test world: the real crater in the Painted Frontier look. L swaps painted / realistic, T changes the time of day, K tries shadow looks, F3 numbers, F4 speed test, Esc menu.", 9.0)
 		return
 	hud.toast("Test pad: houses A, B, C, a shed and the repair shop on flat ground. F3 numbers, F4 speed test, Esc menu.", 8.0)
 
@@ -433,6 +433,45 @@ func _perf_step() -> void:
 			label = "10: everything except ground, trees and grass hidden (%d things)" % other.size()
 	hud.toast("Speed test " + label, 6.0)
 
+# ---------------------------------------------------------------- shadow test (K, Test World only)
+# Each press tries a softer / sharper shadow setting so the shed shadow edge can be compared. Everything is applied at run
+# time only and put back by step 0 and when this scene is closed; nothing is saved.
+var _shadow_i := 0
+
+func _shadow_reset() -> void:
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)   # Godot's default
+	GameSettings.apply_quality(get_viewport(), sun, env)
+	sun.shadow_blur = 1.0
+	sun.shadow_opacity = 1.0
+
+func _shadow_step() -> void:
+	_shadow_i = (_shadow_i + 1) % 7
+	_shadow_reset()
+	var vp := get_viewport()
+	var label := "0: as the game ships (Medium)"
+	if _shadow_i >= 1 and _shadow_i <= 5:
+		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if _shadow_i == 1 else RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
+		label = "1: softer shadow edge (filter medium)" if _shadow_i == 1 else "2: softer shadow edge (filter high)"
+	if _shadow_i >= 3 and _shadow_i <= 6:
+		RenderingServer.directional_shadow_atlas_set_size(4096, true)
+		label = "3: filter high + bigger shadow picture (4096)"
+	if _shadow_i >= 4 and _shadow_i <= 6:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		label = "4: + four shadow layers (near shadows sharper)"
+	if _shadow_i == 5:
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		vp.scaling_3d_scale = 1.0
+		label = "5: + full resolution (no upscaling)"
+	if _shadow_i == 6:
+		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
+		sun.shadow_blur = 2.0
+		sun.shadow_opacity = 0.85
+		label = "6: painted soft fade (filter high, 4096, four layers, blur 2, shadow 85%)"
+	hud.toast("Shadow test " + label + "  (K = next)", 6.0)
+
+func _exit_tree() -> void:
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+
 # Painted Frontier: slightly richer colour on the whole picture (Test World only).
 func _painted_env(on: bool) -> void:
 	env.adjustment_enabled = on
@@ -454,6 +493,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_clock_i = (_clock_i + 1) % hrs.size()
 			hour = hrs[_clock_i]
 			hud.toast("Test clock: %02d:00 (T cycles midday, evening, night, dawn)" % int(hour), 4.0)
+		elif event.keycode == KEY_K and GameState.test_world_active:
+			_shadow_step()
 		elif event.keycode == KEY_F6:
 			_on_test_jump("wreck")
 		elif event.keycode == KEY_F7:
