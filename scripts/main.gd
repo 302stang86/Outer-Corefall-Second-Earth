@@ -169,6 +169,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 						has_mm = true
 				if has_mm:
 					lod_groups += TreeMaker.add_far_lod(c as Node3D)
+		_shed_floor_patch()
 		_painted = _PaintedLookScript.new()
 		_painted.apply(crater)
 		_painted_env(true)
@@ -285,6 +286,37 @@ func _update_time(delta: float) -> void:
 	if opening != null and is_instance_valid(opening) and opening.running:
 		env.ambient_light_energy = 0.1      # the shuttle cabin is lit by its own lights
 		sun.light_energy = 0.0
+
+# Test World only: the ground pokes up through the shed floor along one wall. This lays a solid floor (look and collision)
+# over the shed's inside, at the height of the highest ground under it.
+func _shed_floor_patch() -> void:
+	var g: Vector3 = crater.shed_center
+	var top := g.y + 0.05
+	for xi in range(-4, 5):
+		for zi in range(-5, 6):
+			top = maxf(top, crater.terrain.height_at(g.x + xi * 0.55, g.z + zi * 0.55))
+	top += 0.01
+	print("shed floor patch: raised ", snappedf(top - (g.y + 0.05), 0.001), " m over the old slab top")
+	if top - (g.y + 0.05) > 0.4:
+		return   # too much of a step; leave the shed as it was
+	var size := Vector3(4.66, 0.5, 5.26)
+	var body := StaticBody3D.new()
+	body.position = Vector3(g.x, top - size.y * 0.5, g.z)
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	body.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.56, 0.53, 0.5)
+	mat.roughness = 0.95
+	mi.material_override = mat
+	body.add_child(mi)
+	crater.add_child(body)
 
 # ---------------------------------------------------------------- speed test (F4)
 # Each press switches off one more feature, so the F3 FPS shows what each one costs. After the last step it resets.

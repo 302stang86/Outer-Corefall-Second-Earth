@@ -168,3 +168,6 @@ Field result with 110 m: outer crater 28-33 FPS (1.5-1.8M triangles), inner crat
 
 ## 2026-12-24 - Claude: painted wall, simpler far look
 User: far wall looks like oversized unneeded detail; wants silver, grey, shadow, some green, not blotchy. shaders/painted_crater_wall.gdshader (painted look only; the real wall shader is untouched): beyond about 70-220 m the panorama is read blurred (mip +4.6), turned to silver-grey keeping its light/shadow, with green only where the picture is green; far vein glow reduced to 55%. Close-up wall unchanged.
+
+## 2026-12-24 - Claude: shed floor patch trial (Test World only)
+main.gd _shed_floor_patch(): lays a solid floor box (mesh + collision) over the shed interior (4.66 x 5.26 m) at the height of the highest terrain under the footprint (+1 cm), skipped if that would be more than 0.4 m above the old slab top. Prints the raise in the Output panel. Normal game untouched. Also received ChatGPT modular-building theme sheet v2 (reference only; user wants a modern painted look inside and outside; texture request list drafted for ChatGPT).
