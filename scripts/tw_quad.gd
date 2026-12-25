@@ -43,7 +43,8 @@ const DAMP_REB := 2.4               # damping while it extends: more than compre
 const BUMP_FROM := 0.27             # compression where the rubber bump stop starts to push hard
 const BUMP_K := 500.0
 const MAX_SPRING_ACCEL := 70.0      # one wheel never pushes harder than this (m/s2), a guard against a bad ground reading
-const MU := 0.8                     # sideways tyre grip: most force a tyre gives, as a share of the load on it
+const MU := 0.9                     # sideways tyre grip: most force a tyre gives, as a share of the load on it
+const SLIDE_DROP := 0.3             # grip lost once a tyre is properly sliding (so a slide eases off instead of tipping the quad)
 const MU_LONG := 1.05               # grip along the tyre (driving and braking); using it up takes sideways grip away
 const CORNER := 9.0                 # how quickly sideways force builds with sideways slip (rear tyres get a little more, so it understeers)
 const ROLL_UP_DOT := 0.3            # body tilted more than about 72 degrees from upright, with riders on: a rollover, they are thrown
@@ -562,7 +563,7 @@ func _physics_process(delta: float) -> void:
 		hold = ENGINE_BRAKE if (driver != null and gspeed > 0.3) else PARK_DECEL
 	# steering: tighter when slow, much less lock at speed; wheels turn even when standing still
 	var sp := clampf(absf(lng) / MAX_FWD, 0.0, 1.0)
-	var lock := 0.55 - 0.483 * sp if sp <= 0.6 else 0.26 - 0.3375 * (sp - 0.6)
+	var lock := 0.55 - 0.483 * sp if sp <= 0.6 else 0.26 - 0.0625 * (sp - 0.6)
 	var target := steer_in * lock
 	var rate := lerpf(4.5, 2.2, sp) * (1.6 if absf(target) < absf(_steer) else 1.0)
 	_steer = move_toward(_steer, target, rate * delta)
@@ -602,7 +603,7 @@ func _physics_process(delta: float) -> void:
 			var acc := SPRING_K * comp
 			if comp > BUMP_FROM:
 				acc += BUMP_K * (comp - BUMP_FROM)
-			acc -= (DAMP_COMP if crate > 0.0 else DAMP_REB) * crate
+			acc += (DAMP_COMP if crate > 0.0 else DAMP_REB) * crate      # the damper resists the motion: it adds to the push while squeezing and takes away while extending
 			acc = clampf(acc, 0.0, MAX_SPRING_ACCEL)
 			var fs := m * acc
 			apply_force(up * fs, xf * _hp[i] - xf.origin)
@@ -635,7 +636,9 @@ func _physics_process(delta: float) -> void:
 			if i >= 2 and _launch_t > 0.0:
 				lat_lim *= 0.7 + 0.3 * bite
 			var stiff := CORNER * (1.25 if i >= 2 else 1.0)
-			var fs_lat := -clampf(vl / maxf(absf(vf), 2.0) * stiff, -1.0, 1.0) * lat_lim
+			var slip := vl / maxf(absf(vf), 2.0)
+			var gmag := minf(absf(slip) * stiff, 1.0) * (1.0 - SLIDE_DROP * clampf((absf(slip) - 0.15) / 0.45, 0.0, 1.0))
+			var fs_lat := -signf(slip) * gmag * lat_lim
 			apply_force(f * fx + l * fs_lat, cp - xf.origin)
 	else:
 		for i in 4:
