@@ -245,3 +245,6 @@ Soft transition at the crater wall foot in the painted look (Test World).
 - main.gd: TwRelief.enabled is always true (no reload needed); everything else moved from the Test World start into `_apply_world_upgrades()` (runs once in `_ready`). Test World stays in the menu; T, K and H keys are still Test World only; L swaps painted and realistic for everyone.
 - Rollback: branch `before-real-game-upgrade` (the commit just before this change).
 - Not done: other craters (ship jump), ragdoll prototype.
+
+## 2026-12-25 Ragdoll, wildlife, survivor routines
+Full entry (for ChatGPT) is saved as HANDOFF_entry_2026-12-25_ragdoll-animals-survivors.md. Summary: tw_ragdoll.gd (Main Character, Shela, survivors; G key, severe quad crash, some wolf bites, wolf knock-down of survivors), tw_wildlife.gd (rabbits, deer, dogs, cats, foxes, wolves), tw_npc_life.gd (survivor chores, meeting, home at night, run from wolves). Wolves never go for the player on story ground. Rollback branch before-real-game-upgrade.
