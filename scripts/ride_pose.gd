@@ -74,13 +74,15 @@ func _process_modification() -> void:
 		return
 	var inv := sk.global_transform.affine_inverse()
 	_set_hips(inv * (hips.call() as Vector3))
-	# Lean the upper body toward the front of the quad (the torso takes most of it), then bring the neck and head back
-	# up so the rider still looks straight ahead instead of craning out.
-	_rotate_bone("Spine", Basis(Vector3.RIGHT, lean * 0.45))
-	_rotate_bone("Chest", Basis(Vector3.RIGHT, lean * 0.45))
+	# Lean from the pelvis first, so the back stays long and the shoulders stay over the hips, then add only a little bend in the
+	# spine. The neck follows the torso forward (no craning) and the head tips back just enough to look ahead. (Checked in a side view
+	# of the character: the old waist-hinge with a straightened neck left a long exposed neck and a head thrust out in front.)
+	_rotate_bone("Hips", Basis(Vector3.RIGHT, lean * 0.48))
+	_rotate_bone("Spine", Basis(Vector3.RIGHT, lean * 0.13))
+	_rotate_bone("Chest", Basis(Vector3.RIGHT, lean * 0.08))
 	if _bone("Neck") >= 0:
-		_rotate_bone("Neck", Basis(Vector3.RIGHT, -lean * 0.25))
-	_rotate_bone("Head", Basis(Vector3.RIGHT, -lean * 0.4))
+		_rotate_bone("Neck", Basis(Vector3.RIGHT, lean * 0.19))
+	_rotate_bone("Head", Basis(Vector3.RIGHT, -lean * 0.42))
 	for side in [["L", 1.0, foot_l, hand_l], ["R", -1.0, foot_r, hand_r]]:
 		var s: String = side[0]
 		var sg: float = side[1]
