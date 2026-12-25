@@ -344,6 +344,8 @@ class Animal extends CharacterBody3D:
 			if _bite_t <= 0.0:
 				_bite_t = 1.2
 				player.take_damage(float(spec.get("bite", 8.0)), global_position)
+				if GameState.test_world_active and not player.dead and randf() < 0.4:
+					TwRagdoll.knock_from(player, global_position, 3.5, 2.5)      # Test World: some bites knock the player down
 				_bites += 1
 				if _bites >= 8:
 					_bites = 0

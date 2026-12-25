@@ -797,10 +797,15 @@ func _eject(rolled: bool, pre: Vector3) -> void:
 		pl.collision_layer = _player_layers[0]
 		pl.collision_mask = _player_layers[1]
 		driver = null
-		var t := TwThrown.new()
-		t.distance_log = true
-		add_child(t)
-		t.begin(pl, pl.model_holder, pl.model, self, v, maxf(lift, v.y), 0.8, func(): pl.riding = null, side)
+		pl.riding = null
+		if GameState.test_world_active and TwRagdoll.knock(pl, Vector3(v.x, maxf(lift, v.y), v.z)):
+			pass                                   # Test World: the player goes down as a ragdoll
+		else:
+			pl.riding = self
+			var t := TwThrown.new()
+			t.distance_log = true
+			add_child(t)
+			t.begin(pl, pl.model_holder, pl.model, self, v, maxf(lift, v.y), 0.8, func(): pl.riding = null, side)
 	if passenger != null:
 		var n := passenger
 		var v2 := (_seat_velocity(_seat_p) if rolled else pre) * E_KEEP - side * 2.2

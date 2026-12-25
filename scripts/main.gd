@@ -175,6 +175,8 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		# with the story items already found (same as the F7 shortcut).
 		_on_test_jump("shed")
 		_apply_world_upgrades()
+		if _ragdoll == null:
+			_ragdoll = TwRagdoll.spawn(self, player)      # Test World only: ragdoll for the Main Character (G key, severe quad crashes, some wolf bites)
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO

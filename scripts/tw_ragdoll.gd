@@ -38,13 +38,35 @@ var _t := 0.0
 var _calm := 0.0
 var _built := false
 var _rolls := 0
+var _next_knock := 0.0
 
 static func spawn(m: Node, p: Player) -> TwRagdoll:
 	var r := TwRagdoll.new()
 	r.main = m
 	r.player = p
 	m.add_child(r)
+	p.set_meta("tw_ragdoll", r)
 	return r
+
+# Called by the quad (a severe crash) and by wolves (a bite): knocks the player down as a ragdoll with the given push. Returns false when
+# it is not the moment (already down, riding, dead, or knocked down a moment ago).
+static func knock(p: Player, push: Vector3) -> bool:
+	if p == null or not p.has_meta("tw_ragdoll"):
+		return false
+	var r = p.get_meta("tw_ragdoll")
+	if r == null or not is_instance_valid(r) or r._active or p.dead or p.riding != null:
+		return false
+	if float(Time.get_ticks_msec()) < r._next_knock:
+		return false
+	r._start(push)
+	return true
+
+# Same, from a point: pushed away from it.
+static func knock_from(p: Player, from: Vector3, speed: float, lift: float) -> bool:
+	var d := p.global_position - from
+	d.y = 0.0
+	d = d.normalized() if d.length() > 0.01 else Vector3.BACK
+	return knock(p, d * speed + Vector3(0, lift, 0))
 
 func toggle() -> void:
 	if _active:
@@ -117,7 +139,7 @@ func _build() -> bool:
 			_hips = pb
 	return _hips != null
 
-func _start() -> void:
+func _start(push := Vector3.INF) -> void:
 	if not _built:
 		_built = true
 		if not _build():
@@ -128,7 +150,7 @@ func _start() -> void:
 	_t = 0.0
 	_calm = 0.0
 	_rolls = 0
-	var v := player.velocity
+	var v := player.velocity if push == Vector3.INF else push
 	player.frozen = true
 	player.set_physics_process(false)
 	player.collision_layer = 0
@@ -141,7 +163,7 @@ func _start() -> void:
 	await get_tree().physics_frame
 	for b in _bodies:
 		var pb := b as PhysicalBone3D
-		pb.linear_velocity = Vector3(v.x, maxf(v.y, 0.0) + 1.0, v.z)
+		pb.linear_velocity = Vector3(v.x, maxf(v.y, 0.0) + (1.0 if push == Vector3.INF else 0.0), v.z)
 		pb.angular_velocity = Vector3(randf_range(-1.5, 1.5), randf_range(-1.0, 1.0), randf_range(-1.5, 1.5)) if pb == _hips else Vector3.ZERO
 	main.hud.toast("Ragdoll test: G again to get up", 3.0)
 
@@ -151,14 +173,38 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	# the camera follows the body
 	player.global_position = _hips.global_position - Vector3(0, 0.9, 0)
+	_camera()
 	var fast := 0.0
 	for b in _bodies:
 		fast = maxf(fast, (b as PhysicalBone3D).linear_velocity.length())
 	_calm = _calm + delta if fast < 0.35 else 0.0
+	if player.dead:
+		return                                   # a player who has died stays where they fell
 	if _calm > 1.2 and _t > 1.0 and _rolls < 4 and not _face_down():
 		_roll_over()
 	elif (_calm > 1.2 and _t > 1.0) or _t > 14.0:
 		_recover()
+
+# The camera stays behind the body: the player's own camera code is switched off while down, so the look controls and the pull-in
+# near walls and furniture are done here (never closer than 2 m, so it cannot end up inside the head).
+func _unhandled_input(event: InputEvent) -> void:
+	if _active and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		player.yaw -= event.relative.x * player.mouse_sensitivity
+		player.pitch = clampf(player.pitch - event.relative.y * player.mouse_sensitivity * (-1.0 if GameSettings.invert_y else 1.0), -1.2, 0.6)
+
+func _camera() -> void:
+	if GameSettings.pad_mode:
+		var lv := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+		lv *= lv.length()
+		player.yaw -= lv.x * GameSettings.pad_look * get_physics_process_delta_time()
+		player.pitch = clampf(player.pitch - lv.y * GameSettings.pad_look * 0.7 * get_physics_process_delta_time() * (-1.0 if GameSettings.invert_y else 1.0), -1.2, 0.6)
+	player.cam_pivot.rotation = Vector3(player.pitch, player.yaw, 0.0)
+	player.arm.collision_mask = 0
+	var from := player.cam_pivot.global_position
+	var back := player.cam_pivot.global_transform.basis.z
+	var q := PhysicsRayQueryParameters3D.create(from, from + back * 3.4, MASK_WORLD)
+	var h := player.get_world_3d().direct_space_state.intersect_ray(q)
+	player.arm.spring_length = 3.4 if h.is_empty() else clampf(from.distance_to(h["position"]) - 0.3, 2.0, 3.4)
 
 func _chest() -> PhysicalBone3D:
 	for b in _bodies:
@@ -242,6 +288,8 @@ func _recover() -> void:
 	t.lie_time = 0.0
 
 func _up() -> void:
+	player.arm.collision_mask = 1
+	_next_knock = float(Time.get_ticks_msec()) + 6000.0
 	player.collision_layer = 2
 	player.collision_mask = 1
 	player.set_physics_process(true)
