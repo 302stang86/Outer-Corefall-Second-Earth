@@ -6,7 +6,7 @@ extends Node
 # minutes after they are gone. Animals far from the player are frozen and hidden so they cost nothing.
 # Counts follow the approved plan (6 deer, 10 rabbits, 4 stray dogs, 4 cats, 3 foxes, 2 wolves). Foxes hunt rabbits and keep away from people;
 # wolves hunt rabbits and deer and attack the player who comes close. A predator that kills rests for five real minutes before it hunts
-# again, and a wolf that has bitten a few times backs off. (People other than the player are not attacked yet.)
+# again, and a wolf that has bitten a few times backs off. A wolf also knocks down a survivor who comes near (never hurts them) and then backs off.
 
 const FT := 0.3048
 const RESPAWN := 300.0               # real seconds
@@ -296,6 +296,15 @@ class Animal extends CharacterBody3D:
 				if dp < float(spec["aggro"]) and dp < bd:
 					bd = dp
 					best = player
+			if spec.has("aggro"):
+				for o in get_tree().get_nodes_in_group("npc"):
+					var pn := o as Npc
+					if pn == null or pn.gone or pn.riding != null or not pn.life_on or TwWildlife.story_safe(pn.global_position):
+						continue
+					var dn := global_position.distance_to(pn.global_position)
+					if dn < float(spec["aggro"]) and dn < bd:
+						bd = dn
+						best = pn
 			if best != null:
 				_prey = best
 				_state = "hunt"
@@ -314,6 +323,12 @@ class Animal extends CharacterBody3D:
 		if _prey == null or not is_instance_valid(_prey) or float(Time.get_ticks_msec()) < _cool_until:
 			_state = "idle"
 			_t = 2.0
+			return 0.0
+		var pn := _prey as Npc
+		if pn != null and (pn.gone or pn.riding != null):
+			_state = "idle"
+			_t = 2.0
+			_prey = null
 			return 0.0
 		var an := _prey as Animal
 		if an != null and not an.alive:
@@ -338,6 +353,14 @@ class Animal extends CharacterBody3D:
 				_cool_until = float(Time.get_ticks_msec()) + 300000.0
 				_state = "idle"
 				_t = 8.0
+				_prey = null
+				return 0.0
+			if pn != null:
+				# a person is knocked down, never hurt: the wolf has made its point and backs off
+				TwRagdoll.knock_npc(pn, _flat(pn.global_position - global_position).normalized() * 3.5 + Vector3(0, 2.5, 0))
+				_cool_until = float(Time.get_ticks_msec()) + 60000.0
+				_state = "idle"
+				_t = 6.0
 				_prey = null
 				return 0.0
 			_bite_t -= delta
