@@ -159,6 +159,16 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		# The very same crater as the real game (same code, nothing copied), no opening, no saving. Starts at the shed
 		# with the story items already found (same as the F7 shortcut).
 		_on_test_jump("shed")
+		# Speed trial (Test World only): trees farther than about 360 ft draw as a cheaper copy of the same tree.
+		var lod_groups := 0
+		for c in crater.get_children():
+			if c.get_class() == "Node3D":
+				var has_mm := false
+				for cc in c.get_children():
+					if cc is MultiMeshInstance3D:
+						has_mm = true
+				if has_mm:
+					lod_groups += TreeMaker.add_far_lod(c as Node3D)
 		_painted = _PaintedLookScript.new()
 		_painted.apply(crater)
 		_painted_env(true)

@@ -8,6 +8,7 @@ var rng := RandomNumberGenerator.new()
 var wood_st: SurfaceTool
 var leaf_st: SurfaceTool
 var low_st: SurfaceTool
+var far_wood_st: SurfaceTool
 var cards := 0
 
 func limb(from: Vector3, dir: Vector3, length: float, radius: float, level: int, flex: float, phase: float, total: float) -> void:
@@ -42,6 +43,11 @@ func limb(from: Vector3, dir: Vector3, length: float, radius: float, level: int,
 				wood_st.set_uv(v[2])
 				wood_st.set_color(v[3])
 				wood_st.add_vertex(v[0])
+				if level <= 1 and far_wood_st != null:   # distant version: trunk and main branches only
+					far_wood_st.set_normal(v[1])
+					far_wood_st.set_uv(v[2])
+					far_wood_st.set_color(v[3])
+					far_wood_st.add_vertex(v[0])
 	if level < 3:
 		var count: int = [7, 5, 5][level]
 		for i in count:
@@ -130,10 +136,14 @@ static func assets() -> Dictionary:
 		maker.leaf_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		maker.low_st = SurfaceTool.new()
 		maker.low_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		maker.far_wood_st = SurfaceTool.new()
+		maker.far_wood_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		maker.cards = 0
 		maker.limb(Vector3(0, -0.2, 0), Vector3(0.04, 1, 0.02), 3.3, 0.34, 0, 0.0, 0.0, 8.0)
 		maker.wood_st.generate_tangents()
-		variants.append([maker.wood_st.commit(), maker.leaf_st.commit()])
+		maker.far_wood_st.generate_tangents()
+		# [near trunk+branches, near leaves, far trunk+main branches, far leaves (a third of the cards, drawn bigger)]
+		variants.append([maker.wood_st.commit(), maker.leaf_st.commit(), maker.far_wood_st.commit(), maker.low_st.commit()])
 	_assets["oak"] = {"bark": bark, "leaves": leaves, "variants": variants}
 	return _assets["oak"]
 
@@ -159,3 +169,39 @@ static func plant(parent: Node3D, trees: Array[Transform3D]) -> void:
 			node.extra_cull_margin = 4.0
 			node.visibility_range_end = 900.0
 			parent.add_child(node)
+
+# Test World only: trees farther than FAR_M metres swap to the cheap version (same shape, far fewer triangles).
+const FAR_M := 110.0
+static func add_far_lod(holder: Node3D) -> int:
+	var a := assets()
+	var near: Array = []
+	for c in holder.get_children():
+		if c is MultiMeshInstance3D:
+			near.append(c)
+	var made := 0
+	for idx in near.size():
+		var n: MultiMeshInstance3D = near[idx]
+		var v := int(idx * 0.5)
+		var part := idx % 2
+		if v >= a.variants.size():
+			continue
+		var far_mesh: Mesh = a.variants[v][2 if part == 0 else 3]
+		var src := n.multimesh
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = far_mesh
+		mm.instance_count = src.instance_count
+		for i in src.instance_count:
+			mm.set_instance_transform(i, src.get_instance_transform(i))
+		var far := MultiMeshInstance3D.new()
+		far.multimesh = mm
+		far.material_override = n.material_override
+		far.extra_cull_margin = n.extra_cull_margin
+		far.visibility_range_begin = FAR_M
+		far.visibility_range_begin_margin = 10.0
+		far.visibility_range_end = 900.0
+		holder.add_child(far)
+		n.visibility_range_end = FAR_M
+		n.visibility_range_end_margin = 10.0
+		made += 1
+	return made
