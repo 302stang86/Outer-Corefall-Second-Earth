@@ -452,14 +452,20 @@ func _ship_engine_colliders() -> void:
 	body.add_to_group("no_climb")   # round casings have no flat top to climb onto, so the climb grab only trapped the player
 	hull.add_child(body)
 	# [x, y, z centre, radius, length] in hull space: centre casing, then port and starboard casings
+	# Godot's cylinder shape is known to catch and jitter a walking capsule, so each casing is a 12-sided prism (convex shape).
 	for e in [[0.0, 1.03, 6.5, 1.45, 2.0], [-2.25, 0.53, 6.4, 0.8, 1.8], [2.25, 0.53, 6.4, 0.8, 1.8]]:
+		var pts := PackedVector3Array()
+		var half: float = float(e[4]) * 0.5
+		for i in 12:
+			var a := TAU * float(i) / 12.0
+			var px: float = float(e[0]) + float(e[3]) * cos(a)
+			var py: float = float(e[1]) + float(e[3]) * sin(a)
+			pts.append(Vector3(px, py, float(e[2]) - half))
+			pts.append(Vector3(px, py, float(e[2]) + half))
 		var cs := CollisionShape3D.new()
-		var cy := CylinderShape3D.new()
-		cy.radius = e[3]
-		cy.height = e[4]
-		cs.shape = cy
-		cs.position = Vector3(e[0], e[1], e[2])
-		cs.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+		var cv := ConvexPolygonShape3D.new()
+		cv.points = pts
+		cs.shape = cv
 		body.add_child(cs)
 
 var _shadow_i := 0

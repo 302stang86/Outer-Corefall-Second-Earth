@@ -206,3 +206,6 @@ Mitchell approved (Test World only). Diagnostic: visible rear engine cluster spa
 
 ## 2026-12-25 - Claude: engine casing stuck fix
 Recording_2026-12-25_004712: player pinned at the starboard casing's rear face (hull-local about x 2.8, z 7.8) in the climbing pose, HUD position unchanged for 27 s, jump animation looping. Cause: casings counted as climbable walls (player.gd _climbable_wall), but a round casing has no flat top for _try_mantle, so the player climbed, lost the wall, fell and re-grabbed. Fix: EngineCasings body joins group "no_climb". Other hull parts unchanged (still climbable).
+
+## 2026-12-25 - Claude: engine casings use convex prisms (second stuck fix)
+Mitchell: the same pin/jump loop happened again after the no_climb change, so the climb grab was not the (only) cause. Godot's CylinderShape3D is known to jitter and catch a walking capsule, so the three casings are now 12-sided convex prisms (ConvexPolygonShape3D) with the same centres, radii and lengths. no_climb group kept. Needs a field test; if it still pins, record where (hull-local) and what the player did.
