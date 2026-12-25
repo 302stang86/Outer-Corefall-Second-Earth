@@ -1,0 +1,198 @@
+class_name TwRagdoll
+extends Node
+# Test World only, first prototype: press G and the Main Character goes limp as a ragdoll (physical bones built at run time on the
+# character's own skeleton, nothing in the model or rig is changed). The body carries the speed it had, tumbles over the ground and
+# buildings, comes to rest, then gets up with the same get-up as the quad crashes. Press G again while down to get up early.
+# Not for the real game: the key only works while the Test World is active.
+
+const MASK_WORLD := 1
+const LAYER_BONES := 16
+
+# bone, child bone used for the length (or ""), radius, mass, swing span (degrees), twist span (degrees)
+const BONES := [
+	["Hips", "", 0.16, 12.0, 30.0, 20.0],
+	["Spine", "Chest", 0.14, 8.0, 25.0, 15.0],
+	["Chest", "Neck", 0.16, 14.0, 25.0, 15.0],
+	["Neck", "Head", 0.06, 1.5, 35.0, 25.0],
+	["Head", "", 0.11, 5.0, 40.0, 30.0],
+	["UpperArm_L", "ForeArm_L", 0.05, 2.5, 80.0, 40.0],
+	["ForeArm_L", "Hand_L", 0.045, 1.5, 70.0, 30.0],
+	["UpperArm_R", "ForeArm_R", 0.05, 2.5, 80.0, 40.0],
+	["ForeArm_R", "Hand_R", 0.045, 1.5, 70.0, 30.0],
+	["Thigh_L", "Shin_L", 0.08, 8.0, 70.0, 30.0],
+	["Shin_L", "Foot_L", 0.06, 4.0, 60.0, 20.0],
+	["Foot_L", "", 0.07, 1.2, 35.0, 15.0],
+	["Thigh_R", "Shin_R", 0.08, 8.0, 70.0, 30.0],
+	["Shin_R", "Foot_R", 0.06, 4.0, 60.0, 20.0],
+	["Foot_R", "", 0.07, 1.2, 35.0, 15.0],
+]
+
+var player: Player
+var main: Node
+var _sk: Skeleton3D
+var _sim: PhysicalBoneSimulator3D
+var _bodies: Array = []
+var _hips: PhysicalBone3D
+var _active := false
+var _t := 0.0
+var _calm := 0.0
+var _built := false
+
+static func spawn(m: Node, p: Player) -> TwRagdoll:
+	var r := TwRagdoll.new()
+	r.main = m
+	r.player = p
+	m.add_child(r)
+	return r
+
+func toggle() -> void:
+	if _active:
+		if _t > 0.6:
+			_recover()
+		return
+	if player == null or player.dead or player.riding != null:
+		main.hud.toast("Ragdoll: get off the quad and stand up first", 3.0)
+		return
+	_start()
+
+func _find_skeleton() -> Skeleton3D:
+	var list := player.model.find_children("*", "Skeleton3D", true, false)
+	return list[0] if not list.is_empty() else null
+
+func _build() -> bool:
+	_sk = _find_skeleton()
+	if _sk == null or _sk.find_bone("Hips") < 0:
+		return false
+	_sim = PhysicalBoneSimulator3D.new()
+	_sk.add_child(_sim)
+	for d in BONES:
+		var idx := _sk.find_bone(String(d[0]))
+		if idx < 0:
+			continue
+		var pb := PhysicalBone3D.new()
+		pb.bone_name = String(d[0])
+		pb.name = "RD_" + String(d[0])
+		_sim.add_child(pb)
+		var cs := CollisionShape3D.new()
+		var r := float(d[2])
+		var dir := Vector3.ZERO
+		var cidx := _sk.find_bone(String(d[1])) if String(d[1]) != "" else -1
+		if cidx >= 0:
+			dir = _sk.get_bone_global_rest(idx).affine_inverse() * _sk.get_bone_global_rest(cidx).origin
+		var nm := String(d[0])
+		if dir.length() < 0.06 or (nm in ["Spine", "Chest", "Neck"] and dir.y < 0.5 * dir.length()):
+			dir = Vector3(0, 0.2, 0) if nm in ["Spine", "Chest", "Neck"] else Vector3.ZERO
+			if nm == "Chest":
+				dir = Vector3(0, 0.28, 0)
+		if dir.length() > 0.06:
+			var cap := CapsuleShape3D.new()
+			cap.radius = r
+			cap.height = maxf(dir.length(), r * 2.0 + 0.02)
+			cs.shape = cap
+			var up := dir.normalized()
+			var ax := Vector3.UP.cross(up)
+			var basis := Basis()
+			if ax.length() > 0.001:
+				basis = Basis(ax.normalized(), Vector3.UP.angle_to(up))
+			cs.transform = Transform3D(basis, dir * 0.5)
+		else:
+			var sp := SphereShape3D.new()
+			sp.radius = r
+			cs.shape = sp
+			cs.position = Vector3(0, 0.08, 0) if nm == "Head" else (Vector3(0, -0.04, 0.06) if nm.begins_with("Foot") else Vector3.ZERO)
+		pb.add_child(cs)
+		pb.joint_type = PhysicalBone3D.JOINT_TYPE_CONE
+		pb.set("joint_constraints/swing_span", float(d[4]))
+		pb.set("joint_constraints/twist_span", float(d[5]))
+		pb.mass = float(d[3])
+		pb.friction = 1.0
+		pb.bounce = 0.0
+		pb.linear_damp = 0.15
+		pb.angular_damp = 2.5
+		pb.collision_layer = LAYER_BONES
+		pb.collision_mask = MASK_WORLD
+		_bodies.append(pb)
+		if nm == "Hips":
+			_hips = pb
+	return _hips != null
+
+func _start() -> void:
+	if not _built:
+		_built = true
+		if not _build():
+			main.hud.toast("Ragdoll: could not build the physical bones on this character", 4.0)
+			_built = false
+			return
+	_active = true
+	_t = 0.0
+	_calm = 0.0
+	var v := player.velocity
+	player.frozen = true
+	player.set_physics_process(false)
+	player.collision_layer = 0
+	player.collision_mask = 0
+	var ap := ModelUtil.find_player(player.model) as AnimationPlayer
+	if ap != null:
+		ap.active = false
+	_sim.physical_bones_start_simulation()
+	# the speed they had, plus a little spin so they do not fall as a statue
+	await get_tree().physics_frame
+	for b in _bodies:
+		var pb := b as PhysicalBone3D
+		pb.linear_velocity = Vector3(v.x, maxf(v.y, 0.0) + 1.0, v.z)
+		pb.angular_velocity = Vector3(randf_range(-1.5, 1.5), randf_range(-1.0, 1.0), randf_range(-1.5, 1.5)) if pb == _hips else Vector3.ZERO
+	main.hud.toast("Ragdoll test: G again to get up", 3.0)
+
+func _physics_process(delta: float) -> void:
+	if not _active:
+		return
+	_t += delta
+	# the camera follows the body
+	player.global_position = _hips.global_position - Vector3(0, 0.9, 0)
+	var fast := 0.0
+	for b in _bodies:
+		fast = maxf(fast, (b as PhysicalBone3D).linear_velocity.length())
+	_calm = _calm + delta if fast < 0.35 else 0.0
+	if (_calm > 1.5 and _t > 1.0) or _t > 12.0:
+		_recover()
+
+func _recover() -> void:
+	if not _active:
+		return
+	_active = false
+	var hp := _hips.global_position
+	var head := hp
+	for b in _bodies:
+		if (b as PhysicalBone3D).bone_name == "Head":
+			head = (b as PhysicalBone3D).global_position
+	_sim.physical_bones_stop_simulation()
+	# stand them where the hips came to rest, on the ground, facing the way the head points
+	var space := player.get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(hp + Vector3(0, 1.0, 0), hp + Vector3(0, -3.0, 0), MASK_WORLD)
+	var hit := space.intersect_ray(q)
+	var gp := hp
+	if not hit.is_empty():
+		gp = hit["position"]
+	else:
+		gp = hp - Vector3(0, 0.3, 0)
+	player.global_position = gp + Vector3(0, 0.1, 0)
+	player.velocity = Vector3.ZERO
+	var fwd := head - hp
+	fwd.y = 0.0
+	if fwd.length() > 0.05:
+		player.model_holder.rotation.y = atan2(fwd.x, fwd.z) - player.rotation.y
+	var ap := ModelUtil.find_player(player.model) as AnimationPlayer
+	if ap != null:
+		ap.active = true
+	var t := TwThrown.new()
+	main.add_child(t)
+	t.begin(player, player.model_holder, player.model, null, Vector3.ZERO, 0.0, 0.0, Callable(self, "_up"))
+	t._state = 2
+	t._t = 2.2                       # straight into the get-up
+	t.lie_time = 0.0
+
+func _up() -> void:
+	player.collision_layer = 2
+	player.collision_mask = 1
+	player.set_physics_process(true)
+	player.frozen = false

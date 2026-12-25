@@ -189,6 +189,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 	hud.toast("Test pad: houses A, B, C, a shed and the repair shop on flat ground. F3 numbers, F4 speed test, Esc menu.", 8.0)
 
 var _upgraded := false
+var _ragdoll: TwRagdoll = null
 
 # Everything the field tests proved out, now part of the real game too: painted look, painted-style props, the quad, wildlife,
 # survivor routines, soft shadows. Built once, right after the crater and its quests exist.
@@ -578,6 +579,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_clock_i = (_clock_i + 1) % hrs.size()
 			hour = hrs[_clock_i]
 			hud.toast("Test clock: %02d:00 (T cycles midday, evening, night, dawn)" % int(hour), 4.0)
+		elif event.keycode == KEY_G and GameState.test_world_active and _painted != null and hud.dialogue_open == false:
+			if _ragdoll == null:
+				_ragdoll = TwRagdoll.spawn(self, player)      # Test World only: ragdoll prototype on the Main Character
+			_ragdoll.toggle()
 		elif event.keycode == KEY_K and GameState.test_world_active:
 			_shadow_step()
 		elif event.keycode == KEY_H and GameState.test_world_active and _painted != null:
