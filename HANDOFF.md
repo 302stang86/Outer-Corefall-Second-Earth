@@ -183,3 +183,6 @@ painted_look.gd apply_modern(): houses found by door colour (A green, B blue, C 
 
 ## 2026-12-24 - Claude: shadow test key K (Test World only)
 Diagnosis (Claude_Shadow_Diagnosis_Test_World.md): game starts on Medium (2048 shadow map, one cascade, 90 m, FSR 0.85, FXAA, default low soft-shadow filter); sun updates every frame (no clock stepping); recording shows ordered-dither dots on shadow edges. main.gd: K cycles 7 run-time shadow settings (0 shipped, 1 filter medium, 2 filter high, 3 +4096, 4 +4 cascades, 5 +full resolution, 6 painted soft fade: blur 2, opacity 85%). Reset on step 0 and in _exit_tree. Nothing saved; normal game unchanged.
+
+## 2026-12-24 - Claude: shadow test steps 7 and 8 (Test World only)
+User liked step 6 (painted soft fade) but sees flicker. Frame-difference check of Recording_2026-12-24_233746.mp4 shows the shadow edge itself changing frame to frame. Added K steps 7 (step 6 + sun turns in 0.25 degree steps instead of every frame; _sun_rot gated by _steady_sun, off by default so the normal game is unchanged) and 8 (step 7 + full resolution, no upscaling).

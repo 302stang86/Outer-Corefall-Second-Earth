@@ -264,7 +264,7 @@ func _update_time(delta: float) -> void:
 	if is_day:
 		var f := (hour - WorldData.SUNRISE_HOUR) / (WorldData.SUNSET_HOUR - WorldData.SUNRISE_HOUR)
 		elev = sin(PI * f)
-		sun.rotation_degrees = Vector3(-(8.0 + 72.0 * elev), -50.0 + 100.0 * f, 0.0)
+		sun.rotation_degrees = _sun_rot(Vector3(-(8.0 + 72.0 * elev), -50.0 + 100.0 * f, 0.0))
 		sun.light_color = Color(1.0, 0.75, 0.55).lerp(Color(1.0, 0.97, 0.92), clamp(elev * 2.0, 0.0, 1.0))
 		sun.light_energy = 0.15 + 1.15 * elev
 	else:
@@ -437,25 +437,32 @@ func _perf_step() -> void:
 # Each press tries a softer / sharper shadow setting so the shed shadow edge can be compared. Everything is applied at run
 # time only and put back by step 0 and when this scene is closed; nothing is saved.
 var _shadow_i := 0
+var _steady_sun := false   # Test World shadow test only: the sun turns in small steps instead of every frame
+
+func _sun_rot(v: Vector3) -> Vector3:
+	if not _steady_sun:
+		return v
+	return Vector3(snappedf(v.x, 0.25), snappedf(v.y, 0.25), 0.0)
 
 func _shadow_reset() -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)   # Godot's default
 	GameSettings.apply_quality(get_viewport(), sun, env)
 	sun.shadow_blur = 1.0
 	sun.shadow_opacity = 1.0
+	_steady_sun = false
 
 func _shadow_step() -> void:
-	_shadow_i = (_shadow_i + 1) % 7
+	_shadow_i = (_shadow_i + 1) % 9
 	_shadow_reset()
 	var vp := get_viewport()
 	var label := "0: as the game ships (Medium)"
 	if _shadow_i >= 1 and _shadow_i <= 5:
 		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if _shadow_i == 1 else RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
 		label = "1: softer shadow edge (filter medium)" if _shadow_i == 1 else "2: softer shadow edge (filter high)"
-	if _shadow_i >= 3 and _shadow_i <= 6:
+	if _shadow_i >= 3 and _shadow_i <= 8:
 		RenderingServer.directional_shadow_atlas_set_size(4096, true)
 		label = "3: filter high + bigger shadow picture (4096)"
-	if _shadow_i >= 4 and _shadow_i <= 6:
+	if _shadow_i >= 4 and _shadow_i <= 8:
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 		label = "4: + four shadow layers (near shadows sharper)"
 	if _shadow_i == 5:
@@ -467,6 +474,16 @@ func _shadow_step() -> void:
 		sun.shadow_blur = 2.0
 		sun.shadow_opacity = 0.85
 		label = "6: painted soft fade (filter high, 4096, four layers, blur 2, shadow 85%)"
+	if _shadow_i >= 7:
+		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
+		sun.shadow_blur = 2.0
+		sun.shadow_opacity = 0.85
+		_steady_sun = true
+		label = "7: painted soft fade + steady sun (turns in small steps)"
+	if _shadow_i == 8:
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		vp.scaling_3d_scale = 1.0
+		label = "8: painted soft fade + steady sun + full resolution"
 	hud.toast("Shadow test " + label + "  (K = next)", 6.0)
 
 func _exit_tree() -> void:
