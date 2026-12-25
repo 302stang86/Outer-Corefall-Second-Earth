@@ -748,8 +748,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		var cpos: Vector3 = state.get_contact_local_position(i)
 		if cn.dot(origin - cpos) < 0.0:
 			cn = -cn                                      # make it point out of the wall, toward the quad
-		if cn.y > 0.7:
-			continue                                      # ground, not a wall
+		if cn.y > 0.4:
+			continue                                      # ground, a bump or a ramp-like slope: only a steep face (steeper than about 66 degrees) counts as a wall
 		var closing := -pre.dot(Vector3(cn.x, 0.0, cn.z).normalized()) if Vector2(cn.x, cn.z).length() > 0.01 else 0.0
 		if closing > _impact:
 			_impact = closing
