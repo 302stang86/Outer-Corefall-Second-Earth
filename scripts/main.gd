@@ -173,7 +173,10 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_painted = _PaintedLookScript.new()
 		_painted.apply(crater)
 		_painted.apply_modern(crater)
+		_painted.apply_shutters(crater)
 		_painted_env(true)
+		_shadow_i = 5   # the Test World starts on shadow look 6 (painted soft fade); K still tries the others
+		_shadow_step()
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO
@@ -512,6 +515,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.toast("Test clock: %02d:00 (T cycles midday, evening, night, dawn)" % int(hour), 4.0)
 		elif event.keycode == KEY_K and GameState.test_world_active:
 			_shadow_step()
+		elif event.keycode == KEY_H and GameState.test_world_active and _painted != null:
+			_painted.set_shutters(not _painted.shutters_on)
+			hud.toast("Window shutters: " + ("on" if _painted.shutters_on else "off (old boards)") + "  (H switches)", 3.0)
 		elif event.keycode == KEY_F6:
 			_on_test_jump("wreck")
 		elif event.keycode == KEY_F7:

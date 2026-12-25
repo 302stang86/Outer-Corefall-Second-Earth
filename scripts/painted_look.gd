@@ -378,7 +378,7 @@ func apply_modern(crater: Node) -> void:
 			t["metal_gray"] = "frame_aluminium_dark"
 			t["metal_rust"] = "roof_slab"
 			t["steel_dark"] = "ceiling_panel"
-			t["glass_cracked"] = "glass_window@v3"
+			t["glass_cracked"] = "glass_window_cracked@v3"
 			t["vinyl_a"] = "wall_panel_cream_rot90@v3"
 			t["vinyl_b"] = "wall_panel_cream_rot90@v3"
 			t[h[0]] = "door_panel_slate_blue"
@@ -387,7 +387,7 @@ func apply_modern(crater: Node) -> void:
 	if shop != null:
 		_apply_table(shop, {
 			"concrete": "concrete_precast", "metal_gray": "wall_panel_slate_blue@v3", "metal_rust": "wall_panel_slate_blue@v3",
-			"steel_dark": "frame_aluminium_dark", "glass_cracked": "glass_window@v3", "plaster_in": "wall_paint_soft_blue_grey",
+			"steel_dark": "frame_aluminium_dark", "glass_cracked": "glass_window_cracked@v3", "plaster_in": "wall_paint_soft_blue_grey",
 			"chrome": "metal_workshop", "plastic_white": "cabinet_painted", "wood_brown": "wood_light",
 		})
 
@@ -469,3 +469,282 @@ func _home_table(wall_paint: String, fab: String) -> Dictionary:
 		"cabinetLow": "cabinet_painted", "cabinetSink": "cabinet_painted", "fridge": "cabinet_painted", "oven": "cabinet_painted",
 	}
 	return t
+
+
+# ---------------------------------------------------------------- window shutters (Test World only)
+# The house models have no shutters: Shela's windows carry nailed boards (two flat planks and a diagonal brace each) and the
+# other buildings have plain glass. This takes the boards off Shela's windows (on a copy of the mesh, the model file is never
+# edited), puts cracked glass in them, and adds upright shutter leaves beside every window. Each window gets one of five
+# looks picked from its position: left leaf open, right leaf open, both open, left open + right closed, right open + left closed.
+# H switches all of it off and on so the old look can be compared.
+var shutters_on := true
+var _sh_swaps: Array = []    # [MeshInstance3D, original mesh, trimmed mesh]
+var _sh_nodes: Array = []    # added shutter and glass nodes
+var _sh_mat: StandardMaterial3D
+var _sh_glass: StandardMaterial3D
+var shutter_count := 0
+
+func apply_shutters(crater: Node) -> void:
+	_sh_mat = StandardMaterial3D.new()
+	var tex := _t("shutter_board_rot90@v3", true)
+	if tex != null:
+		_sh_mat.albedo_texture = tex
+	else:
+		_sh_mat.albedo_color = Color(0.78, 0.7, 0.55)
+	_sh_mat.roughness = 0.9
+	_sh_glass = StandardMaterial3D.new()
+	var gt := _t("glass_window_cracked@v3", true)
+	if gt != null:
+		_sh_glass.albedo_texture = gt
+	else:
+		_sh_glass.albedo_color = Color(0.55, 0.65, 0.75)
+	_sh_glass.albedo_color = Color(1, 1, 1, 0.8)
+	_sh_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_sh_glass.roughness = 0.3
+	var he = _find_building(crater, crater.house_center, "bed3")
+	if he != null:
+		var wins := _strip_boards(he as Node3D)
+		_add_shutters(he as Node3D, wins, true)
+	var sh = _find_building(crater, crater.shed_center, "MI_Props_Crates")
+	if sh != null:
+		_add_shutters(sh as Node3D, _glass_windows(sh as Node3D, 0.06, 0.10, 0.10), false)
+	var doors := ["paint_green", "paint_blue", "paint_orange"]
+	for d in doors:
+		var others: Array = []
+		for o in doors:
+			if o != d:
+				others.append(o)
+		var hn = _find_by(crater, ["Bin Wheel", d], others)
+		if hn != null:
+			_add_shutters(hn as Node3D, _glass_windows(hn as Node3D, 0.20, 0.30, 0.18), false)
+	var shop = _find_by(crater, ["Car_01"], [])
+	if shop != null:
+		_add_shutters(shop as Node3D, _glass_windows(shop as Node3D, 0.06, 0.10, 0.10), false)
+
+func set_shutters(on: bool) -> void:
+	if on == shutters_on:
+		return
+	shutters_on = on
+	for s in _sh_swaps:
+		var mi: MeshInstance3D = s[0]
+		if not is_instance_valid(mi):
+			continue
+		var n := mi.mesh.get_surface_count()
+		var ovs: Array = []
+		for i in n:
+			ovs.append(mi.get_surface_override_material(i))
+		mi.mesh = s[2] if on else s[1]
+		for i in mini(n, mi.mesh.get_surface_count()):
+			mi.set_surface_override_material(i, ovs[i])
+	for nd in _sh_nodes:
+		if is_instance_valid(nd):
+			(nd as Node3D).visible = on
+
+func _uf(par: Array, x: int) -> int:
+	var r := x
+	while par[r] != r:
+		par[r] = par[par[r]]
+		r = par[r]
+	return r
+
+# Splits one surface into separate pieces (connected triangles) and reports each piece's box in building space.
+func _components(P: PackedVector3Array, I: PackedInt32Array, xf: Transform3D) -> Array:
+	var key := {}
+	var vid: Array = []
+	vid.resize(P.size())
+	var pts: Array = []
+	for i in P.size():
+		var p: Vector3 = xf * P[i]
+		var k := Vector3i(roundi(p.x * 500.0), roundi(p.y * 500.0), roundi(p.z * 500.0))
+		if not key.has(k):
+			key[k] = pts.size()
+			pts.append(p)
+		vid[i] = key[k]
+	var par: Array = []
+	par.resize(pts.size())
+	for i in pts.size():
+		par[i] = i
+	var tn: int = I.size() / 3
+	for t in tn:
+		var a := _uf(par, vid[I[t * 3]])
+		var b := _uf(par, vid[I[t * 3 + 1]])
+		var c := _uf(par, vid[I[t * 3 + 2]])
+		par[b] = a
+		par[c] = a
+	var groups := {}
+	for t in tn:
+		var r := _uf(par, vid[I[t * 3]])
+		if not groups.has(r):
+			groups[r] = {"mn": Vector3(1e9, 1e9, 1e9), "mx": Vector3(-1e9, -1e9, -1e9), "tris": []}
+		var g: Dictionary = groups[r]
+		for j in 3:
+			var p2: Vector3 = pts[vid[I[t * 3 + j]]]
+			g["mn"] = (g["mn"] as Vector3).min(p2)
+			g["mx"] = (g["mx"] as Vector3).max(p2)
+		(g["tris"] as Array).append(t)
+	return groups.values()
+
+# Shela's house: removes the nailed boards (thin pieces inside the window band) and returns one record per window,
+# found from the bottom bar of each window frame.
+func _strip_boards(b: Node3D) -> Array:
+	var wins: Array = []
+	var targets := ["metal_gray", "metal_rust", "wood_gray"]
+	for node in b.find_children("*", "MeshInstance3D", true, false):
+		var m := node as MeshInstance3D
+		if m.mesh == null or not (m.mesh is ArrayMesh):
+			continue
+		var sc := m.mesh.get_surface_count()
+		var any := false
+		for s in sc:
+			var mt := m.mesh.surface_get_material(s)
+			if mt != null and targets.has(String(mt.resource_name)):
+				any = true
+		if not any:
+			continue
+		var xf: Transform3D = b.global_transform.affine_inverse() * m.global_transform
+		var nm := ArrayMesh.new()
+		var removed := 0
+		for s in sc:
+			var arr := m.mesh.surface_get_arrays(s)
+			var mt := m.mesh.surface_get_material(s)
+			var mname := String(mt.resource_name) if mt != null else ""
+			var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			if targets.has(mname) and I.size() > 0:
+				var P: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var keep := PackedInt32Array()
+				for c in _components(P, I, xf):
+					var mn: Vector3 = c["mn"]
+					var mx: Vector3 = c["mx"]
+					var sz := mx - mn
+					var thin := minf(sz.x, sz.z) <= 0.035
+					var band := mn.y >= 0.95 and mx.y <= 2.15 and maxf(sz.x, sz.z) <= 1.45
+					# bottom bar of a window frame: a flat bar about 0.09 tall, 0.8 m or longer, between 0.9 and 1.5 m up
+					if mname == "metal_gray" and absf(sz.y - 0.09) < 0.02 and mn.y > 0.85 and mn.y < 1.5:
+						if sz.x >= 0.8 and sz.z <= 0.12:
+							wins.append({"nz": true, "c": (mn.x + mx.x) * 0.5, "y0": mn.y, "fw": sz.x, "p0": mn.z, "p1": mx.z})
+						elif sz.z >= 0.8 and sz.x <= 0.12:
+							wins.append({"nz": false, "c": (mn.z + mx.z) * 0.5, "y0": mn.y, "fw": sz.z, "p0": mn.x, "p1": mx.x})
+					if thin and band:
+						removed += (c["tris"] as Array).size()
+						continue
+					for t in (c["tris"] as Array):
+						keep.append(I[t * 3])
+						keep.append(I[t * 3 + 1])
+						keep.append(I[t * 3 + 2])
+				if keep.size() == 0:
+					keep = PackedInt32Array([0, 0, 0])
+				arr[Mesh.ARRAY_INDEX] = keep
+			nm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			nm.surface_set_material(s, mt)
+		if removed > 0:
+			var ovs: Array = []
+			for s in sc:
+				ovs.append(m.get_surface_override_material(s))
+			_sh_swaps.append([m, m.mesh, nm])
+			m.mesh = nm
+			for s in sc:
+				m.set_surface_override_material(s, ovs[s])
+	# outward side: east of x = 3 m, south of z = -1.5 m (the north kitchen bump-out sits at z < -6)
+	for w in wins:
+		var mid := ((w["p0"] as float) + (w["p1"] as float)) * 0.5
+		if w["nz"]:
+			w["s"] = 1.0 if mid > -1.5 else -1.0
+		else:
+			w["s"] = 1.0 if mid > 3.0 else -1.0
+		w["outer"] = w["p1"] if w["s"] > 0.0 else w["p0"]
+		w["y1"] = 2.19
+		w["glass"] = true
+	return wins
+
+# Other buildings: one record per glass pane.
+func _glass_windows(b: Node3D, off: float, pad_w: float, pad_h: float) -> Array:
+	var panes: Array = []
+	var lo := Vector3(1e9, 1e9, 1e9)
+	var hi := Vector3(-1e9, -1e9, -1e9)
+	for node in b.find_children("*", "MeshInstance3D", true, false):
+		var m := node as MeshInstance3D
+		if m.mesh == null:
+			continue
+		var xf: Transform3D = b.global_transform.affine_inverse() * m.global_transform
+		for s in m.mesh.get_surface_count():
+			var mt := m.mesh.surface_get_material(s)
+			if mt == null or String(mt.resource_name) != "glass_cracked":
+				continue
+			var arr := m.mesh.surface_get_arrays(s)
+			if arr[Mesh.ARRAY_INDEX] == null:
+				continue
+			for c in _components(arr[Mesh.ARRAY_VERTEX], arr[Mesh.ARRAY_INDEX], xf):
+				var mn: Vector3 = c["mn"]
+				var mx: Vector3 = c["mx"]
+				lo = lo.min(mn)
+				hi = hi.max(mx)
+				panes.append([mn, mx])
+	var ctr := (lo + hi) * 0.5
+	var wins: Array = []
+	for p in panes:
+		var mn: Vector3 = p[0]
+		var mx: Vector3 = p[1]
+		var sz := mx - mn
+		var nz := sz.z <= 0.05
+		if not nz and sz.x > 0.05:
+			continue
+		var plane := ((mn.z + mx.z) * 0.5) if nz else ((mn.x + mx.x) * 0.5)
+		var sgn := 1.0 if plane > (ctr.z if nz else ctr.x) else -1.0
+		var along := sz.x if nz else sz.z
+		wins.append({"nz": nz, "s": sgn, "c": ((mn.x + mx.x) * 0.5) if nz else ((mn.z + mx.z) * 0.5),
+			"y0": mn.y - pad_h * 0.5, "y1": mx.y + pad_h * 0.5, "fw": along + pad_w, "outer": plane + sgn * off, "glass": false})
+	return wins
+
+func _add_shutters(b: Node3D, wins: Array, add_glass: bool) -> void:
+	for w in wins:
+		var nz: bool = w["nz"]
+		var sgn: float = w["s"]
+		var fw: float = w["fw"]
+		var y0: float = w["y0"]
+		var y1: float = w["y1"]
+		var c: float = w["c"]
+		var outer: float = w["outer"]
+		var fh := y1 - y0
+		var yc := (y0 + y1) * 0.5
+		var leaf_w := clampf(fw * 0.45, 0.3, 0.62)
+		if add_glass and w["glass"]:
+			_sh_box(b, nz, c, yc, outer - sgn * 0.05, fw - 0.2, fh - 0.2, 0.012, _sh_glass)
+		var seed_h: int = absi(hash(Vector3i(roundi(((c if nz else outer)) * 10.0), roundi(((outer if nz else c)) * 10.0), 7)))
+		var look: int = seed_h % 5
+		var left_open := look == 0 or look == 2 or look == 3
+		var right_open := look == 1 or look == 2 or look == 4
+		var left_closed := look == 4
+		var right_closed := look == 3
+		var along_gap := fw * 0.5 + 0.03 + leaf_w * 0.5
+		var closed_w := fw * 0.5 - 0.02
+		var open_plane := outer + sgn * 0.025
+		var closed_plane := outer + sgn * 0.05
+		if left_open and not _side_blocked(wins, w, c - along_gap, leaf_w):
+			_sh_box(b, nz, c - along_gap, yc, open_plane, leaf_w, fh, 0.04, _sh_mat)
+		if right_open and not _side_blocked(wins, w, c + along_gap, leaf_w):
+			_sh_box(b, nz, c + along_gap, yc, open_plane, leaf_w, fh, 0.04, _sh_mat)
+		if left_closed:
+			_sh_box(b, nz, c - closed_w * 0.5 - 0.01, yc, closed_plane, closed_w, fh - 0.04, 0.04, _sh_mat)
+		if right_closed:
+			_sh_box(b, nz, c + closed_w * 0.5 + 0.01, yc, closed_plane, closed_w, fh - 0.04, 0.04, _sh_mat)
+
+func _sh_box(b: Node3D, nz: bool, along: float, y: float, plane: float, w: float, h: float, t: float, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(w, h, t) if nz else Vector3(t, h, w)
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = Vector3(along, y, plane) if nz else Vector3(plane, y, along)
+	b.add_child(mi)
+	_sh_nodes.append(mi)
+	shutter_count += 1
+
+# True when an open leaf at this spot would land on top of the next window on the same wall.
+func _side_blocked(wins: Array, w: Dictionary, at: float, leaf_w: float) -> bool:
+	for o in wins:
+		if o == w:
+			continue
+		if o["nz"] == w["nz"] and absf((o["outer"] as float) - (w["outer"] as float)) < 0.5:
+			if absf((o["c"] as float) - at) < leaf_w * 0.5 + (o["fw"] as float) * 0.5 + 0.03:
+				return true
+	return false

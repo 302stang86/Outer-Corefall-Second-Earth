@@ -186,3 +186,8 @@ Diagnosis (Claude_Shadow_Diagnosis_Test_World.md): game starts on Medium (2048 s
 
 ## 2026-12-24 - Claude: shadow test steps 7 and 8 (Test World only)
 User liked step 6 (painted soft fade) but sees flicker. Frame-difference check of Recording_2026-12-24_233746.mp4 shows the shadow edge itself changing frame to frame. Added K steps 7 (step 6 + sun turns in 0.25 degree steps instead of every frame; _sun_rot gated by _steady_sun, off by default so the normal game is unchanged) and 8 (step 7 + full resolution, no upscaling).
+
+## 2026-12-24 - Claude: window shutters on all buildings, shadow look 6 as Test World default (Test World only)
+Cause of the wrong shutters: the models contain no shutters. Shela's house has, per window, two flat horizontal planks (about 4.3 ft x 1.6 ft), one diagonal brace and four nail heads; other buildings have plain cracked glass. Texture rotation could not change that. Mitchell approved a model-level change in the Test World (all buildings, random side / both sides / one open one closed, cracked glass kept).
+painted_look.gd: apply_shutters() trims the boards from a COPY of Shela's house meshes (original mesh kept, H swaps back), adds cracked glass panes there, and adds upright shutter leaves (shutter_board_rot90 v3) beside every window on Shela's house, houses A/B/C, shed and shop. Five looks picked from window position: left open, right open, both open, left open + right closed, right open + left closed. Open leaves skipped where they would hit the next window. A/B/C and shop glass now uses glass_window_cracked v3. H = shutters on/off.
+main.gd: Test World starts on shadow look 6 (painted soft fade); K still cycles looks 0-8.
