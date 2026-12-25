@@ -49,7 +49,7 @@ func _ready() -> void:
 	_setup_input()
 	_setup_environment()
 	GameSettings.apply_quality(get_viewport(), sun, env)
-	TwRelief.enabled = GameState.relief_world       # Test World only: the crater is built with the relief this one time
+	TwRelief.enabled = true                         # the real game and the Test World both use the relief ground (hills, banked roads, mud)
 	GameState.relief_world = false
 	load_crater("vespera")
 	_setup_player()
@@ -93,6 +93,7 @@ func _ready() -> void:
 		crater.door2_note.on_interact = func(_p): _say("The kitchen door is stuck. Shela wants to talk before you go outside.", 4.0)
 	hud.save_requested.connect(save_to_slot)
 	hud.settings_changed.connect(func(): player.mouse_sensitivity = GameSettings.mouse_sensitivity; player.camera.fov = GameSettings.fov; GameSettings.apply_quality(get_viewport(), sun, env))
+	_apply_world_upgrades()
 	hud.load_requested.connect(_on_load_requested)
 	if SaveGame.load_slot >= 0:
 		var slot := SaveGame.load_slot
@@ -173,32 +174,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		# The very same crater as the real game (same code, nothing copied), no opening, no saving. Starts at the shed
 		# with the story items already found (same as the F7 shortcut).
 		_on_test_jump("shed")
-		# Speed trial (Test World only): trees farther than about 200 ft draw as a cheaper copy of the same tree.
-		var lod_groups := 0
-		for c in crater.get_children():
-			if c.get_class() == "Node3D":
-				var has_mm := false
-				for cc in c.get_children():
-					if cc is MultiMeshInstance3D:
-						has_mm = true
-				if has_mm:
-					lod_groups += TreeMaker.add_far_lod(c as Node3D)
-		_shed_floor_patch()
-		TwProps.apply(self, crater)         # stand-in boxes become painted-style models (Test World only), before the painted look is applied
-		_painted = _PaintedLookScript.new()
-		_painted.apply(crater)
-		_painted.apply(free_play)           # caches, dock and the shop door live under these two, not under the crater
-		_painted.apply(quest2)
-		_painted.apply_modern(crater)
-		_painted.apply_shutters(crater)
-		_painted.fix_hull_overlaps(crater)
-		_ship_engine_colliders()
-		TwQuad.spawn(self, crater, player, crater.shela)   # Test World only: the drivable quad beside the shed
-		TwWildlife.spawn(self, crater, player)             # Test World only: rabbits, deer, stray dogs and cats
-		TwNpcLife.spawn(self, crater, player)              # Test World only: the survivors have chores, meet to talk, go home at night
-		_painted_env(true)
-		_shadow_i = 5   # the Test World starts on shadow look 6 (painted soft fade); K still tries the others
-		_shadow_step()
+		_apply_world_upgrades()
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO
@@ -211,6 +187,41 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 			hud.toast("Test world: the real crater in the Painted Frontier look. L swaps painted / realistic, T changes the time of day, K tries shadow looks, F3 numbers, F4 speed test, Esc menu.", 9.0)
 		return
 	hud.toast("Test pad: houses A, B, C, a shed and the repair shop on flat ground. F3 numbers, F4 speed test, Esc menu.", 8.0)
+
+var _upgraded := false
+
+# Everything the field tests proved out, now part of the real game too: painted look, painted-style props, the quad, wildlife,
+# survivor routines, soft shadows. Built once, right after the crater and its quests exist.
+func _apply_world_upgrades() -> void:
+	if _upgraded:
+		return
+	_upgraded = true
+	# Speed trial (Test World only): trees farther than about 200 ft draw as a cheaper copy of the same tree.
+	var lod_groups := 0
+	for c in crater.get_children():
+		if c.get_class() == "Node3D":
+			var has_mm := false
+			for cc in c.get_children():
+				if cc is MultiMeshInstance3D:
+					has_mm = true
+			if has_mm:
+				lod_groups += TreeMaker.add_far_lod(c as Node3D)
+	_shed_floor_patch()
+	TwProps.apply(self, crater)         # stand-in boxes become painted-style models (Test World only), before the painted look is applied
+	_painted = _PaintedLookScript.new()
+	_painted.apply(crater)
+	_painted.apply(free_play)           # caches, dock and the shop door live under these two, not under the crater
+	_painted.apply(quest2)
+	_painted.apply_modern(crater)
+	_painted.apply_shutters(crater)
+	_painted.fix_hull_overlaps(crater)
+	_ship_engine_colliders()
+	TwQuad.spawn(self, crater, player, crater.shela)   # Test World only: the drivable quad beside the shed
+	TwWildlife.spawn(self, crater, player)             # Test World only: rabbits, deer, stray dogs and cats
+	TwNpcLife.spawn(self, crater, player)              # Test World only: the survivors have chores, meet to talk, go home at night
+	_painted_env(true)
+	_shadow_i = 5   # the Test World starts on shadow look 6 (painted soft fade); K still tries the others
+	_shadow_step(true)
 
 func load_crater(id: String) -> void:
 	# Only one crater is ever loaded. A ship jump calls this after unloading the old one.
@@ -499,7 +510,7 @@ func _shadow_reset() -> void:
 	sun.directional_shadow_blend_splits = false
 	_steady_sun = false
 
-func _shadow_step() -> void:
+func _shadow_step(silent := false) -> void:
 	_shadow_i = (_shadow_i + 1) % 9
 	_shadow_reset()
 	var vp := get_viewport()
@@ -540,7 +551,8 @@ func _shadow_step() -> void:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = 1.0
 		label = "8: painted soft fade + steady sun + full resolution"
-	hud.toast("Shadow test " + label + "  (K = next)", 6.0)
+	if not silent:
+		hud.toast("Shadow test " + label + "  (K = next)", 6.0)
 
 func _exit_tree() -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)

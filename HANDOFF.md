@@ -239,3 +239,9 @@ Soft transition at the crater wall foot in the painted look (Test World).
 - Fixes after field tests: riders are stood upright when they leave the quad (they used to land tilted into the ground); at release they are pushed out to opposite sides with a hop, tumble forward about the hips in the air, and slide clear if they end up inside the quad's footprint (the quad is ignored by their collision so it cannot snag them).
 - Get-up (TwThrown, state 3): built from the character's own Defeated, Crouch and Idle clips (no files edited). Hips pitch from 90 degrees to a crouch then upright, legs fold, hands stay planted with two-bone arm IK. Random: straight push up (about 2.4 s) or roll onto a side first (about 3.1 s). Falls back to the old reversed fall if the clips or bones are missing.
 - Not built: a true ragdoll (PhysicalBone3D). ChatGPT docs (unified character ragdoll proposal, quad ejection review) are reference only.
+
+## 2026-12-25 Real game updated with the Test World work
+- Start Game, Continue and Load now build the same upgraded crater as the Test World: relief ground (hills, banked roads, mud), painted look and painted-style props, quad, wildlife (rabbits, deer, dogs, cats, foxes, wolves), survivor daily routines, soft shadow look 6.
+- main.gd: TwRelief.enabled is always true (no reload needed); everything else moved from the Test World start into `_apply_world_upgrades()` (runs once in `_ready`). Test World stays in the menu; T, K and H keys are still Test World only; L swaps painted and realistic for everyone.
+- Rollback: branch `before-real-game-upgrade` (the commit just before this change).
+- Not done: other craters (ship jump), ragdoll prototype.
