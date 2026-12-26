@@ -187,3 +187,40 @@ static func apply(t: Terrain) -> void:
 					var tt := clampf((s - 0.35) / 0.65, 0.0, 1.0)
 					t.heights[i] -= dep * FT * (1.0 - tt * tt * (3.0 - 2.0 * tt)) * k
 					t.relief_mud[i] = maxf(t.relief_mud[i], (1.0 - smoothstep(0.55, 1.0, s)) * k)
+	if GameState.test_world_active:
+		_level_cemetery(t)
+
+# The cemetery ground is made level: one height across everything inside (and just outside) the fence, the average of what was there,
+# easing back into the natural ground over 70 ft so no step shows. The natural ground under the site varies by nearly six feet.
+# Everything built later (fence, graves, mausoleum, gate, benches) reads this ground, so it all sits level.
+static func _level_cemetery(t: Terrain) -> void:
+	var g := Terrain.GRID
+	var cf := t.cell / FT
+	var half := (g - 1) * 0.5
+	var r: Array = _CemPlan.flat_rect()
+	var sum := 0.0
+	var cnt := 0
+	var lo_x := int(floor(float(r[0]) / cf + half))
+	var hi_x := int(ceil(float(r[2]) / cf + half))
+	var lo_z := int(floor(float(r[1]) / cf + half))
+	var hi_z := int(ceil(float(r[3]) / cf + half))
+	for gz in range(lo_z, hi_z + 1):
+		for gx in range(lo_x, hi_x + 1):
+			sum += t.heights[gz * g + gx]
+			cnt += 1
+	if cnt == 0:
+		return
+	var level: float = sum / float(cnt)
+	var blend := 70.0
+	var reach := int(ceil(blend / cf)) + 1
+	for gz in range(maxi(lo_z - reach, 0), mini(hi_z + reach, g - 1) + 1):
+		for gx in range(maxi(lo_x - reach, 0), mini(hi_x + reach, g - 1) + 1):
+			var p := Vector2((gx - half) * cf, (gz - half) * cf)
+			var dx := maxf(maxf(float(r[0]) - p.x, p.x - float(r[2])), 0.0)
+			var dz := maxf(maxf(float(r[1]) - p.y, p.y - float(r[3])), 0.0)
+			var w := 1.0 - smoothstep(0.0, blend, Vector2(dx, dz).length())
+			if w > 0.0:
+				var i := gz * g + gx
+				t.heights[i] = lerpf(t.heights[i], level, w)
+				t.relief_dirt[i] *= (1.0 - w)
+				t.relief_mud[i] *= (1.0 - w)
