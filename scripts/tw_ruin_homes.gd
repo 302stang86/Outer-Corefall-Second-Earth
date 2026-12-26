@@ -89,13 +89,15 @@ static func build(crater: Crater) -> Array:
 	print("Ruin homes: %d homes built (%d of %d story scenes sit in a yard)" % [homes.size(), in_yard, scenes.size()])
 	return homes
 
-# The seven random wall pairs from Crater._build_ruins go. The furnished scenes' own low corner walls are left alone.
+# Every old broken-wall piece goes: the seven random wall pairs from Crater._build_ruins and the low corner walls of the three
+# furnished scenes (these sit inside group nodes, so the search goes through the whole crater). The scenes' beds, tables and doors stay.
 static func _remove_old_walls(crater: Crater) -> void:
 	var n := 0
-	for ch in crater.get_children():
-		if ch.has_meta("tw"):
+	for ch in crater.find_children("*", "", true, false):
+		if is_instance_valid(ch) and ch.has_meta("tw"):
 			var tw: Dictionary = ch.get_meta("tw")
 			if String(tw.get("m", "")).begins_with("tw_ruin_wall"):
+				ch.get_parent().remove_child(ch)
 				ch.queue_free()
 				n += 1
 	print("Ruin homes: %d old wall pieces removed" % n)
