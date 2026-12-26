@@ -14,13 +14,16 @@ var player: Player
 var main: Node
 var state := "off"          # off, start (get seeds), active, ready (talk to Shela), done
 var seeds_given := false
-var planted: Array = []     # plot indexes
+var planted: Array = []     # planted slot ids (see _slot_id)
 var goat_penned := false
 var bench_fixed := false
 var jacket := false
 var picked: Dictionary = {"plank": false, "vise": false, "bolts": false}
 
-var _plots: Array = []      # {node, idx, sprout, grow}
+var _sprouts: Array = []    # {node, grow}
+var _plant_spot: Interactable          # the one planting prompt; it moves to the nearest free spot in front of the player while in the field
+var _spot_on := false
+var _planted_set: Dictionary = {}      # slot id -> true
 var _pickups: Dictionary = {}
 # The herd: GOAT_COUNT goats, built hidden when the world is made (so the painted look covers them) and shown only once Shela has handed over
 # the seeds and goat feed, which is when the gather-the-goats task starts. Each is {node, model, state, home, target, pause, idx}.
@@ -69,19 +72,79 @@ func _build_pen() -> void:
 		TwProps.tag(_box(_pen_center + Vector3(half.x, 0, j * half.y / 2.0), Vector3(0.1, h, half.y / 2.2), wood), "tw_pen_rail_v", Vector3(0, -h * 0.5, 0), PI * 0.5)
 	_pen_gate = _pen_center + Vector3(0, 0, -half.y - 1.0)
 
+# The whole field can be planted: planting spots sit on every row crest, one every 2.5 ft along 34 rows (a ridge every 4 ft). Nothing is drawn for
+# them. While the player stands in the field one prompt follows to the nearest free spot in front of them. Each seed plants one spot.
+const SLOT_DX := 2.5
+const SLOT_COLS := 79
+const ROW_MIN := -14
+const ROW_MAX := 19
+
+func _crest_z() -> float:
+	return WorldData.FIELD_FT.y - 10.0
+
+func _slot_x0() -> float:
+	return WorldData.FIELD_FT.x - 97.0
+
+func _slot_id(col: int, row: int) -> int:
+	return (row + 100) * 1000 + col
+
+func _slot_ft(col: int, row: int) -> Vector2:
+	return Vector2(_slot_x0() + float(col) * SLOT_DX, _crest_z() + float(row) * Crater.FIELD_ROW_FT)
+
+func _slot_pos(col: int, row: int) -> Vector3:
+	var p := _slot_ft(col, row)
+	var m := Vector2(p.x, p.y) * FT
+	return Vector3(m.x, crater.terrain.height_at(m.x, m.y) + 0.05 + Crater.FIELD_RIDGE_M * 0.9, m.y)
+
 func _build_plots() -> void:
-	# The six planting spots are built into the field as invisible interaction points (no plot squares to see). The ground there is
-	# painted and shaped as tilled rows by Crater._build_tilled_field, and each spot sits on a row crest.
+	_plant_spot = Interactable.new()
+	_plant_spot.prompt = "Plant seeds"
+	_plant_spot.one_shot = false
+	_plant_spot.on_interact = _plant_here
+	add_child(_plant_spot)
+	_plant_spot.remove_from_group("interactable")
+
+# Nearest free spot to the point just in front of the player, or Vector2i(-1, 0) when none is close enough.
+func _spot_near_player() -> Vector2i:
 	var f := WorldData.FIELD_FT
-	for i in PLOT_COUNT:
-		var p := Vector2(f.x - 55.0 + float(i) * 22.0, f.y - 10.0)
-		var it := Interactable.new()
-		it.prompt = "Plant seeds"
-		it.position = _g(p) + Vector3(0, Crater.FIELD_RIDGE_M, 0)
-		it.one_shot = false
-		it.on_interact = _plant.bind(i)
-		add_child(it)
-		_plots.append({"node": it, "idx": i, "sprout": null, "grow": 0.0})
+	var half := WorldData.FIELD_SIZE_FT * 0.5
+	var pf := Vector2(player.global_position.x, player.global_position.z) / FT
+	if absf(pf.x - f.x) > half.x + 3.0 or absf(pf.y - f.y) > half.y + 3.0:
+		return Vector2i(-1, 0)
+	var ahead := Vector2(-sin(player.yaw), -cos(player.yaw)) * 0.8 / FT
+	var tp := pf + ahead
+	var c0 := roundi((tp.x - _slot_x0()) / SLOT_DX)
+	var r0 := roundi((tp.y - _crest_z()) / Crater.FIELD_ROW_FT)
+	var best := Vector2i(-1, 0)
+	var best_d := 1.9
+	for dc in range(-1, 2):
+		for dr in range(-1, 2):
+			var col := c0 + dc
+			var row := r0 + dr
+			if col < 0 or col >= SLOT_COLS or row < ROW_MIN or row > ROW_MAX or _planted_set.has(_slot_id(col, row)):
+				continue
+			var sp := _slot_ft(col, row) * FT
+			var d := Vector2(player.global_position.x, player.global_position.z).distance_to(sp)
+			var dt := (Vector2(tp.x, tp.y) * FT).distance_to(sp)
+			if d < best_d and dt < 1.6:
+				best_d = d
+				best = Vector2i(col, row)
+	return best
+
+func _update_plant_spot() -> void:
+	var want := false
+	if seeds_given and (state == "active" or state == "ready" or state == "done"):
+		var sp := _spot_near_player()
+		if sp.x >= 0:
+			_plant_spot.global_position = _slot_pos(sp.x, sp.y)
+			_plant_spot.set_meta("slot", sp)
+			want = true
+	if want != _spot_on:
+		_spot_on = want
+		if want:
+			_plant_spot.add_to_group("interactable")
+		else:
+			_plant_spot.remove_from_group("interactable")
 
 func _build_goats() -> void:
 	for i in GOAT_COUNT:
@@ -213,27 +276,33 @@ func give_seeds() -> void:
 	main._refresh_slots()
 	changed.emit()
 
-func _plant(_p: Player, idx: int) -> void:
+func _plant_here(_p: Player) -> void:
+	if not _plant_spot.has_meta("slot"):
+		return
+	var sp: Vector2i = _plant_spot.get_meta("slot")
+	var id := _slot_id(sp.x, sp.y)
+	if _planted_set.has(id):
+		return
 	if main.inventory.get("seed", 0) <= 0:
 		main._say("You need seeds. Ask Shela.", 3.5)
 		return
 	main.inventory["seed"] -= 1
-	planted.append(idx)
-	_make_sprout(idx, false)
+	planted.append(id)
+	_planted_set[id] = true
+	_make_sprout(id, false)
+	_spot_on = false                       # this spot is taken: the next frame picks another one
+	_plant_spot.remove_from_group("interactable")
 	main._refresh_slots()
-	if planted.size() >= PLOT_COUNT:
+	if planted.size() == PLOT_COUNT:
 		main._say("The field is planted. Crops grow quickly in rich soil. Come back later to harvest.", 7.0)
 	else:
-		main._say("Planted (%d of %d)" % [planted.size(), PLOT_COUNT], 2.5)
+		main._say("Planted (%d)" % planted.size(), 2.5)
 	changed.emit()
 
-func _make_sprout(idx: int, grown: bool) -> void:
-	var pl: Dictionary = _plots[idx]
-	var it: Interactable = pl["node"]
-	it.used = true
-	it.remove_from_group("interactable")
-	it.visible = true
+func _make_sprout(id: int, grown: bool) -> void:
 	var s := Node3D.new()
+	add_child(s)
+	s.position = _slot_pos(id % 1000, int(id / 1000) - 100)
 	var stem := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = 0.02
@@ -255,9 +324,7 @@ func _make_sprout(idx: int, grown: bool) -> void:
 		leaf.rotation = Vector3(0.3, a * 2.1, 0)
 		s.add_child(leaf)
 	s.scale = Vector3.ONE if grown else Vector3.ONE * 0.12
-	it.add_child(s)
-	pl["sprout"] = s
-	pl["grow"] = 1.0 if grown else 0.0
+	_sprouts.append({"node": s, "grow": 1.0 if grown else 0.0})
 
 func _take(_p: Player, key: String) -> void:
 	picked[key] = true
@@ -328,7 +395,7 @@ func objective_text() -> String:
 	for k in ["plank", "vise", "bolts"]:
 		if picked[k] or bench_fixed:
 			mats += 1
-	return "Quest 2: Making Do\n%sPlant the field (%d of %d)\n%sGet the goats into the pen (%d of %d)\n%sFind bench parts (%d of 3) and repair the workbench\n%sCraft a patched jacket" % [mark.call(planted.size() >= PLOT_COUNT), planted.size(), PLOT_COUNT, mark.call(goat_penned), _goats_in, GOAT_COUNT, mark.call(bench_fixed), mats, mark.call(jacket)]
+	return "Quest 2: Making Do\n%sPlant the field (%d of %d, more is fine)\n%sGet the goats into the pen (%d of %d)\n%sFind bench parts (%d of 3) and repair the workbench\n%sCraft a patched jacket" % [mark.call(planted.size() >= PLOT_COUNT), mini(planted.size(), PLOT_COUNT), PLOT_COUNT, mark.call(goat_penned), _goats_in, GOAT_COUNT, mark.call(bench_fixed), mats, mark.call(jacket)]
 
 func markers() -> Array:
 	var m: Array = []
@@ -356,10 +423,11 @@ func markers() -> Array:
 func _process(delta: float) -> void:
 	if player == null:
 		return
-	for pl in _plots:
-		if pl["sprout"] != null and pl["grow"] < 1.0:
+	for pl in _sprouts:
+		if pl["grow"] < 1.0:
 			pl["grow"] = min(pl["grow"] + delta / 45.0, 1.0)
-			pl["sprout"].scale = Vector3.ONE * lerp(0.12, 1.0, pl["grow"])
+			(pl["node"] as Node3D).scale = Vector3.ONE * lerp(0.12, 1.0, pl["grow"])
+	_update_plant_spot()
 	_goat_step(delta)
 
 func _goat_step(delta: float) -> void:
@@ -448,8 +516,16 @@ func restore(d: Dictionary) -> void:
 	_spawn_pickups()
 	_build_bench_spots()
 	for i in d.get("planted", []):
-		planted.append(int(i))
-		_make_sprout(int(i), true)
+		var id := int(i)
+		if id < 1000:
+			# an older save: the six original planting spots, now rows 0 .. 5 of column 40 and up near that spot
+			var of := Vector2(WorldData.FIELD_FT.x - 55.0 + float(id) * 22.0, _crest_z())
+			id = _slot_id(clampi(roundi((of.x - _slot_x0()) / SLOT_DX), 0, SLOT_COLS - 1), 0)
+		if _planted_set.has(id):
+			continue
+		planted.append(id)
+		_planted_set[id] = true
+		_make_sprout(id, true)
 	if seeds_given:
 		_show_goats()
 		var inside := GOAT_COUNT if goat_penned else clampi(int(d.get("goats_in", 0)), 0, GOAT_COUNT)
