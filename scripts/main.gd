@@ -53,7 +53,7 @@ func _ready() -> void:
 	GameState.relief_world = false
 	# The Test World's own additions (ruined homes and their lanes, painted rocks, fox and wolf coats, extra chores) are decided while the world
 	# is built, so the flag has to be right before the crater is built: true only on the one reload that a Test World start makes.
-	GameState.test_world_active = GameState.pending_test != ""
+	GameState.test_world_active = true      # the real game has the same additions as the Test World now (rollback: branch before-test-world-merge)
 	load_crater("vespera")
 	_setup_player()
 	quest2 = Quest2.new()
@@ -147,16 +147,9 @@ const _Cemetery = preload("res://scripts/tw_cemetery.gd")
 var _painted = null   # painted-look preview (Test World only); L swaps it on and off
 
 func _on_start_test_world(g: String, full: bool = false) -> void:
-	if full and not GameState.test_world_active:
-		# The Test World has its own additions (ruined homes with gravel lanes, painted rocks, animal coats, extra chores) that are built together
-		# with the ground, so restart the scene once with the Test World flag already on and come straight back here.
-		GameState.relief_world = true
-		GameState.test_world_active = true
-		GameState.pending_test = g
-		get_tree().reload_current_scene()
-		return
 	GameState.gender = g
 	GameState.test_world_active = true
+	GameState.test_play = true
 	player.set_gender(g)
 	player.mouse_sensitivity = GameSettings.mouse_sensitivity
 	player.camera.fov = GameSettings.fov
@@ -590,18 +583,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			_painted.set_on(not _painted.painted_on)
 			_painted_env(_painted.painted_on)
 			hud.toast("Look: " + ("painted preview" if _painted.painted_on else "realistic"), 3.0)
-		elif event.keycode == KEY_T and GameState.test_world_active:
+		elif event.keycode == KEY_T and GameState.test_play:
 			var hrs := [12.0, 17.5, 22.0, 5.0]
 			_clock_i = (_clock_i + 1) % hrs.size()
 			hour = hrs[_clock_i]
 			hud.toast("Test clock: %02d:00 (T cycles midday, evening, night, dawn)" % int(hour), 4.0)
-		elif event.keycode == KEY_G and GameState.test_world_active and _painted != null and hud.dialogue_open == false:
+		elif event.keycode == KEY_G and GameState.test_play and _painted != null and hud.dialogue_open == false:
 			if _ragdoll == null:
 				_ragdoll = TwRagdoll.spawn(self, player)      # Test World only: ragdoll prototype on the Main Character
 			_ragdoll.toggle()
-		elif event.keycode == KEY_K and GameState.test_world_active:
+		elif event.keycode == KEY_K and GameState.test_play:
 			_shadow_step()
-		elif event.keycode == KEY_H and GameState.test_world_active and _painted != null:
+		elif event.keycode == KEY_H and GameState.test_play and _painted != null:
 			_painted.set_shutters(not _painted.shutters_on)
 			hud.toast("Window shutters: " + ("on" if _painted.shutters_on else "off (old boards)") + "  (H switches)", 3.0)
 		elif event.keycode == KEY_F6:

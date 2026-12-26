@@ -214,7 +214,7 @@ func _ready() -> void:
 	_menu_button(pv, "Settings", func(): _open_settings())
 	_menu_button(pv, "Test: skip to the wreck (F6)", func(): _set_paused(false); test_jump.emit("wreck"))
 	_menu_button(pv, "Test: skip to the shed (F7)", func(): _set_paused(false); test_jump.emit("shed"))
-	_menu_button(pv, "Restart the test", func(): _ask("Restart the test from the beginning?", func(): get_tree().paused = false; GameState.skip_menu = not GameState.test_world_active; GameState.test_world_active = false; get_tree().reload_current_scene()))
+	_menu_button(pv, "Restart the test", func(): _ask("Restart the test from the beginning?", func(): get_tree().paused = false; GameState.skip_menu = not GameState.test_play; GameState.test_play = false; get_tree().reload_current_scene()))
 	_menu_button(pv, "Quit game", func(): _ask("Do you want to quit the game?", func(): get_tree().quit()))
 	root.add_child(pause_panel)
 

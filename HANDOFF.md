@@ -274,3 +274,6 @@ Built from ChatGPT's Graveyard Layout and Design v1 and Asset Request v1. The si
 
 ## 2026-12-25 cemetery painted textures (Test World only)
 ChatGPT's Painted_Frontier_Cemetery_Textures_v1 (10 WebP, SHA-256 verified against its handoff) installed in assets/textures/test_world/cemetery/. tw_cemetery.gd binds them per GLB material name (MAT_TEX table: file and tiles per metre), triplanar, no flat tint on top, no vertex colour on the earth. A missing file falls back to the earlier foundation/concrete look. Geometry, collision and inscriptions unchanged. Not verified in engine.
+
+## 2026-12-25 Test World additions merged into the real game
+Rollback point: branch before-test-world-merge (commit e2f0bb4, pushed). GameState.test_world_active is now true everywhere (ruined homes with lanes, cemetery with painted textures and levelled ground, painted rocks, fox/wolf coats, survivor chores, extra sounds, fuller ragdoll, crater wall transition, relief). New GameState.test_play is true only for the Test World start (debug keys T/G/K/H, Restart returns to title). The reload-once step for the Test World start is gone because the flag is on before the crater is built. To undo: git checkout before-test-world-merge -- scripts/ and redeploy.
