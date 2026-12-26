@@ -124,6 +124,20 @@ func _show_menu() -> void:
 	menu.start_game.connect(_on_start_game)
 	menu.load_game.connect(_on_menu_load)
 	menu.start_test_world.connect(_on_start_test_world)
+	menu.start_inventory.connect(_on_start_inventory)
+
+# Title screen > Test Inventory: its own screen with chests of equipment. The crater stays hidden and switched off.
+var inventory_test: TestInventory = null
+
+func _on_start_inventory(g: String) -> void:
+	menu.queue_free()
+	menu = null
+	crater.visible = false
+	crater.process_mode = Node.PROCESS_MODE_DISABLED
+	inventory_test = TestInventory.new()
+	inventory_test.gender = g
+	add_child(inventory_test)
+	inventory_test.closed.connect(func(): get_tree().reload_current_scene())
 
 func _on_start_game(g: String) -> void:
 	GameState.gender = g
@@ -576,7 +590,7 @@ func _painted_env(on: bool) -> void:
 
 # ---------------------------------------------------------------- input
 func _unhandled_input(event: InputEvent) -> void:
-	if menu != null:
+	if menu != null or inventory_test != null:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_L and _painted != null:

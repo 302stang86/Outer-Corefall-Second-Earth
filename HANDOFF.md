@@ -10,6 +10,13 @@ Newest entry first. Claude keeps this file; ChatGPT's session entries are pasted
 - Before merging outside assets Claude makes a rollback branch (field-test-N). Latest: field-test-13 (before the road redesign).
 - Every ChatGPT change must exist as a saved file plus a handoff entry. Claude installs only after the user says so.
 
+## 2026-12-26 (Claude): Test Inventory screen, and ChatGPT equipment art direction received
+- Title screen: "Test Pad (small flat area)" replaced by "Test Inventory" (scripts/test_inventory.gd; small changes in main.gd and main_menu.gd). The test pad code is still in the project.
+- Chests by slot; opening one shows the character (left) and the chest items (right). 126 items (54 ready, 72 stand-in) plus both base bodies, male boxers, female bra and briefs.
+- Models: assets/equipment/ (gzip GLB with shared textures, exported from CB-equipment, loaded at run time; .gdignore keeps Godot from importing them, so they would need an export include filter in a built game).
+- Checked in a Linux Godot 4.7 run: all 183 item/body pairs load and equip, click a chest, put an item on, Esc back to title. Screenshots viewed for a few outfits only. NOT checked: on Mitchell's PC, controller, frame rate, clipping item by item.
+- ChatGPT art direction "highly stylized painted equipment" saved in handoff/ (spec, handoff entry, concept sheet). Not applied; waiting for Mitchell's approval of the look.
+
 ## Where things live on the PC (updated 2026-12-24 after the Downloads cleanup)
 Base folder (the clean folder, same place as before): C:\Users\mitch\Downloads\Outer world game files\
 - Outer World Game\            the Godot project (project.godot, scripts, shaders, assets, docs). Claude deploys here.

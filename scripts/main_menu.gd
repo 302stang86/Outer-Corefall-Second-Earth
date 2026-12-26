@@ -6,6 +6,7 @@ extends CanvasLayer
 signal start_game(gender: String)
 signal load_game(slot: int)
 signal start_test_world(gender: String, full: bool)
+signal start_inventory(gender: String)
 
 var gender := ""
 var _root: Control
@@ -242,7 +243,7 @@ func _build_character() -> void:
 	_start_btn = _button(v, "Start Game", func(): _begin())
 	_start_btn.disabled = true
 	_button(v, "Test World (copy of the real crater)", func(): _begin_test(true))
-	_button(v, "Test Pad (small flat area)", func(): _begin_test(false))
+	_button(v, "Test Inventory", func(): start_inventory.emit(gender if gender != "" else "female"))
 	_button(v, "Back", func(): _show("main"))
 	v.add_child(_label("Pick a name and a character to start.", 14, CyberDraw.DIM))
 
