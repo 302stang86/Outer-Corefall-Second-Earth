@@ -18,7 +18,6 @@ const CHESTS := [
 	["Feet", ["footwear", "socks"]],
 	["Bags and belts", ["back", "belt", "holster_left", "holster_right", "pouch_1", "pouch_2"]],
 	["Full outfits", ["full_body"]],
-	["Underwear", ["underwear_top", "underwear_bottom"]],
 ]
 const VIEWS := {"Full": [0.88, 3.45], "Head": [1.62, 1.0], "Torso": [1.25, 1.6], "Hands": [0.95, 1.4], "Legs": [0.62, 1.9], "Feet": [0.16, 1.2]}
 const WEIGHT_LIMIT := 100.0
@@ -314,10 +313,9 @@ const FILTERS := ["All", "Armor", "Clothing", "Cosplay / Themed", "Accessories"]
 # slot, label, left, top, width, side of the body it points from, point on the body
 const SLOT_TILES := [
 	["head", "Helmet / Hat", 30, 196, 214, 1, Vector3(-0.05, 1.70, 0)],
-	["eyewear", "Eyewear", 30, 278, 214, 1, Vector3(-0.04, 1.62, 0.08)],
-	["neck", "Neckwear", 30, 360, 214, 1, Vector3(-0.04, 1.49, 0.05)],
-	["shirt", "Chest / Shirt", 30, 442, 214, 1, Vector3(-0.10, 1.34, 0.10)],
-	["torso_armor", "Chest Armor", 30, 524, 214, 1, Vector3(-0.08, 1.20, 0.10)],
+	["eyewear", "Eyewear", 30, 298, 214, 1, Vector3(-0.04, 1.62, 0.08)],
+	["shirt", "Chest / Shirt", 30, 401, 214, 1, Vector3(-0.10, 1.34, 0.10)],
+	["torso_armor", "Chest Armor", 30, 503, 214, 1, Vector3(-0.08, 1.20, 0.10)],
 	["back", "Backpack", 30, 606, 214, 1, Vector3(-0.15, 1.08, 0)],
 	["face", "Face Mask", 648, 196, 214, -1, Vector3(0.05, 1.56, 0.09)],
 	["arm_armor", "Arms", 648, 278, 214, -1, Vector3(0.24, 1.28, 0)],
@@ -328,7 +326,7 @@ const SLOT_TILES := [
 ]
 # the smaller slots under the character
 const SMALL_TILES := [
-	["outer_torso", "Jacket"], ["belt", "Belt"], ["outer_legs", "Over legs"], ["underwear_bottom", "Underwear"],
+	["outer_torso", "Jacket"], ["belt", "Belt"], ["outer_legs", "Over legs"], ["neck", "Neckwear"],
 	["wrist", "Watch"], ["ring", "Ring 1"], ["ring_2", "Ring 2"],
 ]
 
@@ -895,7 +893,7 @@ func _refresh() -> void:
 		if String(m.name).to_lower().begins_with("hair"):
 			m.visible = not hat_has_hair and not (worn.has("head") and worn["head"].get("hides_hair", false))
 	# Underwear is hidden where clothing covers it, so it cannot poke through. A shirt or full outfit hides the bra,
-	# whether it is the starting one or part of an underwear set. A new underwear set replaces the starting pieces.
+	# and pants hide the briefs. Swimwear and long johns are ordinary clothes.
 	var shirt_on := worn.has("shirt") or worn.has("full_body")
 	# Most jackets and vests bring their own undershirt, which counts as a shirt. Plate carriers do not.
 	for slot in ["outer_torso", "torso_armor"]:
@@ -905,28 +903,19 @@ func _refresh() -> void:
 				shirt_on = true
 	# Pants, coveralls and full outfits hide the briefs. Skirts do not, so there is always something under them.
 	var legs_on := worn.has("full_body") or worn.has("outer_legs") or (worn.has("pants") and not str(worn["pants"]["name"]).to_lower().contains("skirt"))
-	var set_top := false
-	var set_bottom := false
-	for slot in ["underwear_top", "underwear_bottom"]:
-		if not worn.has(slot):
-			continue
-		var piece := _model(worn[slot]["files"][gender])
-		if piece == null:
-			continue
-		for m in piece.find_children("*", "MeshInstance3D", true, false):
-			var n := String(m.name).to_lower()
-			if n.begins_with("basetop"):
-				set_top = true
-				m.visible = not shirt_on
-			elif n.begins_with("basebottom"):
-				set_bottom = true
-				m.visible = not legs_on
+	# A bikini top is hidden under a jacket or vest that brings its own undershirt.
+	if worn.has("shirt") and str(worn["shirt"]["name"]).contains("Bikini"):
+		for slot in ["outer_torso", "torso_armor"]:
+			if worn.has(slot):
+				var over := _model(worn[slot]["files"][gender])
+				if over != null and over.find_children("*", "MeshInstance3D", true, false).any(func(m): return String(m.name).begins_with("Top")):
+					_model(worn["shirt"]["files"][gender]).visible = false
 	for m in _body.find_children("*", "MeshInstance3D", true, false):
 		var n := String(m.name).to_lower()
 		if n.begins_with("basetop"):
-			m.visible = not (shirt_on or set_top or worn.has("underwear_top"))
+			m.visible = not shirt_on
 		elif n.begins_with("basebottom"):
-			m.visible = not (legs_on or set_bottom or worn.has("underwear_bottom"))
+			m.visible = not legs_on
 		elif n.begins_with("graphic"):
 			m.visible = false      # a chest print left on the starting body; it showed through shirts as two dots
 	_weight.text = "%s / %d lb" % [str(snappedf(total, 0.1)), int(WEIGHT_LIMIT)]

@@ -975,32 +975,6 @@
    }
   },
   {
-   "id": "simple_cotton_bandana",
-   "name": "Simple Cotton Bandana",
-   "category": "Necklaces & Neckwear",
-   "bodies": "both",
-   "slot": "neck",
-   "weight_lb": 0.2,
-   "status": "close",
-   "files": {
-    "male": "simple_cotton_bandana_m.glb.gz",
-    "female": "simple_cotton_bandana_f.glb.gz"
-   }
-  },
-  {
-   "id": "fleece_neck_gaiter_balaclava",
-   "name": "Fleece Neck Gaiter / Balaclava",
-   "category": "Necklaces & Neckwear",
-   "bodies": "both",
-   "slot": "neck",
-   "weight_lb": 0.2,
-   "status": "close",
-   "files": {
-    "male": "fleece_neck_gaiter_balaclava_m.glb.gz",
-    "female": "fleece_neck_gaiter_balaclava_f.glb.gz"
-   }
-  },
-  {
    "id": "sub_vocal_throat_mic_comms_collar",
    "name": "Sub-Vocal Throat-Mic Comms Collar",
    "category": "Necklaces & Neckwear",
@@ -1268,7 +1242,7 @@
    "name": "Solid-Color Swim Trunks",
    "category": "Beach & Resort Wear",
    "bodies": "male",
-   "slot": "underwear_bottom",
+   "slot": "pants",
    "weight_lb": 0.3,
    "status": "close",
    "files": {
@@ -1276,15 +1250,27 @@
    }
   },
   {
-   "id": "basic_triangle_string_bikini",
-   "name": "Basic Triangle String Bikini",
+   "id": "basic_triangle_string_bikini_bottom",
+   "name": "Basic Triangle String Bikini Bottom",
    "category": "Beach & Resort Wear",
    "bodies": "female",
-   "slot": "underwear_bottom",
-   "weight_lb": 0.3,
+   "slot": "pants",
+   "weight_lb": 0.15,
    "status": "ready",
    "files": {
-    "female": "basic_triangle_string_bikini_f.glb.gz"
+    "female": "basic_triangle_string_bikini_bottom_f.glb.gz"
+   }
+  },
+  {
+   "id": "basic_triangle_string_bikini_top",
+   "name": "Basic Triangle String Bikini Top",
+   "category": "Beach & Resort Wear",
+   "bodies": "female",
+   "slot": "shirt",
+   "weight_lb": 0.15,
+   "status": "ready",
+   "files": {
+    "female": "basic_triangle_string_bikini_top_f.glb.gz"
    }
   },
   {
@@ -1366,7 +1352,7 @@
    "name": "Thermal Waffle-Knit Long Johns",
    "category": "Winter & Arctic Survival",
    "bodies": "male",
-   "slot": "underwear_bottom",
+   "slot": "pants",
    "weight_lb": 0.3,
    "status": "close",
    "files": {
@@ -1664,6 +1650,32 @@
    },
    "hides_hair": true,
    "closed": true
+  },
+  {
+   "id": "thick_steel_curb_chain",
+   "name": "Thick Steel Curb Chain",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": ""
+   }
+  },
+  {
+   "id": "thin_silver_chain_with_bead",
+   "name": "Thin Silver Chain with Bead",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "female": ""
+   }
   }
  ]
 }

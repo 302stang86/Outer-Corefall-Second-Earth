@@ -41,7 +41,7 @@ func _run():
 			continue
 		var files: Dictionary = it["files"]
 		# rings are never drawn on the character, so their pictures are drawn here as plain bands
-		var model: Node3D = _band(it["id"]) if it["slot"] == "ring" else t._load_glb(str(files.get("female", files.get("male", ""))))
+		var model: Node3D = _band(it["id"]) if it["slot"] == "ring" else _chain(it["id"]) if str(it["id"]).contains("chain") and it["slot"] == "neck" else t._load_glb(str(files.get("female", files.get("male", ""))))
 		if model == null:
 			print("MISSING ", it["id"])
 			continue
@@ -60,7 +60,7 @@ func _run():
 				var vs: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
 				for v in vs:
 					if one_side and v.x < 0.0: continue
-					var p: Vector3 = turn * v
+					var p: Vector3 = turn * (mi.transform * v if str(it["id"]).contains("chain") else v)   # chain links are placed by their own transforms
 					lo = lo.min(p)
 					hi = hi.max(p)
 		var mid: Vector3 = (lo + hi) * 0.5
@@ -102,6 +102,45 @@ func _run():
 		body.free()
 	print("icons done ", t.items.size())
 	quit()
+
+# Necklaces are not drawn on the character, so their pictures are made here: interlocked links in a hanging loop.
+func _chain(id: String) -> Node3D:
+	var thick := id.contains("curb")
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.62, 0.65, 0.70) if thick else Color(0.86, 0.88, 0.92)
+	mat.metallic = 0.75
+	mat.roughness = 0.3
+	var root_node := Node3D.new()
+	var count := 46 if thick else 96
+	var size := 0.0052 if thick else 0.0024
+	for i in count:
+		var a := TAU * i / count
+		var at := Vector3(sin(a) * 0.07, -cos(a) * 0.085, 0)
+		var along := Vector3(cos(a) * 0.07, sin(a) * 0.085, 0).normalized()
+		var link := MeshInstance3D.new()
+		var ring := TorusMesh.new()
+		ring.inner_radius = size * (0.55 if thick else 0.72)
+		ring.outer_radius = size * 1.05
+		link.mesh = ring
+		link.material_override = mat
+		var side := along.cross(Vector3.BACK).normalized()
+		var normal := Vector3.BACK if i % 2 == 0 else (side * 0.9 + Vector3.BACK * 0.45).normalized()
+		var x := (along - normal * along.dot(normal)).normalized()
+		link.transform = Transform3D(Basis(x * 1.35, normal, x.cross(normal)), at)
+		root_node.add_child(link)
+	if not thick:
+		var bead := MeshInstance3D.new()
+		var ball := SphereMesh.new()
+		ball.radius = 0.0075
+		ball.height = 0.015
+		bead.mesh = ball
+		var stone := StandardMaterial3D.new()
+		stone.albedo_color = Color(0.25, 0.55, 0.60)
+		stone.roughness = 0.2
+		bead.material_override = stone
+		bead.position = Vector3(0, -0.092, 0)
+		root_node.add_child(bead)
+	return root_node
 
 func _band(id: String) -> Node3D:
 	var col := Color(0.82, 0.84, 0.88)

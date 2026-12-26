@@ -309,3 +309,5 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Briefs are hidden under pants, coveralls and full outfits; skirts keep them.
 
 - 2026-12-26: Equipment Visual Construction Library group 1 (head and face) added to Test Inventory only: Colony Survey Monocle, Echo-Survey Visor, Atmosphere Filter Mask, Pathfinder Target Helm. Weights are estimates. New Face Mask slot tile. Helm hides hair and cannot be worn with a mask or eyewear. Awaiting Mitchell review before group 2. Shoulder slot not implemented (needs his approval).
+
+- 2026-12-26: Mitchell change: Underwear tile and chest removed, Neckwear tile in its place; starting bra and briefs are automatic. Swim trunks, long johns and bikini bottom are Lower Body; bikini top is Chest / Shirt. Bandana and neck gaiter removed. Added Thick Steel Curb Chain (male) and Thin Silver Chain with Bead (female), equip only, not drawn.
