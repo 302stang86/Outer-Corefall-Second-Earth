@@ -1,16 +1,30 @@
 class_name WakeUp
 extends Node
-# Opening scene: black screen, a slow fade into a hazy view of the ceiling, then the camera
-# swings back to third person as the player gets up. Press E, Space or click to skip.
+# Opening scene: black screen, a slow fade into a hazy view of the ceiling from the bed, then the camera pulls back to show the
+# character sit up, swing her legs over the edge of the bed and stand. Press E, Space or click to skip.
 
 signal finished
 
 const FADE_START := 0.8
 const FADE_END := 5.4
-const STAND_AT := 6.6
-const PAN_START := 7.2
-const PAN_END := 11.4
-const LEAN_END := 10.4
+const SHOW_AT := 6.0        # the body appears, lying on the bed
+const SIT_A := 6.8          # torso rises
+const SIT_B := 8.8
+const TURN_A := 8.6         # swing around and put the legs over the edge
+const TURN_B := 10.2
+const STAND_A := 11.0       # push up and stand
+const STAND_B := 13.0
+const PAN_START := 12.4     # camera blends to the normal third-person view
+const PAN_END := 14.0
+
+# Positions are meters from the center of the house (see HouseLayout): the bed's mattress top is 0.70 m high.
+const BED_HIPS := Vector3(-5.56, 0.0, -4.5)       # hips while lying
+const EDGE_HIPS_X := -4.81                         # hips while sitting on the east edge
+const STAND_SPOT := Vector3(-4.4, 0.0, -4.5)      # where the character ends up standing
+const MATTRESS := 0.70
+const FLOOR := 0.05
+const THIGH := 0.41
+const SHIN_TOP := 0.53
 
 var player: Player
 var haze: Haze
@@ -20,20 +34,26 @@ var _layer: CanvasLayer
 var _black: ColorRect
 var _t := 0.0
 var _lying := Transform3D.IDENTITY
-var _stood := false
+var _side := Transform3D.IDENTITY
+var _shown := false
 var _haze_cleared := false
 var _running := false
 var _speed := 1.0
+var _house := Vector3.ZERO
+var _pose: WakePose
+var _hip_rest := Vector3(0, 0.95, 0)
 
-func begin(p: Player, h: Haze, hd: HUD, look_dir: Vector3) -> void:
+func begin(p: Player, h: Haze, hd: HUD, look_dir: Vector3, house: Vector3) -> void:
 	player = p
 	haze = h
 	hud = hd
+	_house = house
 	_running = true
 	player.frozen = true
+	player.velocity = Vector3.ZERO
+	player.global_position = house + STAND_SPOT + Vector3(0, FLOOR + 0.02, 0)
 	player.yaw = atan2(-look_dir.x, -look_dir.z)
 	player.pitch = -0.2
-	player.model_holder.rotation.y = atan2(look_dir.x, look_dir.z)
 	player.model_holder.visible = false
 	hud.game_hud.visible = false
 	_layer = CanvasLayer.new()
@@ -45,13 +65,28 @@ func begin(p: Player, h: Haze, hd: HUD, look_dir: Vector3) -> void:
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_black)
 	haze.set_strength(1.0, 0.01)
-	var pos := player.global_position + Vector3(0, 0.35, 0)
-	_lying = Transform3D(Basis.looking_at(Vector3(0.1, 1.0, -0.35).normalized(), Vector3(0, 0, -1)), pos)
+	# The body bends through a modifier on its skeleton.
+	var sks := player.model.find_children("*", "Skeleton3D", true, false)
+	if not sks.is_empty():
+		var sk: Skeleton3D = sks[0]
+		_pose = WakePose.new()
+		_pose.name = "WakePose"
+		sk.add_child(_pose)
+		var hi := sk.find_bone("Hips")
+		if hi >= 0:
+			_hip_rest = sk.get_bone_global_rest(hi).origin * player.model.scale
+	# First view: on the pillow, looking at the ceiling. Then a side view across the bed.
+	var head := house + Vector3(BED_HIPS.x, MATTRESS + 0.28, BED_HIPS.z - 0.6)
+	_lying = Transform3D(Basis.looking_at(Vector3(0.1, 1.0, -0.35).normalized(), Vector3(0, 0, -1)), head)
+	var side_pos := house + Vector3(-3.7, 1.55, -3.2)
+	var look_at := house + Vector3(-5.1, 0.85, -4.5)
+	_side = Transform3D(Basis.looking_at((look_at - side_pos).normalized(), Vector3.UP), side_pos)
 	_cam = Camera3D.new()
 	_cam.fov = 70.0
 	add_child(_cam)
 	_cam.global_transform = _lying
 	_cam.make_current()
+	_apply_body()
 
 # Jumps to the end of the scene (used by the test shortcuts).
 func skip_now() -> void:
@@ -70,6 +105,36 @@ func _input(event: InputEvent) -> void:
 		_speed = 9.0
 		get_viewport().set_input_as_handled()
 
+# Places and bends the body for the current time.
+func _apply_body() -> void:
+	var sit := smoothstep(SIT_A, SIT_B, _t)
+	var turn := smoothstep(TURN_A, TURN_B, _t)
+	var k := smoothstep(STAND_A, STAND_B, _t)
+	var holder := player.model_holder
+	var yaw := (PI * 0.5) * turn
+	var rx := -PI * 0.5 * (1.0 - k)
+	holder.rotation = Vector3(rx, yaw, 0.0)
+	# Hips: lying on the mattress, slide to the edge while turning, then rise as the feet take the weight.
+	var hips := Vector3.ZERO
+	if k <= 0.0:
+		hips = Vector3(lerpf(BED_HIPS.x, EDGE_HIPS_X, turn), FLOOR + 0.77, BED_HIPS.z)
+		hips.y = lerpf(MATTRESS + 0.12, MATTRESS + 0.13, turn)
+		if turn <= 0.0:
+			hips.y = MATTRESS + 0.12 + 0.02 * sin(_t * 1.1)   # breathing
+	else:
+		var a := k * PI * 0.5
+		hips = Vector3(STAND_SPOT.x - THIGH * cos(a), FLOOR + SHIN_TOP + THIGH * sin(a) + 0.01 + 0.24 * (1.0 - k) * (1.0 - k) - 0.0, STAND_SPOT.z)
+		hips.y = maxf(hips.y, FLOOR + 0.02)
+	holder.global_position = _house + hips - holder.global_transform.basis * _hip_rest
+	if _pose != null:
+		var slouch := sit * (1.0 - k)
+		_pose.spine = 45.0 * sit * (1.0 - k)
+		_pose.chest = 45.0 * sit * (1.0 - k)
+		_pose.neck = 12.0 * slouch
+		_pose.head = 0.0
+		_pose.knee = 90.0 * turn * (1.0 - k)
+		_pose.arm = 0.0
+
 func _process(delta: float) -> void:
 	if not _running:
 		return
@@ -78,18 +143,17 @@ func _process(delta: float) -> void:
 	if _t >= FADE_END and not _haze_cleared:
 		_haze_cleared = true
 		haze.set_strength(0.0, 60.0)   # the fog clears slowly over about a minute
-	if _t >= STAND_AT and not _stood:
-		_stood = true
+	if _t >= SHOW_AT and not _shown:
+		_shown = true
 		player.model_holder.visible = true
-		player.pose("Crouch", LEAN_END - STAND_AT)
-	if _stood:
-		var k := 1.0 - smoothstep(STAND_AT + 0.6, LEAN_END, _t)
-		player.model_holder.rotation.x = 0.9 * k
-	# Camera: lying on the cot looking up, breathing a little, then swinging back behind the player.
+	_apply_body()
+	# Camera: lying on the bed looking up, breathing a little; then a side view; then back behind the player.
 	var sway := Basis.from_euler(Vector3(sin(_t * 0.7) * 0.02, sin(_t * 0.5) * 0.03, sin(_t * 0.4) * 0.02))
 	var base := Transform3D(_lying.basis * sway, _lying.origin + Vector3(0, sin(_t * 0.9) * 0.01, 0))
+	var to_side := smoothstep(SHOW_AT + 0.2, SIT_A + 1.2, _t)
+	var cam_t := base.interpolate_with(_side, to_side)
 	var p := smoothstep(PAN_START, PAN_END, _t)
-	_cam.global_transform = base.interpolate_with(player.camera.global_transform, p)
+	_cam.global_transform = cam_t.interpolate_with(player.camera.global_transform, p)
 	if _t >= PAN_END:
 		_finish()
 
@@ -99,8 +163,12 @@ func _finish() -> void:
 	player.camera.make_current()
 	_cam.queue_free()
 	_layer.queue_free()
+	if _pose != null and is_instance_valid(_pose):
+		_pose.queue_free()
+	player.global_position = _house + STAND_SPOT + Vector3(0, FLOOR + 0.02, 0)
+	player.model_holder.position = Vector3.ZERO
 	player.model_holder.visible = true
-	player.model_holder.rotation.x = 0.0
+	player.model_holder.rotation = Vector3(0.0, PI * 0.5, 0.0)
 	hud.game_hud.visible = true
 	player.frozen = false
 	if not get_tree().paused:

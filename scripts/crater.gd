@@ -309,6 +309,7 @@ func _build_house() -> void:
 	var model := ModelUtil.spawn("bld_shela_house")
 	if model != null:
 		ModelUtil.soften_metal(model)
+		_trim_living_room(model)
 		model.position = g
 		add_child(model)
 		_no_vis = true
@@ -340,6 +341,8 @@ func _build_house() -> void:
 		# Rooms: partition walls and furniture colliders, soft lights per room.
 		_no_vis = true
 		for bx in HouseLayout.BOXES:
+			if _is_living_room_set(bx):
+				continue   # the living room table and its four chairs were removed (the kitchen has its own set)
 			_box(g + Vector3(bx[0], bx[1] - bx[4] * 0.5, bx[2]), Vector3(bx[3], bx[4], bx[5]), wall, true, bx[6])
 		var house_lights: Array = []
 		for lt in HouseLayout.LIGHTS:
@@ -368,6 +371,42 @@ func _build_house() -> void:
 		spawn_point = g + Vector3(-w * 0.3 + 0.0, 0.4, -d * 0.1)
 	_no_vis = false
 	_build_house_door(g, d, h)
+
+# The living room table and chairs sit east of the couch, in the south half of the house.
+func _is_living_room_set(bx: Array) -> bool:
+	return bx[2] > 1.9 and bx[2] < 4.3 and bx[0] > 4.0 and bx[0] < 5.8
+
+# Hides the living room table and its four chairs in the house model. The chairs share one mesh with the kitchen chairs,
+# so the triangles south of z = 0.5 are cut out of it and the kitchen chairs stay.
+func _trim_living_room(model: Node3D) -> void:
+	for n in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var nm := String(mi.name)
+		if nm.ends_with("_table2_0"):
+			mi.visible = false
+		elif nm.ends_with("_chair4_0") and mi.mesh is ArrayMesh:
+			var src: ArrayMesh = mi.mesh
+			var out := ArrayMesh.new()
+			for si in src.get_surface_count():
+				var arr: Array = src.surface_get_arrays(si)
+				var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+				if idx.is_empty():
+					continue
+				var keep := PackedInt32Array()
+				var t := 0
+				while t + 2 < idx.size():
+					var cz: float = (verts[idx[t]].z + verts[idx[t + 1]].z + verts[idx[t + 2]].z) / 3.0
+					if cz < 0.5:
+						keep.append(idx[t])
+						keep.append(idx[t + 1])
+						keep.append(idx[t + 2])
+					t += 3
+				arr[Mesh.ARRAY_INDEX] = keep
+				out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+				out.surface_set_material(out.get_surface_count() - 1, src.surface_get_material(si))
+			if out.get_surface_count() > 0:
+				mi.mesh = out
 
 func _process(delta: float) -> void:
 	# Keeps the camera under the ceiling while the player is inside a building.

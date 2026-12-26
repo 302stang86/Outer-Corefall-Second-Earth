@@ -806,7 +806,7 @@ func _start_intro() -> void:
 	wake = WakeUp.new()
 	add_child(wake)
 	wake.finished.connect(_update_objective)
-	wake.begin(player, haze, hud, Vector3(1, 0, 0))
+	wake.begin(player, haze, hud, Vector3(1, 0, 0), crater.house_center)
 	_update_objective()
 
 func _give_bat() -> void:
