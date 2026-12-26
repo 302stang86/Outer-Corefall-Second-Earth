@@ -986,7 +986,7 @@ func _shela_follow() -> void:
 	crater.shela.wander_points = []
 	crater.shela.route = []
 	crater.shela.follow_target = player
-	_say("Shela is now a companion. She holds six (6) items and fifteen (15) lbs. The survivors keep tending the farm and the goat while you are away.", 9.0)
+	_say("Shela is now a companion. She holds six (6) items and fifteen (15) lbs. The survivors keep tending the farm and the goats while you are away.", 9.0)
 
 func _finish_q2() -> void:
 	quest2.finish()

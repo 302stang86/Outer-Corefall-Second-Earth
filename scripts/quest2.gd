@@ -22,11 +22,13 @@ var picked: Dictionary = {"plank": false, "vise": false, "bolts": false}
 
 var _plots: Array = []      # {node, idx, sprout, grow}
 var _pickups: Dictionary = {}
-var _goat: Node3D
-var _goat_model: Node3D
-var _goat_state := "stray"
-var _goat_home := Vector3.ZERO
-var _goat_t := 0.0
+# The herd: GOAT_COUNT goats, built hidden when the world is made (so the painted look covers them) and shown only once Shela has handed over
+# the seeds and goat feed, which is when the gather-the-goats task starts. Each is {node, model, state, home, target, pause, idx}.
+const GOAT_COUNT := 3
+const GOAT_SPOTS := [Vector2(60, 130), Vector2(76, 118), Vector2(48, 144)]      # feet from Shela's house
+const PEN_SPOTS := [Vector2(1.2, 0.8), Vector2(-1.6, -0.5), Vector2(0.4, -1.7)]  # metres from the pen centre
+var _goats: Array = []
+var _goats_in := 0
 var _sleeve_done := false
 var _pen_gate := Vector3.ZERO
 var _pen_center := Vector3.ZERO
@@ -40,7 +42,7 @@ func setup(c: Crater, p: Player, m: Node) -> void:
 	main = m
 	_build_pen()
 	_build_plots()
-	_build_goat()
+	_build_goats()
 	visible = true
 
 # ------------------------------------------------------------------ build
@@ -68,39 +70,58 @@ func _build_pen() -> void:
 	_pen_gate = _pen_center + Vector3(0, 0, -half.y - 1.0)
 
 func _build_plots() -> void:
+	# The six planting spots are built into the field as invisible interaction points (no plot squares to see). The ground there is
+	# painted and shaped as tilled rows by Crater._build_tilled_field, and each spot sits on a row crest.
 	var f := WorldData.FIELD_FT
 	for i in PLOT_COUNT:
 		var p := Vector2(f.x - 55.0 + float(i) * 22.0, f.y - 10.0)
 		var it := Interactable.new()
 		it.prompt = "Plant seeds"
-		it.position = _g(p)
+		it.position = _g(p) + Vector3(0, Crater.FIELD_RIDGE_M, 0)
 		it.one_shot = false
-		_part(it, Vector3(0, 0.03, 0), Vector3(1.4, 0.06, 1.4), Color(0.2, 0.14, 0.09))
-		TwProps.tag(it.get_child(it.get_child_count() - 1), "tw_plot", Vector3(0, -0.03, 0))
 		it.on_interact = _plant.bind(i)
 		add_child(it)
 		_plots.append({"node": it, "idx": i, "sprout": null, "grow": 0.0})
 
-func _build_goat() -> void:
-	_goat = Node3D.new()
-	_goat_home = _g(WorldData.SHELA_HOUSE_FT + Vector2(60.0, 130.0))
-	_goat.position = _goat_home
-	add_child(_goat)
-	var gm := ModelUtil.spawn("goat", true)
-	if gm == null:
-		gm = ModelUtil.placeholder(Color(0.78, 0.72, 0.62))
-	gm.scale = Vector3.ONE * 0.8
-	_goat.add_child(gm)
-	_goat_model = gm
-	ModelUtil.play(gm, "Idle")
-	var tag := Label3D.new()
-	tag.text = "Stray goat"
-	tag.font_size = 44
-	tag.pixel_size = 0.004
-	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.position = Vector3(0, 1.6, 0)
-	tag.modulate = Color(0.8, 0.95, 1.0)
-	_goat.add_child(tag)
+func _build_goats() -> void:
+	for i in GOAT_COUNT:
+		var n := Node3D.new()
+		var home := _g(WorldData.SHELA_HOUSE_FT + (GOAT_SPOTS[i] as Vector2))
+		n.position = home
+		n.rotation.y = float(i) * 2.1
+		n.visible = false                    # nobody sees the goats before the gather task starts
+		add_child(n)
+		var gm := ModelUtil.spawn("goat", true)
+		if gm == null:
+			gm = ModelUtil.placeholder(Color(0.78, 0.72, 0.62))
+		gm.scale = Vector3.ONE * 0.8
+		n.add_child(gm)
+		ModelUtil.play(gm, "Idle")
+		var tag := Label3D.new()
+		tag.text = "Stray goat"
+		tag.font_size = 44
+		tag.pixel_size = 0.004
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.position = Vector3(0, 1.6, 0)
+		tag.modulate = Color(0.8, 0.95, 1.0)
+		n.add_child(tag)
+		_goats.append({"node": n, "model": gm, "state": "stray", "home": home, "target": home, "pause": randf_range(0.5, 4.0), "idx": i, "tag": tag})
+
+func _show_goats() -> void:
+	for g in _goats:
+		(g["node"] as Node3D).visible = true
+
+func _pen_pos(i: int) -> Vector3:
+	var o: Vector2 = PEN_SPOTS[i]
+	var p := _pen_center + Vector3(o.x, 0, o.y)
+	p.y = crater.terrain.height_at(p.x, p.z)
+	return p
+
+func _pen_goat(g: Dictionary) -> void:
+	g["state"] = "penned"
+	(g["node"] as Node3D).position = _pen_pos(int(g["idx"]))
+	(g["tag"] as Label3D).visible = false
+	ModelUtil.play(g["model"], "Idle")
 
 func _part(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> void:
 	var mi := MeshInstance3D.new()
@@ -184,10 +205,11 @@ func give_seeds() -> void:
 		return
 	seeds_given = true
 	main.inventory["seed"] = PLOT_COUNT - planted.size()
-	main.inventory["feed"] = 0 if goat_penned else 1
+	main.inventory["feed"] = 0 if goat_penned else 1      # one bundle draws every stray goat within reach
 	state = "active"
 	GameState.set_flag("q2", "active")
-	main._say("Received: seeds and a bundle of goat feed", 5.0)
+	_show_goats()
+	main._say("Received: seeds and a bundle of goat feed. The goats are out on the pasture.", 5.0)
 	main._refresh_slots()
 	changed.emit()
 
@@ -306,7 +328,7 @@ func objective_text() -> String:
 	for k in ["plank", "vise", "bolts"]:
 		if picked[k] or bench_fixed:
 			mats += 1
-	return "Quest 2: Making Do\n%sPlant the field (%d of %d)\n%sGet the goat into the pen\n%sFind bench parts (%d of 3) and repair the workbench\n%sCraft a patched jacket" % [mark.call(planted.size() >= PLOT_COUNT), planted.size(), PLOT_COUNT, mark.call(goat_penned), mark.call(bench_fixed), mats, mark.call(jacket)]
+	return "Quest 2: Making Do\n%sPlant the field (%d of %d)\n%sGet the goats into the pen (%d of %d)\n%sFind bench parts (%d of 3) and repair the workbench\n%sCraft a patched jacket" % [mark.call(planted.size() >= PLOT_COUNT), planted.size(), PLOT_COUNT, mark.call(goat_penned), _goats_in, GOAT_COUNT, mark.call(bench_fixed), mats, mark.call(jacket)]
 
 func markers() -> Array:
 	var m: Array = []
@@ -317,8 +339,9 @@ func markers() -> Array:
 		return m
 	if planted.size() < PLOT_COUNT:
 		m.append(_g(WorldData.FIELD_FT))
-	if not goat_penned:
-		m.append(_goat.global_position)
+	for g in _goats:
+		if g["state"] != "penned":
+			m.append((g["node"] as Node3D).global_position)
 	if not bench_fixed:
 		for k in _pickups:
 			if not picked[k]:
@@ -340,58 +363,75 @@ func _process(delta: float) -> void:
 	_goat_step(delta)
 
 func _goat_step(delta: float) -> void:
-	if _goat == null:
+	if _goats.is_empty() or not seeds_given:
 		return
 	var pp := player.global_position
-	var gp := _goat.global_position
-	var to := pp - gp
-	to.y = 0.0
-	var d := to.length()
-	var move := Vector3.ZERO
-	var speed := 0.0
-	match _goat_state:
-		"stray":
-			if state == "off" or state == "start":
-				return
-			if d < 1.6 and not _sleeve_done:
-				_sleeve_done = true
-				main._say("The goat steps back, steps forward, and eats part of your sleeve.", 6.0)
-			if main.inventory.get("feed", 0) > 0 and d < 14.0:
-				_goat_state = "follow"
-				main._say("The goat spots the feed and trots after you. Lead her to the pen gate.", 6.0)
-			elif d < 5.0 and (gp - _goat_home).length() < 22.0:
-				move = -to.normalized()
-				speed = 2.6
-		"follow":
-			if d > 2.2:
-				move = to.normalized()
-				speed = WALK if d < 25.0 else 5.5
-			var gate := _pen_gate - gp
-			gate.y = 0.0
-			if gate.length() < 3.2:
-				_goat_state = "penned"
-				goat_penned = true
-				main.inventory["feed"] = 0
-				_goat.position = _pen_center + Vector3(1.2, 0, 0.8)
-				_goat.position.y = crater.terrain.height_at(_goat.position.x, _goat.position.z)
-				main._say("The goat walks into the pen like it was her idea.", 6.0)
-				main._refresh_slots()
-				changed.emit()
-				return
-		"penned":
-			if _goat_model != null:
-				ModelUtil.play(_goat_model, "Idle")
-			return
-	if _goat_model != null:
-		ModelUtil.play(_goat_model, ("Run" if speed > 4.0 else "Walk") if speed > 0.0 else "Idle")
-	if speed > 0.0:
-		_goat.global_position += move * speed * delta
-		_goat.global_position.y = crater.terrain.height_at(_goat.global_position.x, _goat.global_position.z)
-		_goat.rotation.y = lerp_angle(_goat.rotation.y, atan2(move.x, move.z), 8.0 * delta)
+	var fed: bool = main.inventory.get("feed", 0) > 0
+	for g in _goats:
+		var node: Node3D = g["node"]
+		var gp := node.global_position
+		var to := pp - gp
+		to.y = 0.0
+		var d := to.length()
+		var move := Vector3.ZERO
+		var speed := 0.0
+		match String(g["state"]):
+			"stray":
+				if d < 1.6 and not _sleeve_done:
+					_sleeve_done = true
+					main._say("A goat steps back, steps forward, and eats part of your sleeve.", 6.0)
+				if fed and d < 14.0:
+					g["state"] = "follow"
+					(g["tag"] as Label3D).text = "Goat"
+					main._say("The goats spot the feed and trot after you. Lead them to the pen gate.", 6.0)
+				elif d < 5.0 and (gp - (g["home"] as Vector3)).length() < 22.0:
+					move = -to.normalized()                      # shy of strangers: backs away while there is room
+					speed = 2.6
+				else:
+					# idle grazing: wander to a point near home, stop, look about, go again
+					g["pause"] = float(g["pause"]) - delta
+					var tg: Vector3 = g["target"]
+					var rest := tg - gp
+					rest.y = 0.0
+					if rest.length() > 0.6 and float(g["pause"]) <= 0.0:
+						move = rest.normalized()
+						speed = 1.0
+					elif float(g["pause"]) <= 0.0:
+						g["pause"] = randf_range(3.0, 9.0)
+						var a := randf() * TAU
+						var r := randf_range(2.0, 7.0)
+						g["target"] = (g["home"] as Vector3) + Vector3(cos(a) * r, 0, sin(a) * r)
+			"follow":
+				var keep := 2.2 + 1.2 * float(g["idx"])            # trail behind in a loose line instead of piling up
+				if d > keep:
+					move = to.normalized()
+					speed = WALK if d < 25.0 else 5.5
+				var gate := _pen_gate - gp
+				gate.y = 0.0
+				if gate.length() < 3.2:
+					_pen_goat(g)
+					_goats_in += 1
+					if _goats_in >= GOAT_COUNT:
+						goat_penned = true
+						main.inventory["feed"] = 0
+						main._say("The last goat walks into the pen like it was her idea.", 6.0)
+						main._refresh_slots()
+					else:
+						main._say("Goats penned: %d of %d" % [_goats_in, GOAT_COUNT], 4.0)
+					changed.emit()
+					continue
+			"penned":
+				continue
+		var model: Node3D = g["model"]
+		ModelUtil.play(model, ("Run" if speed > 4.0 else "Walk") if speed > 0.0 else "Idle")
+		if speed > 0.0:
+			node.global_position += move * speed * delta
+			node.global_position.y = crater.terrain.height_at(node.global_position.x, node.global_position.z)
+			node.rotation.y = lerp_angle(node.rotation.y, atan2(move.x, move.z), 8.0 * delta)
 
 # ------------------------------------------------------------------ save and load
 func save_state() -> Dictionary:
-	return {"state": state, "seeds_given": seeds_given, "planted": planted, "goat_penned": goat_penned,
+	return {"state": state, "seeds_given": seeds_given, "planted": planted, "goat_penned": goat_penned, "goats_in": _goats_in,
 		"bench_fixed": bench_fixed, "jacket": jacket, "picked": picked}
 
 func restore(d: Dictionary) -> void:
@@ -410,10 +450,12 @@ func restore(d: Dictionary) -> void:
 	for i in d.get("planted", []):
 		planted.append(int(i))
 		_make_sprout(int(i), true)
-	if goat_penned:
-		_goat_state = "penned"
-		_goat.position = _pen_center + Vector3(1.2, 0, 0.8)
-		_goat.position.y = crater.terrain.height_at(_goat.position.x, _goat.position.z)
+	if seeds_given:
+		_show_goats()
+		var inside := GOAT_COUNT if goat_penned else clampi(int(d.get("goats_in", 0)), 0, GOAT_COUNT)
+		for i in inside:
+			_pen_goat(_goats[i])
+		_goats_in = inside
 	if jacket:
 		player.max_health += 20.0
 	for k in picked:

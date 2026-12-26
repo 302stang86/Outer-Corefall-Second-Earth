@@ -49,7 +49,7 @@ func build(heightmap_path: String) -> void:
 	_build_survivor_houses()
 	_build_ruins()
 	_build_fence()
-	_build_crops()
+	_build_tilled_field()
 	_build_wreck()
 	_build_trees()
 	_build_people()
@@ -645,28 +645,78 @@ func _build_fence() -> void:
 		_fence_run(p01, gl, rng, 0.06, true)                         # south, left of the gate
 		_fence_run(gr, p11, rng, 0.06, true)                         # south, right of the gate
 
-func _build_crops() -> void:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.08, 0.6, 0.08)
-	mm.mesh = bm
-	var rows := 14
-	var per := 40
-	mm.instance_count = rows * per
-	var i := 0
+# The field always looks freshly tilled: long east-west rows, a ridge every 4 ft with a darker furrow between, laid over the field's patch of ground
+# as its own fine mesh (the ground itself has a vertex every 8 ft, too coarse for rows). It uses the ground's own material, so the painted
+# soil picture covers it. Looks only: the walking surface stays the flat ground, and the ridges are low (about 5 inches).
+const FIELD_ROW_FT := 4.0
+const FIELD_RIDGE_M := 0.14
+
+func _build_tilled_field() -> void:
 	var c := WorldData.FIELD_FT
 	var size := WorldData.FIELD_SIZE_FT
-	for r in rows:
-		for k in per:
-			var p := Vector2(c.x - size.x * 0.5 + 4.0 + float(k) * (size.x - 8.0) / per, c.y - size.y * 0.5 + 4.0 + float(r) * (size.y - 8.0) / rows)
-			var g := ground(p)
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(i) * 0.7), g + Vector3(0, 0.3, 0)))
-			i += 1
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm
-	mi.material_override = _mat(Color(0.3, 0.24, 0.14))
-	mi.set_meta("tw_crops", true)      # Test World swaps these boxes for dried stalks
+	var x0 := c.x - size.x * 0.5
+	var z0 := c.y - size.y * 0.5
+	var nx := int(round(size.x / 4.0))
+	var nz := int(round(size.y / 0.5))
+	var crest_z := c.y - 10.0            # the planting spots sit on this row; every other row is a multiple of the row spacing away
+	var verts := PackedVector3Array()
+	var cols := PackedColorArray()
+	var hs := PackedFloat32Array()
+	verts.resize((nx + 1) * (nz + 1))
+	cols.resize((nx + 1) * (nz + 1))
+	hs.resize((nx + 1) * (nz + 1))
+	var ridge_col := Color(0.26, 0.19, 0.13, 0.0)
+	var furrow_col := Color(0.19, 0.135, 0.095, 0.0)
+	for iz in nz + 1:
+		var zf := z0 + float(iz) * size.y / float(nz)
+		var phase := (zf - crest_z) / FIELD_ROW_FT
+		var row := int(floor(phase + 0.5))
+		var u := phase - float(row)                       # -0.5 .. 0.5 across one row, 0 on the crest
+		var base := pow(0.5 + 0.5 * cos(TAU * u), 1.5)
+		var row_k := 0.88 + 0.2 * fposmod(sin(float(row) * 12.9898) * 43758.5453, 1.0)
+		for ix in nx + 1:
+			var xf := x0 + float(ix) * size.x / float(nx)
+			var edge := minf(minf(xf - x0, x0 + size.x - xf), minf(zf - z0, z0 + size.y - zf))
+			var taper := smoothstep(0.0, 3.0, edge)       # rows ease out to the ground level at the field's edge
+			var lump := 1.0 + 0.1 * sin(xf * 0.7 + float(row) * 1.9) + 0.06 * sin(xf * 1.9 - float(row) * 0.7)
+			var h := FIELD_RIDGE_M * base * row_k * lump * taper
+			var i := iz * (nx + 1) + ix
+			hs[i] = h
+			verts[i] = Vector3(xf * FT, terrain.height_at(xf * FT, zf * FT) + 0.05 + h, zf * FT)
+			cols[i] = furrow_col.lerp(ridge_col, smoothstep(0.1, 0.9, h / FIELD_RIDGE_M))
+	var norms := PackedVector3Array()
+	norms.resize(verts.size())
+	for iz in nz + 1:
+		for ix in nx + 1:
+			var i := iz * (nx + 1) + ix
+			var l := verts[iz * (nx + 1) + maxi(ix - 1, 0)]
+			var r := verts[iz * (nx + 1) + mini(ix + 1, nx)]
+			var u2 := verts[maxi(iz - 1, 0) * (nx + 1) + ix]
+			var d2 := verts[mini(iz + 1, nz) * (nx + 1) + ix]
+			norms[i] = (r - l).cross(d2 - u2).normalized() * -1.0
+			if norms[i].y < 0.0:
+				norms[i] = -norms[i]
+	var idx := PackedInt32Array()
+	for iz in nz:
+		for ix in nx:
+			var a := iz * (nx + 1) + ix
+			var b := a + 1
+			var cc := a + nx + 1
+			var d := cc + 1
+			idx.append_array(PackedInt32Array([a, b, cc, b, d, cc]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_COLOR] = cols
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, GroundLook.ground_material())
+	var mi := MeshInstance3D.new()
+	mi.name = "TilledField"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
 func _build_wreck() -> void:
