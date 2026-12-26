@@ -396,6 +396,22 @@ func apply_modern(crater: Node) -> void:
 			"chrome": "metal_workshop", "plastic_white": "cabinet_painted", "wood_brown": "wood_light",
 		})
 
+# Test World ruined homes: the same wall, door and roof materials as the camp houses (kind "a", "b" or "c" = which model).
+# No shutters here: these houses are boarded up by TwRuinHomes instead. Call after apply() has walked them.
+func apply_ruin_homes(homes: Array) -> void:
+	var specs := {"a": ["paint_green", "warm_white", "sand"], "b": ["paint_blue", "soft_sage", "sage"], "c": ["paint_orange", "soft_blue_grey", "slate_blue"]}
+	for h in homes:
+		var spec: Array = specs[String(h["kind"])]
+		var t := _home_table(String(spec[1]), String(spec[2]))
+		t["metal_gray"] = "frame_aluminium_dark"
+		t["metal_rust"] = "roof_slab"
+		t["steel_dark"] = "ceiling_panel"
+		t["glass_cracked"] = "glass_window_cracked@v3"
+		t["vinyl_a"] = "wall_panel_cream_rot90@v3"
+		t["vinyl_b"] = "wall_panel_cream_rot90@v3"
+		t[String(spec[0])] = "door_panel_slate_blue"
+		_apply_table(h["node"] as Node3D, t)
+
 func _find_building(crater: Node, center: Vector3, marker: String) -> Node3D:
 	for c in crater.get_children():
 		if c is Node3D and (c as Node3D).position.distance_to(center) < 0.01 and _has_mat(c, marker):

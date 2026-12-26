@@ -465,8 +465,14 @@ func _add_collision() -> void:
 
 
 # ---- grass helpers (used by GrassField). x and z are in meters.
+var clear_rects: Array = []      # Test World ruined homes: [center in feet (Vector2), half width x (ft), half depth z (ft)] where no grass grows
+
 func grass_ok(x: float, z: float) -> bool:
 	var p := Vector2(x, z) / FT
+	for cr in clear_rects:
+		var cd: Vector2 = (p - (cr[0] as Vector2)).abs()
+		if cd.x < float(cr[1]) and cd.y < float(cr[2]):
+			return false
 	if p.length() > WorldData.FLOOR_RADIUS_FT - 60.0:
 		return false
 	if PondShape.n(p) < 1.35 or p.distance_to(WorldData.DRY_POND_FT) < 75.0:

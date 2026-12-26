@@ -272,7 +272,8 @@ static func _debris_trail(c: Crater) -> void:
 	_note(c, seat, Vector3(0, 0.8, 0), "Examine", "A passenger seat, torn free of its frame. You don't look at it for long.")
 
 # ------------------------------------------------------------------ ruined house scenes
-static func _ruin_scenes(c: Crater) -> void:
+# Where the three furnished ruin scenes stand (feet). Pure function of fixed seeds, so the Test World's ruined homes can find the same spots.
+static func ruin_picks() -> Array:
 	# Keep clear of the random ruin walls (same seed and call order as Crater._build_ruins)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1203
@@ -294,6 +295,10 @@ static func _ruin_scenes(c: Crater) -> void:
 				ok = false
 		if ok and picks.size() < 3:
 			picks.append(cand)
+	return picks
+
+static func _ruin_scenes(c: Crater) -> void:
+	var picks: Array = ruin_picks()
 	var kinds := ["bed", "table", "door"]
 	for i in picks.size():
 		var g := _grp(c, picks[i], float(i) * 1.1)

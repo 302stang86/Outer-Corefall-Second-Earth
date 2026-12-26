@@ -139,6 +139,7 @@ func _on_start_game(g: String) -> void:
 const _TestWorldScript = preload("res://scripts/test_world.gd")
 var test_world: Node3D = null
 const _PaintedLookScript = preload("res://scripts/painted_look.gd")
+const _RuinHomes = preload("res://scripts/tw_ruin_homes.gd")
 var _painted = null   # painted-look preview (Test World only); L swaps it on and off
 
 func _on_start_test_world(g: String, full: bool = false) -> void:
@@ -190,6 +191,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 
 var _upgraded := false
 var _ragdoll: TwRagdoll = null
+var _ruin_homes: Array = []      # Test World only: the five boarded homes in the east ruins
 
 # Everything the field tests proved out, now part of the real game too: painted look, painted-style props, the quad, wildlife,
 # survivor routines, soft shadows. Built once, right after the crater and its quests exist.
@@ -209,12 +211,17 @@ func _apply_world_upgrades() -> void:
 				lod_groups += TreeMaker.add_far_lod(c as Node3D)
 	_shed_floor_patch()
 	TwProps.apply(self, crater)         # stand-in boxes become painted-style models (Test World only), before the painted look is applied
+	if GameState.test_world_active:
+		_ruin_homes = _RuinHomes.build(crater)      # Test World only: whole boarded homes replace the broken wall corners in the east ruins
 	_painted = _PaintedLookScript.new()
 	_painted.apply(crater)
 	_painted.apply(free_play)           # caches, dock and the shop door live under these two, not under the crater
 	_painted.apply(quest2)
 	_painted.apply_modern(crater)
 	_painted.apply_shutters(crater)
+	if not _ruin_homes.is_empty():
+		_painted.apply_ruin_homes(_ruin_homes)
+		_RuinHomes.dress(crater, _ruin_homes)      # boards, soot and burnt ground go on after the painted look so it never recolours them
 	_painted.fix_hull_overlaps(crater)
 	_ship_engine_colliders()
 	TwQuad.spawn(self, crater, player, crater.shela)   # Test World only: the drivable quad beside the shed
