@@ -22,6 +22,26 @@ const STONE_BOX := {
 	"fresh_arch": [0.74, 0.9, 0.30, 0.0, 0.0], "fresh_slab": [0.74, 0.84, 0.30, 0.0, 0.0],
 }
 
+const TEX_DIR := "res://assets/textures/test_world/cemetery/"
+# ChatGPT's cemetery set (Painted_Frontier_Cemetery_Textures_v1): material name -> [file, tiles per metre]. A tile is about 4 ft on stones and moss,
+# 9 ft on concrete and roof, 5 ft on earth. A missing file falls back to the earlier foundation / concrete look.
+const MAT_TEX := {
+	"grave_stone_old": ["tw_grave_stone_old_v1.webp", 0.8],
+	"grave_stone_fresh": ["tw_grave_stone_fresh_v1.webp", 0.8],
+	"grave_stone_plinth": ["tw_grave_stone_plinth_v1.webp", 0.9],
+	"grave_inscription_plate": ["tw_grave_inscription_plate_v1.webp", 1.6],
+	"grave_moss": ["tw_grave_moss_v1.webp", 0.9],
+	"mausoleum_stone": ["tw_mausoleum_stone_v1.webp", 0.35],
+	"cemetery_pillar_stone": ["tw_mausoleum_stone_v1.webp", 0.5],
+	"mausoleum_floor": ["tw_mausoleum_stone_v1.webp", 0.5],
+	"bench_stone": ["tw_mausoleum_stone_v1.webp", 0.6],
+	"mausoleum_trim": ["tw_mausoleum_trim_v1.webp", 0.5],
+	"mausoleum_roof": ["tw_mausoleum_roof_v1.webp", 0.35],
+	"mausoleum_metal": ["tw_cemetery_fence_metal_v1.webp", 1.0],
+	"cemetery_fence_metal": ["tw_cemetery_fence_metal_v1.webp", 1.0],
+	"grave_earth": ["tw_grave_earth_v1.webp", 0.65],
+}
+static var _set_tex: Dictionary = {}
 static var _stone_tex: Texture2D = null
 static var _conc_tex: Texture2D = null
 
@@ -103,6 +123,12 @@ static func _load_textures() -> void:
 		_stone_tex = load(TEX_STONE) as Texture2D
 	if _conc_tex == null and ResourceLoader.exists(TEX_CONC):
 		_conc_tex = load(TEX_CONC) as Texture2D
+	if _set_tex.is_empty():
+		for k in MAT_TEX:
+			var f: String = TEX_DIR + String(MAT_TEX[k][0])
+			if ResourceLoader.exists(f):
+				_set_tex[k] = load(f) as Texture2D
+		print("Cemetery textures: %d of %d new painted textures found" % [_set_tex.size(), MAT_TEX.size()])
 
 static func _style(root: Node, tone: float) -> void:
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
@@ -118,7 +144,18 @@ static func _style(root: Node, tone: float) -> void:
 			m.metallic = 0.0
 			m.metallic_specular = 0.2
 			m.roughness = maxf(m.roughness, 0.9)
-			if nm.begins_with("grave_stone"):
+			if _set_tex.has(nm):
+				# the new painted texture carries the colour: no flat tint on top (only the small per-stone tone), no vertex colour on the earth
+				var tx: Texture2D = _set_tex[nm]
+				var sc: float = float(MAT_TEX[nm][1])
+				if nm.begins_with("grave_stone"):
+					m.albedo_color = Color(tone, tone, tone)
+				else:
+					m.albedo_color = Color.WHITE
+				m.vertex_color_use_as_albedo = false
+				m.roughness = 1.0 if nm == "grave_earth" else maxf(m.roughness, 0.9)
+				_triplanar(m, tx, sc)
+			elif nm.begins_with("grave_stone"):
 				m.albedo_color = Color(m.albedo_color.r * tone, m.albedo_color.g * tone, m.albedo_color.b * tone)
 				_triplanar(m, _stone_tex, 1.4)
 			elif nm == "mausoleum_stone" or nm == "cemetery_pillar_stone" or nm == "mausoleum_floor" or nm == "bench_stone":

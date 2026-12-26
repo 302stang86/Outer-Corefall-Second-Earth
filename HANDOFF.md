@@ -271,3 +271,6 @@ Built from ChatGPT's Graveyard Layout and Design v1 and Asset Request v1. The si
 - Models: assets/models/tw_grave_*.glb (not in git, like all models). Made in the Tactical Asset Forge (CB-assetslow: "Cemetery pieces" in the asset list; exported files in library/cemetery/). Flat painted colours; the game puts the painted foundation and concrete textures on them (triplanar) and vertex colours on the mounds.
 - Not done: the hidden collectible. The mausoleum model has a collectible_anchor marker on the rear shelf; nothing is placed there until the egg cards exist in the game.
 - Not engine-tested. Look for: fence on level ground, gravel path width (about 12 ft, wider than the design's 6 ft because it uses the shared gravel width), headstone text readable close up, door clearance for the player and camera.
+
+## 2026-12-25 cemetery painted textures (Test World only)
+ChatGPT's Painted_Frontier_Cemetery_Textures_v1 (10 WebP, SHA-256 verified against its handoff) installed in assets/textures/test_world/cemetery/. tw_cemetery.gd binds them per GLB material name (MAT_TEX table: file and tiles per metre), triplanar, no flat tint on top, no vertex colour on the earth. A missing file falls back to the earlier foundation/concrete look. Geometry, collision and inscriptions unchanged. Not verified in engine.
