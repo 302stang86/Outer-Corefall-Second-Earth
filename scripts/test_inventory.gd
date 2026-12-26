@@ -896,6 +896,8 @@ func _refresh() -> void:
 			var layer_model := _model(worn[slot]["files"][gender])
 			if layer_model != null and layer_model.find_children("*", "MeshInstance3D", true, false).any(func(m): return String(m.name).begins_with("Top")):
 				shirt_on = true
+	# Pants, coveralls and full outfits hide the briefs. Skirts do not, so there is always something under them.
+	var legs_on := worn.has("full_body") or worn.has("outer_legs") or (worn.has("pants") and not str(worn["pants"]["name"]).to_lower().contains("skirt"))
 	var set_top := false
 	var set_bottom := false
 	for slot in ["underwear_top", "underwear_bottom"]:
@@ -911,12 +913,13 @@ func _refresh() -> void:
 				m.visible = not shirt_on
 			elif n.begins_with("basebottom"):
 				set_bottom = true
+				m.visible = not legs_on
 	for m in _body.find_children("*", "MeshInstance3D", true, false):
 		var n := String(m.name).to_lower()
 		if n.begins_with("basetop"):
 			m.visible = not (shirt_on or set_top or worn.has("underwear_top"))
 		elif n.begins_with("basebottom"):
-			m.visible = not (set_bottom or worn.has("underwear_bottom"))
+			m.visible = not (legs_on or set_bottom or worn.has("underwear_bottom"))
 		elif n.begins_with("graphic"):
 			m.visible = false      # a chest print left on the starting body; it showed through shirts as two dots
 	_weight.text = "%s / %d lb" % [str(snappedf(total, 0.1)), int(WEIGHT_LIMIT)]
