@@ -305,3 +305,4 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Hats and helmets use the approved painted style; boonie reshaped; fitted hair now ships with headgear for both bodies.
 - Not checked: controller, walking fit, night lighting, frame rate, Mitchell's PC.
 
+- Bra is hidden under shirts, full outfits and jackets/vests with a built-in undershirt (plate carriers alone keep it). The starting body's chest print is always hidden.

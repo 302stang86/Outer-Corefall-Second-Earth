@@ -887,13 +887,38 @@ func _refresh() -> void:
 	for m in _body.find_children("*", "MeshInstance3D", true, false):
 		if String(m.name).to_lower().begins_with("hair"):
 			m.visible = not hat_has_hair
-	# The base underwear comes off when another piece of underwear takes its place.
+	# Underwear is hidden where clothing covers it, so it cannot poke through. A shirt or full outfit hides the bra,
+	# whether it is the starting one or part of an underwear set. A new underwear set replaces the starting pieces.
+	var shirt_on := worn.has("shirt") or worn.has("full_body")
+	# Most jackets and vests bring their own undershirt, which counts as a shirt. Plate carriers do not.
+	for slot in ["outer_torso", "torso_armor"]:
+		if worn.has(slot):
+			var layer_model := _model(worn[slot]["files"][gender])
+			if layer_model != null and layer_model.find_children("*", "MeshInstance3D", true, false).any(func(m): return String(m.name).begins_with("Top")):
+				shirt_on = true
+	var set_top := false
+	var set_bottom := false
+	for slot in ["underwear_top", "underwear_bottom"]:
+		if not worn.has(slot):
+			continue
+		var piece := _model(worn[slot]["files"][gender])
+		if piece == null:
+			continue
+		for m in piece.find_children("*", "MeshInstance3D", true, false):
+			var n := String(m.name).to_lower()
+			if n.begins_with("basetop"):
+				set_top = true
+				m.visible = not shirt_on
+			elif n.begins_with("basebottom"):
+				set_bottom = true
 	for m in _body.find_children("*", "MeshInstance3D", true, false):
 		var n := String(m.name).to_lower()
 		if n.begins_with("basetop"):
-			m.visible = not worn.has("underwear_top")
+			m.visible = not (shirt_on or set_top or worn.has("underwear_top"))
 		elif n.begins_with("basebottom"):
-			m.visible = not worn.has("underwear_bottom")
+			m.visible = not (set_bottom or worn.has("underwear_bottom"))
+		elif n.begins_with("graphic"):
+			m.visible = false      # a chest print left on the starting body; it showed through shirts as two dots
 	_weight.text = "%s / %d lb" % [str(snappedf(total, 0.1)), int(WEIGHT_LIMIT)]
 	_weight.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35) if total > WEIGHT_LIMIT else CyberDraw.TEXT)
 	_mark()
