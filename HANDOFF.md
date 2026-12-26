@@ -293,3 +293,6 @@ Rollback point: branch before-act1-goats-field. Goats: the single always-visible
 
 ## 2026-12-26 (Claude): painted footwear style test
 Added two test items to Test Inventory only, next to the originals: worn_canvas_sneakers_painted and chunky_platform_combat_boots_painted (Equipment Studio js/painted.js). PC install: assets/equipment_pack_6.zip. Awaiting Mitchell's approval of the style before any further items. Not checked: walking and animation fit, frame rate, night lighting.
+
+## 2026-12-26 (Claude): approved painted footwear, male hats, no rarity
+Mitchell approved the painted style. All 21 footwear items rebuilt with it (chukka, titanium assault and crampon boots are new). Male hats now carry fitted hair and the base hair hides under them. Rarity and stats removed from game data and the inventory list (do not set them yet). PC install: assets/equipment_pack_7+.zip and test_inventory.gd. Not checked: walking and animation fit, night lighting, frame rate.

@@ -20,7 +20,6 @@ const CHESTS := [
 	["Full outfits", ["full_body"]],
 	["Underwear", ["underwear_top", "underwear_bottom"]],
 ]
-const RARITY := {"common": Color(0.82, 0.86, 0.9), "uncommon": Color(0.4, 0.85, 0.45), "rare": Color(0.45, 0.65, 1.0)}
 const VIEWS := {"Full": [0.92, 3.3], "Head": [1.62, 1.0], "Torso": [1.25, 1.6], "Hands": [0.95, 1.4], "Legs": [0.62, 1.9], "Feet": [0.16, 1.2]}
 const WEIGHT_LIMIT := 100.0
 
@@ -420,15 +419,12 @@ func _fill() -> void:
 	_buttons.clear()
 	var chest: Dictionary = _chests[_open]
 	var list: Array = chest["list"].filter(func(it): return it["files"].has(gender))
-	var order := {"common": 0, "uncommon": 1, "rare": 2}
-	list.sort_custom(func(a, b): return [a["slot"], order[a["rarity"]], a["name"]] < [b["slot"], order[b["rarity"]], b["name"]])
+	list.sort_custom(func(a, b): return [a["slot"], a["name"]] < [b["slot"], b["name"]])
 	_title.text = chest["name"]
 	_info.text = "%d items for the %s body. Click to put on, click again to take off." % [list.size(), gender]
 	for it in list:
 		var b := _button(_list, "", func(): toggle(it))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_color_override("font_color", RARITY[it["rarity"]])
-		b.add_theme_color_override("font_focus_color", RARITY[it["rarity"]])
 		_buttons[it["id"]] = b
 	_mark()
 	if GameSettings.pad_mode and _list.get_child_count() > 0:
@@ -441,7 +437,7 @@ func _mark() -> void:
 		if _buttons.has(it["id"]):
 			var on: bool = worn.get(it["slot"], {}).get("id", "") == it["id"]
 			var note := "  (stand-in)" if it["status"] == "close" else ""
-			_buttons[it["id"]].text = "%s%s  -  %s, %s lb%s" % ["[ON]  " if on else "", it["name"], String(it["rarity"]).capitalize(), str(it["weight_lb"]), note]
+			_buttons[it["id"]].text = "%s%s  -  %s lb%s" % ["[ON]  " if on else "", it["name"], str(it["weight_lb"]), note]
 
 # One item per slot. A full outfit replaces the separate top, pants and jacket, and the other way around.
 func toggle(it: Dictionary) -> void:
@@ -473,6 +469,17 @@ func _refresh() -> void:
 			m.visible = true
 		total += float(it["weight_lb"])
 		names.append(it["name"])
+	# A hat on the male body brings its own hair, fitted under it, so the loose base hair is hidden.
+	var hat_has_hair := false
+	if worn.has("head"):
+		var hat := _model(worn["head"]["files"].get(gender, ""))
+		if hat != null:
+			for m in hat.find_children("*", "MeshInstance3D", true, false):
+				if String(m.name).to_lower().begins_with("hair"):
+					hat_has_hair = true
+	for m in _body.find_children("*", "MeshInstance3D", true, false):
+		if String(m.name).to_lower().begins_with("hair"):
+			m.visible = not hat_has_hair
 	# The base underwear comes off when another piece of underwear takes its place.
 	for m in _body.find_children("*", "MeshInstance3D", true, false):
 		var n := String(m.name).to_lower()
