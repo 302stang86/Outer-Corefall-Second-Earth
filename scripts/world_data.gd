@@ -4,6 +4,7 @@ extends RefCounted
 # X is east, Z is south (negative Z is north). The crater center is 0, 0.
 
 const FT := 0.3048
+const _RuinPlan = preload("res://scripts/tw_ruin_plan.gd")
 
 # Zone radii in feet (Game Mechanics / Map Vespera Basin v3)
 const FLOOR_RADIUS_FT := 1400.0
@@ -71,6 +72,12 @@ static func gravel_lines() -> Array:
 	if _gravel_cache.is_empty():
 		for ln in GRAVEL_CTRL_FT:
 			_gravel_cache.append(smooth(ln, 10.0))
+	if GameState.test_world_active:
+		# Test World: a gravel lane from each ruined home's door through its yard gate to the ruins road (same gravel as the survivors' houses)
+		var all: Array = _gravel_cache.duplicate()
+		for ln in _RuinPlan.lanes():
+			all.append(smooth(ln, 10.0))
+		return all
 	return _gravel_cache
 
 static func worn_lines() -> Array:

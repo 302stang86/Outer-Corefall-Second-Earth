@@ -4,6 +4,7 @@ extends RefCounted
 # leads to the wreck, and three small ruined-house scenes. Placed in feet like the rest of Vespera Basin.
 
 const FT := 0.3048
+const _RuinPlan = preload("res://scripts/tw_ruin_plan.gd")
 
 static func build(c: Crater) -> void:
 	_roadside(c)
@@ -272,30 +273,9 @@ static func _debris_trail(c: Crater) -> void:
 	_note(c, seat, Vector3(0, 0.8, 0), "Examine", "A passenger seat, torn free of its frame. You don't look at it for long.")
 
 # ------------------------------------------------------------------ ruined house scenes
-# Where the three furnished ruin scenes stand (feet). Pure function of fixed seeds, so the Test World's ruined homes can find the same spots.
+# Where the three furnished ruin scenes stand (feet). The logic lives in tw_ruin_plan.gd (unchanged) so the Test World's ruined homes can plan around the same spots.
 static func ruin_picks() -> Array:
-	# Keep clear of the random ruin walls (same seed and call order as Crater._build_ruins)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1203
-	var walls: Array = []
-	for i in 7:
-		var p := Vector2(230.0 + rng.randf() * 320.0, 120.0 + rng.randf() * 200.0)
-		rng.randf()
-		rng.randf()
-		rng.randf()
-		walls.append(p)
-	var picks: Array = []
-	for cand in [Vector2(300, 150), Vector2(360, 280), Vector2(430, 200), Vector2(500, 300), Vector2(270, 300), Vector2(540, 150), Vector2(330, 220), Vector2(470, 250)]:
-		var ok := true
-		for w in walls:
-			if cand.distance_to(w) < 22.0:
-				ok = false
-		for q in picks:
-			if cand.distance_to(q) < 40.0:
-				ok = false
-		if ok and picks.size() < 3:
-			picks.append(cand)
-	return picks
+	return _RuinPlan.picks()
 
 static func _ruin_scenes(c: Crater) -> void:
 	var picks: Array = ruin_picks()

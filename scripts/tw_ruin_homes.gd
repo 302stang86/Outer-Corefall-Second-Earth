@@ -9,14 +9,11 @@ extends RefCounted
 # Layout rules (feet, X east, Z south). A lot is 70 ft wide, 22 ft behind the house centre and 46 ft in front of it. It must sit inside the
 # flat ruins area, clear of the ruins road, the hidden cache, trees and the other lots, and on ground that is level under the house.
 
+const _Plan = preload("res://scripts/tw_ruin_plan.gd")
 const FT := 0.3048
-const HW := 35.0                 # lot half width
-const BACK := 22.0               # lot depth behind the house centre
-const FRONT := 46.0              # lot depth in front of the house centre (the yard side)
-const ZONE := Rect2(228.0, 118.0, 344.0, 224.0)      # x, z, width, depth: inside the flat rectangle the relief keeps level
-const CACHE := Vector2(562, 338)
-const ROAD := [Vector2(-50, 300), Vector2(250, 250), Vector2(450, 150)]
-const KIND_ORDER := ["c", "a", "b", "a", "c"]
+const HW := _Plan.HW
+const BACK := _Plan.BACK
+const FRONT := _Plan.FRONT
 const SCORCHED := [1, 3]         # these two homes are visibly scorched, the rest show mainly forced-entry damage
 
 # door x and window centres are metres from the house centre; wx / wz are the outer wall faces (metres)
@@ -34,14 +31,12 @@ const TEX_DIR := "res://assets/textures/test_world/painted_frontier/"
 static var _tex_soot_round: ImageTexture = null
 static var _tex_soot_tall: ImageTexture = null
 static var _tex_ash: ImageTexture = null
-static var _tex_path: ImageTexture = null
 
 # ============================================================================ build: houses, fences, collision
 static func build(crater: Crater) -> Array:
-	var scenes: Array = Landmarks.ruin_picks()
+	var scenes: Array = _Plan.picks()
 	_remove_old_walls(crater)
-	var obstacles: Array = _obstacles(crater)
-	var lots: Array = _plan(crater, scenes, obstacles)
+	var lots: Array = _Plan.lots()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9122
 	var homes: Array = []
@@ -49,7 +44,7 @@ static func build(crater: Crater) -> Array:
 	var in_yard := 0
 	for i in lots.size():
 		var lot: Dictionary = lots[i]
-		var kind: String = KIND_ORDER[i % KIND_ORDER.size()]
+		var kind: String = lot["kind"]
 		var d: Dictionary = KINDS[kind]
 		var c: Vector2 = lot["c"]
 		var yaw: float = lot["yaw"]
@@ -73,16 +68,25 @@ static func build(crater: Crater) -> Array:
 			var off: Vector3 = rot * Vector3(bx[0], float(bx[1]) - float(bx[4]) * 0.5, bx[2])
 			crater._box(g + off, Vector3(bx[3], bx[4], bx[5]), Color(0.4, 0.36, 0.3), true, float(bx[6]) + yaw)
 		crater._no_vis = prev
-		_fence(crater, c, yaw, float(d["door"]) / FT, rng)
-		# no grass under the house or along the footpath
+		_fence(crater, c, yaw, kind, rng)
+		# no grass under the house or in the yard approach (the gravel lane already keeps its own strip clear)
 		clear.append(_rect(c, yaw, Vector2(0, 0), Vector2(float(d["wx"]) / FT + 3.0, float(d["wz"]) / FT + 3.0)))
-		clear.append(_rect(c, yaw, Vector2(float(d["door"]) / FT, (float(d["wz"]) / FT + FRONT) * 0.5 + 4.0), Vector2(3.5, (FRONT - float(d["wz"]) / FT) * 0.5 + 6.0)))
 		for s in scenes:
-			if _inside(c, yaw, s, -6.0):
+			if _Plan.inside(c, yaw, s, -6.0):
 				in_yard += 1
+		# how level is the ground under the house? (printed so a field test can tell)
+		var lo := INF
+		var hi := -INF
+		for lx in [-24.0, 0.0, 24.0]:
+			for lz in [-16.0, 0.0, 16.0]:
+				var wp: Vector2 = _Plan.to_world(c, yaw, Vector2(float(lx), float(lz))) * FT
+				var hh: float = crater.terrain.height_at(wp.x, wp.y)
+				lo = minf(lo, hh)
+				hi = maxf(hi, hh)
+		print("Ruin home %d (%s) at %.0f, %.0f ft: ground varies %.2f ft under the house" % [i, kind, c.x, c.y, (hi - lo) / FT])
 		homes.append({"node": model if model != null else holder, "holder": holder, "kind": kind, "c": c, "yaw": yaw, "idx": i, "scorched": SCORCHED.has(i)})
 	crater.terrain.clear_rects.append_array(clear)
-	print("Ruin homes: %d homes planned (%d of %d story scenes sit in a yard), %d obstacles checked" % [homes.size(), in_yard, scenes.size(), obstacles.size()])
+	print("Ruin homes: %d homes built (%d of %d story scenes sit in a yard)" % [homes.size(), in_yard, scenes.size()])
 	return homes
 
 # The seven random wall pairs from Crater._build_ruins go. The furnished scenes' own low corner walls are left alone.
@@ -104,175 +108,21 @@ static func _boxes(kind: String) -> Array:
 			return HouseBLayout.BOXES
 	return HouseCLayout.BOXES
 
-# Trees and other planted things near the ruins (feet), read from the crater's multimesh groups.
-static func _obstacles(crater: Crater) -> Array:
-	var out: Array = []
-	for c in crater.get_children():
-		if c == crater.grass or not (c is Node3D):
-			continue
-		for cc in c.get_children():
-			if cc is MultiMeshInstance3D:
-				var mm: MultiMesh = (cc as MultiMeshInstance3D).multimesh
-				if mm == null or mm.instance_count > 400:
-					continue
-				for i in mm.instance_count:
-					var o: Vector3 = (c as Node3D).position + mm.get_instance_transform(i).origin
-					var p := Vector2(o.x, o.z) / FT
-					if p.x > ZONE.position.x - 40.0 and p.x < ZONE.end.x + 40.0 and p.y > ZONE.position.y - 40.0 and p.y < ZONE.end.y + 40.0:
-						out.append(p)
-	return out
-
-# ============================================================================ planner
-static func _to_local(c: Vector2, yaw: float, p: Vector2) -> Vector2:
-	var d := p - c
-	return Vector2(d.x * cos(yaw) - d.y * sin(yaw), d.x * sin(yaw) + d.y * cos(yaw))
-
-static func _to_world(c: Vector2, yaw: float, l: Vector2) -> Vector2:
-	return Vector2(c.x + l.x * cos(yaw) + l.y * sin(yaw), c.y - l.x * sin(yaw) + l.y * cos(yaw))
-
-static func _inside(c: Vector2, yaw: float, p: Vector2, m: float) -> bool:
-	var l := _to_local(c, yaw, p)
-	return l.x >= -HW - m and l.x <= HW + m and l.y >= -BACK - m and l.y <= FRONT + m
-
-static func _outline(c: Vector2, yaw: float, step: float) -> Array:
-	var pts: Array = []
-	var nx := int(2.0 * HW / step)
-	for i in nx + 1:
-		var x := -HW + float(i) * step
-		pts.append(_to_world(c, yaw, Vector2(x, -BACK)))
-		pts.append(_to_world(c, yaw, Vector2(x, FRONT)))
-	var nz := int((FRONT + BACK) / step)
-	for j in nz + 1:
-		var z := -BACK + float(j) * step
-		pts.append(_to_world(c, yaw, Vector2(-HW, z)))
-		pts.append(_to_world(c, yaw, Vector2(HW, z)))
-	return pts
-
-static func _road_points() -> Array:
-	var pts: Array = []
-	for i in ROAD.size() - 1:
-		var a: Vector2 = ROAD[i]
-		var b: Vector2 = ROAD[i + 1]
-		var n := maxi(1, int(a.distance_to(b) / 4.0))
-		for k in n + 1:
-			pts.append(a.lerp(b, float(k) / float(n)))
-	return pts
-
-static func _facing(c: Vector2, yaw: float, road: Array) -> float:
-	var f := Vector2(sin(yaw), cos(yaw))
-	var best: Vector2 = road[0]
-	var bd := INF
-	for r in road:
-		var dd := c.distance_squared_to(r)
-		if dd < bd:
-			bd = dd
-			best = r
-	return f.dot(best - c)
-
-static func _valid(crater: Crater, c: Vector2, yaw: float, lots: Array, road: Array, obstacles: Array) -> bool:
-	for p in _outline(c, yaw, 12.0):
-		if not ZONE.has_point(p):
-			return false
-	for r in road:
-		if _inside(c, yaw, r, 8.0):
-			return false
-	if _inside(c, yaw, CACHE, 16.0):
-		return false
-	for o in obstacles:
-		if _inside(c, yaw, o, 10.0):
-			return false
-	for lot in lots:
-		var c2: Vector2 = lot["c"]
-		var y2: float = lot["yaw"]
-		for p in _outline(c2, y2, 6.0):
-			if _inside(c, yaw, p, 6.0):
-				return false
-		for p in _outline(c, yaw, 6.0):
-			if _inside(c2, y2, p, 6.0):
-				return false
-		if _inside(c2, y2, c, 0.0) or _inside(c, yaw, c2, 0.0):
-			return false
-	return _level(crater, c, yaw)
-
-# Ground under the house (and a little around it) must be level: no slope, hump or hollow inside the footprint.
-static func _level(crater: Crater, c: Vector2, yaw: float) -> bool:
-	var lo := INF
-	var hi := -INF
-	for lx in [-26.0, 0.0, 26.0]:
-		for lz in [-20.0, 0.0, 20.0, 28.0]:
-			var w := _to_world(c, yaw, Vector2(lx, lz)) * FT
-			var h: float = crater.terrain.height_at(w.x, w.y)
-			lo = minf(lo, h)
-			hi = maxf(hi, h)
-	return hi - lo < 0.5
-
-static func _plan(crater: Crater, scenes: Array, obstacles: Array) -> Array:
-	var road: Array = _road_points()
-	var lots: Array = []
-	for s in scenes:
-		var sv: Vector2 = s
-		var already := false
-		for lot in lots:
-			if _inside(lot["c"], lot["yaw"], sv, -6.0):
-				already = true
-		if already:
-			continue
-		var opts: Array = []
-		for yaw in [0.0, PI, PI * 0.5, -PI * 0.5]:
-			for lx in [0.0, -22.0, 22.0, -30.0, 30.0]:
-				for lz in [34.0, 28.0, 38.0]:
-					var off := _to_world(Vector2.ZERO, float(yaw), Vector2(-float(lx), -float(lz)))
-					var c := sv + off
-					var key: float = absf(float(lx)) * 0.01 + absf(float(lz) - 34.0) * 0.01
-					if _facing(c, float(yaw), road) <= 0.0:
-						key += 100.0
-					opts.append({"k": key, "c": c, "yaw": float(yaw)})
-		opts.sort_custom(func(a, b): return float(a["k"]) < float(b["k"]))
-		for o in opts:
-			if _valid(crater, o["c"], o["yaw"], lots, road, obstacles):
-				lots.append({"c": o["c"], "yaw": o["yaw"]})
-				break
-	var cand: Array = []
-	var x := 250.0
-	while x <= 545.0:
-		var z := 130.0
-		while z <= 330.0:
-			for yaw in [0.0, PI]:
-				var c2 := Vector2(x, z)
-				var dist := INF
-				for r in road:
-					dist = minf(dist, c2.distance_to(r))
-				var k2: float = dist - (8.0 if _facing(c2, float(yaw), road) > 0.0 else 0.0)
-				cand.append({"k": k2, "c": c2, "yaw": float(yaw)})
-			z += 10.0
-		x += 10.0
-	cand.sort_custom(func(a, b): return float(a["k"]) < float(b["k"]))
-	while lots.size() < 5:
-		var placed := false
-		for k in cand:
-			if _valid(crater, k["c"], k["yaw"], lots, road, obstacles):
-				lots.append({"c": k["c"], "yaw": k["yaw"]})
-				placed = true
-				break
-		if not placed:
-			break
-	return lots
-
 # Axis-aligned grass-clearing rectangle for a rectangle given in a lot's own frame (yaw is always a multiple of 90 degrees).
 static func _rect(c: Vector2, yaw: float, local_c: Vector2, half: Vector2) -> Array:
-	var wc := _to_world(c, yaw, local_c)
+	var wc: Vector2 = _Plan.to_world(c, yaw, local_c)
 	var swap: bool = absf(sin(yaw)) > 0.5
 	return [wc, half.y if swap else half.x, half.x if swap else half.y]
 
 # ============================================================================ fence
-static func _fence(crater: Crater, c: Vector2, yaw: float, door_ft: float, rng: RandomNumberGenerator) -> void:
-	var gx: float = clampf(door_ft, -HW + 12.0, HW - 12.0)
-	var p00: Vector3 = crater.ground(_to_world(c, yaw, Vector2(-HW, -BACK)))
-	var p10: Vector3 = crater.ground(_to_world(c, yaw, Vector2(HW, -BACK)))
-	var p11: Vector3 = crater.ground(_to_world(c, yaw, Vector2(HW, FRONT)))
-	var p01: Vector3 = crater.ground(_to_world(c, yaw, Vector2(-HW, FRONT)))
-	var ga: Vector3 = crater.ground(_to_world(c, yaw, Vector2(gx - 7.0, FRONT)))
-	var gb: Vector3 = crater.ground(_to_world(c, yaw, Vector2(gx + 7.0, FRONT)))
+static func _fence(crater: Crater, c: Vector2, yaw: float, kind: String, rng: RandomNumberGenerator) -> void:
+	var gx: float = _Plan.gate_x(kind)
+	var p00: Vector3 = crater.ground(_Plan.to_world(c, yaw, Vector2(-HW, -BACK)))
+	var p10: Vector3 = crater.ground(_Plan.to_world(c, yaw, Vector2(HW, -BACK)))
+	var p11: Vector3 = crater.ground(_Plan.to_world(c, yaw, Vector2(HW, FRONT)))
+	var p01: Vector3 = crater.ground(_Plan.to_world(c, yaw, Vector2(-HW, FRONT)))
+	var ga: Vector3 = crater.ground(_Plan.to_world(c, yaw, Vector2(gx - 7.0, FRONT)))
+	var gb: Vector3 = crater.ground(_Plan.to_world(c, yaw, Vector2(gx + 7.0, FRONT)))
 	crater._fence_run(p00, p10, rng, 0.10, true)
 	crater._fence_run(p10, p11, rng, 0.12, true)
 	crater._fence_run(p00, p01, rng, 0.12, true)
@@ -310,7 +160,6 @@ static func dress(crater: Crater, homes: Array) -> void:
 			elif not heavy and i == (idx + 1) % wins.size():
 				decals += _soot(holder, d, w, a, 0.9, 1.7, 1.9, false)
 				decals += _ash(holder, d, w, a, 2.0, 1.2, false)
-		decals += _footpath(holder, d)
 	print("Ruin homes dressed: %d boards, %d decals" % [boards, decals])
 
 static func _wall_normal(w: String) -> Vector3:
@@ -394,7 +243,6 @@ static func _make_textures() -> void:
 	_tex_soot_round = _blob(128, 128, 1.0, 1.0, 11, 0.55, false)
 	_tex_soot_tall = _blob(128, 192, 0.8, 1.0, 23, 0.7, true)
 	_tex_ash = _blob(128, 96, 1.0, 0.9, 37, 0.5, false)
-	_tex_path = _strip(64, 128)
 
 static func _blob(w: int, h: int, sx: float, sy: float, seed_v: int, hard: float, plume: bool) -> ImageTexture:
 	var noise := FastNoiseLite.new()
@@ -413,21 +261,6 @@ static func _blob(w: int, h: int, sx: float, sy: float, seed_v: int, hard: float
 			if plume:
 				a *= 0.45 + 0.55 * float(y) / float(h - 1)
 			img.set_pixel(x, y, Color(1, 1, 1, a))
-	return ImageTexture.create_from_image(img)
-
-static func _strip(w: int, h: int) -> ImageTexture:
-	var noise := FastNoiseLite.new()
-	noise.seed = 51
-	noise.frequency = 0.08
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	for y in h:
-		for x in w:
-			var u: float = absf(float(x) / float(w - 1) - 0.5) * 2.0
-			var v: float = absf(float(y) / float(h - 1) - 0.5) * 2.0
-			var n: float = noise.get_noise_2d(float(x), float(y))
-			var a: float = clampf((0.92 - u + n * 0.18) / 0.45, 0.0, 1.0) * clampf((1.0 - v) / 0.25, 0.0, 1.0)
-			a = a * a * (3.0 - 2.0 * a)
-			img.set_pixel(x, y, Color(1, 1, 1, a * 0.85))
 	return ImageTexture.create_from_image(img)
 
 # A decal projecting along -Y of its own box. size = (width, projection depth, height).
@@ -465,13 +298,4 @@ static func _ash(parent: Node3D, d: Dictionary, w: String, along: float, length:
 	var rot: float = 0.0 if (w == "N" or w == "S") else PI * 0.5
 	var tint := Color(0.40, 0.33, 0.30, 0.92 if heavy else 0.66)
 	_decal(parent, _tex_ash, base, Basis(Vector3.UP, rot), Vector3(length * (1.25 if heavy else 1.0), 1.4, out * 2.0 * (1.3 if heavy else 1.0)), tint)
-	return 1
-
-# A short worn-dirt footpath from the porch to the gate.
-static func _footpath(parent: Node3D, d: Dictionary) -> int:
-	var wz: float = d["wz"]
-	var z0: float = wz + 1.9
-	var z1: float = FRONT * FT + 1.5
-	var mid := Vector3(float(d["door"]), 0.25, (z0 + z1) * 0.5)
-	_decal(parent, _tex_path, mid, Basis.IDENTITY, Vector3(1.3, 1.4, z1 - z0), Color(0.43, 0.34, 0.24, 0.9))
 	return 1

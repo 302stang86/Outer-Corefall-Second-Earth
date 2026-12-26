@@ -33,6 +33,7 @@ var _light_groups: Array = []         # {zone, lights}: room lamps that follow w
 var examine_spots: Array = []         # {node: Interactable, text: String} set up by Landmarks; Main wires the text
 
 const _CraterWall = preload("res://scripts/crater_wall.gd")
+const _RuinPlan = preload("res://scripts/tw_ruin_plan.gd")
 
 func build(heightmap_path: String) -> void:
 	terrain = Terrain.new()
@@ -771,6 +772,9 @@ func _build_trees() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2204
 	var keep_clear: Array = [[WorldData.SHELA_HOUSE_FT, 90.0], [WorldData.SURVIVORS_FT, 190.0], [WorldData.WRECK_FT, 160.0], [WorldData.SHELA_HOUSE_FT + Vector2(80, 0), 60.0], [Vector2(-760.0, -260.0), 70.0]]
+	if GameState.test_world_active:
+		for lot in _RuinPlan.lots():      # Test World: no trees inside the ruined homes' lots
+			keep_clear.append([lot["c"], 52.0])
 	for d in range(0, 100, 10):
 		keep_clear.append([WorldData.WRECK_FT + Vector2(-0.2164, 0.9763) * float(d) / FT, 48.0])      # the crash trail and the tree strike
 	var spots: Array[Vector2] = []

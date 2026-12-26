@@ -51,6 +51,9 @@ func _ready() -> void:
 	GameSettings.apply_quality(get_viewport(), sun, env)
 	TwRelief.enabled = true                         # the real game and the Test World both use the relief ground (hills, banked roads, mud)
 	GameState.relief_world = false
+	# The Test World's own additions (ruined homes and their lanes, painted rocks, fox and wolf coats, extra chores) are decided while the world
+	# is built, so the flag has to be right before the crater is built: true only on the one reload that a Test World start makes.
+	GameState.test_world_active = GameState.pending_test != ""
 	load_crater("vespera")
 	_setup_player()
 	quest2 = Quest2.new()
@@ -143,10 +146,11 @@ const _RuinHomes = preload("res://scripts/tw_ruin_homes.gd")
 var _painted = null   # painted-look preview (Test World only); L swaps it on and off
 
 func _on_start_test_world(g: String, full: bool = false) -> void:
-	if full and not TwRelief.enabled:
-		# The Test World has hills, banked roads and mud, so the ground has to be built that way from the start:
-		# restart the scene once with the relief switched on and come straight back here.
+	if full and not GameState.test_world_active:
+		# The Test World has its own additions (ruined homes with gravel lanes, painted rocks, animal coats, extra chores) that are built together
+		# with the ground, so restart the scene once with the Test World flag already on and come straight back here.
 		GameState.relief_world = true
+		GameState.test_world_active = true
 		GameState.pending_test = g
 		get_tree().reload_current_scene()
 		return
