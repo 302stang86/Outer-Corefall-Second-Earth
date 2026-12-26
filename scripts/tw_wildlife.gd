@@ -8,6 +8,7 @@ extends Node
 # wolves hunt rabbits and deer and attack the player who comes close. A predator that kills rests for five real minutes before it hunts
 # again, and a wolf that has bitten a few times backs off. A wolf also knocks down a survivor who comes near (never hurts them) and then backs off.
 
+const _Sfx = preload("res://scripts/tw_sfx.gd")
 const FT := 0.3048
 const RESPAWN := 300.0               # real seconds
 const KEEP_BODY := 180.0             # a kill stays visible this long if nobody harvests it
@@ -261,7 +262,7 @@ class Animal extends CharacterBody3D:
 			return
 		hp -= amount
 		if key == "fox" and hp > 0.0:
-			TwSfx.play(self, "fox_hit_yelp", global_position, -2.0, 1.15, 0.6)
+			_Sfx.play(self, "fox_hit_yelp", global_position, -2.0, 1.15, 0.6)
 		_dir = _flat(global_position - from).normalized()
 		if hp > 0.0 and GameState.test_world_active and _react < 3:
 			var ratio := amount / maxf(float(spec["hp"]), 1.0)
@@ -409,7 +410,7 @@ class Animal extends CharacterBody3D:
 				return 0.0
 			if pn != null:
 				# a person is knocked down, never hurt: the wolf has made its point and backs off
-				TwSfx.play(self, "wolf_knockdown", pn.global_position, 0.0, 0.85, 1.0)
+				_Sfx.play(self, "wolf_knockdown", pn.global_position, 0.0, 0.85, 1.0)
 				TwRagdoll.knock_npc(pn, _flat(pn.global_position - global_position).normalized() * 3.5 + Vector3(0, 2.5, 0))
 				_cool_until = float(Time.get_ticks_msec()) + 60000.0
 				_state = "idle"
@@ -420,9 +421,9 @@ class Animal extends CharacterBody3D:
 			if _bite_t <= 0.0:
 				_bite_t = 1.2
 				player.take_damage(float(spec.get("bite", 8.0)), global_position)
-				TwSfx.play(self, "wolf_bite", global_position, 0.0, 0.9, 0.5)
+				_Sfx.play(self, "wolf_bite", global_position, 0.0, 0.9, 0.5)
 				if not player.dead and randf() < 0.4:
-					TwSfx.play(self, "wolf_knockdown", player.global_position, 0.0, 0.85, 1.0)
+					_Sfx.play(self, "wolf_knockdown", player.global_position, 0.0, 0.85, 1.0)
 					TwRagdoll.knock_from(player, global_position, 3.5, 2.5)      # Test World: some bites knock the player down
 				_bites += 1
 				if _bites >= 8:

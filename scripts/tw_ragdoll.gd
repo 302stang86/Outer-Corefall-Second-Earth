@@ -6,6 +6,7 @@ extends Node3D
 # Not for the real game: the key only works while the Test World is active. One of these sits on the player and one on each person the
 # quad throws (Shela, the survivors); a person is held still (riding is set) while down and then gets up the same way.
 
+const _Sfx = preload("res://scripts/tw_sfx.gd")
 const MASK_WORLD := 1
 const LAYER_BONES := 16
 
@@ -303,10 +304,10 @@ func _fall_sound(delta: float) -> void:
 			var col = hit["collider"]
 			if col is StaticBody3D and not (col as Node).is_in_group("terrain"):
 				key = "body_hard_thud"
-		TwSfx.play(self, key, _hips.global_position, minf(0.0, -8.0 + drop), 1.0, 0.3)
+		_Sfx.play(self, key, _hips.global_position, minf(0.0, -8.0 + drop), 1.0, 0.3)
 	elif drop > 1.6:
 		_snd_cd = 0.4
-		TwSfx.play(self, "body_roll_rustle", _hips.global_position, -6.0, 1.0, 0.4)
+		_Sfx.play(self, "body_roll_rustle", _hips.global_position, -6.0, 1.0, 0.4)
 
 # Keeps knees and elbows bending only the natural way: the angle of each child bone against its parent is read about three axes and any
 # part outside its range is pushed back by changing the two bodies' spin (their momentum is kept, nothing is moved).

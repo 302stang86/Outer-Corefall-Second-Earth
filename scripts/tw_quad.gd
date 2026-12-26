@@ -11,6 +11,7 @@ extends RigidBody3D
 # turn, the inside wheels unload and can lift, a bump during a slide can roll the quad). The earlier kinematic version is kept in git
 # (tag quad-kinematic-v1, commit 7e2919c).
 
+const _Sfx = preload("res://scripts/tw_sfx.gd")
 const RANGE := 45.0                 # metres: Shela only answers the call from this close (about 150 ft)
 const MAX_FWD := 16.2               # full speed (Shift / the run action held): about 35 mph once drag is counted
 const CRUISE := 9.4                 # normal driving speed cap: about 20 mph once drag is counted, without Shift
@@ -686,9 +687,9 @@ func _physics_process(delta: float) -> void:
 		if OS.is_debug_build():
 			print("TwQuad impact %.1f m/s (%.0f%% of full speed)%s" % [_impact, _impact / MAX_FWD * 100.0, "  SEVERE" if _impact >= IMPACT_SEVERE else ""])
 		if _impact < IMPACT_SEVERE:
-			TwSfx.play(self, "quad_minor_bump", global_position, -6.0 + minf(_impact, 6.0), 1.0, 0.4)
+			_Sfx.play(self, "quad_minor_bump", global_position, -6.0 + minf(_impact, 6.0), 1.0, 0.4)
 		else:
-			TwSfx.play(self, "quad_severe_impact", global_position, 2.0, 1.0, 0.6)
+			_Sfx.play(self, "quad_severe_impact", global_position, 2.0, 1.0, 0.6)
 		if _impact >= IMPACT_SEVERE and (driver != null or passenger != null):
 			_hit_cd = 0.8
 			_eject(false, Vector3(_impact_pre.x, 0.0, _impact_pre.z))
@@ -772,7 +773,7 @@ func _check_rollover(delta: float) -> void:
 			_roll_t = 0.0
 			if OS.is_debug_build():
 				print("TwQuad rollover at %.1f m/s" % linear_velocity.length())
-			TwSfx.play(self, "quad_roll_contact", global_position, 0.0, 1.0, 0.8)
+			_Sfx.play(self, "quad_roll_contact", global_position, 0.0, 1.0, 0.8)
 			_eject(true, linear_velocity)
 	else:
 		_roll_t = maxf(_roll_t - 2.0 * delta, 0.0)
