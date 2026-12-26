@@ -10,6 +10,9 @@ Newest entry first. Claude keeps this file; ChatGPT's session entries are pasted
 - Before merging outside assets Claude makes a rollback branch (field-test-N). Latest: field-test-13 (before the road redesign).
 - Every ChatGPT change must exist as a saved file plus a handoff entry. Claude installs only after the user says so.
 
+## 2026-12-26 (Claude): Test Inventory installed on the PC
+Installed scripts/main.gd, main_menu.gd, test_inventory.gd and assets/equipment_pack_1-5.zip. The game unpacks the packs into assets/equipment/ the first time Test Inventory opens, then removes them. Checked on a clean copy (headless, Linux): 126 items and 11 chests load, one item equips. Not yet checked on the PC.
+
 ## 2026-12-26 (Claude): Test Inventory screen, and ChatGPT equipment art direction received
 - Title screen: "Test Pad (small flat area)" replaced by "Test Inventory" (scripts/test_inventory.gd; small changes in main.gd and main_menu.gd). The test pad code is still in the project.
 - Chests by slot; opening one shows the character (left) and the chest items (right). 126 items (54 ready, 72 stand-in) plus both base bodies, male boxers, female bra and briefs.

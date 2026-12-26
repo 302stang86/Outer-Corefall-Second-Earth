@@ -51,6 +51,7 @@ var _buttons := {}             # item id -> Button
 
 func _ready() -> void:
 	layer = 31
+	_unpack()
 	var text := FileAccess.get_file_as_string(DIR + "items.json")
 	var data = JSON.parse_string(text) if text != "" else null
 	if data is Dictionary:
@@ -68,6 +69,30 @@ func _ready() -> void:
 	_show_yard()
 
 # ------------------------------------------------------------------ loading
+# An install delivers the equipment as a few zip packages (assets/equipment_pack_N.zip). Unpack them once.
+func _unpack() -> void:
+	for n in range(1, 20):
+		var pack := "res://assets/equipment_pack_%d.zip" % n
+		if not FileAccess.file_exists(pack):
+			continue
+		var zip := ZIPReader.new()
+		if zip.open(pack) != OK:
+			push_warning("Could not open " + pack)
+			continue
+		var ok := true
+		for name in zip.get_files():
+			var path := DIR + name
+			DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+			var f := FileAccess.open(path, FileAccess.WRITE)
+			if f == null:
+				ok = false
+				continue
+			f.store_buffer(zip.read_file(name))
+			f.close()
+		zip.close()
+		if ok:
+			DirAccess.remove_absolute(pack)
+
 func _load_glb(file: String) -> Node3D:
 	var packed := FileAccess.get_file_as_bytes(DIR + file)
 	if packed.is_empty():

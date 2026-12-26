@@ -127,14 +127,15 @@ func _show_menu() -> void:
 	menu.start_inventory.connect(_on_start_inventory)
 
 # Title screen > Test Inventory: its own screen with chests of equipment. The crater stays hidden and switched off.
-var inventory_test: TestInventory = null
+const _TestInventory = preload("res://scripts/test_inventory.gd")
+var inventory_test: CanvasLayer = null
 
 func _on_start_inventory(g: String) -> void:
 	menu.queue_free()
 	menu = null
 	crater.visible = false
 	crater.process_mode = Node.PROCESS_MODE_DISABLED
-	inventory_test = TestInventory.new()
+	inventory_test = _TestInventory.new()
 	inventory_test.gender = g
 	add_child(inventory_test)
 	inventory_test.closed.connect(func(): get_tree().reload_current_scene())
