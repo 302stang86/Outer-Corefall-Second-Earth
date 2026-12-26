@@ -829,6 +829,9 @@ func _mark() -> void:
 
 # Rings, necklaces and watches go in their slots and count toward weight, but are not drawn on the body.
 func _shows(it: Dictionary) -> bool:
+	# Larger wrist gear, such as the field terminal, is drawn even though it uses the watch slot.
+	if it.get("show", false):
+		return true
 	if it["slot"] in ["ring", "wrist"]:
 		return false
 	var title: String = str(it["name"]).to_lower()
@@ -860,7 +863,9 @@ func toggle(it: Dictionary) -> void:
 		if slot == "head" and it.get("closed", false):
 			worn.erase("eyewear")
 			worn.erase("face")
-		elif slot in ["eyewear", "face"] and worn.has("head") and worn["head"].get("closed", false):
+			if worn.has("neck") and worn["neck"].get("collar", false):
+				worn.erase("neck")
+		elif (slot in ["eyewear", "face"] or it.get("collar", false)) and worn.has("head") and worn["head"].get("closed", false):
 			worn.erase("head")
 		worn[slot] = it
 	_refresh()
@@ -918,9 +923,67 @@ func _refresh() -> void:
 			m.visible = not legs_on
 		elif n.begins_with("graphic"):
 			m.visible = false      # a chest print left on the starting body; it showed through shirts as two dots
+	_tuck()
 	_weight.text = "%s / %d lb" % [str(snappedf(total, 0.1)), int(WEIGHT_LIMIT)]
 	_weight.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35) if total > WEIGHT_LIMIT else CyberDraw.TEXT)
 	_mark()
+
+# Slim or form-fitting long pants tuck into any footwear taller than the ankle. Every other long pant leg
+# covers the tall part of the shoe. Low shoes, shorts and skirts are left as they are.
+const ANKLE := 0.125        # meters: footwear is cut here when pants cover it
+func _tuck() -> void:
+	for it in worn.values():
+		if it["slot"] in ["pants", "outer_legs", "full_body", "footwear"]:
+			var model := _model(it["files"][gender])
+			if model != null:
+				for m in model.find_children("*", "MeshInstance3D", true, false):
+					_cut(m, -INF, INF)
+	if not worn.has("footwear") or float(worn["footwear"].get("top", 0.0)) <= 0.0:
+		return
+	var long_pants: Array = []
+	for slot in ["pants", "outer_legs", "full_body"]:
+		if worn.has(slot) and worn[slot].get("long", false):
+			long_pants.append(worn[slot])
+	if long_pants.is_empty():
+		return
+	if long_pants.all(func(p): return p.get("slim", false)):
+		var line: float = float(worn["footwear"]["top"]) - 0.03
+		for p in long_pants:
+			for m in _model(p["files"][gender]).find_children("*", "MeshInstance3D", true, false):
+				_cut(m, line, INF)
+	else:
+		for m in _model(worn["footwear"]["files"][gender]).find_children("*", "MeshInstance3D", true, false):
+			_cut(m, -INF, ANKLE)
+
+# Show only the triangles whose middle is between two heights (as the model was built, standing).
+func _cut(mi: MeshInstance3D, low: float, high: float) -> void:
+	if not mi.has_meta("whole"):
+		if low == -INF and high == INF:
+			return
+		mi.set_meta("whole", mi.mesh)
+	var whole: ArrayMesh = mi.get_meta("whole")
+	if low == -INF and high == INF:
+		mi.mesh = whole
+		return
+	var out := ArrayMesh.new()
+	var mats: Array = []
+	for s in whole.get_surface_count():
+		var arrays := whole.surface_get_arrays(s)
+		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		var kept := PackedInt32Array()
+		for i in range(0, index.size(), 3):
+			var mid := (v[index[i]].y + v[index[i + 1]].y + v[index[i + 2]].y) / 3.0
+			if mid >= low and mid <= high:
+				kept.append_array([index[i], index[i + 1], index[i + 2]])
+		if kept.is_empty():
+			continue
+		arrays[Mesh.ARRAY_INDEX] = kept
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, whole.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+		mats.append(whole.surface_get_material(s))
+	for s in mats.size():
+		out.surface_set_material(s, mats[s])
+	mi.mesh = out
 
 func _process(delta: float) -> void:
 	if _open < 0:

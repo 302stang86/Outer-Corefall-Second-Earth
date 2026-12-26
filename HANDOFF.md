@@ -311,3 +311,6 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - 2026-12-26: Equipment Visual Construction Library group 1 (head and face) added to Test Inventory only: Colony Survey Monocle, Echo-Survey Visor, Atmosphere Filter Mask, Pathfinder Target Helm. Weights are estimates. New Face Mask slot tile. Helm hides hair and cannot be worn with a mask or eyewear. Awaiting Mitchell review before group 2. Shoulder slot not implemented (needs his approval).
 
 - 2026-12-26: Mitchell change: Underwear tile and chest removed, Neckwear tile in its place; starting bra and briefs are automatic. Swim trunks, long johns and bikini bottom are Lower Body; bikini top is Chest / Shirt. Bandana and neck gaiter removed. Added Thick Steel Curb Chain (male) and Thin Silver Chain with Bead (female), equip only, not drawn.
+
+- 2026-12-26: Library group 2 added to Test Inventory: Rangefinder Optics, Comms-Filter Collar, Colony Field Terminal (drawn), Trailfinder Wristband (equips, not drawn), Weather Mantle (Jacket slot). Weights are estimates.
+- 2026-12-26: Mitchell rule: slim or form-fitting long pants tuck into footwear taller than the ankle; all other long pants cover the tall part. Flags in items.json: footwear "top", pants "long" and "slim" (leggings, long johns, two slim-fit pants). Footwear top over 0.2 m counts as tall.

@@ -61,7 +61,8 @@
    "status": "ready",
    "files": {
     "female": "strappy_flat_gladiator_sandals_f.glb.gz"
-   }
+   },
+   "top": 0.292
   },
   {
    "id": "colony_issue_rubber_work_boots",
@@ -74,7 +75,8 @@
    "files": {
     "male": "colony_issue_rubber_work_boots_m.glb.gz",
     "female": "colony_issue_rubber_work_boots_f.glb.gz"
-   }
+   },
+   "top": 0.349
   },
   {
    "id": "waterproof_insulated_hiking_boots",
@@ -86,7 +88,8 @@
    "status": "ready",
    "files": {
     "male": "waterproof_insulated_hiking_boots_m.glb.gz"
-   }
+   },
+   "top": 0.244
   },
   {
    "id": "knee_high_reinforced_riding_boots",
@@ -98,7 +101,8 @@
    "status": "ready",
    "files": {
     "female": "knee_high_reinforced_riding_boots_f.glb.gz"
-   }
+   },
+   "top": 0.438
   },
   {
    "id": "steel_toe_industrial_mining_boots",
@@ -111,7 +115,8 @@
    "files": {
     "male": "steel_toe_industrial_mining_boots_m.glb.gz",
     "female": "steel_toe_industrial_mining_boots_f.glb.gz"
-   }
+   },
+   "top": 0.261
   },
   {
    "id": "chunky_platform_combat_boots",
@@ -123,7 +128,8 @@
    "status": "ready",
    "files": {
     "female": "chunky_platform_combat_boots_f.glb.gz"
-   }
+   },
+   "top": 0.404
   },
   {
    "id": "all_terrain_trail_running_shoes",
@@ -148,7 +154,8 @@
    "status": "ready",
    "files": {
     "male": "shock_absorbing_paratrooper_jump_boots_m.glb.gz"
-   }
+   },
+   "top": 0.359
   },
   {
    "id": "carbon_plated_agile_recon_boots",
@@ -160,7 +167,8 @@
    "status": "ready",
    "files": {
     "female": "carbon_plated_agile_recon_boots_f.glb.gz"
-   }
+   },
+   "top": 0.366
   },
   {
    "id": "magnetic_grip_exo_boots",
@@ -173,7 +181,8 @@
    "files": {
     "male": "magnetic_grip_exo_boots_m.glb.gz",
     "female": "magnetic_grip_exo_boots_f.glb.gz"
-   }
+   },
+   "top": 0.331
   },
   {
    "id": "glossy_thigh_high_tactical_stiletto_boots",
@@ -185,7 +194,8 @@
    "status": "ready",
    "files": {
     "female": "glossy_thigh_high_tactical_stiletto_boots_f.glb.gz"
-   }
+   },
+   "top": 0.744
   },
   {
    "id": "thermal_regulated_crater_crawler_boots",
@@ -198,7 +208,8 @@
    "files": {
     "male": "thermal_regulated_crater_crawler_boots_m.glb.gz",
     "female": "thermal_regulated_crater_crawler_boots_f.glb.gz"
-   }
+   },
+   "top": 0.404
   },
   {
    "id": "cotton_chino_shorts",
@@ -235,7 +246,8 @@
    "files": {
     "male": "faded_straight_leg_denim_jeans_m.glb.gz",
     "female": "faded_straight_leg_denim_jeans_f.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "colony_mechanic_coverall_bottoms",
@@ -248,7 +260,8 @@
    "files": {
     "male": "colony_mechanic_coverall_bottoms_m.glb.gz",
     "female": "colony_mechanic_coverall_bottoms_f.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "heavy_duty_canvas_work_shorts",
@@ -285,7 +298,8 @@
    "files": {
     "male": "ripstop_multi_pocket_cargo_pants_m.glb.gz",
     "female": "ripstop_multi_pocket_cargo_pants_f.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "reinforced_knee_pad_mechanic_jeans",
@@ -297,7 +311,8 @@
    "status": "close",
    "files": {
     "male": "reinforced_knee_pad_mechanic_jeans_m.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "fleece_lined_expedition_trekking_pants",
@@ -310,7 +325,8 @@
    "files": {
     "male": "fleece_lined_expedition_trekking_pants_m.glb.gz",
     "female": "fleece_lined_expedition_trekking_pants_f.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "kevlar_weave_combat_trousers",
@@ -322,7 +338,8 @@
    "status": "ready",
    "files": {
     "male": "kevlar_weave_combat_trousers_m.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "fire_retardant_nomex_flight_pants",
@@ -335,7 +352,8 @@
    "files": {
     "male": "fire_retardant_nomex_flight_pants_m.glb.gz",
     "female": "fire_retardant_nomex_flight_pants_f.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "core_shielded_hazard_containment_slacks",
@@ -348,7 +366,8 @@
    "files": {
     "male": "core_shielded_hazard_containment_slacks_m.glb.gz",
     "female": "core_shielded_hazard_containment_slacks_f.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "short_sleeve_polo_shirt",
@@ -1197,7 +1216,9 @@
    "status": "ready",
    "files": {
     "female": "high_waisted_faux_leather_leggings_f.glb.gz"
-   }
+   },
+   "long": true,
+   "slim": true
   },
   {
    "id": "fitted_black_turtleneck_chains",
@@ -1235,7 +1256,9 @@
    "status": "close",
    "files": {
     "male": "slim_fit_wet_look_tuxedo_pants_m.glb.gz"
-   }
+   },
+   "long": true,
+   "slim": true
   },
   {
    "id": "solid_color_swim_trunks",
@@ -1357,7 +1380,9 @@
    "status": "close",
    "files": {
     "male": "thermal_waffle_knit_long_johns_m.glb.gz"
-   }
+   },
+   "long": true,
+   "slim": true
   },
   {
    "id": "fleece_lined_cropped_puffer_jacket",
@@ -1381,7 +1406,8 @@
    "status": "close",
    "files": {
     "male": "heavy_duty_sub_zero_snowmobile_suit_m.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "thermal_shearling_suede_winter_boots",
@@ -1393,7 +1419,8 @@
    "status": "ready",
    "files": {
     "female": "thermal_shearling_suede_winter_boots_f.glb.gz"
-   }
+   },
+   "top": 0.37
   },
   {
    "id": "fur_trimmed_insulated_arctic_parka",
@@ -1431,7 +1458,8 @@
    "files": {
     "male": "waterproof_snow_bib_overalls_m.glb.gz",
     "female": "waterproof_snow_bib_overalls_f.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "olive_drab_ripstop_combat_shirt",
@@ -1480,7 +1508,8 @@
    "status": "ready",
    "files": {
     "male": "surplus_canvas_field_trousers_m.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "slim_fit_cargo_recon_pants",
@@ -1492,7 +1521,9 @@
    "status": "ready",
    "files": {
     "female": "slim_fit_cargo_recon_pants_f.glb.gz"
-   }
+   },
+   "long": true,
+   "slim": true
   },
   {
    "id": "woodland_camo_fatigue_pants",
@@ -1505,7 +1536,8 @@
    "files": {
     "male": "woodland_camo_fatigue_pants_m.glb.gz",
     "female": "woodland_camo_fatigue_pants_f.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "reinforced_black_ops_entry_breacher_vest",
@@ -1542,7 +1574,8 @@
    "files": {
     "male": "urban_digital_camo_combat_fatigues_m.glb.gz",
     "female": "urban_digital_camo_combat_fatigues_f.glb.gz"
-   }
+   },
+   "long": true
   },
   {
    "id": "core_powered_exo_assist_tactical_plate_carrier",
@@ -1579,7 +1612,8 @@
    "status": "ready",
    "files": {
     "male": "heavy_cleat_titanium_assault_boots_m.glb.gz"
-   }
+   },
+   "top": 0.376
   },
   {
    "id": "titanium_cleat_ice_climbing_crampon_boots",
@@ -1591,7 +1625,8 @@
    "status": "ready",
    "files": {
     "male": "titanium_cleat_ice_climbing_crampon_boots_m.glb.gz"
-   }
+   },
+   "top": 0.367
   },
   {
    "id": "colony_survey_monocle",
@@ -1675,6 +1710,78 @@
    "status": "ready",
    "files": {
     "female": ""
+   }
+  },
+  {
+   "id": "rangefinder_optics",
+   "name": "Rangefinder Optics",
+   "category": "Glasses & Eyewear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "eyewear",
+   "weight_lb": 1.2,
+   "status": "ready",
+   "files": {
+    "male": "rangefinder_optics_m.glb.gz",
+    "female": "rangefinder_optics_f.glb.gz"
+   }
+  },
+  {
+   "id": "comms_filter_collar",
+   "name": "Comms-Filter Collar",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 1,
+   "status": "ready",
+   "files": {
+    "male": "comms_filter_collar_m.glb.gz",
+    "female": "comms_filter_collar_f.glb.gz"
+   },
+   "collar": true
+  },
+  {
+   "id": "colony_field_terminal",
+   "name": "Colony Field Terminal",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "wrist",
+   "weight_lb": 1.4,
+   "status": "ready",
+   "files": {
+    "male": "colony_field_terminal_m.glb.gz",
+    "female": "colony_field_terminal_f.glb.gz"
+   },
+   "show": true
+  },
+  {
+   "id": "trailfinder_wristband",
+   "name": "Trailfinder Wristband",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "wrist",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "trailfinder_wristband_m.glb.gz",
+    "female": "trailfinder_wristband_f.glb.gz"
+   }
+  },
+  {
+   "id": "weather_mantle",
+   "name": "Weather Mantle",
+   "category": "Heavy Tactical & Black-Ops Gear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 2.5,
+   "status": "ready",
+   "files": {
+    "male": "weather_mantle_m.glb.gz",
+    "female": "weather_mantle_f.glb.gz"
    }
   }
  ]
