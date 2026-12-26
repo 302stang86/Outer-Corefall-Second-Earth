@@ -732,7 +732,7 @@
    "bodies": "male",
    "slot": "head",
    "weight_lb": 2,
-   "status": "close",
+   "status": "ready",
    "files": {
     "male": "wide_brim_canvas_boonie_hat_m.glb.gz"
    }
@@ -807,7 +807,7 @@
    "bodies": "male",
    "slot": "head",
    "weight_lb": 2,
-   "status": "close",
+   "status": "ready",
    "files": {
     "male": "high_cut_tactical_helmet_with_rails_m.glb.gz"
    }
@@ -819,7 +819,7 @@
    "bodies": "female",
    "slot": "head",
    "weight_lb": 2,
-   "status": "close",
+   "status": "ready",
    "files": {
     "female": "lightweight_recon_ballistic_helmet_with_flip_visor_f.glb.gz"
    }

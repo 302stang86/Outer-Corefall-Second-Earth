@@ -296,3 +296,12 @@ Added two test items to Test Inventory only, next to the originals: worn_canvas_
 
 ## 2026-12-26 (Claude): approved painted footwear, male hats, no rarity
 Mitchell approved the painted style. All 21 footwear items rebuilt with it (chukka, titanium assault and crampon boots are new). Male hats now carry fitted hair and the base hair hides under them. Rarity and stats removed from game data and the inventory list (do not set them yet). PC install: assets/equipment_pack_7+.zip and test_inventory.gd. Not checked: walking and animation fit, night lighting, frame rate.
+
+## 2026-12-26 (Claude) - Character inventory screen and painted hats
+- Test Inventory now opens Mitchell's character inventory layout (scripts/test_inventory.gd): top tabs (only Character built), Explorer 01/02 switch (Q/E), slot tiles with leader lines, glowing platform, item grid with filters, hover details, sort (F).
+- Item pictures: assets/equipment/icons, made by tools/render_icons.gd (skips existing pictures; pass -- all to redo).
+- Rings, necklaces and watches equip and add weight but are NOT drawn on the character (Mitchell's choice). Two ring slots.
+- No stats or rarity yet: credits, core energy and armor values show a dash.
+- Hats and helmets use the approved painted style; boonie reshaped; fitted hair now ships with headgear for both bodies.
+- Not checked: controller, walking fit, night lighting, frame rate, Mitchell's PC.
+

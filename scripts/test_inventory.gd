@@ -20,7 +20,7 @@ const CHESTS := [
 	["Full outfits", ["full_body"]],
 	["Underwear", ["underwear_top", "underwear_bottom"]],
 ]
-const VIEWS := {"Full": [0.92, 3.3], "Head": [1.62, 1.0], "Torso": [1.25, 1.6], "Hands": [0.95, 1.4], "Legs": [0.62, 1.9], "Feet": [0.16, 1.2]}
+const VIEWS := {"Full": [0.88, 3.45], "Head": [1.62, 1.0], "Torso": [1.25, 1.6], "Hands": [0.95, 1.4], "Legs": [0.62, 1.9], "Feet": [0.16, 1.2]}
 const WEIGHT_LIMIT := 100.0
 
 var gender := "female"
@@ -42,11 +42,23 @@ var _yard_cam: Camera3D
 var _chests: Array = []        # {node, label, list, index}
 var _yard_ui: Control
 var _open_ui: Control
-var _list: VBoxContainer
-var _title: Label
-var _info: Label
-var _worn_label: Label
-var _buttons := {}             # item id -> Button
+var _buttons := {}             # item id -> grid tile
+var _filter := "All"
+var _sort := 0                 # 0 slot, 1 name, 2 weight
+var _page: Control             # the 1600x900 character inventory page
+var _sv: SubViewport
+var _view_box: SubViewportContainer
+var _lines: Control
+var _grid: GridContainer
+var _tabs: HBoxContainer
+var _slot_tiles := {}          # slot -> tile
+var _weight: Label
+var _empty: Label
+var _who := {}                 # gender -> button
+var _tip: PanelContainer
+var _tip_text: Label
+var _hover: Dictionary = {}
+var _icons := {}
 
 func _ready() -> void:
 	layer = 31
@@ -295,7 +307,42 @@ func _select(i: int) -> void:
 	for k in _chests.size():
 		_chests[k]["label"].modulate = CyberDraw.GOLD if k == _sel else Color.WHITE
 
-# ------------------------------------------------------------------ open chest: character left, contents right
+# ------------------------------------------------------------------ character inventory
+const PAGE := Vector2(1600, 900)
+const SORTS := ["slot", "name", "weight"]
+const FILTERS := ["All", "Armor", "Clothing", "Cosplay / Themed", "Accessories"]
+# slot, label, left, top, width, side of the body it points from, point on the body
+const SLOT_TILES := [
+	["head", "Helmet / Hat", 30, 196, 214, 1, Vector3(-0.05, 1.70, 0)],
+	["eyewear", "Eyewear", 30, 278, 214, 1, Vector3(-0.04, 1.62, 0.08)],
+	["neck", "Neckwear", 30, 360, 214, 1, Vector3(-0.04, 1.49, 0.05)],
+	["shirt", "Chest / Shirt", 30, 442, 214, 1, Vector3(-0.10, 1.34, 0.10)],
+	["torso_armor", "Chest Armor", 30, 524, 214, 1, Vector3(-0.08, 1.20, 0.10)],
+	["back", "Backpack", 30, 606, 214, 1, Vector3(-0.15, 1.08, 0)],
+	["arm_armor", "Arms", 648, 196, 214, -1, Vector3(0.24, 1.28, 0)],
+	["gloves", "Gloves", 648, 278, 214, -1, Vector3(0.36, 0.86, 0.02)],
+	["pants", "Lower Body", 648, 360, 214, -1, Vector3(0.10, 0.88, 0.08)],
+	["leg_armor", "Legs", 648, 442, 214, -1, Vector3(0.11, 0.52, 0.06)],
+	["footwear", "Footwear", 648, 524, 214, -1, Vector3(0.12, 0.08, 0.08)],
+]
+# the smaller slots under the character
+const SMALL_TILES := [
+	["outer_torso", "Jacket"], ["belt", "Belt"], ["outer_legs", "Over legs"], ["underwear_bottom", "Underwear"],
+	["wrist", "Watch"], ["ring", "Ring 1"], ["ring_2", "Ring 2"],
+]
+
+func _icon(name: String) -> Texture2D:
+	if not _icons.has(name):
+		var tex: Texture2D = null
+		var bytes := FileAccess.get_file_as_bytes(DIR + "icons/%s.png" % name)
+		if not bytes.is_empty():
+			var img := Image.new()
+			if img.load_png_from_buffer(bytes) == OK:
+				img.generate_mipmaps()
+				tex = ImageTexture.create_from_image(img)
+		_icons[name] = tex
+	return _icons[name]
+
 func _button(parent: Node, text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -304,67 +351,286 @@ func _button(parent: Node, text: String, cb: Callable) -> Button:
 	parent.add_child(b)
 	return b
 
+func _label(parent: Node, text: String, at: Vector2, size: int, color: Color = CyberDraw.TEXT, width: float = 0.0) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.position = at
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if width > 0.0:
+		l.size.x = width
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	parent.add_child(l)
+	return l
+
+func _panel(parent: Node, r: Rect2) -> Control:
+	var c := Control.new()
+	c.position = r.position
+	c.size = r.size
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func(): CyberDraw.frame(c, Rect2(Vector2.ZERO, c.size), CyberDraw.ACCENT, 16.0))
+	parent.add_child(c)
+	return c
+
+func _small(b: Button, size: int = 15) -> Button:
+	b.add_theme_font_size_override("font_size", size)
+	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var box: StyleBoxFlat = UITheme._box(Color(0.03, 0.09, 0.13, 0.92), Color(CyberDraw.ACCENT, 0.45), 1)
+		if st == "hover" or st == "focus":
+			box = UITheme._box(Color(0.06, 0.19, 0.26, 0.96), CyberDraw.ACCENT, 2)
+		elif st == "pressed":
+			box = UITheme._box(Color(0.08, 0.24, 0.32, 1.0), CyberDraw.GOLD, 2)
+		elif st == "disabled":
+			box = UITheme._box(Color(0.02, 0.05, 0.08, 0.8), Color(CyberDraw.ACCENT, 0.18), 1)
+		box.content_margin_left = 6
+		box.content_margin_right = 6
+		box.content_margin_top = 3
+		box.content_margin_bottom = 3
+		b.add_theme_stylebox_override(st, box)
+	return b
+
 func _build_open() -> void:
 	_open_ui = Control.new()
 	_open_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(_open_ui)
-	var split := HBoxContainer.new()
-	split.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	split.add_theme_constant_override("separation", 0)
-	_open_ui.add_child(split)
+	var back := TextureRect.new()
+	back.texture = load("res://assets/ui/menu_background.jpg")
+	back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	back.modulate = Color(0.45, 0.5, 0.62)
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_open_ui.add_child(back)
+	_page = Control.new()
+	_page.size = PAGE
+	_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_open_ui.add_child(_page)
+	_open_ui.resized.connect(_fit_page)
+	_fit_page.call_deferred()
+	_build_top()
+	_build_loadout()
+	_build_collection()
+	_build_bottom()
 
-	var left := Control.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	split.add_child(left)
-	var v := _viewport(left)
-	var view: SubViewportContainer = v[0]
-	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	view.gui_input.connect(_view_input)
-	var sv: SubViewport = v[1]
-	_world(sv, Color(0.3, 0.3, 0.31), 12.0)
+# The page is laid out at 1600x900 and scaled to whatever the window is.
+func _fit_page() -> void:
+	var s: float = minf(_open_ui.size.x / PAGE.x, _open_ui.size.y / PAGE.y)
+	_page.scale = Vector2.ONE * s
+	_page.position = (_open_ui.size - PAGE * s) / 2.0
+
+func _build_top() -> void:
+	_panel(_page, Rect2(10, 8, 1580, 78))
+	var planet := Control.new()
+	planet.position = Vector2(52, 47)
+	planet.draw.connect(func():
+		planet.draw_circle(Vector2.ZERO, 19.0, Color(0.1, 0.3, 0.45))
+		planet.draw_circle(Vector2(-5, -5), 9.0, Color(0.2, 0.55, 0.65))
+		planet.draw_arc(Vector2.ZERO, 19.0, 0, TAU, 48, CyberDraw.ACCENT, 2.0, true)
+		planet.draw_set_transform(Vector2.ZERO, -0.35, Vector2(1.0, 0.32))
+		planet.draw_arc(Vector2.ZERO, 30.0, 0, TAU, 64, CyberDraw.ACCENT, 2.5, true))
+	_page.add_child(planet)
+	_label(_page, "OUTER COREFALL", Vector2(90, 20), 26, Color.WHITE)
+	_label(_page, "SECOND EARTH", Vector2(92, 53), 16, CyberDraw.ACCENT)
+	var x := 326
+	for t in [["CHARACTER", 130], ["EQUIPMENT", 122], ["INVENTORY", 120], ["COSMETICS / COSPLAY", 196], ["CRAFTING", 108], ["EASTER EGGS", 128]]:
+		var b := _small(_button(_page, t[0], func(): pass), 15)
+		b.position = Vector2(x, 24)
+		b.size = Vector2(t[1], 46)
+		if t[0] == "CHARACTER":
+			b.add_theme_stylebox_override("normal", UITheme._box(Color(0.07, 0.26, 0.36, 0.98), CyberDraw.ACCENT, 2))
+		else:
+			b.disabled = true
+			b.focus_mode = Control.FOCUS_NONE
+			b.tooltip_text = "Not built yet"
+		x += int(t[1]) + 6
+	_label(_page, "CREDITS", Vector2(1180, 22), 13, CyberDraw.DIM)
+	_label(_page, "—", Vector2(1180, 42), 22)
+	_label(_page, "CORE ENERGY", Vector2(1275, 22), 13, CyberDraw.DIM)
+	_label(_page, "—", Vector2(1275, 42), 22)
+	_label(_page, "WEIGHT", Vector2(1410, 22), 13, CyberDraw.DIM)
+	_weight = _label(_page, "", Vector2(1410, 42), 22)
+
+	var q := _small(_button(_page, "Q", func(): _swap()), 16)
+	q.position = Vector2(1022, 100)
+	q.size = Vector2(34, 46)
+	var e := _small(_button(_page, "E", func(): _swap()), 16)
+	e.position = Vector2(1550, 100)
+	e.size = Vector2(34, 46)
+	var i := 0
+	for g in [["male", "EXPLORER 01 (Male)"], ["female", "EXPLORER 02 (Female)"]]:
+		var b := _small(_button(_page, g[1], func(): set_gender(g[0])), 16)
+		b.icon = _icon("_explorer_%s" % g[0][0])
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 40)
+		b.position = Vector2(1062 + i * 244, 98)
+		b.size = Vector2(238, 50)
+		_who[g[0]] = b
+		i += 1
+
+func _build_loadout() -> void:
+	_panel(_page, Rect2(10, 100, 876, 752))
+	_label(_page, "CHARACTER EQUIP & LOADOUT", Vector2(34, 112), 22, Color.WHITE)
+	var bar := HBoxContainer.new()
+	bar.position = Vector2(34, 150)
+	bar.add_theme_constant_override("separation", 6)
+	_page.add_child(bar)
+	for name in VIEWS:
+		_small(_button(bar, name, func(): _set_view(name)), 14).custom_minimum_size = Vector2(70, 30)
+	var off := _small(_button(_page, "Take everything off", func(): worn.clear(); _refresh()), 14)
+	off.position = Vector2(680, 150)
+	off.size = Vector2(182, 30)
+
+	var v := _viewport(_page)
+	_view_box = v[0]
+	_view_box.position = Vector2(244, 188)
+	_view_box.size = Vector2(404, 540)
+	_view_box.gui_input.connect(_view_input)
+	_sv = v[1]
+	_sv.transparent_bg = true
+	_build_stage(_sv)
 	_turn = Node3D.new()
-	sv.add_child(_turn)
+	_sv.add_child(_turn)
 	_cam = Camera3D.new()
 	_cam.fov = 35.0
-	sv.add_child(_cam)
+	_sv.add_child(_cam)
 
-	var bar := HBoxContainer.new()
-	bar.position = Vector2(16, 14)
-	left.add_child(bar)
-	for name in VIEWS:
-		_button(bar, name, func(): _set_view(name))
-	var bar2 := HBoxContainer.new()
-	left.add_child(bar2)
-	UITheme.anchor(bar2, Control.PRESET_BOTTOM_LEFT, 16, -60, 700, -16)
-	_button(bar2, "Turn left", func(): _yaw -= PI / 4.0)
-	_button(bar2, "Turn right", func(): _yaw += PI / 4.0)
-	_button(bar2, "Male / Female", func(): set_gender("male" if gender == "female" else "female"))
-	_button(bar2, "Take everything off", func(): worn.clear(); _refresh())
+	_lines = Control.new()
+	_lines.size = PAGE
+	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lines.draw.connect(_draw_lines)
+	_page.add_child(_lines)
 
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(640, 0)
-	split.add_child(panel)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	panel.add_child(col)
-	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 26)
-	col.add_child(_title)
-	_info = Label.new()
-	_info.add_theme_color_override("font_color", CyberDraw.DIM)
-	col.add_child(_info)
+	for d in SLOT_TILES:
+		_slot_tiles[d[0]] = _slot_tile(d[0], d[1], Rect2(d[2], d[3], d[4], 76), true)
+	var i := 0
+	for d in SMALL_TILES:
+		_slot_tiles[d[0]] = _slot_tile(d[0], d[1], Rect2(32 + i * 120, 734, 112, 66), false)
+		i += 1
+	_label(_page, "ARMOR  —      •      CORE RESIST  —      •      SPEED  —      •      RAD SHIELD  —", Vector2(200, 815), 17, CyberDraw.DIM)
+
+func _slot_tile(slot: String, title: String, r: Rect2, big: bool) -> Dictionary:
+	var b := _small(_button(_page, "", func(): _set_filter("slot:" + slot)))
+	b.position = r.position
+	b.size = r.size
+	b.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT and worn.has(slot):
+			worn.erase(slot)
+			_refresh())
+	var pic := TextureRect.new()
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.position = Vector2(6, 8) if big else Vector2(36, 18)
+	pic.size = Vector2(60, 60) if big else Vector2(40, 44)
+	b.add_child(pic)
+	var name: Label = null
+	if big:
+		_label(b, title.to_upper(), Vector2(72, 10), 12, CyberDraw.ACCENT, r.size.x - 78)
+		name = _label(b, "", Vector2(72, 32), 14, CyberDraw.TEXT, r.size.x - 78)
+		name.size = Vector2(r.size.x - 76, 40)
+		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name.add_theme_constant_override("line_spacing", -3)
+		name.max_lines_visible = 2
+	else:
+		_label(b, title.to_upper(), Vector2(8, 2), 11, CyberDraw.ACCENT, r.size.x - 12)
+	return {"button": b, "pic": pic, "name": name}
+
+# The glowing round platform and the lights around the character.
+func _build_stage(sv: SubViewport) -> void:
+	var we := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.62, 0.72, 0.92)
+	env.ambient_light_energy = 0.65
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	we.environment = env
+	sv.add_child(we)
+	for d in [[Vector3(-40, 30, 0), 1.0, Color(1.0, 0.93, 0.85), true], [Vector3(-15, -130, 0), 0.6, Color(0.35, 0.85, 1.0), false]]:
+		var l := DirectionalLight3D.new()
+		l.rotation_degrees = d[0]
+		l.light_energy = d[1]
+		l.light_color = d[2]
+		l.shadow_enabled = d[3]
+		sv.add_child(l)
+	var base := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.43
+	cyl.bottom_radius = 0.48
+	cyl.height = 0.07
+	cyl.radial_segments = 72
+	base.mesh = cyl
+	base.position.y = -0.04
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.08, 0.13, 0.18)
+	metal.metallic = 0.7
+	metal.roughness = 0.35
+	base.material_override = metal
+	sv.add_child(base)
+	for ring in [[0.415, 0.432, 0.0], [0.30, 0.307, 0.0], [0.492, 0.502, -0.07]]:
+		var m := MeshInstance3D.new()
+		var tor := TorusMesh.new()
+		tor.inner_radius = ring[0]
+		tor.outer_radius = ring[1]
+		tor.rings = 96
+		m.mesh = tor
+		m.position.y = ring[2]
+		var glow := StandardMaterial3D.new()
+		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow.albedo_color = CyberDraw.ACCENT
+		m.material_override = glow
+		sv.add_child(m)
+
+# Leader lines from each slot tile to its place on the body, in the full view.
+func _draw_lines() -> void:
+	if _cam == null or _view != "Full":
+		return
+	var scale_by: Vector2 = _view_box.size / Vector2(_sv.size)
+	var turn := Basis(Vector3.UP, _turn.rotation.y)
+	for d in SLOT_TILES:
+		var to: Vector2 = _view_box.position + _cam.unproject_position(turn * (d[6] as Vector3)) * scale_by
+		var from := Vector2(d[2] + d[4] if d[5] == 1 else d[2], d[3] + 38)
+		var bend := Vector2(from.x + 26 * d[5], from.y)
+		var col := Color(CyberDraw.ACCENT, 0.75 if worn.has(d[0]) else 0.32)
+		_lines.draw_polyline(PackedVector2Array([from, bend, to]), col, 1.4, true)
+		_lines.draw_circle(to, 3.0, col)
+
+func _build_collection() -> void:
+	_panel(_page, Rect2(896, 156, 694, 696))
+	_label(_page, "INVENTORY & COLLECTION", Vector2(920, 168), 22, Color.WHITE)
+	_tabs = HBoxContainer.new()
+	_tabs.position = Vector2(916, 206)
+	_tabs.add_theme_constant_override("separation", 6)
+	_page.add_child(_tabs)
 	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.position = Vector2(912, 248)
+	scroll.size = Vector2(668, 590)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
-	col.add_child(scroll)
-	_list = VBoxContainer.new()
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_list)
-	_worn_label = Label.new()
-	_worn_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(_worn_label)
-	_button(col, "Back to the chests (Esc)", func(): _show_yard())
+	_page.add_child(scroll)
+	_grid = GridContainer.new()
+	_grid.columns = 5
+	_grid.add_theme_constant_override("h_separation", 6)
+	_grid.add_theme_constant_override("v_separation", 6)
+	scroll.add_child(_grid)
+	_empty = _label(_page, "Nothing here yet for this body.", Vector2(930, 270), 17, CyberDraw.DIM)
+
+	_tip = PanelContainer.new()
+	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip.add_theme_stylebox_override("panel", UITheme._box(Color(0.02, 0.06, 0.09, 0.97), CyberDraw.ACCENT, 1))
+	_tip_text = Label.new()
+	_tip_text.add_theme_font_size_override("font_size", 15)
+	_tip.add_child(_tip_text)
+	_tip.visible = false
+	_page.add_child(_tip)
+
+func _build_bottom() -> void:
+	_panel(_page, Rect2(10, 858, 1580, 36))
+	var back := _small(_button(_page, "[ESC] Back to the chests", func(): _show_yard()), 14)
+	back.position = Vector2(20, 862)
+	back.size = Vector2(230, 28)
+	_label(_page, "[LMB] Equip / Select      [RMB] Inspect (on a slot: take off)      [Q / E] Swap Character      [F] Sort Inventory      Drag: rotate      Wheel: zoom", Vector2(280, 866), 14, CyberDraw.DIM)
 
 func _view_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -382,9 +648,20 @@ func _set_view(name: String) -> void:
 	_cam.position = Vector3(0, VIEWS[name][0] + 0.05, VIEWS[name][1])
 	_cam.rotation = Vector3(-atan2(0.05, VIEWS[name][1]), 0, 0)
 
+# Which view shows a slot best (right click on an item).
+func _view_for(slot: String) -> String:
+	if slot in ["head", "eyewear", "face", "neck"]: return "Head"
+	if slot in ["shirt", "outer_torso", "torso_armor", "back", "belt", "arm_armor"]: return "Torso"
+	if slot in ["gloves", "ring", "wrist"]: return "Hands"
+	if slot in ["pants", "outer_legs", "leg_armor", "underwear_bottom"]: return "Legs"
+	if slot in ["footwear", "socks"]: return "Feet"
+	return "Full"
+
 func _show_yard() -> void:
 	_open = -1
 	_drag = false
+	_hover = {}
+	_tip.visible = false
 	_open_ui.visible = false
 	_yard_ui.visible = true
 	_select(_sel)
@@ -392,9 +669,10 @@ func _show_yard() -> void:
 func open_chest(i: int) -> void:
 	_open = i
 	_sel = i
+	_filter = "chest"
 	_yard_ui.visible = false
 	_open_ui.visible = true
-	_set_view(_view)
+	_set_view("Full")
 	if _body == null:
 		set_gender(gender)
 	else:
@@ -408,43 +686,171 @@ func set_gender(g: String) -> void:
 	_body = _model("base_%s.glb.gz" % gender[0])
 	if _body != null:
 		ModelUtil._prepare(_body)      # skin sits just under the clothes, same as the game bodies
+	for k in _who:
+		_who[k].add_theme_stylebox_override("normal", UITheme._box(Color(0.07, 0.26, 0.36, 0.98) if k == gender else Color(0.03, 0.09, 0.13, 0.92), CyberDraw.GOLD if k == gender else Color(CyberDraw.ACCENT, 0.45), 2 if k == gender else 1))
 	_refresh()
 	if _open >= 0:
 		_fill()
 
-func _fill() -> void:
-	for c in _list.get_children():
-		_list.remove_child(c)
-		c.queue_free()
-	_buttons.clear()
-	var chest: Dictionary = _chests[_open]
-	var list: Array = chest["list"].filter(func(it): return it["files"].has(gender))
-	list.sort_custom(func(a, b): return [a["slot"], a["name"]] < [b["slot"], b["name"]])
-	_title.text = chest["name"]
-	_info.text = "%d items for the %s body. Click to put on, click again to take off." % [list.size(), gender]
-	for it in list:
-		var b := _button(_list, "", func(): toggle(it))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_buttons[it["id"]] = b
-	_mark()
-	if GameSettings.pad_mode and _list.get_child_count() > 0:
-		(_list.get_child(0) as Control).grab_focus.call_deferred()
+func _swap() -> void:
+	set_gender("male" if gender == "female" else "female")
 
-func _mark() -> void:
+func _group(it: Dictionary) -> String:
+	var slot: String = it["slot"]
+	var title: String = str(it["name"]).to_lower()
+	if slot in ["torso_armor", "arm_armor", "leg_armor"] or (slot == "head" and (title.contains("helmet") or title.contains("hard hat"))):
+		return "Armor"
+	if slot in ["shirt", "pants", "outer_torso", "outer_legs", "full_body", "footwear", "socks", "gloves", "underwear_top", "underwear_bottom"]:
+		return "Clothing"
+	return "Accessories"
+
+func _themed(it: Dictionary) -> bool:
+	var cat: String = str(it.get("category", ""))
+	return cat.begins_with("Alluring") or cat.begins_with("Beach") or str(it["name"]).contains("Cat Ear")
+
+func _passes(it: Dictionary) -> bool:
+	if _filter == "All":
+		return true
+	if _filter == "chest":
+		return it in _chests[_open]["list"]
+	if _filter.begins_with("slot:"):
+		var slot := _filter.substr(5).replace("ring_2", "ring")
+		return it["slot"] == slot or (slot == "shirt" and it["slot"] == "full_body")
+	if _filter == "Cosplay / Themed":
+		return _themed(it)
+	return _group(it) == _filter
+
+func _set_filter(f: String) -> void:
+	_filter = f
+	_fill()
+
+func _fill_tabs() -> void:
+	for c in _tabs.get_children():
+		_tabs.remove_child(c)
+		c.queue_free()
+	var names: Array = []
+	if _filter.begins_with("slot:"):
+		for d in SLOT_TILES + SMALL_TILES:
+			if d[0] == _filter.substr(5):
+				names.append([_filter, "Slot: " + str(d[1])])
+	else:
+		names.append(["chest", str(_chests[_open]["name"])])
+	for f in FILTERS:
+		names.append([f, f])
+	for n in names:
+		var b := _small(_button(_tabs, str(n[1]).to_upper(), func(): _set_filter(n[0])), 13)
+		if n[0] == _filter:
+			b.add_theme_stylebox_override("normal", UITheme._box(Color(0.07, 0.26, 0.36, 0.98), CyberDraw.ACCENT, 2))
+
+func _fill() -> void:
 	if _open < 0:
 		return
-	for it in _chests[_open]["list"]:
-		if _buttons.has(it["id"]):
-			var on: bool = worn.get(it["slot"], {}).get("id", "") == it["id"]
-			var note := "  (stand-in)" if it["status"] == "close" else ""
-			_buttons[it["id"]].text = "%s%s  -  %s lb%s" % ["[ON]  " if on else "", it["name"], str(it["weight_lb"]), note]
+	_fill_tabs()
+	for c in _grid.get_children():
+		_grid.remove_child(c)
+		c.queue_free()
+	_buttons.clear()
+	_hover = {}
+	_tip.visible = false
+	var list: Array = items.filter(func(it): return it["files"].has(gender) and _passes(it))
+	match SORTS[_sort]:
+		"name": list.sort_custom(func(a, b): return str(a["name"]) < str(b["name"]))
+		"weight": list.sort_custom(func(a, b): return [float(a["weight_lb"]), a["name"]] < [float(b["weight_lb"]), b["name"]])
+		_: list.sort_custom(func(a, b): return [a["slot"], a["name"]] < [b["slot"], b["name"]])
+	_empty.visible = list.is_empty()
+	for it in list:
+		_buttons[it["id"]] = _tile(it)
+	_mark()
+	if GameSettings.pad_mode and _grid.get_child_count() > 0:
+		(_grid.get_child(0) as Control).grab_focus.call_deferred()
 
-# One item per slot. A full outfit replaces the separate top, pants and jacket, and the other way around.
+func _tile(it: Dictionary) -> Button:
+	var b := _small(_button(_grid, "", func(): toggle(it)))
+	b.custom_minimum_size = Vector2(126, 130)
+	var pic := TextureRect.new()
+	pic.texture = _icon(it["id"])
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.position = Vector2(19, 4)
+	pic.size = Vector2(88, 80)
+	b.add_child(pic)
+	var name := _label(b, it["name"], Vector2(5, 87), 12, CyberDraw.TEXT, 116)
+	name.size = Vector2(116, 40)
+	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name.add_theme_constant_override("line_spacing", -3)
+	name.max_lines_visible = 2
+	_label(b, "", Vector2(6, 3), 12, CyberDraw.GOLD).name = "On"
+	b.mouse_entered.connect(func(): _show_tip(it, b))
+	b.focus_entered.connect(func(): _show_tip(it, b))
+	b.mouse_exited.connect(func(): _hide_tip(it))
+	b.focus_exited.connect(func(): _hide_tip(it))
+	b.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
+			_set_view(_view_for(it["slot"])))
+	return b
+
+func _show_tip(it: Dictionary, b: Control) -> void:
+	_hover = it
+	var on := _slot_of(it) != ""
+	var who := "Explorer 01" if gender == "male" else "Explorer 02"
+	var text := "%s\n%s\nWeight: %s lb%s\n\n[LMB] %s %s\n[RMB] Inspect" % [it["name"], it.get("category", ""), str(it["weight_lb"]), "\nStand-in model, not final" if it["status"] == "close" else "", "Take off from" if on else "Equip to", who]
+	_tip_text.text = text
+	_tip.visible = true
+	_tip.reset_size()
+	var at: Vector2 = (b.global_position - _page.global_position) / _page.scale
+	var size: Vector2 = _tip.get_combined_minimum_size()
+	var x: float = at.x + 132.0
+	if x + size.x > PAGE.x - 10.0:
+		x = at.x - size.x - 6.0
+	_tip.position = Vector2(x, clampf(at.y, 250.0, PAGE.y - size.y - 50.0))
+
+func _hide_tip(it: Dictionary) -> void:
+	if _hover.get("id", "") == it["id"]:
+		_hover = {}
+		_tip.visible = false
+
+func _mark() -> void:
+	for it in items:
+		if _buttons.has(it["id"]):
+			var on := _slot_of(it) != ""
+			var b: Button = _buttons[it["id"]]
+			(b.get_node("On") as Label).text = "EQUIPPED" if on else ""
+			b.add_theme_stylebox_override("normal", UITheme._box(Color(0.07, 0.22, 0.30, 0.96) if on else Color(0.03, 0.09, 0.13, 0.92), CyberDraw.GOLD if on else Color(CyberDraw.ACCENT, 0.45), 2 if on else 1))
+	for slot in _slot_tiles:
+		var tile: Dictionary = _slot_tiles[slot]
+		var it: Dictionary = worn.get(slot, {})
+		if it.is_empty() and slot == "shirt":
+			it = worn.get("full_body", {})      # a full outfit sits in the chest slot
+		tile["pic"].texture = _icon(it["id"]) if not it.is_empty() else null
+		if tile["name"] != null:
+			tile["name"].text = str(it["name"]) if not it.is_empty() else "Empty"
+			tile["name"].add_theme_color_override("font_color", CyberDraw.TEXT if not it.is_empty() else CyberDraw.DIM)
+
+# Rings, necklaces and watches go in their slots and count toward weight, but are not drawn on the body.
+func _shows(it: Dictionary) -> bool:
+	if it["slot"] in ["ring", "wrist"]:
+		return false
+	var title: String = str(it["name"]).to_lower()
+	return not (it["slot"] == "neck" and ["necklace", "pendant", "chain", "locket", "dog tag"].any(func(w): return title.contains(w)))
+
+# The slot an item is in right now ("" if it is not worn). Rings have two places.
+func _slot_of(it: Dictionary) -> String:
+	for slot in ([it["slot"], "ring_2"] if it["slot"] == "ring" else [it["slot"]]):
+		if worn.get(slot, {}).get("id", "") == it["id"]:
+			return slot
+	return ""
+
+# One item per slot, two rings. A full outfit replaces the separate top, pants and jacket, and the other way around.
 func toggle(it: Dictionary) -> void:
 	var slot: String = it["slot"]
-	if worn.get(slot, {}).get("id", "") == it["id"]:
-		worn.erase(slot)
+	var now := _slot_of(it)
+	if now != "":
+		worn.erase(now)
 	else:
+		if slot == "ring" and worn.has("ring") and not worn.has("ring_2"):
+			slot = "ring_2"
 		var covered := ["shirt", "pants", "outer_torso", "outer_legs"]
 		if slot == "full_body":
 			for s in covered:
@@ -453,6 +859,8 @@ func toggle(it: Dictionary) -> void:
 			worn.erase("full_body")
 		worn[slot] = it
 	_refresh()
+	if not _hover.is_empty() and _buttons.has(_hover["id"]):
+		_show_tip(_hover, _buttons[_hover["id"]])
 
 func _refresh() -> void:
 	if _body == null:
@@ -461,14 +869,13 @@ func _refresh() -> void:
 		n.visible = false
 	_body.visible = true
 	var total := 0.0
-	var names: PackedStringArray = []
 	for slot in worn:
 		var it: Dictionary = worn[slot]
-		var m := _model(it["files"][gender])
-		if m != null:
-			m.visible = true
+		if _shows(it):
+			var m := _model(it["files"][gender])
+			if m != null:
+				m.visible = true
 		total += float(it["weight_lb"])
-		names.append(it["name"])
 	# A hat on the male body brings its own hair, fitted under it, so the loose base hair is hidden.
 	var hat_has_hair := false
 	if worn.has("head"):
@@ -487,7 +894,8 @@ func _refresh() -> void:
 			m.visible = not worn.has("underwear_top")
 		elif n.begins_with("basebottom"):
 			m.visible = not worn.has("underwear_bottom")
-	_worn_label.text = "Wearing: %s\nWeight worn: %s of %d lb" % [", ".join(names) if not names.is_empty() else "underwear only", str(snappedf(total, 0.1)), int(WEIGHT_LIMIT)]
+	_weight.text = "%s / %d lb" % [str(snappedf(total, 0.1)), int(WEIGHT_LIMIT)]
+	_weight.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35) if total > WEIGHT_LIMIT else CyberDraw.TEXT)
 	_mark()
 
 func _process(delta: float) -> void:
@@ -500,6 +908,7 @@ func _process(delta: float) -> void:
 	if absf(zoom) > 0.25:
 		_cam.position.z = clamp(_cam.position.z + zoom * 1.5 * delta, 0.6, 4.5)
 	_turn.rotation.y = lerp_angle(_turn.rotation.y, _yaw, min(10.0 * delta, 1.0))
+	_lines.queue_redraw()
 
 func _input(event: InputEvent) -> void:
 	var back: bool = event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)
@@ -510,6 +919,16 @@ func _input(event: InputEvent) -> void:
 		else:
 			closed.emit()
 		return
+	if _open >= 0:
+		var swap: bool = (event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_Q, KEY_E]) or (event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER])
+		var sort: bool = (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F) or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_Y)
+		if swap:
+			get_viewport().set_input_as_handled()
+			_swap()
+		elif sort:
+			get_viewport().set_input_as_handled()
+			_sort = (_sort + 1) % SORTS.size()
+			_fill()
 	if _open < 0:
 		var step := 0
 		if event.is_action_pressed("ui_left"):
