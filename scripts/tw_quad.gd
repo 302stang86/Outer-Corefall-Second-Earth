@@ -106,6 +106,7 @@ var _rq: PhysicsRayQueryParameters3D
 var _ex: Array[RID] = []
 var _hist: Array[Vector3] = []      # recent velocities, to know how fast we were going just before a hit
 var _impact := 0.0
+var _impact_what := ""          # what the hardest hit was against (printed with the impact line in the editor)
 var _impact_pre := Vector3.ZERO
 var _impact_side := 0.0
 var _lift_prev := 0
@@ -685,7 +686,7 @@ func _physics_process(delta: float) -> void:
 	if _impact > 1.5 and _hit_cd <= 0.0:
 		_hit_cd = 0.35
 		if OS.is_debug_build():
-			print("TwQuad impact %.1f m/s (%.0f%% of full speed)%s" % [_impact, _impact / MAX_FWD * 100.0, "  SEVERE" if _impact >= IMPACT_SEVERE else ""])
+			print("TwQuad impact %.1f m/s (%.0f%% of full speed)%s  against %s" % [_impact, _impact / MAX_FWD * 100.0, "  SEVERE" if _impact >= IMPACT_SEVERE else "", _impact_what])
 		if _impact < IMPACT_SEVERE:
 			_Sfx.play(self, "quad_minor_bump", global_position, -6.0 + minf(_impact, 6.0), 1.0, 0.4)
 		else:
@@ -760,6 +761,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			_impact = closing
 			_impact_pre = pre
 			_impact_side = signf(state.transform.basis.x.dot(cn))
+			var co := state.get_contact_collider_object(i)
+			_impact_what = "%s (%s) normal %.2f, %.2f, %.2f at %.0f, %.0f ft" % [str(co.name) if co != null else "?", co.get_class() if co != null else "?", cn.x, cn.y, cn.z, cpos.x / 0.3048, cpos.z / 0.3048]
 
 # Rollover: the body is tipped well past on its side with people aboard. They keep the speed their seat had at that instant.
 # A wheel that just lifts and comes back down (a tilt well short of that) throws nobody.
