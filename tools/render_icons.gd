@@ -47,7 +47,15 @@ func _run():
 			continue
 		sv.add_child(model)
 		var one_side: bool = it["slot"] in ["gloves", "wrist", "arm_armor"]
-		var yaw := 0.55
+		# which arm it is on: some pieces are only on the right one
+		var side := 1.0
+		if one_side:
+			side = -1.0
+			for m in model.find_children("*", "MeshInstance3D", true, false):
+				for s in m.mesh.get_surface_count():
+					for v in m.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+						if v.x > 0.0: side = 1.0
+		var yaw := 0.55 * side
 		var turn := Basis(Vector3.UP, -yaw) 
 		var lo := Vector3(1e9, 1e9, 1e9)
 		var hi := -lo
@@ -59,7 +67,7 @@ func _run():
 			for s in mi.mesh.get_surface_count():
 				var vs: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
 				for v in vs:
-					if one_side and v.x < 0.0: continue
+					if one_side and v.x * side < 0.0: continue
 					var p: Vector3 = turn * (mi.transform * v if str(it["id"]).contains("chain") else v)   # chain links are placed by their own transforms
 					lo = lo.min(p)
 					hi = hi.max(p)
