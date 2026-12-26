@@ -5,6 +5,7 @@ extends RefCounted
 
 const FT := 0.3048
 const _RuinPlan = preload("res://scripts/tw_ruin_plan.gd")
+const _CemPlan = preload("res://scripts/tw_cemetery_plan.gd")
 
 # Zone radii in feet (Game Mechanics / Map Vespera Basin v3)
 const FLOOR_RADIUS_FT := 1400.0
@@ -77,6 +78,8 @@ static func gravel_lines() -> Array:
 		var all: Array = _gravel_cache.duplicate()
 		for ln in _RuinPlan.lanes():
 			all.append(smooth(ln, 10.0))
+		for ln in _CemPlan.path_lines():        # the cemetery's gravel path from its gate to the mausoleum
+			all.append(smooth(ln, 10.0))
 		return all
 	return _gravel_cache
 
@@ -84,6 +87,11 @@ static func worn_lines() -> Array:
 	if _worn_cache.is_empty():
 		for ln in WORN_CTRL_FT:
 			_worn_cache.append(smooth(ln, 8.0))
+	if GameState.test_world_active:
+		var all: Array = _worn_cache.duplicate()
+		for ln in _CemPlan.spur_lines():         # worn dirt spur from the cemetery gate to the existing worn path
+			all.append(smooth(ln, 8.0))
+		return all
 	return _worn_cache
 
 # Centripetal Catmull-Rom curve through the control points, sampled about every step feet.

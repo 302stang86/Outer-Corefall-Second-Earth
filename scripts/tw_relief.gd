@@ -10,6 +10,7 @@ static var enabled := false
 
 const FT := 0.3048
 # [x, z, radius]: round places where the ground stays as it was
+const _CemPlan = preload("res://scripts/tw_cemetery_plan.gd")
 const ZONES := [[-200,1050,175],[500,900,215],[100,-1350,175],[-760,-260,95],[-350,960,150],[0,-150,115],[60,1050,150],[-140,1180,60],[-760,-230,60]]
 const TRAIL := [-10.0, -820.0, 100.0, -1350.0, 55.0]      # crash trail: from x,z to x,z and its half width
 const RECTS := [[-420,-550,530,-490],[220,110,580,350],[-30,980,170,1120]]   # x0, z0, x1, z1: fence line, ruins, field
@@ -49,7 +50,10 @@ static func open_k(p: Vector2) -> float:
 	var a := Vector2(TRAIL[0], TRAIL[1])
 	var b := Vector2(TRAIL[2], TRAIL[3])
 	k = minf(k, smoothstep(float(TRAIL[4]), float(TRAIL[4]) + 40.0, _seg_dist(p, a, b)))
-	for r in RECTS:
+	var rects: Array = RECTS
+	if GameState.test_world_active:
+		rects = RECTS + [_CemPlan.flat_rect()]      # Test World: the cemetery stays level
+	for r in rects:
 		var dx := maxf(maxf(float(r[0]) - p.x, p.x - float(r[2])), 0.0)
 		var dz := maxf(maxf(float(r[1]) - p.y, p.y - float(r[3])), 0.0)
 		k = minf(k, smoothstep(0.0, 40.0, Vector2(dx, dz).length()))

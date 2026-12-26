@@ -143,6 +143,7 @@ const _TestWorldScript = preload("res://scripts/test_world.gd")
 var test_world: Node3D = null
 const _PaintedLookScript = preload("res://scripts/painted_look.gd")
 const _RuinHomes = preload("res://scripts/tw_ruin_homes.gd")
+const _Cemetery = preload("res://scripts/tw_cemetery.gd")
 var _painted = null   # painted-look preview (Test World only); L swaps it on and off
 
 func _on_start_test_world(g: String, full: bool = false) -> void:
@@ -226,6 +227,8 @@ func _apply_world_upgrades() -> void:
 	if not _ruin_homes.is_empty():
 		_painted.apply_ruin_homes(_ruin_homes)
 		_RuinHomes.dress(crater, _ruin_homes)      # boards, soot and burnt ground go on after the painted look so it never recolours them
+	if GameState.test_world_active:
+		_Cemetery.build(crater)                    # Test World only: the community cemetery, after the painted look so it keeps its own stone colours
 	_painted.fix_hull_overlaps(crater)
 	_ship_engine_colliders()
 	TwQuad.spawn(self, crater, player, crater.shela)   # Test World only: the drivable quad beside the shed

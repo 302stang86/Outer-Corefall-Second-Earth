@@ -15,6 +15,7 @@ const ACTIVE_RADIUS := 150.0         # metres: farther than this an animal is fr
 
 # model, how many, zone centres (feet) with radius (feet), size, walk and run speed, how close the player gets before it runs (metres),
 # hit points, raw meat from a harvest, running clip
+const _CemPlan = preload("res://scripts/tw_cemetery_plan.gd")
 const SPECIES := {
 	"rabbit": {"n": 10, "scale": 0.6, "walk": 0.9, "run": 6.5, "flee": 11.0, "hp": 6.0, "meat": 1, "clip": "Hop", "run_clip": "Hop", "cap": [0.16, 0.4],
 		"zones": [[Vector2(-600, 300), 420.0], [Vector2(450, 0), 420.0], [Vector2(-300, -350), 380.0], [Vector2(200, 500), 300.0]]},
@@ -40,6 +41,8 @@ var _rng := RandomNumberGenerator.new()
 # Story ground where wolves never go for the player: the crash site and its trail, Shela's farm, the survivors' camp, the shed and the main road between them.
 static func story_safe(p: Vector3) -> bool:
 	var f := Vector2(p.x, p.z) / FT
+	if _CemPlan.inside(f, 25.0):      # the cemetery is a quiet place: wolves never go for the player there
+		return true
 	for k in [Vector2(100, -1350), Vector2(-200, 1050), Vector2(500, 900), Vector2(60, 1050), Vector2(-350, 960)]:
 		if f.distance_to(k) < 330.0:
 			return true
