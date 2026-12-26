@@ -1606,6 +1606,64 @@
    "files": {
     "male": "titanium_cleat_ice_climbing_crampon_boots_m.glb.gz"
    }
+  },
+  {
+   "id": "colony_survey_monocle",
+   "name": "Colony Survey Monocle",
+   "category": "Glasses & Eyewear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "eyewear",
+   "weight_lb": 0.3,
+   "status": "ready",
+   "files": {
+    "male": "colony_survey_monocle_m.glb.gz",
+    "female": "colony_survey_monocle_f.glb.gz"
+   }
+  },
+  {
+   "id": "echo_survey_visor",
+   "name": "Echo-Survey Visor",
+   "category": "Glasses & Eyewear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "eyewear",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "echo_survey_visor_m.glb.gz",
+    "female": "echo_survey_visor_f.glb.gz"
+   }
+  },
+  {
+   "id": "atmosphere_filter_mask",
+   "name": "Atmosphere Filter Mask",
+   "category": "Heavy Tactical & Black-Ops Gear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 1.1,
+   "status": "ready",
+   "files": {
+    "male": "atmosphere_filter_mask_m.glb.gz",
+    "female": "atmosphere_filter_mask_f.glb.gz"
+   }
+  },
+  {
+   "id": "pathfinder_target_helm",
+   "name": "Pathfinder Target Helm",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 4.5,
+   "status": "ready",
+   "files": {
+    "male": "pathfinder_target_helm_m.glb.gz",
+    "female": "pathfinder_target_helm_f.glb.gz"
+   },
+   "hides_hair": true,
+   "closed": true
   }
  ]
 }

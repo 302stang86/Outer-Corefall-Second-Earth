@@ -319,11 +319,12 @@ const SLOT_TILES := [
 	["shirt", "Chest / Shirt", 30, 442, 214, 1, Vector3(-0.10, 1.34, 0.10)],
 	["torso_armor", "Chest Armor", 30, 524, 214, 1, Vector3(-0.08, 1.20, 0.10)],
 	["back", "Backpack", 30, 606, 214, 1, Vector3(-0.15, 1.08, 0)],
-	["arm_armor", "Arms", 648, 196, 214, -1, Vector3(0.24, 1.28, 0)],
-	["gloves", "Gloves", 648, 278, 214, -1, Vector3(0.36, 0.86, 0.02)],
-	["pants", "Lower Body", 648, 360, 214, -1, Vector3(0.10, 0.88, 0.08)],
-	["leg_armor", "Legs", 648, 442, 214, -1, Vector3(0.11, 0.52, 0.06)],
-	["footwear", "Footwear", 648, 524, 214, -1, Vector3(0.12, 0.08, 0.08)],
+	["face", "Face Mask", 648, 196, 214, -1, Vector3(0.05, 1.56, 0.09)],
+	["arm_armor", "Arms", 648, 278, 214, -1, Vector3(0.24, 1.28, 0)],
+	["gloves", "Gloves", 648, 360, 214, -1, Vector3(0.36, 0.86, 0.02)],
+	["pants", "Lower Body", 648, 442, 214, -1, Vector3(0.10, 0.88, 0.08)],
+	["leg_armor", "Legs", 648, 524, 214, -1, Vector3(0.11, 0.52, 0.06)],
+	["footwear", "Footwear", 648, 606, 214, -1, Vector3(0.12, 0.08, 0.08)],
 ]
 # the smaller slots under the character
 const SMALL_TILES := [
@@ -857,6 +858,12 @@ func toggle(it: Dictionary) -> void:
 				worn.erase(s)
 		elif slot in covered:
 			worn.erase("full_body")
+		# A closed helmet covers the face, so it cannot be worn with a mask or eyewear.
+		if slot == "head" and it.get("closed", false):
+			worn.erase("eyewear")
+			worn.erase("face")
+		elif slot in ["eyewear", "face"] and worn.has("head") and worn["head"].get("closed", false):
+			worn.erase("head")
 		worn[slot] = it
 	_refresh()
 	if not _hover.is_empty() and _buttons.has(_hover["id"]):
@@ -886,7 +893,7 @@ func _refresh() -> void:
 					hat_has_hair = true
 	for m in _body.find_children("*", "MeshInstance3D", true, false):
 		if String(m.name).to_lower().begins_with("hair"):
-			m.visible = not hat_has_hair
+			m.visible = not hat_has_hair and not (worn.has("head") and worn["head"].get("hides_hair", false))
 	# Underwear is hidden where clothing covers it, so it cannot poke through. A shirt or full outfit hides the bra,
 	# whether it is the starting one or part of an underwear set. A new underwear set replaces the starting pieces.
 	var shirt_on := worn.has("shirt") or worn.has("full_body")

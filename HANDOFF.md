@@ -307,3 +307,5 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 
 - Bra is hidden under shirts, full outfits and jackets/vests with a built-in undershirt (plate carriers alone keep it). The starting body's chest print is always hidden.
 - Briefs are hidden under pants, coveralls and full outfits; skirts keep them.
+
+- 2026-12-26: Equipment Visual Construction Library group 1 (head and face) added to Test Inventory only: Colony Survey Monocle, Echo-Survey Visor, Atmosphere Filter Mask, Pathfinder Target Helm. Weights are estimates. New Face Mask slot tile. Helm hides hair and cannot be worn with a mask or eyewear. Awaiting Mitchell review before group 2. Shoulder slot not implemented (needs his approval).
