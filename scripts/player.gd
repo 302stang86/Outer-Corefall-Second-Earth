@@ -33,6 +33,7 @@ var weapon_damage := 8.0
 var attack_cooldown := 0.0
 
 var yaw := 0.0
+var _chase_pause := 0.0                # driving the quad: the camera follows the quad's heading, except for a moment after the mouse moves
 var pitch := -0.25
 var ceiling_y := INF   # set by the crater while inside a building: the camera stays under this height
 var mouse_sensitivity := GameSettings.mouse_sensitivity
@@ -95,6 +96,7 @@ func set_gender(g: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not frozen:
 		yaw -= event.relative.x * mouse_sensitivity
+		_chase_pause = 1.2
 		pitch = clamp(pitch - event.relative.y * mouse_sensitivity * (-1.0 if GameSettings.invert_y else 1.0), -1.2, 0.6)
 
 # Plays a clip for a set time (scenes use this); normal animation resumes afterwards.
@@ -248,6 +250,16 @@ func _physics_process(delta: float) -> void:
 		lv *= lv.length()                      # gentle near the center, full speed at the edge
 		yaw -= lv.x * GameSettings.pad_look * delta
 		pitch = clamp(pitch - lv.y * GameSettings.pad_look * 0.7 * delta * (-1.0 if GameSettings.invert_y else 1.0), -1.2, 0.6)
+	if riding != null and not frozen and not dead and riding.get("driver") == self:
+		# Chase camera: swing round behind the quad as it turns, so the steering keys are all that is needed. Moving the mouse looks around
+		# for a moment, then the camera settles back behind.
+		_chase_pause = maxf(_chase_pause - delta, 0.0)
+		if _chase_pause <= 0.0:
+			var qf: Vector3 = riding.global_transform.basis.z
+			qf.y = 0.0
+			if qf.length() > 0.1:
+				yaw = lerp_angle(yaw, atan2(-qf.x, -qf.z), 1.0 - exp(-3.5 * delta))
+				pitch = lerpf(pitch, -0.22, 1.0 - exp(-2.0 * delta))
 	cam_pivot.rotation = Vector3(pitch, yaw, 0.0)
 	var arm_len := 3.4
 	if ceiling_y < INF and pitch < 0.0:
