@@ -3,6 +3,33 @@
  "v": 1,
  "items": [
   {
+   "id": "worn_canvas_sneakers_painted",
+   "name": "Worn Canvas Sneakers (painted test)",
+   "category": "Footwear (Shoes & Boots)",
+   "rarity": "common",
+   "bodies": "both",
+   "slot": "footwear",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "worn_canvas_sneakers_painted_m.glb.gz",
+    "female": "worn_canvas_sneakers_painted_f.glb.gz"
+   }
+  },
+  {
+   "id": "chunky_platform_combat_boots_painted",
+   "name": "Chunky Platform Combat Boots (painted test)",
+   "category": "Footwear (Shoes & Boots)",
+   "rarity": "uncommon",
+   "bodies": "female",
+   "slot": "footwear",
+   "weight_lb": 4,
+   "status": "close",
+   "files": {
+    "female": "chunky_platform_combat_boots_painted_f.glb.gz"
+   }
+  },
+  {
    "id": "canvas_deck_shoes",
    "name": "Canvas Deck Shoes",
    "category": "Footwear (Shoes & Boots)",
