@@ -488,9 +488,9 @@ func grass_ok(x: float, z: float) -> bool:
 	var p := Vector2(x, z) / FT
 	if _cr_count != clear_rects.size():
 		_cr_rebuild()
-	var cell := Vector2i(int(floor(p.x / 60.0)), int(floor(p.y / 60.0)))
-	if _cr_grid.has(cell):
-		for cr in _cr_grid[cell]:
+	var ckey := Vector2i(int(floor(p.x / 60.0)), int(floor(p.y / 60.0)))
+	if _cr_grid.has(ckey):
+		for cr in _cr_grid[ckey]:
 			var cd: Vector2 = (p - (cr[0] as Vector2)).abs()
 			if cd.x < float(cr[1]) and cd.y < float(cr[2]):
 				return false
