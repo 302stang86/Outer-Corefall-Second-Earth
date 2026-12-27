@@ -6283,6 +6283,225 @@
     "male": "core_energy_deflection_hazard_chestplate_m.glb.gz",
     "female": "core_energy_deflection_hazard_chestplate_f.glb.gz"
    }
+  },
+  {
+   "id": "relaxed_fit_khaki_cargo_shorts",
+   "name": "Relaxed-Fit Khaki Cargo Shorts",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "relaxed_fit_khaki_cargo_shorts_m.glb.gz"
+   }
+  },
+  {
+   "id": "high_waisted_denim_mini_shorts",
+   "name": "High-Waisted Denim Mini-Shorts",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "female": "high_waisted_denim_mini_shorts_f.glb.gz"
+   }
+  },
+  {
+   "id": "grommet_accented_side_slit_mini_skirt",
+   "name": "Grommet-Accented Side-Slit Mini-Skirt",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "female": "grommet_accented_side_slit_mini_skirt_f.glb.gz"
+   }
+  },
+  {
+   "id": "layered_ballistic_mesh_tactical_skirt",
+   "name": "Layered Ballistic-Mesh Tactical Skirt",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "female": "layered_ballistic_mesh_tactical_skirt_f.glb.gz"
+   }
+  },
+  {
+   "id": "baggy_pleated_gold_trimmed_shinobi_hakama",
+   "name": "Baggy Pleated Gold-Trimmed Shinobi Hakama",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "baggy_pleated_gold_trimmed_shinobi_hakama_m.glb.gz"
+   }
+  },
+  {
+   "id": "slashed_faux_leather_flared_catsuit_pants",
+   "name": "Slashed Faux-Leather Flared Catsuit Pants",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "female": "slashed_faux_leather_flared_catsuit_pants_f.glb.gz"
+   }
+  },
+  {
+   "id": "stitched_band_wide_field_sun_hat",
+   "name": "Stitched-Band Wide Field Sun Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "stitched_band_wide_field_sun_hat_m.glb.gz"
+   }
+  },
+  {
+   "id": "off_road_dirtbike_helmet_with_visor",
+   "name": "Off-Road Dirtbike Helmet with Visor",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "off_road_dirtbike_helmet_with_visor_m.glb.gz"
+   },
+   "hides_hair": true,
+   "closed": true
+  },
+  {
+   "id": "open_face_scooter_helmet",
+   "name": "Open-Face Scooter Helmet",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "female": "open_face_scooter_helmet_f.glb.gz"
+   },
+   "hides_hair": true
+  },
+  {
+   "id": "full_face_street_motorcycle_helmet",
+   "name": "Full-Face Street Motorcycle Helmet",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "full_face_street_motorcycle_helmet_m.glb.gz",
+    "female": "full_face_street_motorcycle_helmet_f.glb.gz"
+   },
+   "hides_hair": true,
+   "closed": true
+  },
+  {
+   "id": "distressed_leather_aviator_cap",
+   "name": "Distressed Leather Aviator Cap",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "distressed_leather_aviator_cap_m.glb.gz"
+   }
+  },
+  {
+   "id": "ruffled_lace_maid_headpiece",
+   "name": "Ruffled Lace Maid Headpiece",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "female": "ruffled_lace_maid_headpiece_f.glb.gz"
+   }
+  },
+  {
+   "id": "matte_black_recon_cowl",
+   "name": "Matte-Black Recon Cowl",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "matte_black_recon_cowl_m.glb.gz"
+   },
+   "hides_hair": true,
+   "closed": true
+  },
+  {
+   "id": "sculpted_leather_cat_ear_eye_mask",
+   "name": "Sculpted Leather Cat-Ear Eye Mask",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "female": "sculpted_leather_cat_ear_eye_mask_f.glb.gz"
+   }
+  },
+  {
+   "id": "sealed_hazmat_core_mining_respirator_helmet",
+   "name": "Sealed Hazmat/Core-Mining Respirator Helmet",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "sealed_hazmat_core_mining_respirator_helmet_m.glb.gz",
+    "female": "sealed_hazmat_core_mining_respirator_helmet_f.glb.gz"
+   },
+   "hides_hair": true,
+   "closed": true
+  },
+  {
+   "id": "tactical_dual_strap_utility_harness",
+   "name": "Tactical Dual-Strap Utility Harness",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "tactical_dual_strap_utility_harness_m.glb.gz"
+   }
   }
  ]
 }

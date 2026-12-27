@@ -442,3 +442,9 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Part names start with EvclVest / EvclGuardCap (spread evenly over the shirt), EvclGuardRigid (moves as one solid piece) or EvclApron. Parts that share a paint are joined on export, so a rigid part needs its own paint shade.
 - Rendered on the matching bodies over a tank top and jeans; not run in the game. No stats or rarity; catalog weights.
 - Mitchell removed the schedule on 2026-12-27: later groups run when he asks.
+
+## Staged run, group 10: missed lower body, head items and one harness (2026-12-27)
+- 16 items added to the Test Inventory: 6 lower body (CB-equipment js/lowerwear.js, plus lx05/lx06 in js/denim.js), 9 head items (js/headwear2.js) and the Tactical Dual-Strap Utility Harness (js/chestarmor.js), which was missed in group 9.
+- Dirtbike, full-face, recon cowl and hazmat helmets are closed (no eyewear or face mask with them) and hide the hair. The scooter helmet hides the hair but leaves the face open.
+- Rendered on the matching bodies; not run in the game. No stats or rarity; catalog weights.
+- Packs must be named equipment_pack_<number>.zip. Pack 47 was first sent with the wrong name and re-sent with pack 48.
