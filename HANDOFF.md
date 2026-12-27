@@ -411,3 +411,7 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - PF-NK-01..28 added to the Test Inventory neck slot (CB-equipment js/necklaces.js, tiles assets/prints/nkt_*.png). No stats or rarity; placeholder weight 0.2 lb.
 - Not drawn on the character, including the chokers and collars: items.json "no_show": true (honored by _shows in scripts/test_inventory.gd). Removing the flag draws a piece; fit on the body has not been checked in renders.
 - Inventory pictures are rendered from the models face on ("icon_front": true, tools/render_icons.gd).
+
+## Staged run, group 4: missed catalog rings and necklaces (2026-12-27)
+- 13 rings and 13 necklaces from the original catalog added to the Test Inventory (CB-equipment rings.js / necklaces.js, ids mx01..mx13). Gender compatibility follows the catalog. No stats or rarity; catalog placeholder weights.
+- Necklaces and chokers are not drawn on the character ("no_show").

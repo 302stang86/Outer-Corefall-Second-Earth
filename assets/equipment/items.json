@@ -4838,6 +4838,390 @@
    },
    "no_show": true,
    "icon_front": true
+  },
+  {
+   "id": "scuffed_brass_signet_ring",
+   "name": "Scuffed Brass Signet Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "scuffed_brass_signet_ring_m.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "brushed_steel_thumb_ring",
+   "name": "Brushed Steel Thumb Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "brushed_steel_thumb_ring_m.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "knotted_minimalist_rose_gold_ring",
+   "name": "Knotted Minimalist Rose-Gold Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "female": "knotted_minimalist_rose_gold_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "braided_stainless_steel_ring",
+   "name": "Braided Stainless Steel Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "female": "braided_stainless_steel_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "engraved_skull_crest_band",
+   "name": "Engraved Skull-Crest Band",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "engraved_skull_crest_band_m.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "tear_drop_emerald_accent_ring",
+   "name": "Tear-Drop Emerald Accent Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "female": "tear_drop_emerald_accent_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "hidden_compartment_pill_compass_ring",
+   "name": "Hidden-Compartment Pill/Compass Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "hidden_compartment_pill_compass_ring_m.glb.gz",
+    "female": "hidden_compartment_pill_compass_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "encrypted_colony_security_keycard_ring",
+   "name": "Encrypted Colony Security Keycard Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "encrypted_colony_security_keycard_ring_m.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "micro_laser_cutter_utility_ring",
+   "name": "Micro-Laser Cutter Utility Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "female": "micro_laser_cutter_utility_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "biometric_health_tracking_smart_ring",
+   "name": "Biometric Health-Tracking Smart Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "biometric_health_tracking_smart_ring_m.glb.gz",
+    "female": "biometric_health_tracking_smart_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "heavy_chrono_dial_navigator_ring",
+   "name": "Heavy Chrono-Dial Navigator Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "heavy_chrono_dial_navigator_ring_m.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "articulated_claw_tip_midi_ring_set",
+   "name": "Articulated Claw-Tip Midi Ring Set",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "female": "articulated_claw_tip_midi_ring_set_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "grounded_anti_static_core_mineral_ring",
+   "name": "Grounded Anti-Static Core-Mineral Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "grounded_anti_static_core_mineral_ring_m.glb.gz",
+    "female": "grounded_anti_static_core_mineral_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "leather_cord_with_brass_washer_pendant",
+   "name": "Leather Cord with Brass Washer Pendant",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "leather_cord_with_brass_washer_pendant_m.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "braided_hemp_cord_necklace",
+   "name": "Braided Hemp Cord Necklace",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "braided_hemp_cord_necklace_m.glb.gz",
+    "female": "braided_hemp_cord_necklace_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "velvet_ribbon_choker",
+   "name": "Velvet Ribbon Choker",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "female": "velvet_ribbon_choker_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "paracord_survival_lanyard_with_whistle",
+   "name": "Paracord Survival Lanyard with Whistle",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "paracord_survival_lanyard_with_whistle_m.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "stainless_steel_locket_pendant",
+   "name": "Stainless Steel Locket Pendant",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "female": "stainless_steel_locket_pendant_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "stamped_metal_colony_id_dog_tags",
+   "name": "Stamped Metal Colony ID Dog Tags",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "stamped_metal_colony_id_dog_tags_m.glb.gz",
+    "female": "stamped_metal_colony_id_dog_tags_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "high_collar_leather_buckle_choker",
+   "name": "High-Collar Leather Buckle Choker",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "high_collar_leather_buckle_choker_m.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "gold_medallion_coin_necklace",
+   "name": "Gold Medallion Coin Necklace",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "female": "gold_medallion_coin_necklace_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "micro_filtration_electronic_air_purifier_necklace",
+   "name": "Micro-Filtration Electronic Air-Purifier Necklace",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "female": "micro_filtration_electronic_air_purifier_necklace_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "personal_geiger_counter_radiation_dosimeter_tag",
+   "name": "Personal Geiger-Counter & Radiation Dosimeter Tag",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "personal_geiger_counter_radiation_dosimeter_tag_m.glb.gz",
+    "female": "personal_geiger_counter_radiation_dosimeter_tag_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "crimson_glow_core_fiber_neck_seal",
+   "name": "Crimson-Glow Core-Fiber Neck Seal",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "crimson_glow_core_fiber_neck_seal_m.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "ornate_serpent_crest_gold_choker",
+   "name": "Ornate Serpent-Crest Gold Choker",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "female": "ornate_serpent_crest_gold_choker_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "core_crystal_resonance_pendant",
+   "name": "Core-Crystal Resonance Pendant",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "core_crystal_resonance_pendant_m.glb.gz",
+    "female": "core_crystal_resonance_pendant_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
   }
  ]
 }
