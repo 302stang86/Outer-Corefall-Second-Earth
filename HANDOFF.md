@@ -380,3 +380,10 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - PARTIAL: DN-01 small pockets, hammer loop stands out from the leg; DN-04 rips are flat painted patches; DN-09 straps hard to see; DN-10 and 16 knee ribs are flat bands; DN-11 patches are plain stitched rectangles; DN-13 knee reinforcement is a flat band; DN-15 vein reads as thin lines, not embroidery.
 - Not done: motion (walk, run, crouch, jump, quad, ragdoll), belt/holster layering, FPS comparison, separate Shela fit. Not run on the PC.
 - Pack 29+. No script change.
+
+## 2026-12-27 (Claude) - Waist fit, gradual taper and floor-length wide jeans
+- Waists: new tools/snug_waist.py pulls every pants-slot waistband to about 7.5 mm off the skin on both bodies (median 10 mm or less after). MUST be re-run after any pants re-export. Equipment Studio preview does not include this step.
+- Taper: 17 designer jeans (all but the parachute cargo, which keeps its balloon shape), the pleated skirt and the mini skirt now run in straight, gradual lines from hip to hem.
+- Floor length: the wide jeans reach the floor. A bit of boot toe shows in front; Mitchell said that looks fine.
+- Note: an untucked tank top now covers the top of the waistband.
+- Icons re-rendered. Cloud renders only, not run on the PC; motion not checked.
