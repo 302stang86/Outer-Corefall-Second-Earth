@@ -3370,6 +3370,384 @@
     "female": "reactive_ink_liquid_indigo_skater_jeans_f.glb.gz"
    },
    "long": true
+  },
+  {
+   "id": "distressed_canvas_trucker_hat",
+   "name": "Distressed Canvas Trucker Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "distressed_canvas_trucker_hat_m.glb.gz",
+    "female": "distressed_canvas_trucker_hat_f.glb.gz"
+   }
+  },
+  {
+   "id": "floppy_woven_sun_hat",
+   "name": "Floppy Woven Sun Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "floppy_woven_sun_hat_m.glb.gz",
+    "female": "floppy_woven_sun_hat_f.glb.gz"
+   }
+  },
+  {
+   "id": "frayed_cotton_bucket_hat",
+   "name": "Frayed Cotton Bucket Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "frayed_cotton_bucket_hat_m.glb.gz",
+    "female": "frayed_cotton_bucket_hat_f.glb.gz"
+   }
+  },
+  {
+   "id": "corduroy_newsboy_cap",
+   "name": "Corduroy Newsboy Cap",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "corduroy_newsboy_cap_m.glb.gz",
+    "female": "corduroy_newsboy_cap_f.glb.gz"
+   }
+  },
+  {
+   "id": "slouch_knit_beanie",
+   "name": "Slouch Knit Beanie",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "slouch_knit_beanie_m.glb.gz",
+    "female": "slouch_knit_beanie_f.glb.gz"
+   }
+  },
+  {
+   "id": "classic_six_panel_dad_hat",
+   "name": "Classic Six-Panel Dad Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "classic_six_panel_dad_hat_m.glb.gz",
+    "female": "classic_six_panel_dad_hat_f.glb.gz"
+   }
+  },
+  {
+   "id": "outfitter_safari_boonie_hat",
+   "name": "Outfitter Safari Boonie Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "outfitter_safari_boonie_hat_m.glb.gz",
+    "female": "outfitter_safari_boonie_hat_f.glb.gz"
+   }
+  },
+  {
+   "id": "crocheted_pastel_beret",
+   "name": "Crocheted Pastel Beret",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "crocheted_pastel_beret_m.glb.gz",
+    "female": "crocheted_pastel_beret_f.glb.gz"
+   }
+  },
+  {
+   "id": "reversible_fleece_watch_cap",
+   "name": "Reversible Fleece Watch Cap",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "reversible_fleece_watch_cap_m.glb.gz",
+    "female": "reversible_fleece_watch_cap_f.glb.gz"
+   }
+  },
+  {
+   "id": "weathered_australian_outlaw_cowboy_hat",
+   "name": "Weathered Australian Outlaw Cowboy Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "weathered_australian_outlaw_cowboy_hat_m.glb.gz",
+    "female": "weathered_australian_outlaw_cowboy_hat_f.glb.gz"
+   }
+  },
+  {
+   "id": "rhinestone_denim_baker_boy_cap",
+   "name": "Rhinestone Denim Baker Boy Cap",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "rhinestone_denim_baker_boy_cap_m.glb.gz",
+    "female": "rhinestone_denim_baker_boy_cap_f.glb.gz"
+   }
+  },
+  {
+   "id": "five_panel_ripstop_trail_camper_hat",
+   "name": "Five-Panel Ripstop Trail Camper Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "five_panel_ripstop_trail_camper_hat_m.glb.gz",
+    "female": "five_panel_ripstop_trail_camper_hat_f.glb.gz"
+   }
+  },
+  {
+   "id": "pinstripe_fedora",
+   "name": "Pinstripe Fedora",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "pinstripe_fedora_m.glb.gz",
+    "female": "pinstripe_fedora_f.glb.gz"
+   }
+  },
+  {
+   "id": "studded_faux_leather_peaked_cap",
+   "name": "Studded Faux-Leather Peaked Cap",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "studded_faux_leather_peaked_cap_m.glb.gz",
+    "female": "studded_faux_leather_peaked_cap_f.glb.gz"
+   }
+  },
+  {
+   "id": "oversized_faux_fur_bucket_hat",
+   "name": "Oversized Faux-Fur Bucket Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "oversized_faux_fur_bucket_hat_m.glb.gz",
+    "female": "oversized_faux_fur_bucket_hat_f.glb.gz"
+   }
+  },
+  {
+   "id": "waxed_canvas_bushcraft_oilskin_hat",
+   "name": "Waxed Canvas Bushcraft Oilskin Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "waxed_canvas_bushcraft_oilskin_hat_m.glb.gz",
+    "female": "waxed_canvas_bushcraft_oilskin_hat_f.glb.gz"
+   }
+  },
+  {
+   "id": "gothic_velvet_felt_hat",
+   "name": "Gothic Velvet Felt Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "gothic_velvet_felt_hat_m.glb.gz",
+    "female": "gothic_velvet_felt_hat_f.glb.gz"
+   }
+  },
+  {
+   "id": "embroidered_cyber_flat_brim_snapback",
+   "name": "Embroidered Cyber Flat-Brim Snapback",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "embroidered_cyber_flat_brim_snapback_m.glb.gz",
+    "female": "embroidered_cyber_flat_brim_snapback_f.glb.gz"
+   }
+  },
+  {
+   "id": "outer_corefall_fleet_officer_visor_cap",
+   "name": "Outer Corefall Fleet Officer Visor Cap",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "outer_corefall_fleet_officer_visor_cap_m.glb.gz",
+    "female": "outer_corefall_fleet_officer_visor_cap_f.glb.gz"
+   }
+  },
+  {
+   "id": "pearlescent_cyber_visor_cap",
+   "name": "Pearlescent Cyber-Visor Cap",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "pearlescent_cyber_visor_cap_m.glb.gz",
+    "female": "pearlescent_cyber_visor_cap_f.glb.gz"
+   }
+  },
+  {
+   "id": "solar_expedition_sun_hat",
+   "name": "Solar Expedition Sun Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "solar_expedition_sun_hat_m.glb.gz",
+    "female": "solar_expedition_sun_hat_f.glb.gz"
+   }
+  },
+  {
+   "id": "reinforced_western_hat_with_monocle_clip",
+   "name": "Reinforced Western Hat with Monocle Clip",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "reinforced_western_hat_with_monocle_clip_m.glb.gz",
+    "female": "reinforced_western_hat_with_monocle_clip_f.glb.gz"
+   }
+  },
+  {
+   "id": "cyber_beret_with_comms_pin",
+   "name": "Cyber Beret with Comms Pin",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "cyber_beret_with_comms_pin_m.glb.gz",
+    "female": "cyber_beret_with_comms_pin_f.glb.gz"
+   }
+  },
+  {
+   "id": "chameleon_weave_geometric_boonie",
+   "name": "Chameleon-Weave Geometric Boonie",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "chameleon_weave_geometric_boonie_m.glb.gz",
+    "female": "chameleon_weave_geometric_boonie_f.glb.gz"
+   }
+  },
+  {
+   "id": "brass_goggled_steampunk_top_hat",
+   "name": "Brass-Goggled Steampunk Top Hat",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "brass_goggled_steampunk_top_hat_m.glb.gz",
+    "female": "brass_goggled_steampunk_top_hat_f.glb.gz"
+   }
+  },
+  {
+   "id": "cryo_crystal_halo_circlet_crown",
+   "name": "Cryo-Crystal Halo Circlet Crown",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "cryo_crystal_halo_circlet_crown_m.glb.gz",
+    "female": "cryo_crystal_halo_circlet_crown_f.glb.gz"
+   }
+  },
+  {
+   "id": "arctic_weather_sealed_ushanka",
+   "name": "Arctic Weather-Sealed Ushanka",
+   "category": "Helmets & Headgear (Hats To Military)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "arctic_weather_sealed_ushanka_m.glb.gz",
+    "female": "arctic_weather_sealed_ushanka_f.glb.gz"
+   }
   }
  ]
 }

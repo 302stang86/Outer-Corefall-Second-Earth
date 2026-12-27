@@ -387,3 +387,9 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Floor length: the wide jeans reach the floor. A bit of boot toe shows in front; Mitchell said that looks fine.
 - Note: an untucked tank top now covers the top of the waistband.
 - Icons re-rendered. Cloud renders only, not run on the PC; motion not checked.
+
+## 2026-12-27 - Painted unisex headwear PF-HW-01..27 (Test Inventory only)
+- Mitchell approved 1.5 lb each for the 18 jeans (replaces the placeholder note above).
+- Built all 27 hats from the headwear construction library v2 (js/headwear.js in CB-equipment). Head slot, male and female fits, hair pressed under the hat (circlet keeps normal hair height). No rarity, stats or motion.
+- Weight 2 lb each is a placeholder that needs Mitchell's approval (same as the earlier hats).
+- Checked with offline renders of both bodies and icons. Not yet run or walked on the PC.
