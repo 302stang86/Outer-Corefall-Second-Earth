@@ -370,3 +370,13 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Seen, not new: some pant belt loops and waistbands show over an untucked shirt.
 - Checked in the cloud only: renders on both bodies, icons, backpack test (12 checks). Not run on the PC; walking, sitting, ragdoll and Shela fit not checked.
 - Pack 24. No script change.
+
+## 2026-12-27 (Claude) - Unisex designer denim PF-DN-01..18, Test Inventory only
+- All 18 jeans built from Mitchell's denim construction library. Pants slot, both bodies, no rarity or stats. Weight 1.5 lb each is a placeholder that needs Mitchell's approval.
+- CHAOS wordmark on the wearer's right rear pocket (DN-05 small, DN-07 large with moon patch on the other pocket, DN-15 large with lime vein). Not mirrored. No other logos.
+- Made in CB-equipment js/denim.js (leg cuts, pockets, details). Art in CB-equipment assets/prints/. DN-10 is flagged slim (tucks into tall boots), the rest cover tall boots.
+- Waistbands sit just outside the hem of the default tank tops, using radii measured from those two models.
+- PASS (cloud renders): DN-02, 03, 05, 06, 07, 08, 12, 14, 17, 18.
+- PARTIAL: DN-01 small pockets, hammer loop stands out from the leg; DN-04 rips are flat painted patches; DN-09 straps hard to see; DN-10 and 16 knee ribs are flat bands; DN-11 patches are plain stitched rectangles; DN-13 knee reinforcement is a flat band; DN-15 vein reads as thin lines, not embroidery.
+- Not done: motion (walk, run, crouch, jump, quad, ragdoll), belt/holster layering, FPS comparison, separate Shela fit. Not run on the PC.
+- Pack 29+. No script change.

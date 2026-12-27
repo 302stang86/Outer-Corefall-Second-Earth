@@ -3099,6 +3099,277 @@
     "male": "faraday_mesh_compression_shorts_m.glb.gz",
     "female": "faraday_mesh_compression_shorts_f.glb.gz"
    }
+  },
+  {
+   "id": "low_rise_y2k_bootcut_flare_jeans",
+   "name": "Low-Rise Y2K Bootcut Flare Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "low_rise_y2k_bootcut_flare_jeans_m.glb.gz",
+    "female": "low_rise_y2k_bootcut_flare_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "ultra_wide_90s_pipe_jeans",
+   "name": "Ultra-Wide 90s Pipe Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "ultra_wide_90s_pipe_jeans_m.glb.gz",
+    "female": "ultra_wide_90s_pipe_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "relaxed_fit_90s_carpenter_jeans",
+   "name": "Relaxed-Fit 90s Carpenter Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "relaxed_fit_90s_carpenter_jeans_m.glb.gz",
+    "female": "relaxed_fit_90s_carpenter_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "high_waisted_vintage_mom_jeans",
+   "name": "High-Waisted Vintage Mom Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "high_waisted_vintage_mom_jeans_m.glb.gz",
+    "female": "high_waisted_vintage_mom_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "faded_baggy_skater_jeans",
+   "name": "Faded Baggy Skater Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "faded_baggy_skater_jeans_m.glb.gz",
+    "female": "faded_baggy_skater_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "distressed_straight_leg_grunge_jeans",
+   "name": "Distressed Straight-Leg Grunge Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "distressed_straight_leg_grunge_jeans_m.glb.gz",
+    "female": "distressed_straight_leg_grunge_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "acid_wash_oversized_80s_tapered_jeans",
+   "name": "Acid-Wash Oversized 80s Tapered Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "acid_wash_oversized_80s_tapered_jeans_m.glb.gz",
+    "female": "acid_wash_oversized_80s_tapered_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "y2k_low_rise_puddle_hem_flare_jeans",
+   "name": "Y2K Low-Rise Puddle-Hem Flare Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "y2k_low_rise_puddle_hem_flare_jeans_m.glb.gz",
+    "female": "y2k_low_rise_puddle_hem_flare_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "multi_pocket_y2k_baggy_parachute_denim_cargo_jeans",
+   "name": "Multi-Pocket Y2K Baggy Parachute-Denim Cargo Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "multi_pocket_y2k_baggy_parachute_denim_cargo_jeans_m.glb.gz",
+    "female": "multi_pocket_y2k_baggy_parachute_denim_cargo_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "ribbed_knee_moto_biker_slim_tapered_jeans",
+   "name": "Ribbed-Knee Moto-Biker Slim-Tapered Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "ribbed_knee_moto_biker_slim_tapered_jeans_m.glb.gz",
+    "female": "ribbed_knee_moto_biker_slim_tapered_jeans_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "two_tone_patchwork_wide_leg_skater_jeans",
+   "name": "Two-Tone Patchwork Wide-Leg Skater Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "two_tone_patchwork_wide_leg_skater_jeans_m.glb.gz",
+    "female": "two_tone_patchwork_wide_leg_skater_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "chain_draped_heavyweight_black_gothic_skater_jeans",
+   "name": "Chain-Draped Heavyweight Black Gothic-Skater Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "chain_draped_heavyweight_black_gothic_skater_jeans_m.glb.gz",
+    "female": "chain_draped_heavyweight_black_gothic_skater_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "reinforced_ultra_wide_cyber_skater_jeans",
+   "name": "Reinforced Ultra-Wide Cyber-Skater Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "reinforced_ultra_wide_cyber_skater_jeans_m.glb.gz",
+    "female": "reinforced_ultra_wide_cyber_skater_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "holographic_weave_y2k_bell_bottom_jeans",
+   "name": "Holographic-Weave Y2K Bell-Bottom Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "holographic_weave_y2k_bell_bottom_jeans_m.glb.gz",
+    "female": "holographic_weave_y2k_bell_bottom_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "core_vein_embroidered_mega_jeans",
+   "name": "Core-Vein Embroidered Mega-Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "core_vein_embroidered_mega_jeans_m.glb.gz",
+    "female": "core_vein_embroidered_mega_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "reinforced_tactical_biker_jeans",
+   "name": "Reinforced Tactical Biker Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "reinforced_tactical_biker_jeans_m.glb.gz",
+    "female": "reinforced_tactical_biker_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "articulated_corset_waist_wide_leg_exo_denim_jeans",
+   "name": "Articulated Corset-Waist Wide-Leg Exo-Denim Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "articulated_corset_waist_wide_leg_exo_denim_jeans_m.glb.gz",
+    "female": "articulated_corset_waist_wide_leg_exo_denim_jeans_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "reactive_ink_liquid_indigo_skater_jeans",
+   "name": "Reactive-Ink Liquid-Indigo Skater Jeans",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "reactive_ink_liquid_indigo_skater_jeans_m.glb.gz",
+    "female": "reactive_ink_liquid_indigo_skater_jeans_f.glb.gz"
+   },
+   "long": true
   }
  ]
 }
