@@ -923,7 +923,9 @@ func _refresh() -> void:
 			m.visible = not legs_on
 		elif n.begins_with("graphic"):
 			m.visible = false      # a chest print left on the starting body; it showed through shirts as two dots
+	_unlayer()
 	_tuck()
+	_layer()
 	_weight.text = "%s / %d lb" % [str(snappedf(total, 0.1)), int(WEIGHT_LIMIT)]
 	_weight.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35) if total > WEIGHT_LIMIT else CyberDraw.TEXT)
 	_mark()
@@ -984,6 +986,147 @@ func _cut(mi: MeshInstance3D, low: float, high: float) -> void:
 	for s in mats.size():
 		out.surface_set_material(s, mats[s])
 	mi.mesh = out
+
+# Outer pieces are built to sit on the bare body. When something is worn under them they are lifted by its
+# thickness, so straps, capes, vests and over-trousers lie on top of the clothes instead of sinking into them.
+const LAYERS := ["pants", "shirt", "full_body", "outer_legs", "torso_armor", "outer_torso", "back"]
+const LIFTED := ["outer_legs", "torso_armor", "outer_torso", "back"]
+const CELL := 0.03
+var _lifted: Array = []      # meshes swapped for a lifted copy
+var _lift_cache := {}        # mesh + what is under it -> lifted copy
+
+func _unlayer() -> void:
+	for mi in _lifted:
+		if is_instance_valid(mi):
+			mi.mesh = mi.get_meta("flat")
+	_lifted.clear()
+
+func _key(p: Vector3) -> Vector3i:
+	return Vector3i((p / CELL).floor())
+
+func _nearest(p: Vector3, grid: Dictionary, pts: PackedVector3Array, reach: int) -> int:
+	var c := _key(p)
+	var best := -1
+	var far := 1e9
+	for r in range(1, reach + 1):
+		for x in range(-r, r + 1):
+			for y in range(-r, r + 1):
+				for z in range(-r, r + 1):
+					if r > 1 and maxi(absi(x), maxi(absi(y), absi(z))) < r:
+						continue
+					for i in grid.get(c + Vector3i(x, y, z), []):
+						var d := p.distance_squared_to(pts[i])
+						if d < far:
+							far = d
+							best = i
+		if best >= 0:
+			break
+	return best
+
+func _layer() -> void:
+	var over := LIFTED.filter(func(slot): return worn.has(slot) and LAYERS.any(func(u): return worn.has(u) and LAYERS.find(u) < LAYERS.find(slot)))
+	if over.is_empty():
+		return
+	var pts := PackedVector3Array()
+	var nrm := PackedVector3Array()
+	for m in _body.find_children("*", "MeshInstance3D", true, false):
+		if String(m.name).begins_with("Skin"):
+			for s in m.mesh.get_surface_count():
+				var a: Array = m.mesh.surface_get_arrays(s)
+				pts.append_array(a[Mesh.ARRAY_VERTEX])
+				nrm.append_array(a[Mesh.ARRAY_NORMAL])
+	var grid := {}
+	for i in pts.size():
+		var k := _key(pts[i])
+		if not grid.has(k):
+			grid[k] = []
+		grid[k].append(i)
+	var thick := PackedFloat32Array()     # how far the clothes stand off each skin point
+	thick.resize(pts.size())
+	for slot in LAYERS:
+		if not worn.has(slot) or not _shows(worn[slot]):
+			continue
+		var model := _model(worn[slot]["files"][gender])
+		if model == null:
+			continue
+		var meshes := model.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.visible)
+		if slot in over:
+			for mi in meshes:
+				_lift(mi, pts, nrm, grid, thick)
+		# this piece now counts as thickness for whatever goes over it (a pack bag does not)
+		if slot == "back":
+			continue
+		var done := {}
+		for mi in meshes:
+			for s in mi.mesh.get_surface_count():
+				var vs: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+				for v in vs:
+					var q := Vector3i((v / 0.008).round())
+					if done.has(q):
+						continue
+					done[q] = true
+					var b := _nearest(v, grid, pts, 1)
+					if b < 0:
+						continue
+					var h := (v - pts[b]).dot(nrm[b])
+					if h <= thick[b] or h > 0.05:
+						continue
+					var c := _key(pts[b])
+					for x in range(-1, 2):
+						for y in range(-1, 2):
+							for z in range(-1, 2):
+								for i in grid.get(c + Vector3i(x, y, z), []):
+									if thick[i] < h and pts[i].distance_squared_to(pts[b]) < 0.0007 and nrm[i].dot(nrm[b]) > 0.5:
+										thick[i] = h
+
+func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array, grid: Dictionary, thick: PackedFloat32Array) -> void:
+	var flat: ArrayMesh = mi.mesh
+	var name := String(mi.name)
+	# the bag of a pack, with its zips and buckles, moves back as one solid piece; its harness bends over the clothes
+	var bag := name.begins_with("Pack") and not (name.begins_with("PackHarness") or name.begins_with("PackAdjuster") or name.begins_with("PackDRing"))
+	var under: Array = []
+	for u in LAYERS:
+		if worn.has(u) and u != "back":
+			under.append(worn[u]["id"])
+	var key := "%d %d %s" % [mi.get_instance_id(), flat.get_instance_id(), ",".join(under)]
+	if _lift_cache.has(key):
+		mi.set_meta("flat", flat)
+		mi.mesh = _lift_cache[key]
+		_lifted.append(mi)
+		return
+	var shift := 0.0
+	if bag:
+		for i in pts.size():
+			if nrm[i].z < -0.7 and absf(pts[i].x) < 0.13 and pts[i].y > 1.1 and pts[i].y < 1.45:
+				shift = maxf(shift, thick[i])
+	var out := ArrayMesh.new()
+	var changed := false
+	for s in flat.get_surface_count():
+		var arrays := flat.surface_get_arrays(s)
+		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in v.size():
+			if bag and v[i].z < -0.07:
+				if shift > 0.0:
+					v[i].z -= shift + 0.002
+					changed = true
+			else:
+				var b := _nearest(v[i], grid, pts, 3)
+				if b >= 0 and thick[b] > 0.0:
+					# parts hugging the body get the full lift; parts already standing clear get less or none
+					var h := (v[i] - pts[b]).dot(nrm[b])
+					var up := (thick[b] + 0.002) * clampf(1.0 - (h - 0.008) / (thick[b] + 0.01), 0.0, 1.0)
+					if up > 0.0:
+						v[i] += nrm[b] * up
+						changed = true
+		arrays[Mesh.ARRAY_VERTEX] = v
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flat.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+		out.surface_set_material(s, flat.surface_get_material(s))
+	if not changed:
+		return
+	_lift_cache[key] = out
+	mi.set_meta("flat", flat)
+	mi.mesh = out
+	_lifted.append(mi)
 
 func _process(delta: float) -> void:
 	if _open < 0:
