@@ -448,3 +448,10 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Dirtbike, full-face, recon cowl and hazmat helmets are closed (no eyewear or face mask with them) and hide the hair. The scooter helmet hides the hair but leaves the face open.
 - Rendered on the matching bodies; not run in the game. No stats or rarity; catalog weights.
 - Packs must be named equipment_pack_<number>.zip. Pack 47 was first sent with the wrong name and re-sent with pack 48.
+
+## Group 11: short jackets and cloaks; long coats removed (2026-12-27)
+- Mitchell: "jackets that would be considered long coats do not look right. skip long style coats. and remove existing long style coats."
+- Removed the Kinetic-Weave Longcoat from the Test Inventory, this repo and the CB-equipment catalog (still in git history). It was the only coat below the hip.
+- Skipped, not built: Cyberpunk LED-Trimmed Trench Coat, Arctic-Spec Heavy Fur-Collared Trench Coat. In group 12 also skip the Budget Retro Detective Trench Coat & Fedora and the Ornate Dark Fantasy Vampire Lord Tailcoat & Cape.
+- Added 5 items (CB-equipment js/jackets.js, jk_*): filament parka, recon jacket, ghillie poncho, chameleon cloak, plague doctor mask and short cloak. All end at the waist or hip.
+- Rendered on the matching bodies; not run in the game. No stats or rarity; catalog weights.

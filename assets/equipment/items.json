@@ -2210,20 +2210,6 @@
    "collar": true
   },
   {
-   "id": "kinetic_weave_longcoat",
-   "name": "Kinetic-Weave Longcoat",
-   "category": "Chest Armor",
-   "rarity": "",
-   "bodies": "both",
-   "slot": "outer_torso",
-   "weight_lb": 4,
-   "status": "ready",
-   "files": {
-    "male": "kinetic_weave_longcoat_m.glb.gz",
-    "female": "kinetic_weave_longcoat_f.glb.gz"
-   }
-  },
-  {
    "id": "impact_cell_reactive_suit",
    "name": "Impact-Cell Reactive Suit",
    "category": "Cosplay & Character Costumes (Expanded)",
@@ -6501,6 +6487,75 @@
    "status": "ready",
    "files": {
     "male": "tactical_dual_strap_utility_harness_m.glb.gz"
+   }
+  },
+  {
+   "id": "victorian_plague_doctor_leather_mask_cloak",
+   "name": "Victorian Plague Doctor Leather Mask & Cloak",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "victorian_plague_doctor_leather_mask_cloak_m.glb.gz",
+    "female": "victorian_plague_doctor_leather_mask_cloak_f.glb.gz"
+   }
+  },
+  {
+   "id": "self_heating_core_filament_parka",
+   "name": "Self-Heating Core-Filament Parka",
+   "category": "Winter & Arctic Survival",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "self_heating_core_filament_parka_m.glb.gz",
+    "female": "self_heating_core_filament_parka_f.glb.gz"
+   }
+  },
+  {
+   "id": "sleek_matte_black_zippered_recon_jacket",
+   "name": "Sleek Matte-Black Zippered Recon Jacket",
+   "category": "Heavy Tactical & Black-Ops Gear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "outer_torso",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "female": "sleek_matte_black_zippered_recon_jacket_f.glb.gz"
+   }
+  },
+  {
+   "id": "ghillie_suit_leaf_mesh_sniper_poncho",
+   "name": "Ghillie Suit Leaf-Mesh Sniper Poncho",
+   "category": "Heavy Tactical & Black-Ops Gear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "ghillie_suit_leaf_mesh_sniper_poncho_m.glb.gz",
+    "female": "ghillie_suit_leaf_mesh_sniper_poncho_f.glb.gz"
+   }
+  },
+  {
+   "id": "active_camo_chameleon_ghillie_cloak",
+   "name": "Active-Camo Chameleon Ghillie Cloak",
+   "category": "Heavy Tactical & Black-Ops Gear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "active_camo_chameleon_ghillie_cloak_m.glb.gz",
+    "female": "active_camo_chameleon_ghillie_cloak_f.glb.gz"
    }
   }
  ]
