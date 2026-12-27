@@ -320,3 +320,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - 2026-12-26: Backpacks set inventory slots (Mitchell): no backpack 3, canvas school 6, 40L hiking 9, MOLLE assault 18. Worn items take no slot. Shela: small backpack only (NPC_BAGS in test_inventory.gd; she has no equip screen yet). Test Inventory shows empty slot boxes; storing items in them is not built. PC install: assets/equipment_pack_16.zip.
 
 - 2026-12-26: A backpack with anything stored in it cannot be taken off or swapped (Mitchell). Test Inventory can now store items: Shift+click (controller X) stores, click a filled slot takes out. Stored weight counts. PC install: scripts/test_inventory.gd only.
+
+## 2026-12-26 — Equipment library group 4 (EVCL 13-16), Test Inventory only
+- Added: Dockworker Servo Bracer (Arms), Repair Technician Gauntlet (Gloves, right hand only), Modular Tool Belt (Belt), Surveyor Shoulder Lamp (new Lamp slot). Weights are estimates. Belt pouches give no storage; the lamp gives no light.
+- Pack 17. Belts now layer over clothing. Arm armor hides the gauntlet's forearm fixture (single-glove fix in _arms).
+- Checked in the cloud only: renders on both bodies, inventory screen, backpack test (12 checks). Not run on the PC; walking/animation not checked.

@@ -334,7 +334,7 @@ const SLOT_TILES := [
 # the smaller slots under the character
 const SMALL_TILES := [
 	["outer_torso", "Jacket"], ["belt", "Belt"], ["outer_legs", "Over legs"], ["neck", "Neckwear"],
-	["wrist", "Watch"], ["ring", "Ring 1"], ["ring_2", "Ring 2"],
+	["wrist", "Watch"], ["ring", "Ring 1"], ["ring_2", "Ring 2"], ["shoulder_lamp", "Lamp"],
 ]
 
 func _icon(name: String) -> Texture2D:
@@ -511,7 +511,7 @@ func _build_loadout() -> void:
 		_slot_tiles[d[0]] = _slot_tile(d[0], d[1], Rect2(d[2], d[3], d[4], 76), true)
 	var i := 0
 	for d in SMALL_TILES:
-		_slot_tiles[d[0]] = _slot_tile(d[0], d[1], Rect2(32 + i * 120, 734, 112, 66), false)
+		_slot_tiles[d[0]] = _slot_tile(d[0], d[1], Rect2(32 + i * 105, 734, 99, 66), false)
 		i += 1
 	_label(_page, "ARMOR  —      •      CORE RESIST  —      •      SPEED  —      •      RAD SHIELD  —", Vector2(200, 815), 17, CyberDraw.DIM)
 
@@ -1043,7 +1043,8 @@ func _arms() -> void:
 			var tip := 0.0
 			for m in meshes:
 				var whole: Mesh = m.get_meta("glove_whole") if m.has_meta("glove_whole") else m.mesh
-				tip = maxf(tip, whole.get_aabb().end.x)
+				var box: AABB = whole.get_aabb()      # a single glove has everything on one side of the body
+				tip = maxf(tip, maxf(absf(box.position.x), absf(box.end.x)))
 			for m in meshes:
 				if String(m.name).begins_with("Evcl"):
 					_cut_arm(m, tip - HAND_LENGTH if armored else 0.0)
@@ -1141,8 +1142,8 @@ func _cut(mi: MeshInstance3D, low: float, high: float) -> void:
 
 # Outer pieces are built to sit on the bare body. When something is worn under them they are lifted by its
 # thickness, so straps, capes, vests and over-trousers lie on top of the clothes instead of sinking into them.
-const LAYERS := ["pants", "shirt", "full_body", "outer_legs", "torso_armor", "outer_torso", "arm_armor", "wrist", "back"]
-const LIFTED := ["outer_legs", "torso_armor", "outer_torso", "arm_armor", "wrist", "back"]
+const LAYERS := ["pants", "shirt", "full_body", "outer_legs", "torso_armor", "outer_torso", "belt", "arm_armor", "wrist", "shoulder_lamp", "back"]
+const LIFTED := ["outer_legs", "torso_armor", "outer_torso", "belt", "arm_armor", "wrist", "shoulder_lamp", "back"]
 const CELL := 0.03
 var _lifted: Array = []      # meshes swapped for a lifted copy
 var _lift_cache := {}        # mesh + what is under it -> lifted copy
@@ -1231,6 +1232,29 @@ func _layer() -> void:
 									if thick[i] < h and pts[i].distance_squared_to(pts[b]) < 0.0007 and nrm[i].dot(nrm[b]) > 0.5:
 										thick[i] = h
 
+# Direction and distance are averaged over the skin within reach, weighted toward the closest.
+const EVEN_REACH := 0.06
+func _even_move(p: Vector3, grid: Dictionary, pts: PackedVector3Array, nrm: PackedVector3Array, thick: PackedFloat32Array) -> Vector3:
+	var c := _key(p)
+	var dir := Vector3.ZERO
+	var sum := 0.0
+	var high := 0.0
+	for x in range(-2, 3):
+		for y in range(-2, 3):
+			for z in range(-2, 3):
+				for i in grid.get(c + Vector3i(x, y, z), []):
+					var w := 1.0 - p.distance_to(pts[i]) / EVEN_REACH
+					if w <= 0.0:
+						continue
+					w *= w
+					dir += nrm[i] * w
+					if thick[i] > 0.0:
+						high += thick[i] * w
+						sum += w
+	if sum <= 0.0 or dir == Vector3.ZERO:
+		return Vector3.ZERO
+	return dir.normalized() * (minf(high / sum, 0.03) + 0.004)
+
 func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array, grid: Dictionary, thick: PackedFloat32Array) -> void:
 	var flat: ArrayMesh = mi.mesh
 	var name := String(mi.name)
@@ -1246,6 +1270,9 @@ func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array,
 		mi.mesh = _lift_cache[key]
 		_lifted.append(mi)
 		return
+	# A sash or tool belt moves out by the average of what is under it, so its edges stay straight.
+	var even := name.begins_with("EvclLamp") or name.begins_with("EvclBelt")
+	var moves := {}
 	var shift := 0.0
 	if bag:
 		for i in pts.size():
@@ -1257,7 +1284,16 @@ func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array,
 		var arrays := flat.surface_get_arrays(s)
 		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		for i in v.size():
-			if bag and v[i].z < -0.07:
+			if even:
+				# the lamp itself is rigid: all of it moves the same way
+				var at: Vector3 = flat.get_aabb().get_center() if name.begins_with("EvclLampHead") else v[i]
+				var q := Vector3i((at / 0.006).round())
+				if not moves.has(q):
+					moves[q] = _even_move(at, grid, pts, nrm, thick)
+				if moves[q] != Vector3.ZERO:
+					v[i] += moves[q]
+					changed = true
+			elif bag and v[i].z < -0.07:
 				if shift > 0.0:
 					v[i].z -= shift + 0.002
 					changed = true

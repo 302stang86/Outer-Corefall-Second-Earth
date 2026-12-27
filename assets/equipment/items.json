@@ -1842,6 +1842,62 @@
     "male": "vibration_damping_combat_wraps_m.glb.gz",
     "female": "vibration_damping_combat_wraps_f.glb.gz"
    }
+  },
+  {
+   "id": "dockworker_servo_bracer",
+   "name": "Dockworker Servo Bracer",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 2.2,
+   "status": "ready",
+   "files": {
+    "male": "dockworker_servo_bracer_m.glb.gz",
+    "female": "dockworker_servo_bracer_f.glb.gz"
+   }
+  },
+  {
+   "id": "repair_technician_gauntlet",
+   "name": "Repair Technician Gauntlet",
+   "category": "Gloves & Handwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "gloves",
+   "weight_lb": 1.2,
+   "status": "ready",
+   "files": {
+    "male": "repair_technician_gauntlet_m.glb.gz",
+    "female": "repair_technician_gauntlet_f.glb.gz"
+   }
+  },
+  {
+   "id": "modular_tool_belt",
+   "name": "Modular Tool Belt",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "belt",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "modular_tool_belt_m.glb.gz",
+    "female": "modular_tool_belt_f.glb.gz"
+   }
+  },
+  {
+   "id": "surveyor_shoulder_lamp",
+   "name": "Surveyor Shoulder Lamp",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shoulder_lamp",
+   "weight_lb": 1.1,
+   "status": "ready",
+   "files": {
+    "male": "surveyor_shoulder_lamp_m.glb.gz",
+    "female": "surveyor_shoulder_lamp_f.glb.gz"
+   }
   }
  ]
 }
