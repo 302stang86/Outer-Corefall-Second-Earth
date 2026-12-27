@@ -127,6 +127,9 @@ func _load_glb(file: String) -> Node3D:
 			var mat = m.get_active_material(s)
 			if mat is BaseMaterial3D and m.mesh.surface_get_arrays(s)[Mesh.ARRAY_COLOR] != null:
 				mat.vertex_color_use_as_albedo = true
+			# clear visors and lenses must not shade the face behind them
+			if mat is BaseMaterial3D and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
 # Arms down from the T-pose. Every model has the same skeleton, so the same turn keeps clothes on the body.

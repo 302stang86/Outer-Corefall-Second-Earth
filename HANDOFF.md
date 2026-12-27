@@ -393,3 +393,11 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Built all 27 hats from the headwear construction library v2 (js/headwear.js in CB-equipment). Head slot, male and female fits, hair pressed under the hat (circlet keeps normal hair height). No rarity, stats or motion.
 - Weight 2 lb each is a placeholder that needs Mitchell's approval (same as the earlier hats).
 - Checked with offline renders of both bodies and icons. Not yet run or walked on the PC.
+
+## 2026-12-27 - Staged run, group 1: unisex face masks PF-FM-01..18
+- Added 18 face items (slot face, rarity blank, both bodies). Builder: CB-equipment js/facemasks.js; tiles assets/prints/fmt_*.png.
+- Test Inventory only. Visual only: no filtration, protection, glow, HUD or flip action. atmosphere_filter_mask kept as a separate item.
+- scripts/test_inventory.gd: transparent materials no longer cast shadows (clear visor was greying the face; also applies to existing lenses).
+- Weights are placeholders pending Mitchell's approval (0.1 to 2.2 lb).
+- Rendered on both bodies in Godot 4.7 on Claude's copy. Not run or walked on the PC.
+- Remaining groups and held questions: see the staged run (rings, necklaces, missed catalog items, then the Test World item workbook).

@@ -3748,6 +3748,258 @@
     "male": "arctic_weather_sealed_ushanka_m.glb.gz",
     "female": "arctic_weather_sealed_ushanka_f.glb.gz"
    }
+  },
+  {
+   "id": "oil_stained_mechanic_cloth_half_mask",
+   "name": "Oil-Stained Mechanic Cloth Half-Mask",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.1,
+   "status": "ready",
+   "files": {
+    "male": "oil_stained_mechanic_cloth_half_mask_m.glb.gz",
+    "female": "oil_stained_mechanic_cloth_half_mask_f.glb.gz"
+   }
+  },
+  {
+   "id": "floral_embroidered_reusable_cotton_face_mask",
+   "name": "Floral-Embroidered Reusable Cotton Face Mask",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.1,
+   "status": "ready",
+   "files": {
+    "male": "floral_embroidered_reusable_cotton_face_mask_m.glb.gz",
+    "female": "floral_embroidered_reusable_cotton_face_mask_f.glb.gz"
+   }
+  },
+  {
+   "id": "colony_issue_disposable_dust_mask",
+   "name": "Colony-Issue Disposable Dust Mask",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.1,
+   "status": "ready",
+   "files": {
+    "male": "colony_issue_disposable_dust_mask_m.glb.gz",
+    "female": "colony_issue_disposable_dust_mask_f.glb.gz"
+   }
+  },
+  {
+   "id": "faded_camo_bandana_face_wrap",
+   "name": "Faded Camo Bandana Face Wrap",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "faded_camo_bandana_face_wrap_m.glb.gz",
+    "female": "faded_camo_bandana_face_wrap_f.glb.gz"
+   }
+  },
+  {
+   "id": "ribbed_knit_thermal_neck_to_nose_gaiter",
+   "name": "Ribbed Knit Thermal Neck-to-Nose Gaiter",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "ribbed_knit_thermal_neck_to_nose_gaiter_m.glb.gz",
+    "female": "ribbed_knit_thermal_neck_to_nose_gaiter_f.glb.gz"
+   }
+  },
+  {
+   "id": "clear_plastic_workshop_splash_shield",
+   "name": "Clear Plastic Workshop Splash Shield",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.5,
+   "status": "ready",
+   "files": {
+    "male": "clear_plastic_workshop_splash_shield_m.glb.gz",
+    "female": "clear_plastic_workshop_splash_shield_f.glb.gz"
+   }
+  },
+  {
+   "id": "dual_canister_painter_mining_half_face_respirator",
+   "name": "Dual-Canister Painter/Mining Half-Face Respirator",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "dual_canister_painter_mining_half_face_respirator_m.glb.gz",
+    "female": "dual_canister_painter_mining_half_face_respirator_f.glb.gz"
+   }
+  },
+  {
+   "id": "sleek_contoured_silicone_dust_filter_mask",
+   "name": "Sleek Contoured Silicone Dust-Filter Mask",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "sleek_contoured_silicone_dust_filter_mask_m.glb.gz",
+    "female": "sleek_contoured_silicone_dust_filter_mask_f.glb.gz"
+   }
+  },
+  {
+   "id": "vintage_rubber_surplus_gas_mask_single_filter",
+   "name": "Vintage Rubber Surplus Gas Mask (Single Filter)",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "vintage_rubber_surplus_gas_mask_single_filter_m.glb.gz",
+    "female": "vintage_rubber_surplus_gas_mask_single_filter_f.glb.gz"
+   }
+  },
+  {
+   "id": "steel_mesh_lower_face_tactical_mask",
+   "name": "Steel-Mesh Lower-Face Tactical Mask",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "steel_mesh_lower_face_tactical_mask_m.glb.gz",
+    "female": "steel_mesh_lower_face_tactical_mask_f.glb.gz"
+   }
+  },
+  {
+   "id": "cyberpunk_led_printed_half_face_street_mask",
+   "name": "Cyberpunk LED-Printed Half-Face Street Mask",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "cyberpunk_led_printed_half_face_street_mask_m.glb.gz",
+    "female": "cyberpunk_led_printed_half_face_street_mask_f.glb.gz"
+   }
+  },
+  {
+   "id": "industrial_welding_flip_down_face_shield",
+   "name": "Industrial Welding Flip-Down Face Shield",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "industrial_welding_flip_down_face_shield_m.glb.gz",
+    "female": "industrial_welding_flip_down_face_shield_f.glb.gz"
+   }
+  },
+  {
+   "id": "full_face_twin_canister_tactical_cbrn_mask",
+   "name": "Full-Face Twin-Canister Tactical CBRN Mask",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 1.8,
+   "status": "ready",
+   "files": {
+    "male": "full_face_twin_canister_tactical_cbrn_mask_m.glb.gz",
+    "female": "full_face_twin_canister_tactical_cbrn_mask_f.glb.gz"
+   }
+  },
+  {
+   "id": "low_profile_carbon_weave_recon_respirator",
+   "name": "Low-Profile Carbon-Weave Recon Respirator",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.5,
+   "status": "ready",
+   "files": {
+    "male": "low_profile_carbon_weave_recon_respirator_m.glb.gz",
+    "female": "low_profile_carbon_weave_recon_respirator_f.glb.gz"
+   }
+  },
+  {
+   "id": "core_energy_hazmat_gas_mask_with_hud_look",
+   "name": "Core-Energy Hazmat Gas Mask with HUD Look",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "core_energy_hazmat_gas_mask_with_hud_look_m.glb.gz",
+    "female": "core_energy_hazmat_gas_mask_with_hud_look_f.glb.gz"
+   }
+  },
+  {
+   "id": "heavy_armored_skull_visor_gas_mask",
+   "name": "Heavy Armored Skull-Visor Gas Mask",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 2.2,
+   "status": "ready",
+   "files": {
+    "male": "heavy_armored_skull_visor_gas_mask_m.glb.gz",
+    "female": "heavy_armored_skull_visor_gas_mask_f.glb.gz"
+   }
+  },
+  {
+   "id": "oni_inspired_holographic_filtered_combat_mask",
+   "name": "Oni-Inspired Holographic Filtered Combat Mask",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "oni_inspired_holographic_filtered_combat_mask_m.glb.gz",
+    "female": "oni_inspired_holographic_filtered_combat_mask_f.glb.gz"
+   }
+  },
+  {
+   "id": "self_sealing_exoplanet_oxygen_scrubber_gas_mask",
+   "name": "Self-Sealing Exoplanet Oxygen-Scrubber Gas Mask",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "self_sealing_exoplanet_oxygen_scrubber_gas_mask_m.glb.gz",
+    "female": "self_sealing_exoplanet_oxygen_scrubber_gas_mask_f.glb.gz"
+   }
   }
  ]
 }
