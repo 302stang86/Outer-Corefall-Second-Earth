@@ -931,7 +931,26 @@ func _refresh() -> void:
 					hat_has_hair = true
 	for m in _body.find_children("*", "MeshInstance3D", true, false):
 		if String(m.name).to_lower().begins_with("hair"):
-			m.visible = not hat_has_hair and not (worn.has("head") and worn["head"].get("hides_hair", false))
+			m.visible = not hat_has_hair and not (worn.has("head") and worn["head"].get("hides_hair", false)) \
+				and not (worn.has("full_body") and not worn.has("head") and worn["full_body"].get("hides_hair", false))
+	# A costume brings its own hood, mask, shoes and gloves. Each steps aside when something else is worn there.
+	for slot in ["full_body", "torso_armor", "outer_torso"]:
+		if not worn.has(slot):
+			continue
+		var costume := _model(worn[slot]["files"].get(gender, ""))
+		if costume == null:
+			continue
+		var closed: bool = worn.has("head") and worn["head"].get("closed", false)
+		for m in costume.find_children("*", "MeshInstance3D", true, false):
+			var part := String(m.name)
+			if part.begins_with("SetHead"):
+				m.visible = not worn.has("head")
+			elif part.begins_with("SetFace") or part.begins_with("EvclPlague"):
+				m.visible = not (worn.has("face") or worn.has("eyewear") or closed)
+			elif slot == "full_body" and (part.begins_with("Shoe") or part.begins_with("SetFeet") or part.begins_with("Paint")):
+				m.visible = not worn.has("footwear")
+			elif slot == "full_body" and (part.begins_with("Glove") or part.begins_with("SetHands")):
+				m.visible = not worn.has("gloves")
 	# Underwear is hidden where clothing covers it, so it cannot poke through. A shirt or full outfit hides the bra,
 	# and pants hide the briefs. Swimwear and long johns are ordinary clothes.
 	var shirt_on := worn.has("shirt") or worn.has("full_body")

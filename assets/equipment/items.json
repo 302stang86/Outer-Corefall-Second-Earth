@@ -6557,6 +6557,397 @@
     "male": "active_camo_chameleon_ghillie_cloak_m.glb.gz",
     "female": "active_camo_chameleon_ghillie_cloak_f.glb.gz"
    }
+  },
+  {
+   "id": "scrapyard_brawler_set",
+   "name": "Scrapyard Brawler Set",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "scrapyard_brawler_set_m.glb.gz"
+   }
+  },
+  {
+   "id": "survey_cartographer_set",
+   "name": "Survey Cartographer Set",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "survey_cartographer_set_f.glb.gz"
+   }
+  },
+  {
+   "id": "cardboard_duct_tape_mech_armor",
+   "name": "Cardboard Duct-Tape Mech Armor",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "cardboard_duct_tape_mech_armor_m.glb.gz",
+    "female": "cardboard_duct_tape_mech_armor_f.glb.gz"
+   }
+  },
+  {
+   "id": "simple_ribbed_cat_girl_lounge_set",
+   "name": "Simple Ribbed Cat-Girl Lounge Set",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "simple_ribbed_cat_girl_lounge_set_f.glb.gz"
+   }
+  },
+  {
+   "id": "faded_foam_medieval_knight_helmet_tunic",
+   "name": "Faded Foam Medieval Knight Helmet & Tunic",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "faded_foam_medieval_knight_helmet_tunic_m.glb.gz",
+    "female": "faded_foam_medieval_knight_helmet_tunic_f.glb.gz"
+   },
+   "hides_hair": true
+  },
+  {
+   "id": "thrift_store_karate_gi_with_black_belt",
+   "name": "Thrift-Store Karate Gi with Black Belt",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "thrift_store_karate_gi_with_black_belt_m.glb.gz"
+   }
+  },
+  {
+   "id": "sailor_collar_deck_officer_uniform",
+   "name": "Sailor-Collar Deck Officer Uniform",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "sailor_collar_deck_officer_uniform_f.glb.gz"
+   }
+  },
+  {
+   "id": "paper_mache_alien_antennae_foil_jumpsuit",
+   "name": "Paper Mache Alien Antennae & Foil Jumpsuit",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "paper_mache_alien_antennae_foil_jumpsuit_m.glb.gz",
+    "female": "paper_mache_alien_antennae_foil_jumpsuit_f.glb.gz"
+   }
+  },
+  {
+   "id": "sleeveless_gold_trim_shinobi_fighter_outfit_hakama_wraps",
+   "name": "Sleeveless Gold-Trim Shinobi Fighter Outfit (Hakama & Wraps)",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "sleeveless_gold_trim_shinobi_fighter_outfit_hakama_wraps_m.glb.gz"
+   }
+  },
+  {
+   "id": "teal_striped_nautical_bikini_pleated_blue_chain_belt_skirt",
+   "name": "Teal-Striped Nautical Bikini & Pleated Blue Chain-Belt Skirt",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "teal_striped_nautical_bikini_pleated_blue_chain_belt_skirt_f.glb.gz"
+   }
+  },
+  {
+   "id": "tactical_ninja_shinobi_wrap_split_toe_tabi",
+   "name": "Tactical Ninja Shinobi Wrap & Split-Toe Tabi",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "tactical_ninja_shinobi_wrap_split_toe_tabi_m.glb.gz",
+    "female": "tactical_ninja_shinobi_wrap_split_toe_tabi_f.glb.gz"
+   },
+   "hides_hair": true
+  },
+  {
+   "id": "wasteland_raider_spiked_shoulder_pad_harness",
+   "name": "Wasteland Raider Spiked Shoulder Pad & Harness",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "wasteland_raider_spiked_shoulder_pad_harness_m.glb.gz"
+   }
+  },
+  {
+   "id": "off_shoulder_lace_up_gothic_maid_ruched_mini_dress",
+   "name": "Off-Shoulder Lace-Up Gothic Maid Ruched Mini-Dress",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "off_shoulder_lace_up_gothic_maid_ruched_mini_dress_f.glb.gz"
+   }
+  },
+  {
+   "id": "steampunk_brass_riveted_leather_vest_goggles",
+   "name": "Steampunk Brass-Riveted Leather Vest & Goggles",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "steampunk_brass_riveted_leather_vest_goggles_m.glb.gz",
+    "female": "steampunk_brass_riveted_leather_vest_goggles_f.glb.gz"
+   }
+  },
+  {
+   "id": "red_and_black_masked_vigilante_hoodie_gloves",
+   "name": "Red-and-Black Masked Vigilante Hoodie & Gloves",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "red_and_black_masked_vigilante_hoodie_gloves_m.glb.gz"
+   }
+  },
+  {
+   "id": "olive_green_ribbed_turtleneck_shrug_bikini_garter_socks",
+   "name": "Olive-Green Ribbed Turtleneck Shrug, Bikini & Garter Socks",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "olive_green_ribbed_turtleneck_shrug_bikini_garter_socks_f.glb.gz"
+   }
+  },
+  {
+   "id": "desert_nomad_wrapped_tunic_scarf_set",
+   "name": "Desert Nomad Wrapped Tunic & Scarf Set",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "desert_nomad_wrapped_tunic_scarf_set_m.glb.gz"
+   },
+   "hides_hair": true
+  },
+  {
+   "id": "pastel_magical_girl_pleated_battle_skirt_ribbon_bow",
+   "name": "Pastel Magical-Girl Pleated Battle Skirt & Ribbon Bow",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "pastel_magical_girl_pleated_battle_skirt_ribbon_bow_f.glb.gz"
+   }
+  },
+  {
+   "id": "asymmetrical_buckled_fantasy_mercenary_armor_single_pauldron_dual_belts",
+   "name": "Asymmetrical Buckled Fantasy Mercenary Armor (Single Pauldron & Dual Belts)",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "asymmetrical_buckled_fantasy_mercenary_armor_single_pauldron_dual_belts_m.glb.gz"
+   }
+  },
+  {
+   "id": "high_slit_crimson_satin_floral_cheongsam_with_side_lacing_gold_medallion",
+   "name": "High-Slit Crimson Satin Floral Cheongsam with Side Lacing & Gold Medallion",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "high_slit_crimson_satin_floral_cheongsam_with_side_lacing_gold_medallion_f.glb.gz"
+   }
+  },
+  {
+   "id": "high_detail_anime_mecha_pilot_plugsuit",
+   "name": "High-Detail Anime Mecha Pilot Plugsuit",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "high_detail_anime_mecha_pilot_plugsuit_m.glb.gz",
+    "female": "high_detail_anime_mecha_pilot_plugsuit_f.glb.gz"
+   }
+  },
+  {
+   "id": "sleek_black_and_red_paneled_sci_fi_hero_jumpsuit_gloves_boots",
+   "name": "Sleek Black-and-Red Paneled Sci-Fi Hero Jumpsuit, Gloves & Boots",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "sleek_black_and_red_paneled_sci_fi_hero_jumpsuit_gloves_boots_m.glb.gz"
+   }
+  },
+  {
+   "id": "night_courier_climbing_suit",
+   "name": "Night Courier Climbing Suit",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "night_courier_climbing_suit_f.glb.gz"
+   }
+  },
+  {
+   "id": "glow_in_the_dark_core_energy_skeleton_suit",
+   "name": "Glow-In-The-Dark Core-Energy Skeleton Suit",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "glow_in_the_dark_core_energy_skeleton_suit_m.glb.gz",
+    "female": "glow_in_the_dark_core_energy_skeleton_suit_f.glb.gz"
+   },
+   "hides_hair": true
+  },
+  {
+   "id": "polished_chrome_retro_sci_fi_space_ranger_armor",
+   "name": "Polished Chrome Retro-Sci-Fi Space Ranger Armor",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "polished_chrome_retro_sci_fi_space_ranger_armor_m.glb.gz"
+   }
+  },
+  {
+   "id": "holographic_cyber_valkyrie_wings_armored_corset",
+   "name": "Holographic Cyber-Valkyrie Wings & Armored Corset",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "holographic_cyber_valkyrie_wings_armored_corset_f.glb.gz"
+   }
+  },
+  {
+   "id": "fully_functional_led_samurai_kabuto_mempo_mask",
+   "name": "Fully Functional LED Samurai Kabuto & Mempo Mask",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "fully_functional_led_samurai_kabuto_mempo_mask_m.glb.gz",
+    "female": "fully_functional_led_samurai_kabuto_mempo_mask_f.glb.gz"
+   },
+   "hides_hair": true
+  },
+  {
+   "id": "golden_trimmed_cyber_empress_bodysuit_floating_halo",
+   "name": "Golden-Trimmed Cyber-Empress Bodysuit & Floating Halo",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "golden_trimmed_cyber_empress_bodysuit_floating_halo_f.glb.gz"
+   }
+  },
+  {
+   "id": "full_body_sealed_star_cruiser_fleet_captain_dress_uniform",
+   "name": "Full-Body Sealed Star-Cruiser Fleet Captain Dress Uniform",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "full_body_sealed_star_cruiser_fleet_captain_dress_uniform_m.glb.gz",
+    "female": "full_body_sealed_star_cruiser_fleet_captain_dress_uniform_f.glb.gz"
+   }
   }
  ]
 }

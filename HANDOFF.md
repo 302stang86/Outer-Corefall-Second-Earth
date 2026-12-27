@@ -455,3 +455,10 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Skipped, not built: Cyberpunk LED-Trimmed Trench Coat, Arctic-Spec Heavy Fur-Collared Trench Coat. In group 12 also skip the Budget Retro Detective Trench Coat & Fedora and the Ornate Dark Fantasy Vampire Lord Tailcoat & Cape.
 - Added 5 items (CB-equipment js/jackets.js, jk_*): filament parka, recon jacket, ghillie poncho, chameleon cloak, plague doctor mask and short cloak. All end at the waist or hip.
 - Rendered on the matching bodies; not run in the game. No stats or rarity; catalog weights.
+
+## Group 12: costume sets (2026-12-27)
+- Mitchell: "proceed in groups but do not wait to proceed on each group when finished with a group". Groups 12 to 14 run back to back.
+- 29 costume sets added to the Test Inventory (CB-equipment js/costumes.js, costumes1.js to costumes3.js, cs_*). Full sets use the full-body slot; armor-only sets use the chest armor slot.
+- Skipped with the long coats: Budget Retro Detective Trench Coat & Fedora, Ornate Dark Fantasy Vampire Lord Tailcoat & Cape.
+- scripts/test_inventory.gd: a full-body set can hide the hair (hides_hair). Its own head, face, foot and hand pieces hide when a separate item is worn in that slot.
+- Rendered on the matching bodies; not run in the game. No stats or rarity; catalog weights.
