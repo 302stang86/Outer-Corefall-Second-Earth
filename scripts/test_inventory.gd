@@ -21,6 +21,10 @@ const CHESTS := [
 ]
 const VIEWS := {"Full": [0.88, 3.45], "Head": [1.62, 1.0], "Torso": [1.25, 1.6], "Hands": [0.95, 1.4], "Legs": [0.62, 1.9], "Feet": [0.16, 1.2]}
 const WEIGHT_LIMIT := 100.0
+# Inventory slots come from the backpack (items.json "bag_slots"). Worn items never take up a slot.
+const NO_BAG_SLOTS := 3
+# Characters who can only take certain bags. Shela has no equip screen yet, so this is used when she gets one.
+const NPC_BAGS := {"shela": ["canvas_school_backpack"]}
 
 var gender := "female"
 var items: Array = []
@@ -52,6 +56,8 @@ var _grid: GridContainer
 var _tabs: HBoxContainer
 var _slot_tiles := {}          # slot -> tile
 var _weight: Label
+var _bag_label: Label
+var _bag_grid: GridContainer
 var _empty: Label
 var _who := {}                 # gender -> button
 var _tip: PanelContainer
@@ -604,7 +610,7 @@ func _build_collection() -> void:
 	_page.add_child(_tabs)
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(912, 248)
-	scroll.size = Vector2(668, 590)
+	scroll.size = Vector2(668, 420)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	_page.add_child(scroll)
@@ -614,6 +620,13 @@ func _build_collection() -> void:
 	_grid.add_theme_constant_override("v_separation", 6)
 	scroll.add_child(_grid)
 	_empty = _label(_page, "Nothing here yet for this body.", Vector2(930, 270), 17, CyberDraw.DIM)
+	_bag_label = _label(_page, "", Vector2(920, 680), 17, Color.WHITE)
+	_bag_grid = GridContainer.new()
+	_bag_grid.columns = 9
+	_bag_grid.position = Vector2(916, 710)
+	_bag_grid.add_theme_constant_override("h_separation", 6)
+	_bag_grid.add_theme_constant_override("v_separation", 6)
+	_page.add_child(_bag_grid)
 
 	_tip = PanelContainer.new()
 	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -929,7 +942,26 @@ func _refresh() -> void:
 	_layer()
 	_weight.text = "%s / %d lb" % [str(snappedf(total, 0.1)), int(WEIGHT_LIMIT)]
 	_weight.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35) if total > WEIGHT_LIMIT else CyberDraw.TEXT)
+	_fill_bag()
 	_mark()
+
+func inventory_slots() -> int:
+	return int(worn["back"].get("bag_slots", NO_BAG_SLOTS)) if worn.has("back") else NO_BAG_SLOTS
+
+# One empty box per slot the character can carry right now.
+func _fill_bag() -> void:
+	var count := inventory_slots()
+	var bag: String = str(worn["back"]["name"]) if worn.has("back") else "no backpack"
+	_bag_label.text = "INVENTORY SLOTS: %d  (%s)" % [count, bag]
+	for c in _bag_grid.get_children():
+		_bag_grid.remove_child(c)
+		c.queue_free()
+	for i in count:
+		var box := Panel.new()
+		box.custom_minimum_size = Vector2(68, 62)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_theme_stylebox_override("panel", UITheme._box(Color(0.03, 0.10, 0.15, 0.95), CyberDraw.ACCENT, 1))
+		_bag_grid.add_child(box)
 
 # Forearm armor goes where the combat wraps, the impact glove cuffs and the field terminal sit, so those are
 # put away while it is worn. The hands of the gloves stay. Parts of one colour are merged into one mesh, so

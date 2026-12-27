@@ -316,3 +316,5 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - 2026-12-26: Mitchell rule: slim or form-fitting long pants tuck into footwear taller than the ankle; all other long pants cover the tall part. Flags in items.json: footwear "top", pants "long" and "slim" (leggings, long johns, two slim-fit pants). Footwear top over 0.2 m counts as tall.
 - 2026-12-26: Outer layers (overalls, vests, jackets, mantle, packs) are lifted at run time by the thickness of what is worn under them (test_inventory.gd _layer). Models are still built on the bare body.
 - 2026-12-26: Library group 3 added (forearm bracers and field-shield bracer in Arms; impact gloves and combat wraps in Gloves). With Arms armor worn, the wrap sleeves, impact cuffs and field terminal are put away. Weights are estimates.
+
+- 2026-12-26: Backpacks set inventory slots (Mitchell): no backpack 3, canvas school 6, 40L hiking 9, MOLLE assault 18. Worn items take no slot. Shela: small backpack only (NPC_BAGS in test_inventory.gd; she has no equip screen yet). Test Inventory shows empty slot boxes; storing items in them is not built. PC install: assets/equipment_pack_16.zip.

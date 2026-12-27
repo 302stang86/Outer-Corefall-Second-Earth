@@ -1091,7 +1091,8 @@
    "files": {
     "male": "canvas_school_backpack_m.glb.gz",
     "female": "canvas_school_backpack_f.glb.gz"
-   }
+   },
+   "bag_slots": 6
   },
   {
    "id": "wide_canvas_military_web_belt",
@@ -1141,7 +1142,8 @@
    "files": {
     "male": "40l_frame_hiking_backpack_m.glb.gz",
     "female": "40l_frame_hiking_backpack_f.glb.gz"
-   }
+   },
+   "bag_slots": 9
   },
   {
    "id": "rugged_analog_compass_watch",
@@ -1167,7 +1169,8 @@
    "files": {
     "male": "tactical_hydration_molle_assault_pack_m.glb.gz",
     "female": "tactical_hydration_molle_assault_pack_f.glb.gz"
-   }
+   },
+   "bag_slots": 18
   },
   {
    "id": "quick_release_tactical_utility_rig_belt",
