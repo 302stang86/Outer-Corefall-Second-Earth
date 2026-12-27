@@ -7187,6 +7187,156 @@
     "male": "motorized_underwater_scooter_harness_m.glb.gz",
     "female": "motorized_underwater_scooter_harness_f.glb.gz"
    }
+  },
+  {
+   "id": "fuzzy_earmuffs_knit_leg_warmers",
+   "name": "Fuzzy Earmuffs & Knit Leg Warmers",
+   "category": "Winter & Arctic Survival",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "fuzzy_earmuffs_knit_leg_warmers_f.glb.gz"
+   }
+  },
+  {
+   "id": "fleece_lined_plaid_trapper_hat_ushanka",
+   "name": "Fleece-Lined Plaid Trapper Hat / Ushanka",
+   "category": "Winter & Arctic Survival",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "fleece_lined_plaid_trapper_hat_ushanka_m.glb.gz",
+    "female": "fleece_lined_plaid_trapper_hat_ushanka_f.glb.gz"
+   }
+  },
+  {
+   "id": "quilted_belted_down_ski_suit",
+   "name": "Quilted Belted Down Ski Suit",
+   "category": "Winter & Arctic Survival",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "quilted_belted_down_ski_suit_f.glb.gz"
+   }
+  },
+  {
+   "id": "sleek_alpine_recon_white_out_camo_suit",
+   "name": "Sleek Alpine Recon White-Out Camo Suit",
+   "category": "Winter & Arctic Survival",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "sleek_alpine_recon_white_out_camo_suit_f.glb.gz"
+   },
+   "hides_hair": true
+  },
+  {
+   "id": "cryo_grade_pressurized_tundra_survival_suit",
+   "name": "Cryo-Grade Pressurized Tundra Survival Suit",
+   "category": "Winter & Arctic Survival",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "cryo_grade_pressurized_tundra_survival_suit_m.glb.gz",
+    "female": "cryo_grade_pressurized_tundra_survival_suit_f.glb.gz"
+   },
+   "hides_hair": true
+  },
+  {
+   "id": "thermal_reflective_silver_ski_catsuit",
+   "name": "Thermal-Reflective Silver Ski Catsuit",
+   "category": "Winter & Arctic Survival",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "thermal_reflective_silver_ski_catsuit_f.glb.gz"
+   }
+  },
+  {
+   "id": "heavy_kevlar_shoulder_pad_assault_harness",
+   "name": "Heavy Kevlar Shoulder-Pad Assault Harness",
+   "category": "Heavy Tactical & Black-Ops Gear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "heavy_kevlar_shoulder_pad_assault_harness_m.glb.gz"
+   }
+  },
+  {
+   "id": "heavy_juggernaut_bomb_disposal_eod_suit",
+   "name": "Heavy Juggernaut Bomb-Disposal EOD Suit",
+   "category": "Heavy Tactical & Black-Ops Gear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "heavy_juggernaut_bomb_disposal_eod_suit_m.glb.gz"
+   },
+   "hides_hair": true
+  },
+  {
+   "id": "night_stalker_adaptive_black_matte_stealth_suit",
+   "name": "Night-Stalker Adaptive Black-Matte Stealth Suit",
+   "category": "Heavy Tactical & Black-Ops Gear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "night_stalker_adaptive_black_matte_stealth_suit_f.glb.gz"
+   },
+   "hides_hair": true
+  },
+  {
+   "id": "exo_reinforced_breacher_ballistic_armor",
+   "name": "Exo-Reinforced Breacher Ballistic Armor",
+   "category": "Heavy Tactical & Black-Ops Gear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "exo_reinforced_breacher_ballistic_armor_m.glb.gz"
+   }
+  },
+  {
+   "id": "shadow_weave_zero_noise_infiltration_suit",
+   "name": "Shadow-Weave Zero-Noise Infiltration Suit",
+   "category": "Heavy Tactical & Black-Ops Gear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "shadow_weave_zero_noise_infiltration_suit_f.glb.gz"
+   },
+   "hides_hair": true
   }
  ]
 }

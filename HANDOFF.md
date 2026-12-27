@@ -467,3 +467,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - 18 items added to the Test Inventory (CB-equipment js/costumes4.js, cs_*): 15 full sets and 3 chest pieces (tailored vest, velvet rig, underwater scooter harness).
 - Tops worn over a swimsuit are eased out (clearBase in js/costumes.js) so the swimsuit does not poke through.
 - Rendered on the matching bodies; not run in the game. No stats or rarity; catalog weights.
+
+## Group 14: winter outfits and heavy suits (2026-12-27)
+- 11 items added to the Test Inventory (CB-equipment js/costumes5.js, cs_*; the plaid trapper hat is hw27p in js/headwear.js).
+- All staged groups (1 to 14) are done. Skipped at Mitchell's request: long coats.
+- Rendered on the matching bodies; not run in the game. No stats or rarity; catalog weights.
