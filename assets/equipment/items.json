@@ -2069,6 +2069,66 @@
     "female": "quiet_step_boots_f.glb.gz"
    },
    "top": 0.245
+  },
+  {
+   "id": "mineral_field_stabilizer_harness",
+   "name": "Mineral-Field Stabilizer Harness",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "mineral_field_stabilizer_harness_m.glb.gz",
+    "female": "mineral_field_stabilizer_harness_f.glb.gz"
+   }
+  },
+  {
+   "id": "medical_rescue_harness",
+   "name": "Medical Rescue Harness",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "medical_rescue_harness_m.glb.gz",
+    "female": "medical_rescue_harness_f.glb.gz"
+   }
+  },
+  {
+   "id": "core_cell_field_power_pack",
+   "name": "Core-Cell Field Power Pack",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "back",
+   "weight_lb": 12,
+   "status": "ready",
+   "files": {
+    "male": "core_cell_field_power_pack_m.glb.gz",
+    "female": "core_cell_field_power_pack_f.glb.gz"
+   },
+   "bag_slots": 3,
+   "rear_icon": true
+  },
+  {
+   "id": "mineral_sampling_backpack",
+   "name": "Mineral Sampling Backpack",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "back",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "mineral_sampling_backpack_m.glb.gz",
+    "female": "mineral_sampling_backpack_f.glb.gz"
+   },
+   "bag_slots": 9,
+   "rear_icon": true
   }
  ]
 }

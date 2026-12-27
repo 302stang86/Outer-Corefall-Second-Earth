@@ -337,3 +337,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Pack 19. _unpack now reads pack numbers up to 99. Mantles and wrist guards use the averaged lift in _lift.
 - Checked in the cloud only: renders on both bodies, layered outfits, icons, backpack test (12 checks). Not run on the PC; walking/animation not checked.
 - Open: chest rigs poke through jackets worn over them.
+
+## 2026-12-26 — Equipment library group 7 (EVCL 25-28), Test Inventory only
+- Added: Mineral-Field Stabilizer Harness, Medical Rescue Harness (Chest Armor; pouches give no storage); Core-Cell Field Power Pack (Back, 3 inventory slots), Mineral Sampling Backpack (Back, 9 inventory slots). Mitchell chose the slot counts. Weights are estimates.
+- Pack 20. New pack straps (PackHarnessEvcl*) use the averaged lift. items.json "rear_icon" draws a back item's icon from behind.
+- Checked in the cloud only: renders on both bodies, layered outfits, icons, slot counts, backpack test (12 checks). Not run on the PC; walking/animation not checked.

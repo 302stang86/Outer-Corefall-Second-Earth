@@ -56,6 +56,7 @@ func _run():
 					for v in m.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
 						if v.x > 0.0: side = 1.0
 		var yaw := 0.55 * side
+		if it.get("rear_icon", false): yaw += PI  # packs whose detail is on the back face
 		var turn := Basis(Vector3.UP, -yaw) 
 		var lo := Vector3(1e9, 1e9, 1e9)
 		var hi := -lo
