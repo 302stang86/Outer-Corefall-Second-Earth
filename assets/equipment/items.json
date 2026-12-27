@@ -5686,6 +5686,218 @@
    "files": {
     "female": "silver_clawed_opera_length_leather_gloves_f.glb.gz"
    }
+  },
+  {
+   "id": "rawhide_archer_s_armguard",
+   "name": "Rawhide Archer's Armguard",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "rawhide_archer_s_armguard_m.glb.gz"
+   }
+  },
+  {
+   "id": "stitched_leather_wrist_cuffs",
+   "name": "Stitched Leather Wrist Cuffs",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "female": "stitched_leather_wrist_cuffs_f.glb.gz"
+   }
+  },
+  {
+   "id": "duct_taped_magazine_forearm_wraps",
+   "name": "Duct-Taped Magazine Forearm Wraps",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "duct_taped_magazine_forearm_wraps_m.glb.gz",
+    "female": "duct_taped_magazine_forearm_wraps_f.glb.gz"
+   }
+  },
+  {
+   "id": "padded_cotton_elbow_sleeves",
+   "name": "Padded Cotton Elbow Sleeves",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "padded_cotton_elbow_sleeves_m.glb.gz"
+   }
+  },
+  {
+   "id": "ribbon_tied_forearm_wraps",
+   "name": "Ribbon-Tied Forearm Wraps",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "female": "ribbon_tied_forearm_wraps_f.glb.gz"
+   }
+  },
+  {
+   "id": "riot_police_polycarbonate_forearm_shields",
+   "name": "Riot-Police Polycarbonate Forearm Shields",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "riot_police_polycarbonate_forearm_shields_m.glb.gz"
+   }
+  },
+  {
+   "id": "lightweight_kevlar_sleeve_bracers",
+   "name": "Lightweight Kevlar-Sleeve Bracers",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "female": "lightweight_kevlar_sleeve_bracers_f.glb.gz"
+   }
+  },
+  {
+   "id": "layered_leather_mercenary_pauldron_guard",
+   "name": "Layered Leather Mercenary Pauldron & Guard",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "layered_leather_mercenary_pauldron_guard_m.glb.gz"
+   }
+  },
+  {
+   "id": "fitted_mesh_backed_forearm_bracers",
+   "name": "Fitted Mesh-Backed Forearm Bracers",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "female": "fitted_mesh_backed_forearm_bracers_f.glb.gz"
+   }
+  },
+  {
+   "id": "reinforced_steel_mesh_butcher_s_gauntlet_guards",
+   "name": "Reinforced Steel-Mesh Butcher's Gauntlet Guards",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "reinforced_steel_mesh_butcher_s_gauntlet_guards_m.glb.gz",
+    "female": "reinforced_steel_mesh_butcher_s_gauntlet_guards_f.glb.gz"
+   }
+  },
+  {
+   "id": "pneumatic_shock_absorbing_arm_bracers",
+   "name": "Pneumatic Shock-Absorbing Arm Bracers",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "pneumatic_shock_absorbing_arm_bracers_m.glb.gz"
+   }
+  },
+  {
+   "id": "low_profile_carbon_weave_tactical_sleeves",
+   "name": "Low-Profile Carbon-Weave Tactical Sleeves",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "female": "low_profile_carbon_weave_tactical_sleeves_f.glb.gz"
+   }
+  },
+  {
+   "id": "articulated_titanium_vambraces",
+   "name": "Articulated Titanium Vambraces",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "articulated_titanium_vambraces_m.glb.gz",
+    "female": "articulated_titanium_vambraces_f.glb.gz"
+   }
+  },
+  {
+   "id": "red_piped_composite_tactical_arm_guards",
+   "name": "Red-Piped Composite Tactical Arm Guards",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "red_piped_composite_tactical_arm_guards_m.glb.gz"
+   }
+  },
+  {
+   "id": "articulated_chrome_valkyrie_forearm_plates",
+   "name": "Articulated Chrome Valkyrie Forearm Plates",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "female": "articulated_chrome_valkyrie_forearm_plates_f.glb.gz"
+   }
+  },
+  {
+   "id": "grounded_copper_coil_arc_shield_bracers",
+   "name": "Grounded Copper-Coil Arc-Shield Bracers",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "grounded_copper_coil_arc_shield_bracers_m.glb.gz",
+    "female": "grounded_copper_coil_arc_shield_bracers_f.glb.gz"
+   }
   }
  ]
 }

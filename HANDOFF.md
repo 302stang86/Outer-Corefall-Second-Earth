@@ -426,3 +426,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - 11 shirts (CB-equipment js/shirts2.js, ids gx01..gx11) and 9 gloves (js/gloves.js) added to the Test Inventory. Mesh, fishnet, halter and open fronts use real cut-outs; female see-through tops keep an opaque band under the mesh.
 - Rendered on the matching bodies. Bare fingers on both equipment base bodies look very thin (existing base model, visible with fingerless gloves); not changed, to be raised with Mitchell.
 - No stats or rarity; catalog weights.
+
+## Staged run, group 7: missed arm armor (2026-12-27)
+- 16 arm armor pieces added to the Test Inventory (CB-equipment js/armarmor.js, hooked from js/evcl.js as aa_*). Drawn on the body and rendered on the matching bodies.
+- Archer's armguard and mercenary pauldron are left arm only; the rest are pairs.
+- No stats or rarity; catalog weights.
