@@ -5420,6 +5420,272 @@
     "male": "polarized_floating_watersports_sunglasses_m.glb.gz",
     "female": "polarized_floating_watersports_sunglasses_f.glb.gz"
    }
+  },
+  {
+   "id": "sleeveless_red_button_front_brawler_vest",
+   "name": "Sleeveless Red Button-Front Brawler Vest",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "sleeveless_red_button_front_brawler_vest_m.glb.gz"
+   }
+  },
+  {
+   "id": "temperature_adapting_micro_weave_bodysuit_top",
+   "name": "Temperature-Adapting Micro-Weave Bodysuit Top",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "female": "temperature_adapting_micro_weave_bodysuit_top_f.glb.gz"
+   }
+  },
+  {
+   "id": "kevlar_lined_concealed_armor_undershirt",
+   "name": "Kevlar-Lined Concealed-Armor Undershirt",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "kevlar_lined_concealed_armor_undershirt_m.glb.gz",
+    "female": "kevlar_lined_concealed_armor_undershirt_f.glb.gz"
+   }
+  },
+  {
+   "id": "sleeveless_mandarin_collar_gold_trim_tunic",
+   "name": "Sleeveless Mandarin-Collar Gold-Trim Tunic",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "sleeveless_mandarin_collar_gold_trim_tunic_m.glb.gz"
+   }
+  },
+  {
+   "id": "ribbon_laced_gothic_halter_crop_top",
+   "name": "Ribbon-Laced Gothic Halter Crop Top",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "female": "ribbon_laced_gothic_halter_crop_top_f.glb.gz"
+   }
+  },
+  {
+   "id": "energy_dissipating_faraday_under_tunic",
+   "name": "Energy-Dissipating Faraday Under-Tunic",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "energy_dissipating_faraday_under_tunic_m.glb.gz",
+    "female": "energy_dissipating_faraday_under_tunic_f.glb.gz"
+   }
+  },
+  {
+   "id": "sheer_mesh_long_sleeve_top",
+   "name": "Sheer Mesh Long-Sleeve Top",
+   "category": "Alluring & Nightlife Outfits",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "sheer_mesh_long_sleeve_top_m.glb.gz",
+    "female": "sheer_mesh_long_sleeve_top_f.glb.gz"
+   }
+  },
+  {
+   "id": "fishnet_layered_oversized_street_shirt",
+   "name": "Fishnet-Layered Oversized Street Shirt",
+   "category": "Alluring & Nightlife Outfits",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "fishnet_layered_oversized_street_shirt_m.glb.gz",
+    "female": "fishnet_layered_oversized_street_shirt_f.glb.gz"
+   }
+  },
+  {
+   "id": "draped_open_chest_silk_syndicate_shirt",
+   "name": "Draped Open-Chest Silk Syndicate Shirt",
+   "category": "Alluring & Nightlife Outfits",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "draped_open_chest_silk_syndicate_shirt_m.glb.gz"
+   }
+  },
+  {
+   "id": "open_terrycloth_cabana_shirt",
+   "name": "Open Terrycloth Cabana Shirt",
+   "category": "Beach & Resort Wear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "open_terrycloth_cabana_shirt_m.glb.gz"
+   }
+  },
+  {
+   "id": "neoprene_rash_guard_swim_top",
+   "name": "Neoprene Rash Guard Swim Top",
+   "category": "Beach & Resort Wear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "neoprene_rash_guard_swim_top_m.glb.gz",
+    "female": "neoprene_rash_guard_swim_top_f.glb.gz"
+   }
+  },
+  {
+   "id": "lace_trimmed_fingerless_wrist_gloves",
+   "name": "Lace-Trimmed Fingerless Wrist Gloves",
+   "category": "Gloves & Handwear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "gloves",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "female": "lace_trimmed_fingerless_wrist_gloves_f.glb.gz"
+   }
+  },
+  {
+   "id": "thin_satin_evening_gloves",
+   "name": "Thin Satin Evening Gloves",
+   "category": "Gloves & Handwear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "gloves",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "female": "thin_satin_evening_gloves_f.glb.gz"
+   }
+  },
+  {
+   "id": "stitched_leather_biker_gauntlets",
+   "name": "Stitched Leather Biker Gauntlets",
+   "category": "Gloves & Handwear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "gloves",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "stitched_leather_biker_gauntlets_m.glb.gz"
+   }
+  },
+  {
+   "id": "ribbed_knit_elbow_length_arm_warmers",
+   "name": "Ribbed Knit Elbow-Length Arm Warmers",
+   "category": "Gloves & Handwear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "gloves",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "female": "ribbed_knit_elbow_length_arm_warmers_f.glb.gz"
+   }
+  },
+  {
+   "id": "servo_assisted_heavy_lifting_gloves",
+   "name": "Servo-Assisted Heavy Lifting Gloves",
+   "category": "Gloves & Handwear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "gloves",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "servo_assisted_heavy_lifting_gloves_m.glb.gz"
+   }
+  },
+  {
+   "id": "kevlar_reinforced_cut_proof_recon_gloves",
+   "name": "Kevlar-Reinforced Cut-Proof Recon Gloves",
+   "category": "Gloves & Handwear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "gloves",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "female": "kevlar_reinforced_cut_proof_recon_gloves_f.glb.gz"
+   }
+  },
+  {
+   "id": "hard_knuckle_tactical_assault_gloves",
+   "name": "Hard-Knuckle Tactical Assault Gloves",
+   "category": "Gloves & Handwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "gloves",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "hard_knuckle_tactical_assault_gloves_m.glb.gz",
+    "female": "hard_knuckle_tactical_assault_gloves_f.glb.gz"
+   }
+  },
+  {
+   "id": "armored_paneled_sci_fi_hero_gloves",
+   "name": "Armored Paneled Sci-Fi Hero Gloves",
+   "category": "Gloves & Handwear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "gloves",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "armored_paneled_sci_fi_hero_gloves_m.glb.gz"
+   }
+  },
+  {
+   "id": "silver_clawed_opera_length_leather_gloves",
+   "name": "Silver-Clawed Opera-Length Leather Gloves",
+   "category": "Gloves & Handwear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "gloves",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "female": "silver_clawed_opera_length_leather_gloves_f.glb.gz"
+   }
   }
  ]
 }

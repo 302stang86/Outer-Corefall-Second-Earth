@@ -421,3 +421,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - The GPS scanner pad is drawn ("show": true); the charger cuff is not (small wristband rule).
 - Crossbody Courier Sling Bag skipped: its inventory slot count is an open question.
 - No stats or rarity; catalog placeholder weights.
+
+## Staged run, group 6: missed shirts and gloves (2026-12-27)
+- 11 shirts (CB-equipment js/shirts2.js, ids gx01..gx11) and 9 gloves (js/gloves.js) added to the Test Inventory. Mesh, fishnet, halter and open fronts use real cut-outs; female see-through tops keep an opaque band under the mesh.
+- Rendered on the matching bodies. Bare fingers on both equipment base bodies look very thin (existing base model, visible with fingerless gloves); not changed, to be raised with Mitchell.
+- No stats or rarity; catalog weights.
