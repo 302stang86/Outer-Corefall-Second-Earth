@@ -354,3 +354,11 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Pack 22.
 - Checked in the cloud only: renders on both bodies, icons, backpack test (12 checks). Not run on the PC; walking/animation not checked (longcoat tails over pants may clip in motion).
 - All 40 EVCL entries are now built.
+
+## 2026-12-27 (Claude) - Painted clothing test set (PF-GS 01/14/16/24, PF-FL 01/03/10/20), Test Inventory only
+- Waiting on Mitchell's approval of the look before the other 40.
+- Unisex: both bodies. Shirt slot and pants slot. No rarity or stats. Weights are estimates.
+- Made in CB-equipment js/prints.js (print and fabric mapping). Art in CB-equipment assets/prints/.
+- PARTIAL: PF-GS-14 is a fitted tee with elbow sleeves, not the roomy drop-shoulder cut. PF-FL-10 buckle straps are flat painted bands. PF-GS-24 has no true high stand collar.
+- Checked in the cloud only (renders on both bodies, icons, backpack test). Not run on the PC; walking, sitting and ragdoll not checked. Shela fit not checked.
+- Pack 23. No script change.

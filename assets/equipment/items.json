@@ -2402,6 +2402,120 @@
     "female": "vector_assist_boots_f.glb.gz"
    },
    "top": 0.286
+  },
+  {
+   "id": "touch_second_earth_grass_tee",
+   "name": "Touch Second Earth Grass Tee",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "touch_second_earth_grass_tee_m.glb.gz",
+    "female": "touch_second_earth_grass_tee_f.glb.gz"
+   }
+  },
+  {
+   "id": "acid_wash_oversized_streetwear",
+   "name": "Acid-Wash Oversized Streetwear",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "acid_wash_oversized_streetwear_m.glb.gz",
+    "female": "acid_wash_oversized_streetwear_f.glb.gz"
+   }
+  },
+  {
+   "id": "tropical_alien_flora_camp_shirt",
+   "name": "Tropical Alien-Flora Camp Shirt",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.5,
+   "status": "ready",
+   "files": {
+    "male": "tropical_alien_flora_camp_shirt_m.glb.gz",
+    "female": "tropical_alien_flora_camp_shirt_f.glb.gz"
+   }
+  },
+  {
+   "id": "cyber_shinobi_high_collar_top",
+   "name": "Cyber-Shinobi High-Collar Top",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.9,
+   "status": "ready",
+   "files": {
+    "male": "cyber_shinobi_high_collar_top_m.glb.gz",
+    "female": "cyber_shinobi_high_collar_top_f.glb.gz"
+   }
+  },
+  {
+   "id": "crater_patch_denim_shorts",
+   "name": "Crater Patch Denim Shorts",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "crater_patch_denim_shorts_m.glb.gz",
+    "female": "crater_patch_denim_shorts_f.glb.gz"
+   }
+  },
+  {
+   "id": "pleated_charcoal_dress_slacks",
+   "name": "Pleated Charcoal Dress Slacks",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.2,
+   "status": "ready",
+   "files": {
+    "male": "pleated_charcoal_dress_slacks_m.glb.gz",
+    "female": "pleated_charcoal_dress_slacks_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "colorblock_cargo_pants",
+   "name": "Colorblock Cargo Pants",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.8,
+   "status": "ready",
+   "files": {
+    "male": "colorblock_cargo_pants_m.glb.gz",
+    "female": "colorblock_cargo_pants_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "holo_circuit_micro_shorts",
+   "name": "Holo-Circuit Micro-Shorts",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "holo_circuit_micro_shorts_m.glb.gz",
+    "female": "holo_circuit_micro_shorts_f.glb.gz"
+   }
   }
  ]
 }
