@@ -41,7 +41,7 @@ func _run():
 			continue
 		var files: Dictionary = it["files"]
 		# rings are never drawn on the character, so their pictures are drawn here as plain bands
-		var model: Node3D = _band(it["id"]) if it["slot"] == "ring" and not it.get("icon_model", false) else _chain(it["id"]) if str(it["id"]).contains("chain") and it["slot"] == "neck" else t._load_glb(str(files.get("female", files.get("male", ""))))
+		var model: Node3D = _band(it["id"]) if it["slot"] == "ring" and not it.get("icon_model", false) else _chain(it["id"]) if str(it["id"]).contains("chain") and it["slot"] == "neck" and not it.get("icon_front", false) else t._load_glb(str(files.get("female", files.get("male", ""))))
 		if model == null:
 			print("MISSING ", it["id"])
 			continue
@@ -60,7 +60,12 @@ func _run():
 						if v.x > 0.0: side = 1.0
 		var yaw := 0.55 * side
 		if it.get("rear_icon", false): yaw += PI  # packs whose detail is on the back face
-		var turn := Basis(Vector3.UP, -yaw) 
+		var pitch := 0.22
+		if it.get("icon_front", false):  # necklaces: face on and tipped down, so the whole loop reads
+			yaw = 0.0
+			pitch = 0.34
+		var turn := Basis(Vector3.UP, -yaw)
+		if it.get("icon_front", false): turn = Basis(Vector3.RIGHT, pitch) * turn
 		var lo := Vector3(1e9, 1e9, 1e9)
 		var hi := -lo
 		for m in model.find_children("*", "MeshInstance3D", true, false):
@@ -78,7 +83,6 @@ func _run():
 		var mid: Vector3 = (lo + hi) * 0.5
 		var ext: Vector3 = hi - lo
 		var centre: Vector3 = turn.inverse() * mid
-		var pitch := 0.22
 		var dir := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 		cam.size = maxf(maxf(ext.x, ext.y), 0.02) * 1.16
 		cam.near = 0.01

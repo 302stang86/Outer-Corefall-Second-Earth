@@ -858,6 +858,8 @@ func _shows(it: Dictionary) -> bool:
 	# Larger wrist gear, such as the field terminal, is drawn even though it uses the watch slot.
 	if it.get("show", false):
 		return true
+	if it.get("no_show", false):
+		return false
 	if it["slot"] in ["ring", "wrist"]:
 		return false
 	var title: String = str(it["name"]).to_lower()

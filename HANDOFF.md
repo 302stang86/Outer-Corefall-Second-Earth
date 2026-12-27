@@ -406,3 +406,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Added 26 ring items (slot ring, rarity blank, both bodies, 0.05 lb placeholder). PF-RG-17 not built. Builder: CB-equipment js/rings.js; tiles assets/prints/rgt_*.png.
 - Rings are modelled on the left ring finger but, per the standing rule, not drawn on the character. tools/render_icons.gd now pictures items flagged "icon_model" from their own model; the 5 older rings keep the plain band picture.
 - Test Inventory only. Visual only; no functions, emission or motion. Not run or walked on the PC.
+
+## Staged run, group 3: unisex necklaces (2026-12-27)
+- PF-NK-01..28 added to the Test Inventory neck slot (CB-equipment js/necklaces.js, tiles assets/prints/nkt_*.png). No stats or rarity; placeholder weight 0.2 lb.
+- Not drawn on the character, including the chokers and collars: items.json "no_show": true (honored by _shows in scripts/test_inventory.gd). Removing the flag draws a piece; fit on the body has not been checked in renders.
+- Inventory pictures are rendered from the models face on ("icon_front": true, tools/render_icons.gd).

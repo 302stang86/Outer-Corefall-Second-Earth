@@ -4390,6 +4390,454 @@
     "female": "terraforming_beacon_locator_ring_f.glb.gz"
    },
    "icon_model": true
+  },
+  {
+   "id": "steel_cable_bolt_necklace",
+   "name": "Steel-Cable Bolt Necklace",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "steel_cable_bolt_necklace_m.glb.gz",
+    "female": "steel_cable_bolt_necklace_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "layered_silver_twin_moons_necklace",
+   "name": "Layered Silver Twin-Moons Necklace",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "layered_silver_twin_moons_necklace_m.glb.gz",
+    "female": "layered_silver_twin_moons_necklace_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "paperclip_explorer_lanyard",
+   "name": "Paperclip Explorer Lanyard",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "paperclip_explorer_lanyard_m.glb.gz",
+    "female": "paperclip_explorer_lanyard_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "salvaged_colony_sector_tag",
+   "name": "Salvaged Colony Sector Tag",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "salvaged_colony_sector_tag_m.glb.gz",
+    "female": "salvaged_colony_sector_tag_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "crater_pebble_choker",
+   "name": "Crater Pebble Choker",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "crater_pebble_choker_m.glb.gz",
+    "female": "crater_pebble_choker_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "cracked_compass_vial_necklace",
+   "name": "Cracked Compass Vial Necklace",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "cracked_compass_vial_necklace_m.glb.gz",
+    "female": "cracked_compass_vial_necklace_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "industrial_carabiner_link_chain",
+   "name": "Industrial Carabiner-Link Chain",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "industrial_carabiner_link_chain_m.glb.gz",
+    "female": "industrial_carabiner_link_chain_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "y2k_daisy_and_alien_beads",
+   "name": "Y2K Daisy and Alien Beads",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "y2k_daisy_and_alien_beads_m.glb.gz",
+    "female": "y2k_daisy_and_alien_beads_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "hazard_webbing_whistle_lanyard",
+   "name": "Hazard Webbing Whistle Lanyard",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "hazard_webbing_whistle_lanyard_m.glb.gz",
+    "female": "hazard_webbing_whistle_lanyard_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "titanium_skull_chain",
+   "name": "Titanium Skull Chain",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "titanium_skull_chain_m.glb.gz",
+    "female": "titanium_skull_chain_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "gothic_velvet_wing_choker",
+   "name": "Gothic Velvet Wing Choker",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "gothic_velvet_wing_choker_m.glb.gz",
+    "female": "gothic_velvet_wing_choker_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "amber_core_vein_resin_shard",
+   "name": "Amber Core-Vein Resin Shard",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "amber_core_vein_resin_shard_m.glb.gz",
+    "female": "amber_core_vein_resin_shard_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "expedition_survival_necklace",
+   "name": "Expedition Survival Necklace",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "expedition_survival_necklace_m.glb.gz",
+    "female": "expedition_survival_necklace_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "cascading_gold_medallion_collar",
+   "name": "Cascading Gold Medallion Collar",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "cascading_gold_medallion_collar_m.glb.gz",
+    "female": "cascading_gold_medallion_collar_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "circuit_acrylic_choker",
+   "name": "Circuit Acrylic Choker",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "circuit_acrylic_choker_m.glb.gz",
+    "female": "circuit_acrylic_choker_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "brass_gearwork_watch_pendant",
+   "name": "Brass Gearwork Watch Pendant",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "brass_gearwork_watch_pendant_m.glb.gz",
+    "female": "brass_gearwork_watch_pendant_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "starlight_butterfly_necklace",
+   "name": "Starlight Butterfly Necklace",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "starlight_butterfly_necklace_m.glb.gz",
+    "female": "starlight_butterfly_necklace_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "second_earth_pioneer_dog_tags",
+   "name": "Second Earth Pioneer Dog Tags",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "second_earth_pioneer_dog_tags_m.glb.gz",
+    "female": "second_earth_pioneer_dog_tags_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "crimson_throat_mic_collar",
+   "name": "Crimson Throat-Mic Collar",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "crimson_throat_mic_collar_m.glb.gz",
+    "female": "crimson_throat_mic_collar_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "core_resonance_crystal_choker",
+   "name": "Core-Resonance Crystal Choker",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "core_resonance_crystal_choker_m.glb.gz",
+    "female": "core_resonance_crystal_choker_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "ice_blue_fissure_geode_amulet",
+   "name": "Ice-Blue Fissure Geode Amulet",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "ice_blue_fissure_geode_amulet_m.glb.gz",
+    "female": "ice_blue_fissure_geode_amulet_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "armored_survey_collar",
+   "name": "Armored Survey Collar",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "armored_survey_collar_m.glb.gz",
+    "female": "armored_survey_collar_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "golden_serpent_crest_collar",
+   "name": "Golden Serpent-Crest Collar",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "golden_serpent_crest_collar_m.glb.gz",
+    "female": "golden_serpent_crest_collar_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "kinetic_shield_emitter_pendant",
+   "name": "Kinetic-Shield Emitter Pendant",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "kinetic_shield_emitter_pendant_m.glb.gz",
+    "female": "kinetic_shield_emitter_pendant_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "obsidian_liquid_silver_heavy_chain",
+   "name": "Obsidian Liquid-Silver Heavy Chain",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "obsidian_liquid_silver_heavy_chain_m.glb.gz",
+    "female": "obsidian_liquid_silver_heavy_chain_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "aurora_light_weave_necklace",
+   "name": "Aurora Light-Weave Necklace",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "aurora_light_weave_necklace_m.glb.gz",
+    "female": "aurora_light_weave_necklace_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "terraforming_keycard_reliquary",
+   "name": "Terraforming Keycard Reliquary",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "terraforming_keycard_reliquary_m.glb.gz",
+    "female": "terraforming_keycard_reliquary_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
+  },
+  {
+   "id": "ice_blue_regency_collar_necklace",
+   "name": "Ice-Blue Regency Collar Necklace",
+   "category": "Necklaces & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "ice_blue_regency_collar_necklace_m.glb.gz",
+    "female": "ice_blue_regency_collar_necklace_f.glb.gz"
+   },
+   "no_show": true,
+   "icon_front": true
   }
  ]
 }
