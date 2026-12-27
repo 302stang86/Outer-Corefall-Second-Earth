@@ -923,12 +923,65 @@ func _refresh() -> void:
 			m.visible = not legs_on
 		elif n.begins_with("graphic"):
 			m.visible = false      # a chest print left on the starting body; it showed through shirts as two dots
+	_arms()
 	_unlayer()
 	_tuck()
 	_layer()
 	_weight.text = "%s / %d lb" % [str(snappedf(total, 0.1)), int(WEIGHT_LIMIT)]
 	_weight.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35) if total > WEIGHT_LIMIT else CyberDraw.TEXT)
 	_mark()
+
+# Forearm armor goes where the combat wraps, the impact glove cuffs and the field terminal sit, so those are
+# put away while it is worn. The hands of the gloves stay. Parts of one colour are merged into one mesh, so
+# the glove add-ons are cut by where they are along the arm (the model is built with the arms out to the sides).
+const HAND_LENGTH := 0.175      # meters from the fingertips back to just past the wrist
+func _arms() -> void:
+	var armored := worn.has("arm_armor")
+	if worn.has("gloves"):
+		var gloves := _model(worn["gloves"]["files"][gender])
+		if gloves != null:
+			var meshes := gloves.find_children("*", "MeshInstance3D", true, false)
+			var tip := 0.0
+			for m in meshes:
+				var whole: Mesh = m.get_meta("glove_whole") if m.has_meta("glove_whole") else m.mesh
+				tip = maxf(tip, whole.get_aabb().end.x)
+			for m in meshes:
+				if String(m.name).begins_with("Evcl"):
+					_cut_arm(m, tip - HAND_LENGTH if armored else 0.0)
+	if armored and worn.has("wrist") and _shows(worn["wrist"]):
+		var watch := _model(worn["wrist"]["files"][gender])
+		if watch != null:
+			watch.visible = false
+
+# Show only the triangles farther out from the middle of the body than the given distance.
+func _cut_arm(mi: MeshInstance3D, from: float) -> void:
+	if not mi.has_meta("glove_whole"):
+		if from <= 0.0:
+			return
+		mi.set_meta("glove_whole", mi.mesh)
+	var whole: ArrayMesh = mi.get_meta("glove_whole")
+	mi.visible = true
+	if from <= 0.0:
+		mi.mesh = whole
+		return
+	var out := ArrayMesh.new()
+	for s in whole.get_surface_count():
+		var arrays := whole.surface_get_arrays(s)
+		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		var kept := PackedInt32Array()
+		for i in range(0, index.size(), 3):
+			if absf(v[index[i]].x + v[index[i + 1]].x + v[index[i + 2]].x) / 3.0 >= from:
+				kept.append_array([index[i], index[i + 1], index[i + 2]])
+		if kept.is_empty():
+			continue
+		arrays[Mesh.ARRAY_INDEX] = kept
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, whole.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+		out.surface_set_material(out.get_surface_count() - 1, whole.surface_get_material(s))
+	if out.get_surface_count() == 0:
+		mi.visible = false
+	else:
+		mi.mesh = out
 
 # Slim or form-fitting long pants tuck into any footwear taller than the ankle. Every other long pant leg
 # covers the tall part of the shoe. Low shoes, shorts and skirts are left as they are.
@@ -989,8 +1042,8 @@ func _cut(mi: MeshInstance3D, low: float, high: float) -> void:
 
 # Outer pieces are built to sit on the bare body. When something is worn under them they are lifted by its
 # thickness, so straps, capes, vests and over-trousers lie on top of the clothes instead of sinking into them.
-const LAYERS := ["pants", "shirt", "full_body", "outer_legs", "torso_armor", "outer_torso", "back"]
-const LIFTED := ["outer_legs", "torso_armor", "outer_torso", "back"]
+const LAYERS := ["pants", "shirt", "full_body", "outer_legs", "torso_armor", "outer_torso", "arm_armor", "wrist", "back"]
+const LIFTED := ["outer_legs", "torso_armor", "outer_torso", "arm_armor", "wrist", "back"]
 const CELL := 0.03
 var _lifted: Array = []      # meshes swapped for a lifted copy
 var _lift_cache := {}        # mesh + what is under it -> lifted copy

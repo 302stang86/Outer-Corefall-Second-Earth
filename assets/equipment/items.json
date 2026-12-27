@@ -1783,6 +1783,62 @@
     "male": "weather_mantle_m.glb.gz",
     "female": "weather_mantle_f.glb.gz"
    }
+  },
+  {
+   "id": "multi_tool_forearm_bracers",
+   "name": "Multi-Tool Forearm Bracers",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 1.6,
+   "status": "ready",
+   "files": {
+    "male": "multi_tool_forearm_bracers_m.glb.gz",
+    "female": "multi_tool_forearm_bracers_f.glb.gz"
+   }
+  },
+  {
+   "id": "hydraulic_impact_gloves",
+   "name": "Hydraulic Impact Gloves",
+   "category": "Gloves & Handwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "gloves",
+   "weight_lb": 1.4,
+   "status": "ready",
+   "files": {
+    "male": "hydraulic_impact_gloves_m.glb.gz",
+    "female": "hydraulic_impact_gloves_f.glb.gz"
+   }
+  },
+  {
+   "id": "field_shield_bracer",
+   "name": "Field-Shield Bracer",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 1.3,
+   "status": "ready",
+   "files": {
+    "male": "field_shield_bracer_m.glb.gz",
+    "female": "field_shield_bracer_f.glb.gz"
+   }
+  },
+  {
+   "id": "vibration_damping_combat_wraps",
+   "name": "Vibration-Damping Combat Wraps",
+   "category": "Gloves & Handwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "gloves",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "vibration_damping_combat_wraps_m.glb.gz",
+    "female": "vibration_damping_combat_wraps_f.glb.gz"
+   }
   }
  ]
 }
