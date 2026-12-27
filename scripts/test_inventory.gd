@@ -1272,7 +1272,7 @@ func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array,
 		return
 	# Sashes, belts, chest rigs and shoulder guards move out by the average of what is under them, so their
 	# edges stay straight and their layers do not cross.
-	var even := ["EvclLamp", "EvclBelt", "EvclPlate", "EvclVest", "EvclHarness", "EvclGuard", "EvclMantle", "EvclWrist", "PackHarnessEvcl"].any(func(p): return name.begins_with(p))
+	var even := ["EvclLamp", "EvclBelt", "EvclPlate", "EvclVest", "EvclHarness", "EvclGuard", "EvclMantle", "EvclWrist", "PackHarnessEvcl", "EvclCoat", "EvclSuitLapel", "EvclSuitButtons", "EvclSuitCollar", "EvclSuitFlap"].any(func(p): return name.begins_with(p))
 	var moves := {}
 	var shift := 0.0
 	if bag:

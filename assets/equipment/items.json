@@ -2208,6 +2208,200 @@
     "female": "cooling_neck_wrap_f.glb.gz"
    },
    "collar": true
+  },
+  {
+   "id": "kinetic_weave_longcoat",
+   "name": "Kinetic-Weave Longcoat",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "kinetic_weave_longcoat_m.glb.gz",
+    "female": "kinetic_weave_longcoat_f.glb.gz"
+   }
+  },
+  {
+   "id": "impact_cell_reactive_suit",
+   "name": "Impact-Cell Reactive Suit",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "impact_cell_reactive_suit_m.glb.gz",
+    "female": "impact_cell_reactive_suit_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "sealed_atmosphere_liner",
+   "name": "Sealed Atmosphere Liner",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "sealed_atmosphere_liner_m.glb.gz",
+    "female": "sealed_atmosphere_liner_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "fold_cell_expedition_suit",
+   "name": "Fold-Cell Expedition Suit",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "fold_cell_expedition_suit_m.glb.gz",
+    "female": "fold_cell_expedition_suit_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "fold_cell_expedition_shells",
+   "name": "Fold-Cell Expedition Shells",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "fold_cell_expedition_shells_m.glb.gz",
+    "female": "fold_cell_expedition_shells_f.glb.gz"
+   }
+  },
+  {
+   "id": "orbital_service_coverall",
+   "name": "Orbital Service Coverall",
+   "category": "Cosplay & Character Costumes (Expanded)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "orbital_service_coverall_m.glb.gz",
+    "female": "orbital_service_coverall_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "orbital_service_boots",
+   "name": "Orbital Service Boots",
+   "category": "Footwear (Shoes & Boots)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "footwear",
+   "weight_lb": 3.5,
+   "status": "ready",
+   "files": {
+    "male": "orbital_service_boots_m.glb.gz",
+    "female": "orbital_service_boots_f.glb.gz"
+   },
+   "top": 0.303
+  },
+  {
+   "id": "civic_formal_shirt",
+   "name": "Civic Formal Shirt",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "civic_formal_shirt_m.glb.gz",
+    "female": "civic_formal_shirt_f.glb.gz"
+   }
+  },
+  {
+   "id": "civic_formal_jacket",
+   "name": "Civic Formal Jacket",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "civic_formal_jacket_m.glb.gz",
+    "female": "civic_formal_jacket_f.glb.gz"
+   }
+  },
+  {
+   "id": "civic_formal_trousers",
+   "name": "Civic Formal Trousers",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "civic_formal_trousers_m.glb.gz",
+    "female": "civic_formal_trousers_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "civic_signal_cuff",
+   "name": "Civic Signal Cuff",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "wrist",
+   "weight_lb": 0.3,
+   "status": "ready",
+   "files": {
+    "male": "civic_signal_cuff_m.glb.gz",
+    "female": "civic_signal_cuff_f.glb.gz"
+   },
+   "show": true
+  },
+  {
+   "id": "vector_assist_greaves",
+   "name": "Vector-Assist Greaves",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "leg_armor",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "vector_assist_greaves_m.glb.gz",
+    "female": "vector_assist_greaves_f.glb.gz"
+   }
+  },
+  {
+   "id": "vector_assist_boots",
+   "name": "Vector-Assist Boots",
+   "category": "Footwear (Shoes & Boots)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "footwear",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "vector_assist_boots_m.glb.gz",
+    "female": "vector_assist_boots_f.glb.gz"
+   },
+   "top": 0.286
   }
  ]
 }

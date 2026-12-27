@@ -347,3 +347,10 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Added: Twin-Line Survey Rig, Folding Ridge Glider, Utility Manipulators, Mini Hydration Pack (Back, 6 inventory slots each, Mitchell's choice); Cooling Neck Wrap (Neck, items.json "collar" so closed helmets hide it). All static, no new function. Weights are estimates.
 - Pack 21. No script change.
 - Checked in the cloud only: renders on both bodies, layered outfits, icons, slot counts, backpack test (12 checks). Not run on the PC; walking/animation not checked.
+
+## 2026-12-27 (Claude) - Equipment library groups 9 and 10 (EVCL 33-39), Test Inventory only
+- Added 13 items from the last 7 entries: Kinetic-Weave Longcoat (Jacket); Impact-Cell Reactive Suit, Sealed Atmosphere Liner, Fold-Cell Expedition Suit, Orbital Service Coverall (Full Body); Fold-Cell Expedition Shells (Chest Armor); Orbital Service Boots, Vector-Assist Boots (Footwear); Civic Formal Shirt, Jacket, Trousers; Civic Signal Cuff (Watch slot, drawn); Vector-Assist Greaves (Leg Armor). Looks only. Weights are estimates.
+- Script change: test_inventory.gd lifts the new coat and jacket lapels and pocket flaps evenly (EvclCoat, EvclSuit* names) so the garment does not poke through them.
+- Pack 22.
+- Checked in the cloud only: renders on both bodies, icons, backpack test (12 checks). Not run on the PC; walking/animation not checked (longcoat tails over pants may clip in motion).
+- All 40 EVCL entries are now built.
