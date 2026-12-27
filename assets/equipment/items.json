@@ -6948,6 +6948,245 @@
     "male": "full_body_sealed_star_cruiser_fleet_captain_dress_uniform_m.glb.gz",
     "female": "full_body_sealed_star_cruiser_fleet_captain_dress_uniform_f.glb.gz"
    }
+  },
+  {
+   "id": "tight_ribbed_bodycon_mini_dress",
+   "name": "Tight Ribbed Bodycon Mini-Dress",
+   "category": "Alluring & Nightlife Outfits",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "tight_ribbed_bodycon_mini_dress_f.glb.gz"
+   }
+  },
+  {
+   "id": "fitted_tailored_vest_with_no_undershirt",
+   "name": "Fitted Tailored Vest with No Undershirt",
+   "category": "Alluring & Nightlife Outfits",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "fitted_tailored_vest_with_no_undershirt_m.glb.gz"
+   }
+  },
+  {
+   "id": "strappy_lace_up_corset_top_micro_shorts",
+   "name": "Strappy Lace-Up Corset Top & Micro-Shorts",
+   "category": "Alluring & Nightlife Outfits",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "strappy_lace_up_corset_top_micro_shorts_f.glb.gz"
+   }
+  },
+  {
+   "id": "backless_halter_neck_cutout_jumpsuit",
+   "name": "Backless Halter-Neck Cutout Jumpsuit",
+   "category": "Alluring & Nightlife Outfits",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "backless_halter_neck_cutout_jumpsuit_f.glb.gz"
+   }
+  },
+  {
+   "id": "gold_trimmed_vip_lounge_blazer",
+   "name": "Gold-Trimmed VIP Lounge Blazer",
+   "category": "Alluring & Nightlife Outfits",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "gold_trimmed_vip_lounge_blazer_m.glb.gz"
+   }
+  },
+  {
+   "id": "fiber_optic_illuminated_cocktail_dress",
+   "name": "Fiber-Optic Illuminated Cocktail Dress",
+   "category": "Alluring & Nightlife Outfits",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "fiber_optic_illuminated_cocktail_dress_f.glb.gz"
+   }
+  },
+  {
+   "id": "velvet_harnessed_tactical_chic_rig",
+   "name": "Velvet Harnessed Tactical-Chic Rig",
+   "category": "Alluring & Nightlife Outfits",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "velvet_harnessed_tactical_chic_rig_m.glb.gz",
+    "female": "velvet_harnessed_tactical_chic_rig_f.glb.gz"
+   }
+  },
+  {
+   "id": "form_fitting_carbon_silk_stealth_bodysuit",
+   "name": "Form-Fitting Carbon-Silk Stealth Bodysuit",
+   "category": "Alluring & Nightlife Outfits",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "form_fitting_carbon_silk_stealth_bodysuit_f.glb.gz"
+   }
+  },
+  {
+   "id": "metallic_liquid_silver_clubwear_set",
+   "name": "Metallic Liquid-Silver Clubwear Set",
+   "category": "Alluring & Nightlife Outfits",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "metallic_liquid_silver_clubwear_set_m.glb.gz",
+    "female": "metallic_liquid_silver_clubwear_set_f.glb.gz"
+   }
+  },
+  {
+   "id": "knotted_tie_front_beach_cover_up",
+   "name": "Knotted Tie-Front Beach Cover-Up",
+   "category": "Beach & Resort Wear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "knotted_tie_front_beach_cover_up_f.glb.gz"
+   }
+  },
+  {
+   "id": "oversized_cotton_beach_towel_wrap",
+   "name": "Oversized Cotton Beach Towel Wrap",
+   "category": "Beach & Resort Wear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "oversized_cotton_beach_towel_wrap_m.glb.gz",
+    "female": "oversized_cotton_beach_towel_wrap_f.glb.gz"
+   }
+  },
+  {
+   "id": "one_piece_cutout_athletic_swimsuit",
+   "name": "One-Piece Cutout Athletic Swimsuit",
+   "category": "Beach & Resort Wear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "one_piece_cutout_athletic_swimsuit_f.glb.gz"
+   }
+  },
+  {
+   "id": "sheer_crochet_beach_cover_up_sarong",
+   "name": "Sheer Crochet Beach Cover-Up Sarong",
+   "category": "Beach & Resort Wear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "sheer_crochet_beach_cover_up_sarong_f.glb.gz"
+   }
+  },
+  {
+   "id": "uv_shielding_holographic_swimwear_set",
+   "name": "UV-Shielding Holographic Swimwear Set",
+   "category": "Beach & Resort Wear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "uv_shielding_holographic_swimwear_set_f.glb.gz"
+   }
+  },
+  {
+   "id": "full_body_thermal_scuba_wetsuit_oxygen_rig",
+   "name": "Full-Body Thermal Scuba Wetsuit & Oxygen Rig",
+   "category": "Beach & Resort Wear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "full_body_thermal_scuba_wetsuit_oxygen_rig_m.glb.gz",
+    "female": "full_body_thermal_scuba_wetsuit_oxygen_rig_f.glb.gz"
+   }
+  },
+  {
+   "id": "resort_vip_linen_suit_shorts_shades",
+   "name": "Resort-VIP Linen Suit Shorts & Shades",
+   "category": "Beach & Resort Wear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "male": "resort_vip_linen_suit_shorts_shades_m.glb.gz"
+   }
+  },
+  {
+   "id": "gold_ring_cutout_monokini_chiffon_wrap",
+   "name": "Gold-Ring Cutout Monokini & Chiffon Wrap",
+   "category": "Beach & Resort Wear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "full_body",
+   "weight_lb": 5,
+   "status": "ready",
+   "files": {
+    "female": "gold_ring_cutout_monokini_chiffon_wrap_f.glb.gz"
+   }
+  },
+  {
+   "id": "motorized_underwater_scooter_harness",
+   "name": "Motorized Underwater Scooter Harness",
+   "category": "Beach & Resort Wear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "motorized_underwater_scooter_harness_m.glb.gz",
+    "female": "motorized_underwater_scooter_harness_f.glb.gz"
+   }
   }
  ]
 }

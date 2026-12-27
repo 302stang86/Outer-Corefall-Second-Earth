@@ -462,3 +462,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Skipped with the long coats: Budget Retro Detective Trench Coat & Fedora, Ornate Dark Fantasy Vampire Lord Tailcoat & Cape.
 - scripts/test_inventory.gd: a full-body set can hide the hair (hides_hair). Its own head, face, foot and hand pieces hide when a separate item is worn in that slot.
 - Rendered on the matching bodies; not run in the game. No stats or rarity; catalog weights.
+
+## Group 13: nightlife and beach (2026-12-27)
+- 18 items added to the Test Inventory (CB-equipment js/costumes4.js, cs_*): 15 full sets and 3 chest pieces (tailored vest, velvet rig, underwater scooter harness).
+- Tops worn over a swimsuit are eased out (clearBase in js/costumes.js) so the swimsuit does not poke through.
+- Rendered on the matching bodies; not run in the game. No stats or rarity; catalog weights.
