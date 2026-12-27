@@ -1,0 +1,218 @@
+class_name TwNatives
+extends Node3D
+# New Game > Test World only: one Dromak and one Vaelith near the start, for looking at. They wander a small patch, turn, and work
+# through all of their motions in order. No attacks, damage, stats, drops or saves: Mitchell has not decided any behaviour yet.
+# Models: assets/models/dromak.glb and vaelith.glb (Creature Studio, CB-monster creatures/Dromak_v1 and Vaelith_v1).
+
+const FT := 0.3048
+const MASK := 1
+# speed = metres a second that match each walk clip, so the feet do not slide. show = motions played one after another at each stop.
+const KINDS := {
+	"dromak": {"speed": 0.34, "turn": 0.42 / 1.33, "size": Vector3(1.0, 1.2, 1.9), "show": ["Threat", "Feed", "Bite lunge", "Stalk", "Hit", "Stumble", "Collapse", "Run"],
+		"face": {"Threat": "Face · Full roar", "Bite lunge": "Face · Attack sequence", "Hit": "Face · Injured", "Collapse": "Face · Asleep", "Stalk": "Face · Suspicious"}},
+	"vaelith": {"speed": 0.48, "turn": 0.46 / 0.84, "size": Vector3(1.1, 2.0, 1.8), "show": ["Alert", "Threat", "Claw left", "Claw right", "Bite", "Walk back", "Hit", "Collapse", "Run"],
+		"face": {"Alert": "Face · Curious", "Threat": "Face · Full roar", "Claw left": "Face · Attack snarl", "Claw right": "Face · Attack snarl", "Bite": "Face · Attack sequence", "Collapse": "Face · Asleep"}},
+}
+const LIFT := {"dromak": Color(1.42, 1.50, 1.52), "vaelith": Color(1.44, 1.40, 1.36)}
+const LOOPS := ["Idle", "Walk", "Run", "Stalk", "Walk back", "Turn left", "Turn right"]
+
+var crater: Crater
+var player: Player
+var missing: Array = []
+
+static func spawn(m: Node, c: Crater, p: Player) -> TwNatives:
+	var n := TwNatives.new()
+	n.crater = c
+	n.player = p
+	m.add_child(n)
+	return n
+
+func _ready() -> void:
+	await get_tree().create_timer(1.8).timeout      # the ground and buildings must be in the physics world first
+	var from := player.global_position
+	for key in KINDS:
+		var body := ModelUtil.spawn(key)
+		if body == null:
+			missing.append(key)
+			push_warning("TwNatives: assets/models/%s.glb is missing" % key)
+			continue
+		var v := Visitor.new()
+		v.key = key
+		v.spec = KINDS[key]
+		v.host = self
+		v.model = body
+		var home := open_spot(from, 11.0, 24.0, v)
+		if home == Vector3.INF:
+			home = from + Vector3(12, 0, 0)
+			home.y = crater.terrain.height_at(home.x, home.z)
+		v.home = home
+		v.position = home
+		add_child(v)
+		var to := player.global_position - home
+		v.rotation.y = atan2(to.x, to.z)
+
+# Open ground between two distances of a point: on the terrain, no building or prop within a few feet, and not on top of another visitor.
+func open_spot(at: Vector3, near: float, far: float, who: Visitor) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	for _t in 60:
+		var a := randf() * TAU
+		var p := at + Vector3(cos(a), 0, sin(a)) * randf_range(near, far)
+		if not TwWildlife.walkable(Vector2(p.x, p.z) / FT):
+			continue
+		p.y = crater.terrain.height_at(p.x, p.z)
+		var ok := true
+		for o in get_children():
+			if o != who and o is Visitor and (o as Visitor).home.distance_to(p) < 7.0:
+				ok = false
+		var sphere := SphereShape3D.new()
+		sphere.radius = 1.7
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = sphere
+		q.transform = Transform3D(Basis(), p + Vector3(0, 1.2, 0))
+		q.collision_mask = 0xFFFFFFFF
+		if who.is_inside_tree():
+			q.exclude = [who.get_rid()]
+		for hit in space.intersect_shape(q, 12):
+			var col = hit["collider"]
+			if not (col is Node and (col as Node).is_in_group("terrain")):
+				ok = false
+		if ok:
+			return p
+	return Vector3.INF
+
+class Visitor extends AnimatableBody3D:
+	var key := ""
+	var spec: Dictionary
+	var host: TwNatives
+	var model: Node3D
+	var home := Vector3.ZERO
+	var _body: AnimationPlayer
+	var _face: AnimationPlayer
+	var _goal := Vector3.INF
+	var _wait := 3.0
+	var _show := 0
+	var _blink := 2.0
+	var _state := "stand"           # stand, turn, walk, show
+	var _lean := Basis()
+
+	func _ready() -> void:
+		sync_to_physics = false
+		collision_layer = 1
+		collision_mask = 0
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = spec["size"]
+		shape.shape = box
+		shape.position.y = box.size.y * 0.5 + 0.1
+		add_child(shape)
+		add_child(model)
+		# The crater's light is much more contrasty than Creature Studio's, so the painted colours are lifted to match the approved art.
+		for mi in model.find_children("*", "MeshInstance3D", true, false):
+			for s in mi.mesh.get_surface_count():
+				var lift: Color = TwNatives.LIFT[key]
+				var mat = mi.get_active_material(s)
+				if mat is BaseMaterial3D:
+					mat = mat.duplicate()
+					mat.albedo_color = Color(lift.r, lift.g, lift.b, mat.albedo_color.a)
+					mi.set_surface_override_material(s, mat)
+		_body = ModelUtil.find_player(model)
+		if _body == null:
+			return
+		for clip in _body.get_animation_list():
+			_body.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if String(clip) in TwNatives.LOOPS else Animation.LOOP_NONE
+		# Expressions run on a second player, on top of whatever the body does.
+		_face = AnimationPlayer.new()
+		_body.get_parent().add_child(_face)
+		_face.root_node = _face.get_path_to(_body.get_node(_body.root_node))
+		for lib in _body.get_animation_library_list():
+			_face.add_animation_library(lib, _body.get_animation_library(lib))
+		_play("Idle")
+
+	func _play(clip: String, fade := 0.35) -> void:
+		if _body.has_animation(clip) and _body.current_animation != clip:
+			_body.play(clip, fade)
+
+	func _look(clip: String) -> void:
+		if _face.has_animation(clip):
+			_face.play(clip, 0.2)
+
+	func _process(delta: float) -> void:
+		if _body == null:
+			return
+		var far := host.player != null and global_position.distance_to(host.player.global_position) > 120.0
+		visible = not far
+		if far:
+			return
+		_blink -= delta
+		if _blink <= 0.0 and _state != "show":
+			_look("Face · Blink")
+			_blink = randf_range(2.5, 6.0)
+		match _state:
+			"stand":
+				_wait -= delta
+				if _wait <= 0.0:
+					_next()
+			"turn":
+				var to := _goal - global_position
+				var want := atan2(to.x, to.z)
+				var gap := wrapf(want - rotation.y, -PI, PI)
+				_play("Turn left" if gap > 0.0 else "Turn right")
+				var step: float = spec["turn"] * delta
+				rotation.y += clampf(gap, -step, step)
+				if absf(gap) < 0.03:
+					_state = "walk"
+			"walk":
+				var to := _goal - global_position
+				to.y = 0.0
+				if to.length() < 0.4:
+					_state = "stand"
+					_wait = 1.6
+					_play("Idle", 0.5)
+				else:
+					_play("Walk")
+					rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), delta * 0.8)
+					global_position += global_transform.basis.z.normalized() * float(spec["speed"]) * delta
+			"show":
+				_wait -= delta
+				if _wait <= 0.0:
+					if _body.current_animation == "" and _body.assigned_animation == "Collapse":
+						_wait = _body.get_animation("Get up").length
+						_look("Face · Neutral")
+						_play("Get up", 0.1)
+					else:
+						_state = "stand"
+						_wait = 2.0
+						_look("Face · Neutral")
+						_play("Idle", 0.5)
+		_ground(delta)
+
+	# Every second stop shows the next motion; the others are short walks.
+	func _next() -> void:
+		var list: Array = spec["show"]
+		if _show % 2 == 0:
+			var clip: String = list[(_show / 2) % list.size()]
+			_state = "show"
+			_play(clip, 0.25)
+			_wait = _body.get_animation(clip).length * (3.0 if clip in TwNatives.LOOPS else 1.0) + (2.5 if clip == "Collapse" else 0.0)
+			if (spec["face"] as Dictionary).has(clip):
+				_look(spec["face"][clip])
+		else:
+			_goal = host.open_spot(home, 0.5, 5.0, self)
+			_state = "turn" if _goal != Vector3.INF and _goal.distance_to(global_position) > 1.0 else "stand"
+			_wait = 1.0
+		_show += 1
+
+	# Stands on the ground and leans with the slope.
+	func _ground(delta: float) -> void:
+		var t = host.crater.terrain
+		var p := global_position
+		var y0: float = t.height_at(p.x, p.z)
+		global_position.y = y0
+		var f := global_transform.basis.z.normalized()
+		var r := global_transform.basis.x.normalized()
+		var d := 0.75
+		var fy: float = t.height_at(p.x + f.x * d, p.z + f.z * d) - t.height_at(p.x - f.x * d, p.z - f.z * d)
+		var ry: float = t.height_at(p.x + r.x * d, p.z + r.z * d) - t.height_at(p.x - r.x * d, p.z - r.z * d)
+		var want := Basis.from_euler(Vector3(-atan2(fy, d * 2.0), 0.0, atan2(ry, d * 2.0)))
+		_lean = _lean.slerp(want, clampf(delta * 3.0, 0.0, 1.0)).orthonormalized()
+		model.transform.basis = _lean.scaled(model.transform.basis.get_scale())

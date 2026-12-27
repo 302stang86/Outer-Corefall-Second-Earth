@@ -472,3 +472,10 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - 11 items added to the Test Inventory (CB-equipment js/costumes5.js, cs_*; the plaid trapper hat is hw27p in js/headwear.js).
 - All staged groups (1 to 14) are done. Skipped at Mitchell's request: long coats.
 - Rendered on the matching bodies; not run in the game. No stats or rarity; catalog weights.
+
+## Dromak and Vaelith in the Test World (2026-12-27)
+- Mitchell approved the look of both creatures. scripts/tw_natives.gd places one of each near the start of New Game > Test World only. They wander, turn and play through all of their motions with expressions on top. No attacks, damage, stats, drops or saves; behaviour is still his decision.
+- Models: assets/models/dromak.glb and vaelith.glb (PC only, from CB-monster creatures/Dromak_v1.glb and Vaelith_v1.glb). Colours are lifted in the script because the crater light is more contrasty than Creature Studio.
+- Run and photographed in the Test World in the cloud (OpenGL): no script errors.
+- Heights set by Mitchell: Youngling Alegsa 5 ft, Adult 7 ft, Alpha 9 ft (replaces the 9 ft Adult in the ChatGPT handoff). Mature Minsect stays 3 ft.
+- Faction answers: player and Shela may wear faction uniforms (changes how factions treat them; small warning when faction gear is equipped). Hollow Choir emblem B. Free Horizon satchel and Crossbody Courier Sling Bag: 3 slots each.

@@ -189,6 +189,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		# with the story items already found (same as the F7 shortcut).
 		_on_test_jump("shed")
 		_apply_world_upgrades()
+		TwNatives.spawn(self, crater, player)      # one Dromak and one Vaelith to look at, Test World start only
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO
