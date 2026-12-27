@@ -6111,6 +6111,178 @@
     "male": "radiation_shielded_lead_weave_thigh_guards_m.glb.gz",
     "female": "radiation_shielded_lead_weave_thigh_guards_f.glb.gz"
    }
+  },
+  {
+   "id": "quilted_canvas_field_vest",
+   "name": "Quilted Canvas Field Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "quilted_canvas_field_vest_m.glb.gz"
+   }
+  },
+  {
+   "id": "cropped_denim_utility_vest",
+   "name": "Cropped Denim Utility Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "female": "cropped_denim_utility_vest_f.glb.gz"
+   }
+  },
+  {
+   "id": "fitted_faux_leather_moto_vest",
+   "name": "Fitted Faux-Leather Moto Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "female": "fitted_faux_leather_moto_vest_f.glb.gz"
+   }
+  },
+  {
+   "id": "cropped_reinforced_motocross_chest_guard",
+   "name": "Cropped Reinforced Motocross Chest Guard",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "female": "cropped_reinforced_motocross_chest_guard_f.glb.gz"
+   }
+  },
+  {
+   "id": "padded_riot_control_chest_protector",
+   "name": "Padded Riot-Control Chest Protector",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "padded_riot_control_chest_protector_m.glb.gz",
+    "female": "padded_riot_control_chest_protector_f.glb.gz"
+   }
+  },
+  {
+   "id": "studded_leather_cross_strap_chest_harness",
+   "name": "Studded Leather Cross-Strap Chest Harness",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "studded_leather_cross_strap_chest_harness_m.glb.gz"
+   }
+  },
+  {
+   "id": "strappy_underbust_leather_buckle_harness",
+   "name": "Strappy Underbust Leather Buckle Harness",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "female": "strappy_underbust_leather_buckle_harness_f.glb.gz"
+   }
+  },
+  {
+   "id": "heavy_welder_s_leather_apron_mantle",
+   "name": "Heavy Welder's Leather Apron & Mantle",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "heavy_welder_s_leather_apron_mantle_m.glb.gz",
+    "female": "heavy_welder_s_leather_apron_mantle_f.glb.gz"
+   }
+  },
+  {
+   "id": "composite_alloy_exo_frame_cuirass",
+   "name": "Composite Alloy Exo-Frame Cuirass",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "composite_alloy_exo_frame_cuirass_m.glb.gz"
+   }
+  },
+  {
+   "id": "articulated_carbon_fiber_recon_vest",
+   "name": "Articulated Carbon-Fiber Recon Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "female": "articulated_carbon_fiber_recon_vest_f.glb.gz"
+   }
+  },
+  {
+   "id": "asymmetrical_multi_belt_pauldron_chest_rig",
+   "name": "Asymmetrical Multi-Belt Pauldron Chest Rig",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "asymmetrical_multi_belt_pauldron_chest_rig_m.glb.gz"
+   }
+  },
+  {
+   "id": "form_fitting_molded_tactical_corset_plate",
+   "name": "Form-Fitting Molded Tactical Corset Plate",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "female": "form_fitting_molded_tactical_corset_plate_f.glb.gz"
+   }
+  },
+  {
+   "id": "core_energy_deflection_hazard_chestplate",
+   "name": "Core-Energy Deflection Hazard Chestplate",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 6,
+   "status": "ready",
+   "files": {
+    "male": "core_energy_deflection_hazard_chestplate_m.glb.gz",
+    "female": "core_energy_deflection_hazard_chestplate_f.glb.gz"
+   }
   }
  ]
 }
