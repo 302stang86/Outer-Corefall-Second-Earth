@@ -362,3 +362,11 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - PARTIAL: PF-GS-14 is a fitted tee with elbow sleeves, not the roomy drop-shoulder cut. PF-FL-10 buckle straps are flat painted bands. PF-GS-24 has no true high stand collar.
 - Checked in the cloud only (renders on both bodies, icons, backpack test). Not run on the PC; walking, sitting and ragdoll not checked. Shela fit not checked.
 - Pack 23. No script change.
+
+## 2026-12-27 (Claude) - Painted clothing: other 40 items (PF-GS and PF-FL), Test Inventory only
+- Mitchell approved the eight-item test look. All 48 painted items are now built. Unisex, shirt and pants slots, no rarity or stats, weights are estimates.
+- Made in CB-equipment js/prints.js. New: loose drop-shoulder cut (PF-GS-08, 14), tall stand collar (PF-GS-20, 24), gathered paperbag waist (PF-FL-07). PF-GS-14 and 24 no longer partial.
+- PARTIAL: GS-06 no dark cuff wear; GS-07 binding not distressed; GS-10 no side vents; GS-15 no raglan seams; GS-21 cut as a tee, not a high-hip bodysuit top; FL-02 no plain dark ankle band, pattern twists at seat; FL-07 legs straight, not A-line; FL-09 no mineral pockets; FL-10 flat straps; FL-13 holster loop painted flat; FL-14 no side pockets; FL-19 no shin panels; FL-20 short, not tiny; FL-22 no flat-lock seams or seat patch.
+- Seen, not new: some pant belt loops and waistbands show over an untucked shirt.
+- Checked in the cloud only: renders on both bodies, icons, backpack test (12 checks). Not run on the PC; walking, sitting, ragdoll and Shela fit not checked.
+- Pack 24. No script change.

@@ -2516,6 +2516,589 @@
     "male": "holo_circuit_micro_shorts_m.glb.gz",
     "female": "holo_circuit_micro_shorts_f.glb.gz"
    }
+  },
+  {
+   "id": "drop_pod_blueprint_tee",
+   "name": "Drop-Pod Blueprint Tee",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "drop_pod_blueprint_tee_m.glb.gz",
+    "female": "drop_pod_blueprint_tee_f.glb.gz"
+   }
+  },
+  {
+   "id": "paperclip_souvenir_tee",
+   "name": "Paperclip Souvenir Tee",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "paperclip_souvenir_tee_m.glb.gz",
+    "female": "paperclip_souvenir_tee_f.glb.gz"
+   }
+  },
+  {
+   "id": "crater_fissure_neon_tee",
+   "name": "Crater-Fissure Neon Tee",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "crater_fissure_neon_tee_m.glb.gz",
+    "female": "crater_fissure_neon_tee_f.glb.gz"
+   }
+  },
+  {
+   "id": "earth_orbit_ringer_tee",
+   "name": "Earth-Orbit Ringer Tee",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "earth_orbit_ringer_tee_m.glb.gz",
+    "female": "earth_orbit_ringer_tee_f.glb.gz"
+   }
+  },
+  {
+   "id": "corefall_salvage_crew_tee",
+   "name": "Corefall Salvage Crew Tee",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "corefall_salvage_crew_tee_m.glb.gz",
+    "female": "corefall_salvage_crew_tee_f.glb.gz"
+   }
+  },
+  {
+   "id": "crater_static_cutoff_tank",
+   "name": "Crater Static Cutoff Tank",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.3,
+   "status": "ready",
+   "files": {
+    "male": "crater_static_cutoff_tank_m.glb.gz",
+    "female": "crater_static_cutoff_tank_f.glb.gz"
+   }
+  },
+  {
+   "id": "aurora_tie_dye_oversized_tee",
+   "name": "Aurora Tie-Dye Oversized Tee",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "aurora_tie_dye_oversized_tee_m.glb.gz",
+    "female": "aurora_tie_dye_oversized_tee_f.glb.gz"
+   }
+  },
+  {
+   "id": "core_vein_circuitry_long_sleeve",
+   "name": "Core-Vein Circuitry Long Sleeve",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "core_vein_circuitry_long_sleeve_m.glb.gz",
+    "female": "core_vein_circuitry_long_sleeve_f.glb.gz"
+   }
+  },
+  {
+   "id": "hazard_stripe_mechanic_polo",
+   "name": "Hazard-Stripe Mechanic Polo",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "hazard_stripe_mechanic_polo_m.glb.gz",
+    "female": "hazard_stripe_mechanic_polo_f.glb.gz"
+   }
+  },
+  {
+   "id": "neon_skull_mesh_panel_tee",
+   "name": "Neon-Skull Mesh-Panel Tee",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "neon_skull_mesh_panel_tee_m.glb.gz",
+    "female": "neon_skull_mesh_panel_tee_f.glb.gz"
+   }
+  },
+  {
+   "id": "colony_raglan_baseball_shirt",
+   "name": "Colony Raglan Baseball Shirt",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.5,
+   "status": "ready",
+   "files": {
+    "male": "colony_raglan_baseball_shirt_m.glb.gz",
+    "female": "colony_raglan_baseball_shirt_f.glb.gz"
+   }
+  },
+  {
+   "id": "ripstop_tactical_henley",
+   "name": "Ripstop Tactical Henley",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.7,
+   "status": "ready",
+   "files": {
+    "male": "ripstop_tactical_henley_m.glb.gz",
+    "female": "ripstop_tactical_henley_f.glb.gz"
+   }
+  },
+  {
+   "id": "exo_runner_compression_top",
+   "name": "Exo-Runner Compression Top",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.3,
+   "status": "ready",
+   "files": {
+    "male": "exo_runner_compression_top_m.glb.gz",
+    "female": "exo_runner_compression_top_f.glb.gz"
+   }
+  },
+  {
+   "id": "reactor_core_tee",
+   "name": "Reactor-Core Tee",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "reactor_core_tee_m.glb.gz",
+    "female": "reactor_core_tee_f.glb.gz"
+   }
+  },
+  {
+   "id": "matte_black_weave_tactical_top",
+   "name": "Matte-Black Weave Tactical Top",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.5,
+   "status": "ready",
+   "files": {
+    "male": "matte_black_weave_tactical_top_m.glb.gz",
+    "female": "matte_black_weave_tactical_top_f.glb.gz"
+   }
+  },
+  {
+   "id": "chameleon_camo_long_sleeve",
+   "name": "Chameleon Camo Long Sleeve",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "chameleon_camo_long_sleeve_m.glb.gz",
+    "female": "chameleon_camo_long_sleeve_f.glb.gz"
+   }
+  },
+  {
+   "id": "corefall_commander_tunic",
+   "name": "Corefall Commander Tunic",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 1,
+   "status": "ready",
+   "files": {
+    "male": "corefall_commander_tunic_m.glb.gz",
+    "female": "corefall_commander_tunic_f.glb.gz"
+   }
+  },
+  {
+   "id": "deep_crater_flora_bodysuit_top",
+   "name": "Deep-Crater Flora Bodysuit Top",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "deep_crater_flora_bodysuit_top_m.glb.gz",
+    "female": "deep_crater_flora_bodysuit_top_f.glb.gz"
+   }
+  },
+  {
+   "id": "faraday_copper_thread_top",
+   "name": "Faraday Copper-Thread Top",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.5,
+   "status": "ready",
+   "files": {
+    "male": "faraday_copper_thread_top_m.glb.gz",
+    "female": "faraday_copper_thread_top_f.glb.gz"
+   }
+  },
+  {
+   "id": "twin_moons_constellation_tee",
+   "name": "Twin-Moons Constellation Tee",
+   "category": "Upper Body (Shirts & Tops)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "twin_moons_constellation_tee_m.glb.gz",
+    "female": "twin_moons_constellation_tee_f.glb.gz"
+   }
+  },
+  {
+   "id": "checkerboard_stretch_leggings",
+   "name": "Checkerboard Stretch Leggings",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "checkerboard_stretch_leggings_m.glb.gz",
+    "female": "checkerboard_stretch_leggings_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "aurora_swirl_biker_shorts",
+   "name": "Aurora-Swirl Biker Shorts",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "aurora_swirl_biker_shorts_m.glb.gz",
+    "female": "aurora_swirl_biker_shorts_f.glb.gz"
+   }
+  },
+  {
+   "id": "star_map_straight_trousers",
+   "name": "Star-Map Straight Trousers",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.3,
+   "status": "ready",
+   "files": {
+    "male": "star_map_straight_trousers_m.glb.gz",
+    "female": "star_map_straight_trousers_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "ribbed_olive_lounge_tights",
+   "name": "Ribbed Olive Lounge Tights",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "ribbed_olive_lounge_tights_m.glb.gz",
+    "female": "ribbed_olive_lounge_tights_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "khaki_paperbag_shorts",
+   "name": "Khaki Paperbag Shorts",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "khaki_paperbag_shorts_m.glb.gz",
+    "female": "khaki_paperbag_shorts_f.glb.gz"
+   }
+  },
+  {
+   "id": "pinstripe_clerk_dress_pants",
+   "name": "Pinstripe Clerk Dress Pants",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.2,
+   "status": "ready",
+   "files": {
+    "male": "pinstripe_clerk_dress_pants_m.glb.gz",
+    "female": "pinstripe_clerk_dress_pants_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "core_vein_seam_leggings",
+   "name": "Core-Vein Seam Leggings",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "core_vein_seam_leggings_m.glb.gz",
+    "female": "core_vein_seam_leggings_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "mesh_panel_faux_leather_tights",
+   "name": "Mesh-Panel Faux-Leather Tights",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "mesh_panel_faux_leather_tights_m.glb.gz",
+    "female": "mesh_panel_faux_leather_tights_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "satin_gold_button_dress_pants",
+   "name": "Satin Gold-Button Dress Pants",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.1,
+   "status": "ready",
+   "files": {
+    "male": "satin_gold_button_dress_pants_m.glb.gz",
+    "female": "satin_gold_button_dress_pants_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "camo_compression_shorts",
+   "name": "Camo Compression Shorts",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "camo_compression_shorts_m.glb.gz",
+    "female": "camo_compression_shorts_f.glb.gz"
+   }
+  },
+  {
+   "id": "floral_wide_leg_utility_trousers",
+   "name": "Floral Wide-Leg Utility Trousers",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.6,
+   "status": "ready",
+   "files": {
+    "male": "floral_wide_leg_utility_trousers_m.glb.gz",
+    "female": "floral_wide_leg_utility_trousers_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "silver_stripe_cyber_track_pants",
+   "name": "Silver-Stripe Cyber Track Pants",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1,
+   "status": "ready",
+   "files": {
+    "male": "silver_stripe_cyber_track_pants_m.glb.gz",
+    "female": "silver_stripe_cyber_track_pants_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "lace_up_stretch_shorts",
+   "name": "Lace-Up Stretch Shorts",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "lace_up_stretch_shorts_m.glb.gz",
+    "female": "lace_up_stretch_shorts_f.glb.gz"
+   }
+  },
+  {
+   "id": "aurora_wave_carbon_tights",
+   "name": "Aurora-Wave Carbon Tights",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.7,
+   "status": "ready",
+   "files": {
+    "male": "aurora_wave_carbon_tights_m.glb.gz",
+    "female": "aurora_wave_carbon_tights_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "executive_gold_trim_trousers",
+   "name": "Executive Gold-Trim Trousers",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.3,
+   "status": "ready",
+   "files": {
+    "male": "executive_gold_trim_trousers_m.glb.gz",
+    "female": "executive_gold_trim_trousers_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "hex_stealth_combat_leggings",
+   "name": "Hex Stealth Combat Leggings",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.9,
+   "status": "ready",
+   "files": {
+    "male": "hex_stealth_combat_leggings_m.glb.gz",
+    "female": "hex_stealth_combat_leggings_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "neo_tech_pleated_slacks",
+   "name": "Neo-Tech Pleated Slacks",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "neo_tech_pleated_slacks_m.glb.gz",
+    "female": "neo_tech_pleated_slacks_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "thermal_vine_expedition_tights",
+   "name": "Thermal Vine Expedition Tights",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.9,
+   "status": "ready",
+   "files": {
+    "male": "thermal_vine_expedition_tights_m.glb.gz",
+    "female": "thermal_vine_expedition_tights_f.glb.gz"
+   },
+   "long": true,
+   "slim": true
+  },
+  {
+   "id": "liquid_chrome_lounge_pants",
+   "name": "Liquid-Chrome Lounge Pants",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.2,
+   "status": "ready",
+   "files": {
+    "male": "liquid_chrome_lounge_pants_m.glb.gz",
+    "female": "liquid_chrome_lounge_pants_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "faraday_mesh_compression_shorts",
+   "name": "Faraday-Mesh Compression Shorts",
+   "category": "Lower Body (Pants, Shorts & Skirts)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 0.5,
+   "status": "ready",
+   "files": {
+    "male": "faraday_mesh_compression_shorts_m.glb.gz",
+    "female": "faraday_mesh_compression_shorts_f.glb.gz"
+   }
   }
  ]
 }
