@@ -331,3 +331,9 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Pack 18. Chest rigs and guards use the averaged lift in _lift. Jackets still go over chest armor.
 - Checked in the cloud only: renders on both bodies, outfits with jacket, backpack and gauntlet, backpack test (12 checks). Not run on the PC; walking/animation not checked.
 - Next pack is 19, the last number _unpack reads; raise that limit before pack 20.
+
+## 2026-12-26 — Equipment library group 6 (EVCL 21-24, plus boot 40), Test Inventory only
+- Added eight items: Quick-Access Utility Vest, Ridgeguard Chest Plate, Wayfarer Lamellar Vest, Field Investigator Harness (Chest Armor); Ridgeguard Mantle, Wayfarer Glider Mantle (Jacket slot); Ridgeguard Wrist Guards (Watch slot, drawn); Quiet-Step Boots (Footwear). Mitchell chose the mantle and wrist guard slots. Weights are estimates. Boot 40 is done; skip it in group 10.
+- Pack 19. _unpack now reads pack numbers up to 99. Mantles and wrist guards use the averaged lift in _lift.
+- Checked in the cloud only: renders on both bodies, layered outfits, icons, backpack test (12 checks). Not run on the PC; walking/animation not checked.
+- Open: chest rigs poke through jackets worn over them.

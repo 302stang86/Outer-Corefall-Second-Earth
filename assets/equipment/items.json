@@ -1955,6 +1955,120 @@
     "male": "flex_web_support_harness_m.glb.gz",
     "female": "flex_web_support_harness_f.glb.gz"
    }
+  },
+  {
+   "id": "quick_access_utility_vest",
+   "name": "Quick-Access Utility Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 2.5,
+   "status": "ready",
+   "files": {
+    "male": "quick_access_utility_vest_m.glb.gz",
+    "female": "quick_access_utility_vest_f.glb.gz"
+   }
+  },
+  {
+   "id": "ridgeguard_chest_plate",
+   "name": "Ridgeguard Chest Plate",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 9,
+   "status": "ready",
+   "files": {
+    "male": "ridgeguard_chest_plate_m.glb.gz",
+    "female": "ridgeguard_chest_plate_f.glb.gz"
+   }
+  },
+  {
+   "id": "ridgeguard_mantle",
+   "name": "Ridgeguard Mantle",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "ridgeguard_mantle_m.glb.gz",
+    "female": "ridgeguard_mantle_f.glb.gz"
+   }
+  },
+  {
+   "id": "ridgeguard_wrist_guards",
+   "name": "Ridgeguard Wrist Guards",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "wrist",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "ridgeguard_wrist_guards_m.glb.gz",
+    "female": "ridgeguard_wrist_guards_f.glb.gz"
+   },
+   "show": true
+  },
+  {
+   "id": "wayfarer_lamellar_vest",
+   "name": "Wayfarer Lamellar Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 7,
+   "status": "ready",
+   "files": {
+    "male": "wayfarer_lamellar_vest_m.glb.gz",
+    "female": "wayfarer_lamellar_vest_f.glb.gz"
+   }
+  },
+  {
+   "id": "wayfarer_glider_mantle",
+   "name": "Wayfarer Glider Mantle",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "wayfarer_glider_mantle_m.glb.gz",
+    "female": "wayfarer_glider_mantle_f.glb.gz"
+   }
+  },
+  {
+   "id": "field_investigator_harness",
+   "name": "Field Investigator Harness",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "field_investigator_harness_m.glb.gz",
+    "female": "field_investigator_harness_f.glb.gz"
+   }
+  },
+  {
+   "id": "quiet_step_boots",
+   "name": "Quiet-Step Boots",
+   "category": "Footwear (Shoes & Boots)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "footwear",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "quiet_step_boots_m.glb.gz",
+    "female": "quiet_step_boots_f.glb.gz"
+   },
+   "top": 0.245
   }
  ]
 }

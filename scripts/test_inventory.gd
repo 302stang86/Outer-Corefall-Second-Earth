@@ -88,7 +88,7 @@ func _ready() -> void:
 # ------------------------------------------------------------------ loading
 # An install delivers the equipment as a few zip packages (assets/equipment_pack_N.zip). Unpack them once.
 func _unpack() -> void:
-	for n in range(1, 20):
+	for n in range(1, 100):
 		var pack := "res://assets/equipment_pack_%d.zip" % n
 		if not FileAccess.file_exists(pack):
 			continue
@@ -1272,7 +1272,7 @@ func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array,
 		return
 	# Sashes, belts, chest rigs and shoulder guards move out by the average of what is under them, so their
 	# edges stay straight and their layers do not cross.
-	var even := ["EvclLamp", "EvclBelt", "EvclPlate", "EvclVest", "EvclHarness", "EvclGuard"].any(func(p): return name.begins_with(p))
+	var even := ["EvclLamp", "EvclBelt", "EvclPlate", "EvclVest", "EvclHarness", "EvclGuard", "EvclMantle", "EvclWrist"].any(func(p): return name.begins_with(p))
 	var moves := {}
 	var shift := 0.0
 	if bag:
