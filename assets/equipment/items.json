@@ -2129,6 +2129,85 @@
    },
    "bag_slots": 9,
    "rear_icon": true
+  },
+  {
+   "id": "twin_line_survey_rig",
+   "name": "Twin-Line Survey Rig",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "back",
+   "weight_lb": 10,
+   "status": "ready",
+   "files": {
+    "male": "twin_line_survey_rig_m.glb.gz",
+    "female": "twin_line_survey_rig_f.glb.gz"
+   },
+   "bag_slots": 6,
+   "rear_icon": true
+  },
+  {
+   "id": "folding_ridge_glider",
+   "name": "Folding Ridge Glider",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "back",
+   "weight_lb": 9,
+   "status": "ready",
+   "files": {
+    "male": "folding_ridge_glider_m.glb.gz",
+    "female": "folding_ridge_glider_f.glb.gz"
+   },
+   "bag_slots": 6,
+   "rear_icon": true
+  },
+  {
+   "id": "utility_manipulators",
+   "name": "Utility Manipulators",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "back",
+   "weight_lb": 18,
+   "status": "ready",
+   "files": {
+    "male": "utility_manipulators_m.glb.gz",
+    "female": "utility_manipulators_f.glb.gz"
+   },
+   "bag_slots": 6,
+   "rear_icon": true
+  },
+  {
+   "id": "mini_hydration_pack",
+   "name": "Mini Hydration Pack",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "back",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "mini_hydration_pack_m.glb.gz",
+    "female": "mini_hydration_pack_f.glb.gz"
+   },
+   "bag_slots": 6,
+   "rear_icon": true
+  },
+  {
+   "id": "cooling_neck_wrap",
+   "name": "Cooling Neck Wrap",
+   "category": "Scarves & Neckwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "neck",
+   "weight_lb": 0.5,
+   "status": "ready",
+   "files": {
+    "male": "cooling_neck_wrap_m.glb.gz",
+    "female": "cooling_neck_wrap_f.glb.gz"
+   },
+   "collar": true
   }
  ]
 }

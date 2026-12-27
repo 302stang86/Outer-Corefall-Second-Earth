@@ -342,3 +342,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Added: Mineral-Field Stabilizer Harness, Medical Rescue Harness (Chest Armor; pouches give no storage); Core-Cell Field Power Pack (Back, 3 inventory slots), Mineral Sampling Backpack (Back, 9 inventory slots). Mitchell chose the slot counts. Weights are estimates.
 - Pack 20. New pack straps (PackHarnessEvcl*) use the averaged lift. items.json "rear_icon" draws a back item's icon from behind.
 - Checked in the cloud only: renders on both bodies, layered outfits, icons, slot counts, backpack test (12 checks). Not run on the PC; walking/animation not checked.
+
+## 2026-12-27 — Equipment library group 8 (EVCL 29-32), Test Inventory only
+- Added: Twin-Line Survey Rig, Folding Ridge Glider, Utility Manipulators, Mini Hydration Pack (Back, 6 inventory slots each, Mitchell's choice); Cooling Neck Wrap (Neck, items.json "collar" so closed helmets hide it). All static, no new function. Weights are estimates.
+- Pack 21. No script change.
+- Checked in the cloud only: renders on both bodies, layered outfits, icons, slot counts, backpack test (12 checks). Not run on the PC; walking/animation not checked.
