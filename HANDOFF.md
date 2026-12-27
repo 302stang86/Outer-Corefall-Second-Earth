@@ -415,3 +415,9 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 ## Staged run, group 4: missed catalog rings and necklaces (2026-12-27)
 - 13 rings and 13 necklaces from the original catalog added to the Test Inventory (CB-equipment rings.js / necklaces.js, ids mx01..mx13). Gender compatibility follows the catalog. No stats or rarity; catalog placeholder weights.
 - Necklaces and chokers are not drawn on the character ("no_show").
+
+## Staged run, group 5: missed eyewear, belts and wrist items (2026-12-27)
+- 8 eyewear, 5 belts and 2 wrist items added (CB-equipment js/accessories.js; wrist pieces in js/evcl.js as gpspad / kcuff). Rendered on the matching bodies; belts over jeans.
+- The GPS scanner pad is drawn ("show": true); the charger cuff is not (small wristband rule).
+- Crossbody Courier Sling Bag skipped: its inventory slot count is an open question.
+- No stats or rarity; catalog placeholder weights.

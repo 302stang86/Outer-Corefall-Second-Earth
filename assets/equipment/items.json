@@ -5222,6 +5222,204 @@
    },
    "no_show": true,
    "icon_front": true
+  },
+  {
+   "id": "brass_rimmed_steampunk_goggles",
+   "name": "Brass-Rimmed Steampunk Goggles",
+   "category": "Glasses & Eyewear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "eyewear",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "brass_rimmed_steampunk_goggles_m.glb.gz"
+   }
+  },
+  {
+   "id": "rimless_heart_tinted_club_glasses",
+   "name": "Rimless Heart-Tinted Club Glasses",
+   "category": "Glasses & Eyewear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "eyewear",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "female": "rimless_heart_tinted_club_glasses_f.glb.gz"
+   }
+  },
+  {
+   "id": "low_light_night_vision_monocle_rig",
+   "name": "Low-Light Night-Vision Monocle Rig",
+   "category": "Glasses & Eyewear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "eyewear",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "low_light_night_vision_monocle_rig_m.glb.gz"
+   }
+  },
+  {
+   "id": "ar_hud_smart_reconnaissance_glasses",
+   "name": "AR-HUD Smart Reconnaissance Glasses",
+   "category": "Glasses & Eyewear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "eyewear",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "female": "ar_hud_smart_reconnaissance_glasses_f.glb.gz"
+   }
+  },
+  {
+   "id": "cyberpunk_slit_led_visor_shades",
+   "name": "Cyberpunk Slit-LED Visor Shades",
+   "category": "Glasses & Eyewear",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "eyewear",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "cyberpunk_slit_led_visor_shades_m.glb.gz"
+   }
+  },
+  {
+   "id": "holographic_butterfly_tactical_visor",
+   "name": "Holographic Butterfly Tactical Visor",
+   "category": "Glasses & Eyewear",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "eyewear",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "female": "holographic_butterfly_tactical_visor_f.glb.gz"
+   }
+  },
+  {
+   "id": "auto_dimming_welding_core_flash_goggles",
+   "name": "Auto-Dimming Welding & Core-Flash Goggles",
+   "category": "Glasses & Eyewear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "eyewear",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "auto_dimming_welding_core_flash_goggles_m.glb.gz",
+    "female": "auto_dimming_welding_core_flash_goggles_f.glb.gz"
+   }
+  },
+  {
+   "id": "thin_braided_waist_belt",
+   "name": "Thin Braided Waist Belt",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "belt",
+   "weight_lb": 1,
+   "status": "ready",
+   "files": {
+    "female": "thin_braided_waist_belt_f.glb.gz"
+   }
+  },
+  {
+   "id": "faux_leather_ring_buckle_belt",
+   "name": "Faux-Leather Ring-Buckle Belt",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "belt",
+   "weight_lb": 1,
+   "status": "ready",
+   "files": {
+    "female": "faux_leather_ring_buckle_belt_f.glb.gz"
+   }
+  },
+  {
+   "id": "double_buckle_leather_mercenary_waist_rig",
+   "name": "Double-Buckle Leather Mercenary Waist Rig",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "belt",
+   "weight_lb": 1,
+   "status": "ready",
+   "files": {
+    "male": "double_buckle_leather_mercenary_waist_rig_m.glb.gz"
+   }
+  },
+  {
+   "id": "chain_linked_multi_ring_punk_belt",
+   "name": "Chain-Linked Multi-Ring Punk Belt",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "belt",
+   "weight_lb": 1,
+   "status": "ready",
+   "files": {
+    "female": "chain_linked_multi_ring_punk_belt_f.glb.gz"
+   }
+  },
+  {
+   "id": "wrist_mounted_gps_core_scanner_pad",
+   "name": "Wrist-Mounted GPS & Core-Scanner Pad",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "wrist",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "wrist_mounted_gps_core_scanner_pad_m.glb.gz"
+   },
+   "show": true
+  },
+  {
+   "id": "compact_kinetic_charger_wrist_cuff",
+   "name": "Compact Kinetic-Charger Wrist Cuff",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "wrist",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "female": "compact_kinetic_charger_wrist_cuff_f.glb.gz"
+   }
+  },
+  {
+   "id": "metallic_o_ring_harness_belt",
+   "name": "Metallic O-Ring Harness Belt",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "belt",
+   "weight_lb": 1,
+   "status": "ready",
+   "files": {
+    "female": "metallic_o_ring_harness_belt_f.glb.gz"
+   }
+  },
+  {
+   "id": "polarized_floating_watersports_sunglasses",
+   "name": "Polarized Floating Watersports Sunglasses",
+   "category": "Beach & Resort Wear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "eyewear",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "polarized_floating_watersports_sunglasses_m.glb.gz",
+    "female": "polarized_floating_watersports_sunglasses_f.glb.gz"
+   }
   }
  ]
 }
