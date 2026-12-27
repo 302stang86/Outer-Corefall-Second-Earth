@@ -1035,7 +1035,7 @@ func _fill_bag() -> void:
 # the glove add-ons are cut by where they are along the arm (the model is built with the arms out to the sides).
 const HAND_LENGTH := 0.175      # meters from the fingertips back to just past the wrist
 func _arms() -> void:
-	var armored := worn.has("arm_armor")
+	var armored: bool = worn.has("arm_armor") and not worn["arm_armor"].get("shoulders_only", false)
 	if worn.has("gloves"):
 		var gloves := _model(worn["gloves"]["files"][gender])
 		if gloves != null:
@@ -1270,8 +1270,9 @@ func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array,
 		mi.mesh = _lift_cache[key]
 		_lifted.append(mi)
 		return
-	# A sash or tool belt moves out by the average of what is under it, so its edges stay straight.
-	var even := name.begins_with("EvclLamp") or name.begins_with("EvclBelt")
+	# Sashes, belts, chest rigs and shoulder guards move out by the average of what is under them, so their
+	# edges stay straight and their layers do not cross.
+	var even := ["EvclLamp", "EvclBelt", "EvclPlate", "EvclVest", "EvclHarness", "EvclGuard"].any(func(p): return name.begins_with(p))
 	var moves := {}
 	var shift := 0.0
 	if bag:
@@ -1285,8 +1286,9 @@ func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array,
 		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		for i in v.size():
 			if even:
-				# the lamp itself is rigid: all of it moves the same way
-				var at: Vector3 = flat.get_aabb().get_center() if name.begins_with("EvclLampHead") else v[i]
+				# the lamp and the shoulder plates are rigid: all of each moves the same way
+				var rigid := name.begins_with("EvclLampHead") or name.begins_with("EvclGuardRigid")
+				var at: Vector3 = flat.get_aabb().get_center() if rigid else v[i]
 				var q := Vector3i((at / 0.006).round())
 				if not moves.has(q):
 					moves[q] = _even_move(at, grid, pts, nrm, thick)

@@ -46,7 +46,7 @@ func _run():
 			print("MISSING ", it["id"])
 			continue
 		sv.add_child(model)
-		var one_side: bool = it["slot"] in ["gloves", "wrist", "arm_armor"]
+		var one_side: bool = it["slot"] in ["gloves", "wrist", "arm_armor"] and not it.get("shoulders_only", false)
 		# which arm it is on: some pieces are only on the right one
 		var side := 1.0
 		if one_side:

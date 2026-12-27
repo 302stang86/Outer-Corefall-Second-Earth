@@ -1898,6 +1898,63 @@
     "male": "surveyor_shoulder_lamp_m.glb.gz",
     "female": "surveyor_shoulder_lamp_f.glb.gz"
    }
+  },
+  {
+   "id": "bastion_composite_chestplate",
+   "name": "Bastion Composite Chestplate",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 8,
+   "status": "ready",
+   "files": {
+    "male": "bastion_composite_chestplate_m.glb.gz",
+    "female": "bastion_composite_chestplate_f.glb.gz"
+   }
+  },
+  {
+   "id": "colony_weighted_training_vest",
+   "name": "Colony Weighted Training Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 20,
+   "status": "ready",
+   "files": {
+    "male": "colony_weighted_training_vest_m.glb.gz",
+    "female": "colony_weighted_training_vest_f.glb.gz"
+   }
+  },
+  {
+   "id": "salvage_shoulder_guard_set",
+   "name": "Salvage Shoulder Guard Set",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "salvage_shoulder_guard_set_m.glb.gz",
+    "female": "salvage_shoulder_guard_set_f.glb.gz"
+   },
+   "shoulders_only": true
+  },
+  {
+   "id": "flex_web_support_harness",
+   "name": "Flex-Web Support Harness",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "flex_web_support_harness_m.glb.gz",
+    "female": "flex_web_support_harness_f.glb.gz"
+   }
   }
  ]
 }

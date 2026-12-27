@@ -325,3 +325,9 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Added: Dockworker Servo Bracer (Arms), Repair Technician Gauntlet (Gloves, right hand only), Modular Tool Belt (Belt), Surveyor Shoulder Lamp (new Lamp slot). Weights are estimates. Belt pouches give no storage; the lamp gives no light.
 - Pack 17. Belts now layer over clothing. Arm armor hides the gauntlet's forearm fixture (single-glove fix in _arms).
 - Checked in the cloud only: renders on both bodies, inventory screen, backpack test (12 checks). Not run on the PC; walking/animation not checked.
+
+## 2026-12-26 — Equipment library group 5 (EVCL 17-20), Test Inventory only
+- Added: Bastion Composite Chestplate, Colony Weighted Training Vest, Flex-Web Support Harness (Chest Armor); Salvage Shoulder Guard Set (Arms slot, items.json "shoulders_only" so it leaves gloves and terminal alone). Mitchell chose the slots. Weights are estimates.
+- Pack 18. Chest rigs and guards use the averaged lift in _lift. Jackets still go over chest armor.
+- Checked in the cloud only: renders on both bodies, outfits with jacket, backpack and gauntlet, backpack test (12 checks). Not run on the PC; walking/animation not checked.
+- Next pack is 19, the last number _unpack reads; raise that limit before pack 20.
