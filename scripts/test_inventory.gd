@@ -58,6 +58,7 @@ var _slot_tiles := {}          # slot -> tile
 var _weight: Label
 var _bag_label: Label
 var _bag_grid: GridContainer
+var stored: Array = []          # items carried in the inventory slots
 var _empty: Label
 var _who := {}                 # gender -> button
 var _tip: PanelContainer
@@ -482,7 +483,7 @@ func _build_loadout() -> void:
 	_page.add_child(bar)
 	for name in VIEWS:
 		_small(_button(bar, name, func(): _set_view(name)), 14).custom_minimum_size = Vector2(70, 30)
-	var off := _small(_button(_page, "Take everything off", func(): worn.clear(); _refresh()), 14)
+	var off := _small(_button(_page, "Take everything off", func(): _take_all_off()), 14)
 	off.position = Vector2(680, 150)
 	off.size = Vector2(182, 30)
 
@@ -520,6 +521,9 @@ func _slot_tile(slot: String, title: String, r: Rect2, big: bool) -> Dictionary:
 	b.size = r.size
 	b.gui_input.connect(func(ev):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT and worn.has(slot):
+			if slot == "back" and bag_locked():
+				_say_locked()
+				return
 			worn.erase(slot)
 			_refresh())
 	var pic := TextureRect.new()
@@ -642,7 +646,7 @@ func _build_bottom() -> void:
 	var back := _small(_button(_page, "[ESC] Back to the chests", func(): _show_yard()), 14)
 	back.position = Vector2(20, 862)
 	back.size = Vector2(230, 28)
-	_label(_page, "[LMB] Equip / Select      [RMB] Inspect (on a slot: take off)      [Q / E] Swap Character      [F] Sort Inventory      Drag: rotate      Wheel: zoom", Vector2(280, 866), 14, CyberDraw.DIM)
+	_label(_page, "[LMB] Equip / Select      [Shift+LMB] Store      [RMB] Inspect (on a slot: take off)      [Q / E] Swap Character      [F] Sort Inventory      Drag: rotate      Wheel: zoom", Vector2(280, 866), 14, CyberDraw.DIM)
 
 func _view_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -777,7 +781,11 @@ func _fill() -> void:
 		(_grid.get_child(0) as Control).grab_focus.call_deferred()
 
 func _tile(it: Dictionary) -> Button:
-	var b := _small(_button(_grid, "", func(): toggle(it)))
+	var b := _small(_button(_grid, "", func():
+		if Input.is_key_pressed(KEY_SHIFT):
+			store(it)
+		else:
+			toggle(it)))
 	b.custom_minimum_size = Vector2(126, 130)
 	var pic := TextureRect.new()
 	pic.texture = _icon(it["id"])
@@ -800,14 +808,16 @@ func _tile(it: Dictionary) -> Button:
 	b.focus_exited.connect(func(): _hide_tip(it))
 	b.gui_input.connect(func(ev):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
-			_set_view(_view_for(it["slot"])))
+			_set_view(_view_for(it["slot"]))
+		elif ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_X:
+			store(it))
 	return b
 
 func _show_tip(it: Dictionary, b: Control) -> void:
 	_hover = it
 	var on := _slot_of(it) != ""
 	var who := "Explorer 01" if gender == "male" else "Explorer 02"
-	var text := "%s\n%s\nWeight: %s lb%s\n\n[LMB] %s %s\n[RMB] Inspect" % [it["name"], it.get("category", ""), str(it["weight_lb"]), "\nStand-in model, not final" if it["status"] == "close" else "", "Take off from" if on else "Equip to", who]
+	var text := "%s\n%s\nWeight: %s lb%s\n\n[LMB] %s %s\n[Shift+LMB] Store in inventory\n[RMB] Inspect" % [it["name"], it.get("category", ""), str(it["weight_lb"]), "\nStand-in model, not final" if it["status"] == "close" else "", "Take off from" if on else "Equip to", who]
 	_tip_text.text = text
 	_tip.visible = true
 	_tip.reset_size()
@@ -828,7 +838,7 @@ func _mark() -> void:
 		if _buttons.has(it["id"]):
 			var on := _slot_of(it) != ""
 			var b: Button = _buttons[it["id"]]
-			(b.get_node("On") as Label).text = "EQUIPPED" if on else ""
+			(b.get_node("On") as Label).text = "EQUIPPED" if on else ("STORED" if it in stored else "")
 			b.add_theme_stylebox_override("normal", UITheme._box(Color(0.07, 0.22, 0.30, 0.96) if on else Color(0.03, 0.09, 0.13, 0.92), CyberDraw.GOLD if on else Color(CyberDraw.ACCENT, 0.45), 2 if on else 1))
 	for slot in _slot_tiles:
 		var tile: Dictionary = _slot_tiles[slot]
@@ -861,9 +871,14 @@ func _slot_of(it: Dictionary) -> String:
 func toggle(it: Dictionary) -> void:
 	var slot: String = it["slot"]
 	var now := _slot_of(it)
+	# A backpack with anything in it stays on. That also rules out changing to another backpack.
+	if it["slot"] == "back" and bag_locked():
+		_say_locked()
+		return
 	if now != "":
 		worn.erase(now)
 	else:
+		stored.erase(it)      # equipping something from the inventory takes it out of its slot
 		if slot == "ring" and worn.has("ring") and not worn.has("ring_2"):
 			slot = "ring_2"
 		var covered := ["shirt", "pants", "outer_torso", "outer_legs"]
@@ -898,6 +913,8 @@ func _refresh() -> void:
 			var m := _model(it["files"][gender])
 			if m != null:
 				m.visible = true
+		total += float(it["weight_lb"])
+	for it in stored:
 		total += float(it["weight_lb"])
 	# A hat on the male body brings its own hair, fitted under it, so the loose base hair is hidden.
 	var hat_has_hair := false
@@ -948,19 +965,69 @@ func _refresh() -> void:
 func inventory_slots() -> int:
 	return int(worn["back"].get("bag_slots", NO_BAG_SLOTS)) if worn.has("back") else NO_BAG_SLOTS
 
-# One empty box per slot the character can carry right now.
+func bag_locked() -> bool:
+	return worn.has("back") and not stored.is_empty()
+
+func _say_locked() -> void:
+	_say("Empty the backpack before taking it off.")
+
+func _say(text: String) -> void:
+	_bag_label.text = text
+	_bag_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35))
+
+# Put an item in the next free inventory slot. Worn items and backpacks cannot be stored.
+func store(it: Dictionary) -> void:
+	if it["slot"] == "back":
+		_say("A backpack cannot be stored in an inventory slot.")
+	elif _slot_of(it) != "":
+		_say("Take it off before storing it.")
+	elif it in stored:
+		_say("That item is already stored.")
+	elif stored.size() >= inventory_slots():
+		_say("No free inventory slots.")
+	else:
+		stored.append(it)
+		_refresh()
+
+func take_out(it: Dictionary) -> void:
+	stored.erase(it)
+	_refresh()
+
+func _take_all_off() -> void:
+	var bag: Dictionary = worn.get("back", {})
+	var keep := bag_locked()
+	worn.clear()
+	if keep:
+		worn["back"] = bag
+	_refresh()
+	if keep:
+		_say_locked()
+
+# One box per slot the character can carry right now. Click a filled box to take the item out.
 func _fill_bag() -> void:
 	var count := inventory_slots()
 	var bag: String = str(worn["back"]["name"]) if worn.has("back") else "no backpack"
 	_bag_label.text = "INVENTORY SLOTS: %d  (%s)" % [count, bag]
+	_bag_label.add_theme_color_override("font_color", Color.WHITE)
 	for c in _bag_grid.get_children():
 		_bag_grid.remove_child(c)
 		c.queue_free()
 	for i in count:
-		var box := Panel.new()
+		var box := Button.new()
 		box.custom_minimum_size = Vector2(68, 62)
-		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_theme_stylebox_override("panel", UITheme._box(Color(0.03, 0.10, 0.15, 0.95), CyberDraw.ACCENT, 1))
+		var look: StyleBox = UITheme._box(Color(0.03, 0.10, 0.15, 0.95), CyberDraw.ACCENT, 1)
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			box.add_theme_stylebox_override(state, look)
+		if i < stored.size():
+			var it: Dictionary = stored[i]
+			box.icon = _icon(it["id"])
+			box.expand_icon = true
+			box.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			box.tooltip_text = "%s\nClick to take out" % it["name"]
+			box.pressed.connect(func(): take_out(it))
+		else:
+			box.disabled = true
+			box.focus_mode = Control.FOCUS_NONE
 		_bag_grid.add_child(box)
 
 # Forearm armor goes where the combat wraps, the impact glove cuffs and the field terminal sit, so those are

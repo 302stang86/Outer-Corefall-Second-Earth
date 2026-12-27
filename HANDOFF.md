@@ -318,3 +318,5 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - 2026-12-26: Library group 3 added (forearm bracers and field-shield bracer in Arms; impact gloves and combat wraps in Gloves). With Arms armor worn, the wrap sleeves, impact cuffs and field terminal are put away. Weights are estimates.
 
 - 2026-12-26: Backpacks set inventory slots (Mitchell): no backpack 3, canvas school 6, 40L hiking 9, MOLLE assault 18. Worn items take no slot. Shela: small backpack only (NPC_BAGS in test_inventory.gd; she has no equip screen yet). Test Inventory shows empty slot boxes; storing items in them is not built. PC install: assets/equipment_pack_16.zip.
+
+- 2026-12-26: A backpack with anything stored in it cannot be taken off or swapped (Mitchell). Test Inventory can now store items: Shift+click (controller X) stores, click a filled slot takes out. Stored weight counts. PC install: scripts/test_inventory.gd only.
