@@ -431,3 +431,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - 16 arm armor pieces added to the Test Inventory (CB-equipment js/armarmor.js, hooked from js/evcl.js as aa_*). Drawn on the body and rendered on the matching bodies.
 - Archer's armguard and mercenary pauldron are left arm only; the rest are pairs.
 - No stats or rarity; catalog weights.
+
+## Staged run, group 8: missed leg armor (2026-12-27)
+- 16 leg armor pieces added to the Test Inventory (CB-equipment js/legarmor.js, hooked from js/evcl.js as lg_*).
+- Pieces worn over trousers are sized to clear the faded jeans, so they stand off a bare leg. Thigh garters and thigh socks fit the bare leg and are meant for skirts or shorts (hidden under jeans).
+- Rendered on the matching bodies; not run in the game. No stats or rarity; catalog weights.

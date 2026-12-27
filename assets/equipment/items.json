@@ -5898,6 +5898,219 @@
     "male": "grounded_copper_coil_arc_shield_bracers_m.glb.gz",
     "female": "grounded_copper_coil_arc_shield_bracers_f.glb.gz"
    }
+  },
+  {
+   "id": "heavy_leather_brush_chaps",
+   "name": "Heavy Leather Brush Chaps",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "heavy_leather_brush_chaps_m.glb.gz"
+   }
+  },
+  {
+   "id": "thick_neoprene_knee_braces",
+   "name": "Thick Neoprene Knee Braces",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "female": "thick_neoprene_knee_braces_f.glb.gz"
+   }
+  },
+  {
+   "id": "canvas_shin_gaiters",
+   "name": "Canvas Shin Gaiters",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "canvas_shin_gaiters_m.glb.gz"
+   }
+  },
+  {
+   "id": "belted_faux_leather_thigh_garters",
+   "name": "Belted Faux-Leather Thigh Garters",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "female": "belted_faux_leather_thigh_garters_f.glb.gz"
+   }
+  },
+  {
+   "id": "plastic_soccer_shin_guards",
+   "name": "Plastic Soccer Shin Guards",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "plastic_soccer_shin_guards_m.glb.gz",
+    "female": "plastic_soccer_shin_guards_f.glb.gz"
+   }
+  },
+  {
+   "id": "lightweight_composite_shin_knee_greaves",
+   "name": "Lightweight Composite Shin & Knee Greaves",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "female": "lightweight_composite_shin_knee_greaves_f.glb.gz"
+   }
+  },
+  {
+   "id": "hinged_motocross_knee_shin_guards",
+   "name": "Hinged Motocross Knee & Shin Guards",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "hinged_motocross_knee_shin_guards_m.glb.gz",
+    "female": "hinged_motocross_knee_shin_guards_f.glb.gz"
+   }
+  },
+  {
+   "id": "gold_strapped_cross_wrap_shin_guards",
+   "name": "Gold-Strapped Cross-Wrap Shin Guards",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "gold_strapped_cross_wrap_shin_guards_m.glb.gz"
+   }
+  },
+  {
+   "id": "chain_draped_buckle_belt_thigh_skirt_rig",
+   "name": "Chain-Draped Buckle Belt Thigh Skirt-Rig",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "female": "chain_draped_buckle_belt_thigh_skirt_rig_f.glb.gz"
+   }
+  },
+  {
+   "id": "industrial_logger_s_cut_resistant_leggings",
+   "name": "Industrial Logger's Cut-Resistant Leggings",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "industrial_logger_s_cut_resistant_leggings_m.glb.gz",
+    "female": "industrial_logger_s_cut_resistant_leggings_f.glb.gz"
+   }
+  },
+  {
+   "id": "heavy_ballistic_plate_riot_greaves",
+   "name": "Heavy Ballistic-Plate Riot Greaves",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "heavy_ballistic_plate_riot_greaves_m.glb.gz"
+   }
+  },
+  {
+   "id": "agile_carbon_fiber_articulated_leg_guards",
+   "name": "Agile Carbon-Fiber Articulated Leg Guards",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "female": "agile_carbon_fiber_articulated_leg_guards_f.glb.gz"
+   }
+  },
+  {
+   "id": "exo_skeleton_assisted_thigh_knee_braces",
+   "name": "Exo-Skeleton Assisted Thigh & Knee Braces",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "exo_skeleton_assisted_thigh_knee_braces_m.glb.gz",
+    "female": "exo_skeleton_assisted_thigh_knee_braces_f.glb.gz"
+   }
+  },
+  {
+   "id": "reinforced_paneled_hero_suit_shin_plates",
+   "name": "Reinforced Paneled Hero Suit Shin Plates",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "male",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "reinforced_paneled_hero_suit_shin_plates_m.glb.gz"
+   }
+  },
+  {
+   "id": "slouchy_ribbed_knit_garter_clip_thigh_socks",
+   "name": "Slouchy Ribbed-Knit Garter-Clip Thigh Socks",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "female": "slouchy_ribbed_knit_garter_clip_thigh_socks_f.glb.gz"
+   }
+  },
+  {
+   "id": "radiation_shielded_lead_weave_thigh_guards",
+   "name": "Radiation-Shielded Lead-Weave Thigh Guards",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "radiation_shielded_lead_weave_thigh_guards_m.glb.gz",
+    "female": "radiation_shielded_lead_weave_thigh_guards_f.glb.gz"
+   }
   }
  ]
 }
