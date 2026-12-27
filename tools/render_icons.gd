@@ -41,11 +41,14 @@ func _run():
 			continue
 		var files: Dictionary = it["files"]
 		# rings are never drawn on the character, so their pictures are drawn here as plain bands
-		var model: Node3D = _band(it["id"]) if it["slot"] == "ring" else _chain(it["id"]) if str(it["id"]).contains("chain") and it["slot"] == "neck" else t._load_glb(str(files.get("female", files.get("male", ""))))
+		var model: Node3D = _band(it["id"]) if it["slot"] == "ring" and not it.get("icon_model", false) else _chain(it["id"]) if str(it["id"]).contains("chain") and it["slot"] == "neck" else t._load_glb(str(files.get("female", files.get("male", ""))))
 		if model == null:
 			print("MISSING ", it["id"])
 			continue
 		sv.add_child(model)
+		# modelled rings lie along the finger: turn the opening to the front, ornament on top, tipped to show it
+		if it.get("icon_model", false):
+			model.transform = Transform3D(Basis(Vector3.RIGHT, 0.85) * Basis(Vector3.UP, -PI / 2.0 + 0.18), Vector3.ZERO)
 		var one_side: bool = it["slot"] in ["gloves", "wrist", "arm_armor"] and not it.get("shoulders_only", false)
 		# which arm it is on: some pieces are only on the right one
 		var side := 1.0
@@ -69,7 +72,7 @@ func _run():
 				var vs: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
 				for v in vs:
 					if one_side and v.x * side < 0.0: continue
-					var p: Vector3 = turn * (mi.transform * v if str(it["id"]).contains("chain") else v)   # chain links are placed by their own transforms
+					var p: Vector3 = turn * (model.transform * v if it.get("icon_model", false) else (mi.transform * v if str(it["id"]).contains("chain") else v))   # chain links are placed by their own transforms
 					lo = lo.min(p)
 					hi = hi.max(p)
 		var mid: Vector3 = (lo + hi) * 0.5

@@ -4000,6 +4000,396 @@
     "male": "self_sealing_exoplanet_oxygen_scrubber_gas_mask_m.glb.gz",
     "female": "self_sealing_exoplanet_oxygen_scrubber_gas_mask_f.glb.gz"
    }
+  },
+  {
+   "id": "hammered_copper_mechanic_band",
+   "name": "Hammered Copper Mechanic Band",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "hammered_copper_mechanic_band_m.glb.gz",
+    "female": "hammered_copper_mechanic_band_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "twin_moons_and_star_stack_rings",
+   "name": "Twin-Moons and Star Stack Rings",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "twin_moons_and_star_stack_rings_m.glb.gz",
+    "female": "twin_moons_and_star_stack_rings_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "silicone_survival_band",
+   "name": "Silicone Survival Band",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "silicone_survival_band_m.glb.gz",
+    "female": "silicone_survival_band_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "colony_drop_pod_signet",
+   "name": "Colony Drop-Pod Signet",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "colony_drop_pod_signet_m.glb.gz",
+    "female": "colony_drop_pod_signet_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "magenta_y2k_resin_ring",
+   "name": "Magenta Y2K Resin Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "magenta_y2k_resin_ring_m.glb.gz",
+    "female": "magenta_y2k_resin_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "copper_wire_crater_stone_wrap",
+   "name": "Copper Wire Crater-Stone Wrap",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "copper_wire_crater_stone_wrap_m.glb.gz",
+    "female": "copper_wire_crater_stone_wrap_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "tire_tread_steel_band",
+   "name": "Tire-Tread Steel Band",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "tire_tread_steel_band_m.glb.gz",
+    "female": "tire_tread_steel_band_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "rose_gold_vine_midi_ring",
+   "name": "Rose-Gold Vine Midi Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "rose_gold_vine_midi_ring_m.glb.gz",
+    "female": "rose_gold_vine_midi_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "paperclip_souvenir_aluminum_band",
+   "name": "Paperclip Souvenir Aluminum Band",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "paperclip_souvenir_aluminum_band_m.glb.gz",
+    "female": "paperclip_souvenir_aluminum_band_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "amber_fissure_tungsten_band",
+   "name": "Amber Fissure Tungsten Band",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "amber_fissure_tungsten_band_m.glb.gz",
+    "female": "amber_fissure_tungsten_band_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "gothic_claw_tip_finger_armor_ring",
+   "name": "Gothic Claw-Tip Finger Armor Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "gothic_claw_tip_finger_armor_ring_m.glb.gz",
+    "female": "gothic_claw_tip_finger_armor_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "compartment_signet_ring",
+   "name": "Compartment Signet Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "compartment_signet_ring_m.glb.gz",
+    "female": "compartment_signet_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "knurled_tactical_steel_ring",
+   "name": "Knurled Tactical Steel Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "knurled_tactical_steel_ring_m.glb.gz",
+    "female": "knurled_tactical_steel_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "ice_blue_step_cut_core_solitaire",
+   "name": "Ice-Blue Step-Cut Core Solitaire",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "ice_blue_step_cut_core_solitaire_m.glb.gz",
+    "female": "ice_blue_step_cut_core_solitaire_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "cyber_fidget_band",
+   "name": "Cyber Fidget Band",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "cyber_fidget_band_m.glb.gz",
+    "female": "cyber_fidget_band_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "compass_dial_navigator_ring",
+   "name": "Compass Dial Navigator Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "compass_dial_navigator_ring_m.glb.gz",
+    "female": "compass_dial_navigator_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "aurora_swirl_titanium_band",
+   "name": "Aurora-Swirl Titanium Band",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "aurora_swirl_titanium_band_m.glb.gz",
+    "female": "aurora_swirl_titanium_band_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "colony_vault_key_signet",
+   "name": "Colony Vault Key Signet",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "colony_vault_key_signet_m.glb.gz",
+    "female": "colony_vault_key_signet_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "violet_projector_signet",
+   "name": "Violet Projector Signet",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "violet_projector_signet_m.glb.gz",
+    "female": "violet_projector_signet_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "crimson_core_energy_band",
+   "name": "Crimson Core-Energy Band",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "crimson_core_energy_band_m.glb.gz",
+    "female": "crimson_core_energy_band_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "industrial_knuckle_statement_ring",
+   "name": "Industrial Knuckle Statement Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "industrial_knuckle_statement_ring_m.glb.gz",
+    "female": "industrial_knuckle_statement_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "cryo_diamond_halo_ring",
+   "name": "Cryo-Diamond Halo Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "cryo_diamond_halo_ring_m.glb.gz",
+    "female": "cryo_diamond_halo_ring_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "copper_core_shielding_band",
+   "name": "Copper-Core Shielding Band",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "copper_core_shielding_band_m.glb.gz",
+    "female": "copper_core_shielding_band_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "obsidian_dragon_claw_signet",
+   "name": "Obsidian Dragon-Claw Signet",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "obsidian_dragon_claw_signet_m.glb.gz",
+    "female": "obsidian_dragon_claw_signet_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "liquid_chrome_gradient_band",
+   "name": "Liquid-Chrome Gradient Band",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "liquid_chrome_gradient_band_m.glb.gz",
+    "female": "liquid_chrome_gradient_band_f.glb.gz"
+   },
+   "icon_model": true
+  },
+  {
+   "id": "terraforming_beacon_locator_ring",
+   "name": "Terraforming Beacon Locator Ring",
+   "category": "Rings",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "ring",
+   "weight_lb": 0.05,
+   "status": "ready",
+   "files": {
+    "male": "terraforming_beacon_locator_ring_m.glb.gz",
+    "female": "terraforming_beacon_locator_ring_f.glb.gz"
+   },
+   "icon_model": true
   }
  ]
 }

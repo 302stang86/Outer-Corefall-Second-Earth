@@ -401,3 +401,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Weights are placeholders pending Mitchell's approval (0.1 to 2.2 lb).
 - Rendered on both bodies in Godot 4.7 on Claude's copy. Not run or walked on the PC.
 - Remaining groups and held questions: see the staged run (rings, necklaces, missed catalog items, then the Test World item workbook).
+
+## 2026-12-27 - Staged run, group 2: unisex rings PF-RG-01..27 (17 retired)
+- Added 26 ring items (slot ring, rarity blank, both bodies, 0.05 lb placeholder). PF-RG-17 not built. Builder: CB-equipment js/rings.js; tiles assets/prints/rgt_*.png.
+- Rings are modelled on the left ring finger but, per the standing rule, not drawn on the character. tools/render_icons.gd now pictures items flagged "icon_model" from their own model; the 5 older rings keep the plain band picture.
+- Test Inventory only. Visual only; no functions, emission or motion. Not run or walked on the PC.
