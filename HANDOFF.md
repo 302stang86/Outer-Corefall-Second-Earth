@@ -589,3 +589,6 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 
 ## 2026-12-28 Claude: wake-up scene is first person until the pull-back
 - Mitchell: getting out of bed showed a stretched neck and body, and the camera showed the player instead of the first-person view of getting up. wake_up.gd now keeps the camera at the player's eyes (`_eye_view()`: lying looking up, sitting up, a glance down at the legs going over the east edge, standing, eye height about 1.62 m to match the normal camera) and leaves the body hidden; at the start of the pull-back (p > 0.3) the body appears standing and the camera blends to the third-person view as before. The WakePose bending still runs on the hidden body (not seen). Not run in Godot.
+
+## 2026-12-28 Claude: Shela repeated the whole intro after dressing
+- Closing the wardrobe while dressed sets `tutorial_done`, and `_talk_to` treated that as "old save / test play" and played "intro_full" again. Now `intro_full` is used only for no gear, Test World, or tutorial done with no wardrobe (older saves); wardrobe offered + dressed always plays "intro_dressed" (bat, directions, door opens).

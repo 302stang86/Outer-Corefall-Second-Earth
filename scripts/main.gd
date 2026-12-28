@@ -817,7 +817,8 @@ func _talk_to(n: Npc) -> void:
 	_freeze(true)
 	if n == crater.shela and stage == Stage.INTRO:
 		# Real game: the player wakes in underwear. Shela offers the wardrobe clothes first, the bat and the open door come once they are on.
-		if _gear == null or _gear.tutorial_done() or GameState.test_play:
+		if _gear == null or GameState.test_play or (_gear.tutorial_done() and not _gear.wardrobe_on):
+			# Test World, or an older save that is already past the tutorial: the whole old intro in one go.
 			hud.dialogue_finished.connect(_intro_done, CONNECT_ONE_SHOT)
 			hud.start_conversation(player, n, "shela", "intro_full")
 		elif not _gear.wardrobe_on:
