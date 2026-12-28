@@ -75,11 +75,11 @@ func _vsay(key: String, clip: float, fam_who: String, fam_text: String, who: Str
 		await say(who, text, hold)
 
 # Faces (only characters exported from Character Studio with expressions; others are skipped).
-func _look(key: String, look, speed: float = 9.0) -> void:
+func _face_look(key: String, look, speed: float = 9.0) -> void:
 	if _faces.has(key):
 		_faces[key].set_look(look, speed)
 
-func _look_all(look, speed: float = 9.0) -> void:
+func _face_look_all(look, speed: float = 9.0) -> void:
 	for k in _faces.keys():
 		_faces[k].set_look(look, speed)
 
@@ -203,13 +203,13 @@ func _play() -> void:
 	await _vsay("hale_plan", 6.83, "Hale", "Everyone clear on the plan? We test it, approve it, go home. Nobody says the word weapon.", "Hale", "Everyone clear on the plan? We test it, we approve it, we go home. Nobody says the word weapon.")
 	await _vsay("park_joke", 6.29, "Park", "I wasn't gonna say weapon. I was gonna say awesome gun that happens to mine.", "Park", "I wasn't going to say weapon. I was going to say bad ass gun that happens to be for mining.")
 	for k in ["lena", "mae", "dario"]:
-		_look(k, "Laughing", 6.0)
-	_look("hale", {"MouthFrown": 0.3, "BrowAngry": 0.6, "BrowDown": 0.2})
+		_face_look(k, "Laughing", 6.0)
+	_face_look("hale", {"MouthFrown": 0.3, "BrowAngry": 0.6, "BrowDown": 0.2})
 	await _vsay("hale_park", 1.25, "Hale", "Park!", "Hale", "Park!", 0.9)
 	await _vsay("park_mining", 2.35, "Park", "Fine… Mining device.", "Park", "Fine… Mining device.", 1.4)
 	for k in ["lena", "mae", "dario", "park"]:
-		_look(k, "Neutral", 4.0)
-	_look("hale", {"MouthSmile": 0.3, "BrowUp": 0.1}, 4.0)
+		_face_look(k, "Neutral", 4.0)
+	_face_look("hale", {"MouthSmile": 0.3, "BrowUp": 0.1}, 4.0)
 	await _vsay("hale_lunch", 3.60, "Hale", "Try not to break it before lunch this time.", "Hale", "Try not to break it before lunch this time.")
 	security_cam(true, "CAM 03  COCKPIT")
 	shot(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(0.0, 0.1, 0)), 50.0)
@@ -217,15 +217,15 @@ func _play() -> void:
 	if _ok(_smoke_l):
 		_smoke_l.emitting = true
 	_au("smoke_at_pilot")
-	_look("hale", "Neutral", 4.0)
-	_look("pilot", "Worried", 5.0)
+	_face_look("hale", "Neutral", 4.0)
+	_face_look("pilot", "Worried", 5.0)
 	await _vsay("pilot_warning", 2.10, "Pilot", "Oh no! Hang on!", "Pilot", "Oh shit. Everyone hang on!", 1.8)
 	# The alarm, the hit, the crash: the feed shakes, tears and dies.
 	security_cam(true, "CAM 01  CABIN")
 	shot(w(Vector3(-1.3, 2.28, 3.9)), w(Vector3(0.3, 1.1, -3.0)), 62.0)
 	_alarm = true
 	_crash_started = true
-	_look_all("Panic", 12.0)
+	_face_look_all("Panic", 12.0)
 	_au("alarm_on")
 	shake(0.012)
 	_jolt_crew(0.5)
@@ -256,7 +256,7 @@ func _play() -> void:
 	shake(0.0)
 	_jolt_crew(0.0)
 	_wreck_cabin()
-	_look_all("Asleep", 20.0)
+	_face_look_all("Asleep", 20.0)
 	await wait(0.8)
 	# After the crash: no more camera feed. The MC lies in the aisle looking down the cabin: bodies on the floor, smoke, sparks, red light.
 	set_glitch(0.0)
