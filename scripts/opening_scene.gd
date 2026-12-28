@@ -416,6 +416,8 @@ func _sit(parent: Node3D, nm: String, side: int, z: float, model_file: String) -
 			ModelUtil.play(model, "Idle")
 		_roots[nm.to_lower()] = f
 		_models[nm.to_lower()] = model
+		if ShuttleInterior.new_look:
+			_dress_crew(model, model_file)
 		var skel := _find_skeleton(model)
 		if skel != null:
 			var actor := SeatActor.new()
@@ -437,6 +439,92 @@ func _sit(parent: Node3D, nm: String, side: int, z: float, model_file: String) -
 	body.material_override = m
 	body.position = Vector3(0, 0.95, 0)
 	f.add_child(body)
+
+# ------------------------------------------------------------------ crew wardrobe (preview look only)
+# The crew models have their old clothes built in. In the preview they get the same equipment pieces the player and the NPCs wear now:
+# their skin, eyes, hair and brows stay, the built-in clothes are hidden, and each piece is copied onto the crew member's own skeleton
+# (every body and every piece shares one 49 bone skeleton and bind pose).
+const CREW_LOOK := {
+	"hale": ["male", ["corefall_commander_tunic", "ripstop_multi_pocket_cargo_pants", "black_patrol_boots", "black_duty_belt"]],
+	"park": ["male", ["hazard_stripe_mechanic_polo", "colony_mechanic_coverall_bottoms", "steel_toe_industrial_mining_boots"]],
+	"pilot": ["male", ["horizon_flight_coverall", "orbital_service_boots"]],
+	"dario": ["male", ["colony_raglan_baseball_shirt", "faded_straight_leg_denim_jeans", "brown_field_boots", "brown_field_belt"]],
+	"lena": ["female", ["fitted_teal_v_neck_adventure_tee", "slim_fit_cargo_recon_pants", "all_terrain_trail_running_shoes"]],
+	"mae": ["female", ["flannel_button_up_work_shirt", "colorblock_cargo_pants", "brown_field_boots", "faded_olive_drab_field_jacket"]],
+}
+const KEEP_MESH := ["Skin", "Eyes", "Hair", "Brows"]
+static var _gear_files := {}      # item id -> {"male": file, "female": file}
+
+static func _gear_index() -> void:
+	if not _gear_files.is_empty():
+		return
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://assets/equipment/items.json"))
+	if d is Dictionary:
+		for it in d.get("items", []):
+			_gear_files[String(it["id"])] = it["files"]
+
+func _gear_node(file: String) -> Node3D:
+	var packed := FileAccess.get_file_as_bytes("res://assets/equipment/" + file)
+	if packed.is_empty():
+		push_warning("Opening crew: missing equipment file " + file)
+		return null
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_buffer(packed.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP), ProjectSettings.globalize_path("res://assets/equipment/"), state) != OK:
+		push_warning("Opening crew: could not read " + file)
+		return null
+	var node := doc.generate_scene(state) as Node3D
+	for m in node.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var mat = m.get_active_material(i)
+			if mat is BaseMaterial3D and m.mesh.surface_get_arrays(i)[Mesh.ARRAY_COLOR] != null:
+				mat.vertex_color_use_as_albedo = true
+			if mat is BaseMaterial3D and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+func _dress_crew(model: Node3D, key: String) -> void:
+	if not CREW_LOOK.has(key):
+		return
+	var skel := _find_skeleton(model)
+	if skel == null:
+		return
+	_gear_index()
+	var gender: String = CREW_LOOK[key][0]
+	for c in skel.get_children():
+		if c is MeshInstance3D:
+			var keep := false
+			for k in KEEP_MESH:
+				if String(c.name).begins_with(k):
+					keep = true
+			if not keep:
+				c.visible = false      # the old built-in clothes
+	var worn := 0
+	for id in CREW_LOOK[key][1]:
+		var files: Dictionary = _gear_files.get(id, {})
+		if not files.has(gender):
+			push_warning("Opening crew: %s has no %s file" % [id, gender])
+			continue
+		var node := _gear_node(String(files[gender]))
+		if node == null:
+			continue
+		for m in node.find_children("*", "MeshInstance3D", true, false):
+			if m.mesh == null or m.mesh.get_surface_count() == 0:
+				continue
+			var c := MeshInstance3D.new()
+			c.name = m.name
+			c.mesh = m.mesh
+			c.skin = m.skin
+			c.transform = m.transform
+			c.material_override = m.material_override
+			for i in m.mesh.get_surface_count():
+				c.set_surface_override_material(i, m.get_surface_override_material(i))
+			c.cast_shadow = m.cast_shadow
+			skel.add_child(c)
+			c.skeleton = NodePath("..")
+		node.free()
+		worn += 1
+	print("Opening crew: %s dressed in %d of %d pieces" % [key, worn, CREW_LOOK[key][1].size()])
 
 func _build_outside(st: Node3D) -> void:
 	# A dark sky with stars, E1, and the crater floor with its glowing purple rim rising during the descent.

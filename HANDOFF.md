@@ -632,3 +632,9 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - scripts/opening_scene.gd `_vsay()`: when ShuttleInterior.new_look and ParentalControls.swearing_blocked() (family-safe), the pass-1 family wording is shown and its clip plays; the subtitle waits clip length + 0.12 s (never less than before). Otherwise the old line and timing play unchanged. Advance, skip and scene end stop the voice (scripts/opening_audio.gd `voice()` / `stop_voice()`, -4 dB, 30 ms fade).
 - The preview subtitle text for these 8 lines is the new Dialogue Pass 1 wording only when family-safe is on; normal mode keeps the old text and has no voice.
 - Rollback: git revert of this commit.
+
+## 2026-12-28 Claude: crew wardrobe in the opening preview (Test World "play the opening" only)
+- Mitchell chose to dress the six crew from the game's equipment pieces, like the player and NPCs. scripts/opening_scene.gd `_dress_crew()` + `CREW_LOOK`: skin, eyes, hair and brows stay; the old built-in clothes are hidden; equipment pieces from assets/equipment (items.json ids) are copied onto each crew skeleton (same 49-bone skeleton and bind pose; checked on hale.glb, main-male.glb and base_m).
+- Outfits: Hale commander tunic, cargo pants, patrol boots, duty belt; Park hazard-stripe polo, mechanic coverall bottoms, steel-toe boots; Pilot horizon flight coverall, orbital service boots; Dario raglan shirt, jeans, field boots, belt; Lena teal v-neck tee, recon cargo pants, trail shoes (female files); Mae flannel work shirt, colorblock cargo pants, field boots, olive field jacket (female files). Lena and Mae female and Dario male are assumed from the names.
+- Not run in Godot. Unverified: fit and clipping on each body, load time at scene start, ChatGPT crew palette not applied (pieces keep their own colors).
+- Rollback: git revert of this commit.
