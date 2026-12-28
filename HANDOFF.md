@@ -539,3 +539,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 ## 2026-12-28 Claude: Youngling head, weapon rules
 - Mitchell: the Youngling Alegsa's head was too large for its body. Head size 1.2 to 0.88 (Creature Studio), still 5 ft tall. CB-monster creatures/Youngling_Alegsa_v1, assets/models/youngling_alegsa.glb.
 - Mitchell: no weapons use E2-Bio-1203. Sci-fi and energy guns appear after Act 1. Weapon list is at v2, waiting for his picks; then one ChatGPT styling handoff.
+
+## 2026-12-28 Claude: rollback point field-test-23
+- Branch field-test-23, made at Mitchell's request. Holds everything up to the smaller Youngling head. The one before it is field-test-22-before-natives.
+- Not yet field tested on his PC: the texture compression and the hand fix, which the real game also uses.
+- Player, people and animal models are not in GitHub, so the branch does not hold them. The creature models are in CB-monster.
