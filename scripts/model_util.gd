@@ -50,11 +50,74 @@ uniform float neck_fade = 0.07;
 varying vec3 vcol;
 void vertex() {
 	vcol = COLOR.rgb;
-	VERTEX -= NORMAL * push * (1.0 - smoothstep(neck_y, neck_y + neck_fade, VERTEX.y));
+	VERTEX -= NORMAL * push * (1.0 - smoothstep(neck_y, neck_y + neck_fade, VERTEX.y)) * (1.0 - 0.88 * UV2.x);
 }
 void fragment() { ALBEDO = albedo.rgb * vcol; ROUGHNESS = 0.75; }
 "
 static var _skin_shader: Shader
+
+# Fingers are only about 15 to 20 mm thick, so pulling them in as far as the body leaves them like sticks. This marks how much
+# of each skin point belongs to the fingers and hand (in UV2.x); the shader pulls those points in very little.
+const HAND_BONES := ["thumb", "index", "middle", "ring", "pinky", "finger"]
+static var _marked := {}       # original mesh -> marked copy, so each body is only worked out once
+static func _mark_hands(item: MeshInstance3D) -> void:
+	var mesh := item.mesh as ArrayMesh
+	if mesh == null or item.skin == null or mesh.get_blend_shape_count() > 0:
+		return
+	if _marked.has(mesh):
+		item.mesh = _marked[mesh]
+		return
+	var sk := item.get_node_or_null(item.skeleton) as Skeleton3D
+	if sk == null:
+		return
+	var share := PackedFloat32Array()      # per bind: 1 finger, 0.75 hand, 0 anything else
+	var any := false
+	for b in item.skin.get_bind_count():
+		var bone: String = item.skin.get_bind_name(b)
+		if bone == "" and item.skin.get_bind_bone(b) >= 0:
+			bone = sk.get_bone_name(item.skin.get_bind_bone(b))
+		bone = bone.to_lower()
+		var v := 0.0
+		if HAND_BONES.any(func(w): return bone.begins_with(w)):
+			v = 1.0
+		elif bone.begins_with("hand"):
+			v = 0.75
+		share.append(v)
+		any = any or v > 0.0
+	if not any:
+		return
+	var out := ArrayMesh.new()
+	for s in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(s)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		if arrays[Mesh.ARRAY_BONES] != null and arrays[Mesh.ARRAY_WEIGHTS] != null and points.size() > 0:
+			var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+			var per := bones.size() / points.size()
+			var mark := PackedVector2Array()
+			mark.resize(points.size())
+			for i in points.size():
+				var sum := 0.0
+				for k in per:
+					sum += share[bones[i * per + k]] * weights[i * per + k]
+				mark[i] = Vector2(clampf(sum, 0.0, 1.0), 0.0)
+			arrays[Mesh.ARRAY_TEX_UV2] = mark
+		# keep the cheaper far-away versions of the surface
+		var lods := {}
+		var info: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), s)
+		for l in info.get("lods", []):
+			var raw: PackedByteArray = l["index_data"]
+			var index := PackedInt32Array()
+			var wide := points.size() > 65535
+			index.resize(raw.size() / (4 if wide else 2))
+			for i in index.size():
+				index[i] = raw.decode_u32(i * 4) if wide else raw.decode_u16(i * 2)
+			lods[l["edge_length"]] = index
+		out.add_surface_from_arrays(mesh.surface_get_primitive_type(s), arrays, [], lods, mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+		out.surface_set_material(s, mesh.surface_get_material(s))
+		out.surface_set_name(s, mesh.surface_get_name(s))
+	_marked[mesh] = out
+	item.mesh = out
 
 static func _is_bare_skin(mat: BaseMaterial3D) -> bool:
 	var c := mat.albedo_color
@@ -74,6 +137,7 @@ static func _prepare(root: Node) -> void:
 		for s in mesh.get_surface_count():
 			var mat = item.get_active_material(s)
 			if skinned and mat is BaseMaterial3D and _is_bare_skin(mat):
+				_mark_hands(item)
 				var sm := ShaderMaterial.new()
 				sm.shader = _skin_shader
 				sm.set_shader_parameter("albedo", mat.albedo_color)

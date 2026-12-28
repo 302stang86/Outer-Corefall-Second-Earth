@@ -485,3 +485,11 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - items.json: "faction" marks faction gear; "over_jacket" lets the chest plates go on top of a jacket, as in the approved art. Other armor still goes under jackets.
 - scripts/test_inventory.gd: a small notice shows when faction gear is equipped. Parts named EvclSolid<letter> move as one stiff piece over the clothes below.
 - Rendered as full outfits on both bodies in the Test Inventory. No stats or rarity; catalog weights. Not connected to how factions treat the player yet.
+
+## Workbook comments, full-size fingers and the courier sling bag (2026-12-27)
+- Mitchell approved the Redline Cartel look: "1. yes". The other nine factions can be built.
+- Fingers: scripts/model_util.gd pulled all skin in 6 mm so it sits under clothes, which left fingers like sticks. Hand and finger points are now marked (UV2.x) and pulled in very little. Applies to the player, Shela, other characters and the Test Inventory. Body models are unchanged.
+- From his returned workbook: removed from the item list Open-Face Scooter Helmet, Waterproof Snow Bib Overalls and Surveyor Shoulder Lamp (model files kept). The Lamp slot stays, empty for now.
+- Bag slots he set: 40L frame 6, school 9, power pack 9, glider 6, sampling 6, hydration 9, assault pack 18, survey rig 9, manipulators 9. Shela stays capped at 6 (NPC_MAX_SLOTS).
+- Built the Crossbody Courier Sling Bag (CB-equipment js/slingbag.js), female, 3 slots.
+- His rarity picks are in the workbook only, not in the game.

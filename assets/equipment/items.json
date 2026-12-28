@@ -1092,7 +1092,7 @@
     "male": "canvas_school_backpack_m.glb.gz",
     "female": "canvas_school_backpack_f.glb.gz"
    },
-   "bag_slots": 6
+   "bag_slots": 9
   },
   {
    "id": "wide_canvas_military_web_belt",
@@ -1143,7 +1143,7 @@
     "male": "40l_frame_hiking_backpack_m.glb.gz",
     "female": "40l_frame_hiking_backpack_f.glb.gz"
    },
-   "bag_slots": 9
+   "bag_slots": 6
   },
   {
    "id": "rugged_analog_compass_watch",
@@ -1449,20 +1449,6 @@
    "files": {
     "male": "wool_lined_shearling_bomber_jacket_m.glb.gz"
    }
-  },
-  {
-   "id": "waterproof_snow_bib_overalls",
-   "name": "Waterproof Snow Bib Overalls",
-   "category": "Winter & Arctic Survival",
-   "bodies": "both",
-   "slot": "outer_legs",
-   "weight_lb": 2.5,
-   "status": "close",
-   "files": {
-    "male": "waterproof_snow_bib_overalls_m.glb.gz",
-    "female": "waterproof_snow_bib_overalls_f.glb.gz"
-   },
-   "long": true
   },
   {
    "id": "olive_drab_ripstop_combat_shirt",
@@ -1886,20 +1872,6 @@
    }
   },
   {
-   "id": "surveyor_shoulder_lamp",
-   "name": "Surveyor Shoulder Lamp",
-   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
-   "rarity": "",
-   "bodies": "both",
-   "slot": "shoulder_lamp",
-   "weight_lb": 1.1,
-   "status": "ready",
-   "files": {
-    "male": "surveyor_shoulder_lamp_m.glb.gz",
-    "female": "surveyor_shoulder_lamp_f.glb.gz"
-   }
-  },
-  {
    "id": "bastion_composite_chestplate",
    "name": "Bastion Composite Chestplate",
    "category": "Chest Armor",
@@ -2111,7 +2083,7 @@
     "male": "core_cell_field_power_pack_m.glb.gz",
     "female": "core_cell_field_power_pack_f.glb.gz"
    },
-   "bag_slots": 3,
+   "bag_slots": 9,
    "rear_icon": true
   },
   {
@@ -2127,7 +2099,7 @@
     "male": "mineral_sampling_backpack_m.glb.gz",
     "female": "mineral_sampling_backpack_f.glb.gz"
    },
-   "bag_slots": 9,
+   "bag_slots": 6,
    "rear_icon": true
   },
   {
@@ -2143,7 +2115,7 @@
     "male": "twin_line_survey_rig_m.glb.gz",
     "female": "twin_line_survey_rig_f.glb.gz"
    },
-   "bag_slots": 6,
+   "bag_slots": 9,
    "rear_icon": true
   },
   {
@@ -2175,7 +2147,7 @@
     "male": "utility_manipulators_m.glb.gz",
     "female": "utility_manipulators_f.glb.gz"
    },
-   "bag_slots": 6,
+   "bag_slots": 9,
    "rear_icon": true
   },
   {
@@ -2191,7 +2163,7 @@
     "male": "mini_hydration_pack_m.glb.gz",
     "female": "mini_hydration_pack_f.glb.gz"
    },
-   "bag_slots": 6,
+   "bag_slots": 9,
    "rear_icon": true
   },
   {
@@ -6377,20 +6349,6 @@
    "closed": true
   },
   {
-   "id": "open_face_scooter_helmet",
-   "name": "Open-Face Scooter Helmet",
-   "category": "Helmets & Headgear (Hats To Military)",
-   "rarity": "",
-   "bodies": "female",
-   "slot": "head",
-   "weight_lb": 2,
-   "status": "ready",
-   "files": {
-    "female": "open_face_scooter_helmet_f.glb.gz"
-   },
-   "hides_hair": true
-  },
-  {
    "id": "full_face_street_motorcycle_helmet",
    "name": "Full-Face Street Motorcycle Helmet",
    "category": "Helmets & Headgear (Hats To Military)",
@@ -7631,6 +7589,21 @@
     "female": "redline_ear_defenders_f.glb.gz"
    },
    "faction": "Redline Cartel"
+  },
+  {
+   "id": "crossbody_courier_sling_bag",
+   "name": "Crossbody Courier Sling Bag",
+   "category": "Other Accessories (Backpacks, Belts & Wristwear)",
+   "rarity": "",
+   "bodies": "female",
+   "slot": "back",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "female": "crossbody_courier_sling_bag_f.glb.gz"
+   },
+   "bag_slots": 3,
+   "rear_icon": true
   }
  ]
 }

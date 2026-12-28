@@ -25,6 +25,7 @@ const WEIGHT_LIMIT := 100.0
 const NO_BAG_SLOTS := 3
 # Characters who can only take certain bags. Shela has no equip screen yet, so this is used when she gets one.
 const NPC_BAGS := {"shela": ["canvas_school_backpack"]}
+const NPC_MAX_SLOTS := {"shela": 6}      # Shela never carries more than this, whatever the bag holds for the player
 
 var gender := "female"
 var items: Array = []
