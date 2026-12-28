@@ -622,6 +622,118 @@ static func crash_sparks(st: Node3D) -> CPUParticles3D:
 	st.add_child(p)
 	return p
 
+# ------------------------------------------------------------------ fire (preview look only)
+# Soft glowing flames with their own dark smoke and a flickering light, started at the crash. Returns a hidden group; the scene
+# calls start_fires() on it. Four small fires, soft sprites only, about 220 particles in all.
+const FIRE_SPOTS := [Vector3(-1.2, 0.35, -2.4), Vector3(1.15, 0.3, 0.9), Vector3(0.0, 0.1, -3.4), Vector3(-1.15, 0.3, 2.0)]
+
+static func _soft_tex() -> GradientTexture2D:
+	var soft := GradientTexture2D.new()
+	var g2 := Gradient.new()
+	g2.set_color(0, Color(1, 1, 1, 1))
+	g2.set_color(1, Color(1, 1, 1, 0))
+	soft.gradient = g2
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(1.0, 0.5)
+	soft.width = 64
+	soft.height = 64
+	return soft
+
+static func fires(st: Node3D) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Fires"
+	root.visible = false
+	st.add_child(root)
+	var tex := _soft_tex()
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0.0, 0.5))
+	shrink.add_point(Vector2(0.25, 1.0))
+	shrink.add_point(Vector2(1.0, 0.15))
+	for spot in FIRE_SPOTS:
+		var f := CPUParticles3D.new()
+		f.name = "Flame"
+		f.position = spot
+		f.amount = 36
+		f.lifetime = 0.9
+		f.emitting = false
+		f.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		f.emission_sphere_radius = 0.13
+		f.direction = Vector3(0, 1, 0)
+		f.spread = 14.0
+		f.gravity = Vector3(0, 0.7, 0)
+		f.initial_velocity_min = 0.35
+		f.initial_velocity_max = 0.9
+		f.scale_amount_min = 0.7
+		f.scale_amount_max = 1.2
+		f.scale_amount_curve = shrink
+		var fq := QuadMesh.new()
+		fq.size = Vector2(0.42, 0.42)
+		f.mesh = fq
+		var fg := Gradient.new()
+		fg.set_color(0, Color(1.0, 0.95, 0.7, 0.0))
+		fg.set_color(1, Color(0.2, 0.05, 0.03, 0.0))
+		fg.add_point(0.12, Color(1.0, 0.82, 0.4, 0.95))
+		fg.add_point(0.45, Color(1.0, 0.45, 0.1, 0.75))
+		fg.add_point(0.78, Color(0.45, 0.1, 0.04, 0.35))
+		f.color_ramp = fg
+		var fm := StandardMaterial3D.new()
+		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		fm.vertex_color_use_as_albedo = true
+		fm.albedo_texture = tex
+		fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		f.material_override = fm
+		root.add_child(f)
+		var sm := CPUParticles3D.new()
+		sm.name = "FireSmoke"
+		sm.position = spot + Vector3(0, 0.25, 0)
+		sm.amount = 14
+		sm.lifetime = 3.6
+		sm.emitting = false
+		sm.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		sm.emission_sphere_radius = 0.12
+		sm.direction = Vector3(0, 1, 0)
+		sm.spread = 22.0
+		sm.gravity = Vector3(0, 0.15, 0)
+		sm.initial_velocity_min = 0.25
+		sm.initial_velocity_max = 0.6
+		sm.scale_amount_min = 1.2
+		sm.scale_amount_max = 2.2
+		var sq := QuadMesh.new()
+		sq.size = Vector2(0.6, 0.6)
+		sm.mesh = sq
+		var sg := Gradient.new()
+		sg.set_color(0, Color(0.08, 0.08, 0.09, 0.0))
+		sg.set_color(1, Color(0.18, 0.18, 0.2, 0.0))
+		sg.add_point(0.2, Color(0.1, 0.1, 0.11, 0.38))
+		sg.add_point(0.7, Color(0.16, 0.16, 0.18, 0.26))
+		sm.color_ramp = sg
+		var smm := StandardMaterial3D.new()
+		smm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		smm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		smm.vertex_color_use_as_albedo = true
+		smm.albedo_texture = tex
+		smm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		sm.material_override = smm
+		root.add_child(sm)
+		var l := OmniLight3D.new()
+		l.name = "FireLight"
+		l.position = spot + Vector3(0, 0.45, 0)
+		l.omni_range = 3.6
+		l.light_color = Color(1.0, 0.5, 0.2)
+		l.light_energy = 0.0
+		l.shadow_enabled = false
+		root.add_child(l)
+	return root
+
+static func start_fires(root: Node3D) -> void:
+	root.visible = true
+	for c in root.get_children():
+		if c is CPUParticles3D:
+			c.emitting = true
+
 # ------------------------------------------------------------------ crash damage (hidden until the crash)
 static func wreck(st: Node3D, out: Dictionary) -> Node3D:
 	var n := Node3D.new()

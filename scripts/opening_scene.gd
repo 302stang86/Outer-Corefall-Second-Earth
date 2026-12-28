@@ -27,6 +27,8 @@ var _wreck: Node3D
 var _built: Dictionary = {}
 var _smoke_l: CPUParticles3D
 var _smoke_h: CPUParticles3D
+var _fires: Node3D        # preview look only
+var _fire_t := -1.0       # seconds since the fires started, -1 = not started
 var _roots := {}         # lower-case name -> the character's root node
 var _models := {}        # lower-case name -> the model node
 var _wrecked := false
@@ -136,6 +138,11 @@ func _process(delta: float) -> void:
 	if _ended or stage == null:
 		return
 	_clock += delta
+	if _fire_t >= 0.0 and _ok(_fires):
+		_fire_t += delta
+		var grow := clampf(_fire_t / 2.5, 0.0, 1.0)
+		for l in _fires.find_children("FireLight", "OmniLight3D", false, false):
+			l.light_energy = grow * (1.1 + 0.5 * sin(_fire_t * 17.0 + l.position.x * 5.0) + 0.3 * sin(_fire_t * 29.0 + l.position.z * 3.0))
 	# The crater floor rises toward the window as the shuttle descends.
 	ground.position.y = lerp(-260.0, -95.0, clamp(_clock / 75.0, 0.0, 1.0))
 	if _planet_panel != null:
@@ -203,6 +210,9 @@ func _play() -> void:
 		_sparks.emitting = true
 	if _ok(_smoke_h):
 		_smoke_h.emitting = true
+	if _ok(_fires):
+		ShuttleInterior.start_fires(_fires)
+		_fire_t = 0.0
 	shake(0.06)
 	_jolt_crew(1.5)
 	spin(0.25, 2.0)
@@ -273,6 +283,8 @@ func _build() -> void:
 	_wreck = ShuttleInterior.wreck(st, built)
 	_smoke_l = ShuttleInterior.smoke(st, false)
 	_smoke_h = ShuttleInterior.smoke(st, true)
+	if ShuttleInterior.new_look:
+		_fires = ShuttleInterior.fires(st)
 	# The people. Left bench: Lena, the MC (no model), Dario. Right bench: Mae, Hale, Park. The pilot flies.
 	_sit(st, "Lena", -1, -1.8, "lena")
 	_sit(st, "Dario", -1, 2.4, "dario")
