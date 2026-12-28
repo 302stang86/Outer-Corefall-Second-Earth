@@ -33,9 +33,19 @@ var _wrecked := false
 var _planet_panel: Node3D
 var _env: Environment
 var _env_saved := {}
+var _aud: OpeningAudio           # Batch D sound, preview only
+var _cam_seen := {}
+var _shakes := 0
+var _flashes := 0
+var _crash_started := false
+var _black_done := false
 
 func start() -> void:
 	begin_scene()
+	if ShuttleInterior.new_look:
+		_aud = OpeningAudio.new()
+		add_child(_aud)
+		speaking.connect(_aud.on_speaking)
 	speaking.connect(_on_speaking)
 	_build()
 	set_black(1.0)
@@ -43,7 +53,62 @@ func start() -> void:
 	if not _ended:
 		_end()
 
+# ------------------------------------------------------------------ sound hooks (Batch D; only when the preview look is on)
+func _au(m: String) -> void:
+	if _aud != null and is_instance_valid(_aud) and not _ended:
+		_aud.call(m)
+
+func security_cam(on: bool, cam_name: String = "", tint: float = 1.0) -> void:
+	super(on, cam_name, tint)
+	if not on or _aud == null:
+		return
+	var n: int = _cam_seen.get(cam_name, 0) + 1
+	_cam_seen[cam_name] = n
+	if cam_name.begins_with("CAM 01"):
+		if n == 1:
+			_au("cut_cabin_first")
+		elif n == 2:
+			_au("cut_cabin_talk")
+	elif cam_name.begins_with("CAM 03"):
+		_au("cut_cockpit_first" if n == 1 else "cut_cockpit_warning")
+	elif cam_name.begins_with("CAM 05"):
+		_au("cut_hull")
+	elif cam_name.begins_with("CAM 04"):
+		_au("cut_cargo")
+
+func set_glitch(a: float) -> void:
+	super(a)
+	if _aud != null and not _ended:
+		_aud.on_glitch(a)
+
+func shake(amount: float, seconds: float = 0.0) -> void:
+	super(amount, seconds)
+	if amount > 0.0:
+		_shakes += 1
+		if _shakes == 1:
+			_au("first_shake")
+		elif _shakes == 3:
+			_au("later_shake")
+
+func flash(color: Color, seconds: float) -> void:
+	super(color, seconds)
+	_flashes += 1
+	if _flashes == 1:
+		_au("crash_flash")
+
+func set_black(a: float) -> void:
+	super(a)
+	if a >= 1.0 and _crash_started and not _black_done:
+		_black_done = true
+		_au("black_cut")
+
+func title_card(text: String, seconds: float) -> void:
+	_au("title_start")
+	await super(text, seconds)
+
 func _cleanup() -> void:
+	if _aud != null and is_instance_valid(_aud):
+		_aud.stop_all()
 	_restore_environment()
 	if stage != null and is_instance_valid(stage):
 		stage.queue_free()
@@ -107,11 +172,14 @@ func _play() -> void:
 	move(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(-0.25, 0.1, 0)), 4.0)
 	if _ok(_smoke_l):
 		_smoke_l.emitting = true
+	_au("smoke_at_pilot")
 	await say("Pilot", "Oh shit. Everyone hang on!", 1.8)
 	# The alarm, the hit, the crash: the feed shakes, tears and dies.
 	security_cam(true, "CAM 01  CABIN")
 	shot(w(Vector3(-1.3, 2.28, 3.9)), w(Vector3(0.3, 1.1, -3.0)), 62.0)
 	_alarm = true
+	_crash_started = true
+	_au("alarm_on")
 	shake(0.012)
 	_jolt_crew(0.5)
 	await wait(1.3)
@@ -142,6 +210,7 @@ func _play() -> void:
 	# After the crash: no more camera feed. The MC lies in the aisle looking down the cabin: bodies on the floor, smoke, sparks, red light.
 	set_glitch(0.0)
 	security_cam(false)
+	_au("wreck_start")
 	shot(w(Vector3(0.15, 0.3, 3.05)), w(Vector3(0, 0.55, -3.0)), 62.0)
 	spin(0.0, 0.01)
 	spin(0.4, 0.3)
@@ -152,6 +221,7 @@ func _play() -> void:
 	await fade_to(1.0, 1.4)
 	if _ok(_sparks):
 		_sparks.emitting = false
+	_au("before_title")
 	await wait(0.4)
 	await title_card("Outer Corefall: Second Earth", 4.0)
 	await wait(0.4)

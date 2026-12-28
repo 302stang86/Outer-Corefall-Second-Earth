@@ -620,3 +620,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Normal Start Game still uses the old grade, panels and title.
 - 2026-12-28: Batch C's faint camera grade (GRADE_C) is NOT used: Mitchell wanted the original CCTV look and crash tearing back. Overlay box, subtitles, title card, effect colors from Batch C stay in the preview.
 - 2026-12-28: preview opening now ends with a menu (Play again / Back to title screen / Close game) instead of auto-returning to the title.
+
+## 2026-12-28 — Opening cinematic Stage 2 Batch D installed (preview only)
+- ChatGPT's Batch D (46 SFX + 2 music, WAV masters, 40 MB) checked against SHA256SUMS, stored in handoff/opening_cinematic/stage2/batch_d/ (docs) and assets/audio/opening/ (WAVs). Nobody has listened to them yet (ChatGPT could not audition); Mitchell is the first.
+- scripts/opening_audio.gd (OpeningAudio): one player per sound, fades, ducking under subtitles, loops set at load. OpeningScene hooks (security_cam, set_glitch, shake, flash, set_black, title_card overrides + a few explicit calls) are active only when ShuttleInterior.new_look (Test World play-opening). Skip/scene end calls stop_all() at once; pause pauses the players.
+- Left out on purpose: atmospheric_rush (no atmosphere-entry event in the scene), breath_stunned (cannot be checked for human-likeness), cctv_switch.
