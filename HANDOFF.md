@@ -501,3 +501,5 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Test Inventory: EvclSolidP0 to P9 are small stiff pieces (badges, pockets) that follow the cloth where they sit.
 - Shela stays capped at 6 slots. Civic Formal Jacket and Faded Olive Drab Field Jacket stay. Trailfinder Wristband and Combat Wraps unchanged.
 - Rendered as full outfits on both bodies. No stats or rarity in the game.
+
+- Mitchell: "automatically set all faction items as uncommon." Applies to every faction, including the plain gear made for the uniforms. Set in the workbook and the CB-equipment catalog; the game still has no rarity.
