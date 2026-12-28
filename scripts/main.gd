@@ -916,8 +916,15 @@ func auto_weapons() -> void:
 func after_inventory() -> void:
 	_sync_flags()
 	auto_weapons()
-	if selected_slot == 0 or selected_slot == 1:
-		_use_slot(selected_slot if String(weapon_slots[selected_slot]) != "" else 0)
+	# What is in the hand stays there (Mitchell, Dec 28). It only goes when that weapon is no longer in a weapon slot.
+	var held := String(player.weapon_name).to_lower()
+	if held in ["bat", "crowbar", "knife"]:
+		var at := weapon_slots.find(held)
+		if at >= 0:
+			selected_slot = at
+		else:
+			selected_slot = 0
+			player.set_weapon("Fists", 8.0)
 	_refresh_slots()
 	if has_method("_update_objective"):
 		_update_objective()
@@ -1064,9 +1071,11 @@ func _start_intro() -> void:
 
 func _give_bat() -> void:
 	inventory["bat"] = true
-	player.set_weapon("Bat", 18.0)
+	if GameState.test_play:
+		player.set_weapon("Bat", 18.0)
 	_refresh_slots()
-	_say("Received: Bat (slot 1)")
+	var at := weapon_slots.find("bat")
+	_say("Received: Bat (slot 1)" if GameState.test_play else ("Received: Bat. It is in weapon slot %d. Press %d to hold it." % [at + 1, at + 1] if at >= 0 else "Received: Bat. It is in your backpack. Press Tab to set a weapon slot."))
 
 func _clothes_offered() -> void:
 	_gear.enable_wardrobe(true)
@@ -1118,7 +1127,9 @@ func _on_item(_p: Player, key: String) -> void:
 			_say("Found: first aid kit")
 		"knife":
 			inventory["knife"] = true
-			_say("Found: knife (slot 2)")
+			_refresh_slots()
+			var kat := weapon_slots.find("knife")
+			_say("Found: knife (slot 2)" if GameState.test_play else ("Found: knife. It is in weapon slot %d." % (kat + 1) if kat >= 0 else "Found: knife. It is in your backpack."))
 		"ration":
 			inventory["ration"] += 2
 			_say("Found: two rations (slot 3)")
