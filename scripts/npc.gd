@@ -44,7 +44,7 @@ var _ride_replans := 0
 var _ride_bad: Array[Vector3] = []
 var follow_target: Player             # companion mode: walks after this player
 var in_talk := false                 # true during a conversation: stops walking
-var face: Node = null                # FaceRig, only when the character was exported from Character Studio with expressions
+var face_rig: Node = null                # FaceRig, only when the character was exported from Character Studio with expressions
 var _talk_t := 0.0                   # seconds of speech left for the line on screen
 var _hit_face := 0.0
 var _face_state := ""
@@ -89,12 +89,12 @@ func _ready() -> void:
 		model = ModelUtil.placeholder(color)
 	add_child(model)
 	ModelUtil.play(model, "Idle")
-	face = _FaceScript.new()
-	face.name = "FaceRig"
-	add_child(face)
-	if not face.setup(model):
-		face.queue_free()
-		face = null
+	face_rig = _FaceScript.new()
+	face_rig.name = "FaceRig"
+	add_child(face_rig)
+	if not face_rig.setup(model):
+		face_rig.queue_free()
+		face_rig = null
 	_label = Label3D.new()
 	_label.text = npc_name
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -282,7 +282,7 @@ func say_line(text: String, by_npc: bool) -> void:
 	_talk_t = (0.6 + 0.05 * text.length()) if by_npc else 0.0
 
 func _process(delta: float) -> void:
-	if face == null:
+	if face_rig == null:
 		return
 	if not in_talk:
 		_talk_t = 0.0
@@ -292,7 +292,7 @@ func _process(delta: float) -> void:
 	if _talk_t > 0.0:
 		var t := Time.get_ticks_msec() * 0.001
 		lvl = clampf(0.35 + 0.35 * sin(t * 17.0) * sin(t * 6.3 + 1.0) + 0.3 * sin(t * 9.0), 0.0, 1.0)
-	face.speak(lvl)
+	face_rig.speak(lvl)
 	var st := "Neutral"
 	if _hit_face > 0.0:
 		st = "Surprised"
@@ -304,7 +304,7 @@ func _process(delta: float) -> void:
 		st = "Talking"
 	if st != _face_state:
 		_face_state = st
-		face.set_look(st, 12.0 if st != "Neutral" else 5.0)
+		face_rig.set_look(st, 12.0 if st != "Neutral" else 5.0)
 
 func _physics_process(delta: float) -> void:
 	if gone:
