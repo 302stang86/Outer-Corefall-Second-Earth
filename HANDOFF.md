@@ -592,3 +592,6 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 
 ## 2026-12-28 Claude: Shela repeated the whole intro after dressing
 - Closing the wardrobe while dressed sets `tutorial_done`, and `_talk_to` treated that as "old save / test play" and played "intro_full" again. Now `intro_full` is used only for no gear, Test World, or tutorial done with no wardrobe (older saves); wardrobe offered + dressed always plays "intro_dressed" (bat, directions, door opens).
+
+## 2026-12-28 Claude: optional crowbar in the shed
+- Mitchell: Shela keeps giving the bat; she also says there is a crowbar in the shed that helps with searching the wreckage; picking it up is optional and the player can then switch between it and the bat. Shela's "intro_dressed" last line mentions the crowbar on the shed workbench. main.gd: inventory["crowbar"] (saved), `_build_crowbar()` puts assets/models/weapon_crowbar.glb on the west workbench (real game only, with a "Take the crowbar" prompt), picking it up equips it (damage 22, bat 18); slot 1 pressed again swaps Bat and Crowbar (`_melee`, `_melee_label()`). The crowbar has no extra effect at the wreck yet. Not run in Godot: lying position and angle on the bench, hand grip angle unverified.

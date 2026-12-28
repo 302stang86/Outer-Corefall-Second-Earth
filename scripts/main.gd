@@ -28,7 +28,7 @@ var hour := WorldData.START_HOUR
 var day := WorldData.START_DAY
 var stage := Stage.INTRO
 var found: Dictionary = {}
-var inventory := {"bat": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "cloth": 0, "rounds": 0, "parts": 0, "meat": 0}
+var inventory := {"bat": false, "crowbar": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "cloth": 0, "rounds": 0, "parts": 0, "meat": 0}
 var selected_slot := 0
 var rook_resolved := false
 var rook_path := ""                  # talk, sneak or fight
@@ -178,6 +178,7 @@ func _add_gear(saved := {}) -> void:
 		# a loaded save made before gear was saved: the borrowed clothes on, no wardrobe tutorial
 		g = {"worn": {"shirt": _Gear.START[0], "pants": _Gear.START[1], "footwear": _Gear.START[2]}, "tutorial_done": true}
 	_gear = _Gear.spawn(self, crater, player, g)
+	_build_crowbar.call_deferred()
 	# Guns, the practice bench and the firing range are Test World only (Mitchell, Dec 28): not built in the real game.
 	# A save made while they existed still loads; its "guns" entry is simply not used.
 	_Natives.spawn(self, crater, player, true)
@@ -696,11 +697,16 @@ func _attack() -> void:
 func _use_slot(i: int) -> void:
 	match i:
 		0:
-			if inventory["bat"]:
-				selected_slot = 0
+			if inventory["bat"] and inventory["crowbar"] and selected_slot == 0:
+				_melee = "Crowbar" if _melee == "Bat" else "Bat"      # slot 1 pressed again: swap between the two
+			selected_slot = 0
+			if inventory["crowbar"] and (_melee == "Crowbar" or not inventory["bat"]):
+				_melee = "Crowbar"
+				player.set_weapon("Crowbar", 22.0)
+			elif inventory["bat"]:
+				_melee = "Bat"
 				player.set_weapon("Bat", 18.0)
 			else:
-				selected_slot = 0
 				player.set_weapon("Fists", 8.0)
 		1:
 			if inventory["knife"]:
@@ -734,8 +740,57 @@ func _slot4_text() -> String:
 			bits.append("%s x%d" % [k[1], int(inventory[k[0]])])
 	return ", ".join(bits)
 
+var _melee := "Bat"                  # what slot 1 holds when both the bat and the crowbar are owned
+
+func _melee_label() -> String:
+	if inventory["bat"] and inventory["crowbar"]:
+		return _melee + " (press 1 to swap)"
+	if inventory["crowbar"]:
+		return "Crowbar"
+	return "Bat" if inventory["bat"] else "Fists"
+
+# The crowbar lies on the workbench in the shed: optional, a little heavier than the bat (Shela mentions it). Real game only.
+var _crowbar_spot: Interactable = null
+var _crowbar_model: Node3D = null
+func _build_crowbar() -> void:
+	if inventory["crowbar"] or _crowbar_spot != null:
+		return
+	await get_tree().create_timer(1.6).timeout      # the shed must be in the physics world first
+	if inventory["crowbar"] or crater == null:
+		return
+	var g: Vector3 = crater.shed_center
+	var at := g + Vector3(-1.95, 2.0, -0.55)           # over the workbench on the west wall
+	var q := PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 3.0, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	at.y = hit["position"].y + 0.03 if not hit.is_empty() else g.y + 0.98
+	_crowbar_model = ModelUtil.spawn("weapon_crowbar")
+	if _crowbar_model != null:
+		add_child(_crowbar_model)
+		_crowbar_model.global_position = at
+		_crowbar_model.rotation_degrees = Vector3(90.0, 8.0, 0.0)      # lying flat along the bench
+	_crowbar_spot = Interactable.new()
+	_crowbar_spot.prompt = "Take the crowbar"
+	_crowbar_spot.one_shot = true
+	_crowbar_spot.on_interact = _take_crowbar
+	add_child(_crowbar_spot)
+	_crowbar_spot.global_position = at + Vector3(0, 0.2, 0)
+
+func _take_crowbar(_p: Player) -> void:
+	inventory["crowbar"] = true
+	if _crowbar_model != null and is_instance_valid(_crowbar_model):
+		_crowbar_model.queue_free()
+	if _crowbar_spot != null and is_instance_valid(_crowbar_spot):
+		_crowbar_spot.remove_from_group("interactable")
+		_crowbar_spot.queue_free()
+	_crowbar_spot = null
+	_melee = "Crowbar"
+	player.set_weapon("Crowbar", 22.0)
+	selected_slot = 0
+	_refresh_slots()
+	_say("Received: Crowbar (slot 1). Press 1 again to swap between the crowbar and the bat.", 6.0)
+
 func _refresh_slots() -> void:
-	_slots = ["Bat" if inventory["bat"] else "Fists", "Knife" if inventory["knife"] else "", ("Rations x%d" % inventory["ration"]) if inventory["ration"] > 0 else "", ("First aid x%d" % inventory["kit"]) if inventory["kit"] > 0 else "", _slot4_text(), "Device (damaged)" if inventory["device"] else ""]
+	_slots = [_melee_label(), "Knife" if inventory["knife"] else "", ("Rations x%d" % inventory["ration"]) if inventory["ration"] > 0 else "", ("First aid x%d" % inventory["kit"]) if inventory["kit"] > 0 else "", _slot4_text(), "Device (damaged)" if inventory["device"] else ""]
 	hud.set_slots(_slots, selected_slot)
 
 func _say(t: String, seconds: float = 3.5) -> void:
@@ -1306,6 +1361,8 @@ func _apply_save(d: Dictionary) -> void:
 	player.stamina = float(pd.get("stamina", player.max_stamina))
 	player.oxygen = float(pd.get("oxygen", 1.0))
 	player.set_weapon(String(pd.get("weapon", "Fists")), float(pd.get("dmg", 8.0)))
+	if player.weapon_name == "Crowbar":
+		_melee = "Crowbar"
 	# The world after the intro conversation
 	if stage != Stage.INTRO:
 		crater.shela.set_shown_name("")
