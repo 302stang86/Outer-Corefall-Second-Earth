@@ -39,6 +39,7 @@ const _AudioScript = preload("res://scripts/opening_audio.gd")
 var _aud                          # Batch D sound, preview only
 const _FaceScript = preload("res://scripts/face_rig.gd")
 var _faces := {}                  # lower-case name -> FaceRig (only for characters exported with expressions)
+const VOICES_ON := false          # spoken clips are switched off for now; subtitles and timing stay. Set true to hear them again.
 var _speaker := ""               # lower-case name of whoever is talking
 var _cam_seen := {}
 var _shakes := 0
@@ -69,7 +70,8 @@ func _au(m: String) -> void:
 func _vsay(key: String, clip: float, fam_who: String, fam_text: String, who: String, text: String, hold: float = -1.0) -> void:
 	if ShuttleInterior.new_look and _aud != null:      # in the preview the family-safe voices always play, so they can be heard
 		var base := hold if hold > 0.0 else 0.9 + 0.028 * fam_text.length()
-		_au_voice(key)
+		if VOICES_ON:
+			_au_voice(key)
 		await say(fam_who, fam_text, maxf(base, clip + 0.12))
 	else:
 		await say(who, text, hold)
@@ -152,6 +154,9 @@ func _process(delta: float) -> void:
 	_clock += delta
 	if not _faces.is_empty():
 		var lvl: float = _aud.voice_level() if _aud != null and is_instance_valid(_aud) and not _ended else 0.0
+		if not VOICES_ON:      # no clip to follow: flap the jaw while the subtitle is up
+			lvl = (0.35 + 0.35 * sin(_clock * 17.0) * sin(_clock * 6.3 + 1.0) + 0.3 * sin(_clock * 9.0)) if _speaker != "" else 0.0
+			lvl = clampf(lvl, 0.0, 1.0)
 		for k in _faces.keys():
 			_faces[k].speak(lvl if k == _speaker else 0.0)
 	if _fire_t >= 0.0 and _ok(_fires):
