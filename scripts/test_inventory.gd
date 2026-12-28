@@ -902,8 +902,29 @@ func toggle(it: Dictionary) -> void:
 			worn.erase("head")
 		worn[slot] = it
 	_refresh()
+	if now == "" and it.has("faction"):
+		_faction_note(it["faction"])
 	if not _hover.is_empty() and _buttons.has(_hover["id"]):
 		_show_tip(_hover, _buttons[_hover["id"]])
+
+# A small notice when a piece of faction gear goes on.
+var _note: PanelContainer
+func _faction_note(faction: String) -> void:
+	if is_instance_valid(_note):
+		_note.queue_free()
+	_note = PanelContainer.new()
+	_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var text := Label.new()
+	text.text = "%s gear equipped. Other factions may treat you as one of them." % faction
+	text.add_theme_font_size_override("font_size", 18)
+	text.add_theme_color_override("font_color", Color(1.0, 0.78, 0.36))
+	_note.add_child(text)
+	_page.add_child(_note)
+	_note.position = Vector2(916, 786)
+	var fade := _note.create_tween()
+	fade.tween_interval(4.0)
+	fade.tween_property(_note, "modulate:a", 0.0, 0.6)
+	fade.tween_callback(_note.queue_free)
 
 func _refresh() -> void:
 	if _body == null:
@@ -1200,8 +1221,54 @@ func _nearest(p: Vector3, grid: Dictionary, pts: PackedVector3Array, reach: int)
 			break
 	return best
 
+# Chest armor normally goes under a jacket. Armor marked "over_jacket" (the faction plates) is strapped on top of it.
+func _order() -> Array:
+	var order: Array = LAYERS.duplicate()
+	if worn.has("torso_armor") and worn["torso_armor"].get("over_jacket", false):
+		order.erase("torso_armor")
+		order.insert(order.find("outer_torso") + 1, "torso_armor")
+	return order
+
+# Stiff pieces: every part named EvclSolid<letter> moves the same way, straight out from the body, until the whole piece
+# clears the clothes below it. F front, B back, L and R shoulders, T right thigh.
+const SOLID_WAY := {"F": Vector3(0, 0, 1), "B": Vector3(0, 0, -1), "L": Vector3(0.5, 0.86, 0), "R": Vector3(-0.5, 0.86, 0)}
+const SOLID_CELL := 0.02
+var _solid := {}             # letter -> how far this piece has to move out
+func _solid_shift(meshes: Array, under: PackedVector3Array, pts: PackedVector3Array, nrm: PackedVector3Array, grid: Dictionary, thick: PackedFloat32Array) -> void:
+	_solid.clear()
+	for letter in SOLID_WAY:
+		var parts := meshes.filter(func(m): return String(m.name).begins_with("EvclSolid" + letter))
+		if parts.is_empty():
+			continue
+		if letter in ["L", "R"]:
+			# shoulder plates are shaped for the arm hanging down, so they follow the thickness of the cloth on the shoulder
+			var box: AABB = parts[0].get_aabb()
+			for m in parts:
+				box = box.merge(m.get_aabb())
+			_solid[letter] = _even_move(box.get_center(), grid, pts, nrm, thick)
+			continue
+		var way: Vector3 = (SOLID_WAY[letter] as Vector3).normalized()
+		var a := way.cross(Vector3(0, 0, 1) if absf(way.z) < 0.5 else Vector3(0, 1, 0)).normalized()
+		var b := way.cross(a)
+		var inner := {}        # cell -> how far out the inside of the piece is there
+		for m in parts:
+			for s in m.mesh.get_surface_count():
+				for v in m.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+					var q := Vector2i((Vector2(v.dot(a), v.dot(b)) / SOLID_CELL).floor())
+					inner[q] = minf(inner.get(q, INF), v.dot(way))
+		var need := 0.0
+		for v in under:
+			var q := Vector2i((Vector2(v.dot(a), v.dot(b)) / SOLID_CELL).floor())
+			if inner.has(q):
+				var gap: float = v.dot(way) - inner[q]
+				if gap < 0.07:           # farther than this is the far side of the sleeve or collar, not cloth under the plate
+					need = maxf(need, gap + 0.002)
+		_solid[letter] = way * need
+
 func _layer() -> void:
-	var over := LIFTED.filter(func(slot): return worn.has(slot) and LAYERS.any(func(u): return worn.has(u) and LAYERS.find(u) < LAYERS.find(slot)))
+	var order := _order()
+	var over := LIFTED.filter(func(slot): return worn.has(slot) and order.any(func(u): return worn.has(u) and order.find(u) < order.find(slot)))
+	var below := PackedVector3Array()      # everything already worn under the current piece
 	if over.is_empty():
 		return
 	var pts := PackedVector3Array()
@@ -1220,7 +1287,7 @@ func _layer() -> void:
 		grid[k].append(i)
 	var thick := PackedFloat32Array()     # how far the clothes stand off each skin point
 	thick.resize(pts.size())
-	for slot in LAYERS:
+	for slot in order:
 		if not worn.has(slot) or not _shows(worn[slot]):
 			continue
 		var model := _model(worn[slot]["files"][gender])
@@ -1228,6 +1295,7 @@ func _layer() -> void:
 			continue
 		var meshes := model.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.visible)
 		if slot in over:
+			_solid_shift(meshes, below, pts, nrm, grid, thick)
 			for mi in meshes:
 				_lift(mi, pts, nrm, grid, thick)
 		# this piece now counts as thickness for whatever goes over it (a pack bag does not)
@@ -1237,6 +1305,8 @@ func _layer() -> void:
 		for mi in meshes:
 			for s in mi.mesh.get_surface_count():
 				var vs: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+				if slot in ["shirt", "full_body", "outer_torso", "torso_armor"]:
+					below.append_array(vs)
 				for v in vs:
 					var q := Vector3i((v / 0.008).round())
 					if done.has(q):
@@ -1285,7 +1355,7 @@ func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array,
 	# the bag of a pack, with its zips and buckles, moves back as one solid piece; its harness bends over the clothes
 	var bag := name.begins_with("Pack") and not (name.begins_with("PackHarness") or name.begins_with("PackAdjuster") or name.begins_with("PackDRing"))
 	var under: Array = []
-	for u in LAYERS:
+	for u in _order():
 		if worn.has(u) and u != "back":
 			under.append(worn[u]["id"])
 	var key := "%d %d %s" % [mi.get_instance_id(), flat.get_instance_id(), ",".join(under)]
@@ -1303,13 +1373,17 @@ func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array,
 		for i in pts.size():
 			if nrm[i].z < -0.7 and absf(pts[i].x) < 0.13 and pts[i].y > 1.1 and pts[i].y < 1.45:
 				shift = maxf(shift, thick[i])
+	var stiff: Vector3 = _solid.get(name.substr(9, 1), Vector3.ZERO) if name.begins_with("EvclSolid") else Vector3.ZERO
 	var out := ArrayMesh.new()
 	var changed := false
 	for s in flat.get_surface_count():
 		var arrays := flat.surface_get_arrays(s)
 		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		for i in v.size():
-			if even:
+			if name.begins_with("EvclSolid"):
+				v[i] += stiff
+				changed = true
+			elif even:
 				# the lamp and the shoulder plates are rigid: all of each moves the same way
 				var rigid := name.begins_with("EvclLampHead") or name.begins_with("EvclGuardRigid")
 				var at: Vector3 = flat.get_aabb().get_center() if rigid else v[i]
