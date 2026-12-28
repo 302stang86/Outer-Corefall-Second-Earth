@@ -493,3 +493,11 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Bag slots he set: 40L frame 6, school 9, power pack 9, glider 6, sampling 6, hydration 9, assault pack 18, survey rig 9, manipulators 9. Shela stays capped at 6 (NPC_MAX_SLOTS).
 - Built the Crossbody Courier Sling Bag (CB-equipment js/slingbag.js), female, 3 slots.
 - His rarity picks are in the workbook only, not in the game.
+
+## Aurelian Commonwealth and Aegis Mandate uniforms; workbook 2 notes (2026-12-27)
+- 23 items (CB-equipment js/factions.js holds the shared faction parts): 8 Commonwealth, 8 Aegis and 7 plain duty items with no faction flag (belts, knee pads, gloves, boots, shoes) that several factions share. The Official also uses the existing Civic Formal Shirt and Pleated Charcoal Dress Slacks.
+- Name plates carry engraved lines instead of a serial number.
+- Mitchell's notes from workbook 2: everything in the Neckwear slot and all rings are hidden on the character (stats and weight still count). items.json "designer" marks the 17 designer jeans; leg armor is hidden while they are worn, and still counts.
+- Test Inventory: EvclSolidP0 to P9 are small stiff pieces (badges, pockets) that follow the cloth where they sit.
+- Shela stays capped at 6 slots. Civic Formal Jacket and Faded Olive Drab Field Jacket stay. Trailfinder Wristband and Combat Wraps unchanged.
+- Rendered as full outfits on both bodies. No stats or rarity in the game.

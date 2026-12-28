@@ -854,17 +854,14 @@ func _mark() -> void:
 			tile["name"].text = str(it["name"]) if not it.is_empty() else "Empty"
 			tile["name"].add_theme_color_override("font_color", CyberDraw.TEXT if not it.is_empty() else CyberDraw.DIM)
 
-# Rings, necklaces and watches go in their slots and count toward weight, but are not drawn on the body.
+# Rings, everything in the Neckwear slot, and watches go in their slots and count toward weight, but are not drawn on the body.
 func _shows(it: Dictionary) -> bool:
 	# Larger wrist gear, such as the field terminal, is drawn even though it uses the watch slot.
 	if it.get("show", false):
 		return true
 	if it.get("no_show", false):
 		return false
-	if it["slot"] in ["ring", "wrist"]:
-		return false
-	var title: String = str(it["name"]).to_lower()
-	return not (it["slot"] == "neck" and ["necklace", "pendant", "chain", "locket", "dog tag"].any(func(w): return title.contains(w)))
+	return it["slot"] not in ["ring", "wrist", "neck"]
 
 # The slot an item is in right now ("" if it is not worn). Rings have two places.
 func _slot_of(it: Dictionary) -> String:
@@ -943,6 +940,11 @@ func _refresh() -> void:
 		total += float(it["weight_lb"])
 	for it in stored:
 		total += float(it["weight_lb"])
+	# Leg armor is hidden under wide designer jeans. It stays equipped and still counts.
+	if worn.has("leg_armor") and worn.has("pants") and worn["pants"].get("designer", false):
+		var guard := _model(worn["leg_armor"]["files"][gender])
+		if guard != null:
+			guard.visible = false
 	# A hat on the male body brings its own hair, fitted under it, so the loose base hair is hidden.
 	var hat_has_hair := false
 	if worn.has("head"):
@@ -1265,6 +1267,14 @@ func _solid_shift(meshes: Array, under: PackedVector3Array, pts: PackedVector3Ar
 				if gap < 0.07:           # farther than this is the far side of the sleeve or collar, not cloth under the plate
 					need = maxf(need, gap + 0.002)
 		_solid[letter] = way * need
+	# Small stiff pieces (EvclSolidP0 to P9: badges, pockets) each follow the cloth right where they sit.
+	for n in 10:
+		var bits := meshes.filter(func(m): return String(m.name).begins_with("EvclSolidP%d" % n))
+		if not bits.is_empty():
+			var spot: AABB = bits[0].get_aabb()
+			for m in bits:
+				spot = spot.merge(m.get_aabb())
+			_solid["P%d" % n] = _even_move(spot.get_center(), grid, pts, nrm, thick)
 
 func _layer() -> void:
 	var order := _order()
@@ -1374,7 +1384,7 @@ func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array,
 		for i in pts.size():
 			if nrm[i].z < -0.7 and absf(pts[i].x) < 0.13 and pts[i].y > 1.1 and pts[i].y < 1.45:
 				shift = maxf(shift, thick[i])
-	var stiff: Vector3 = _solid.get(name.substr(9, 1), Vector3.ZERO) if name.begins_with("EvclSolid") else Vector3.ZERO
+	var stiff: Vector3 = _solid.get(name.substr(9, 2 if name.substr(9, 1) == "P" else 1), Vector3.ZERO) if name.begins_with("EvclSolid") else Vector3.ZERO
 	var out := ArrayMesh.new()
 	var changed := false
 	for s in flat.get_surface_count():

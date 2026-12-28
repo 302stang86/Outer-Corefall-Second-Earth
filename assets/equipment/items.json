@@ -3042,7 +3042,8 @@
     "male": "liquid_chrome_lounge_pants_m.glb.gz",
     "female": "liquid_chrome_lounge_pants_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "faraday_mesh_compression_shorts",
@@ -3071,7 +3072,8 @@
     "male": "low_rise_y2k_bootcut_flare_jeans_m.glb.gz",
     "female": "low_rise_y2k_bootcut_flare_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "ultra_wide_90s_pipe_jeans",
@@ -3086,7 +3088,8 @@
     "male": "ultra_wide_90s_pipe_jeans_m.glb.gz",
     "female": "ultra_wide_90s_pipe_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "relaxed_fit_90s_carpenter_jeans",
@@ -3131,7 +3134,8 @@
     "male": "faded_baggy_skater_jeans_m.glb.gz",
     "female": "faded_baggy_skater_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "distressed_straight_leg_grunge_jeans",
@@ -3146,7 +3150,8 @@
     "male": "distressed_straight_leg_grunge_jeans_m.glb.gz",
     "female": "distressed_straight_leg_grunge_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "acid_wash_oversized_80s_tapered_jeans",
@@ -3161,7 +3166,8 @@
     "male": "acid_wash_oversized_80s_tapered_jeans_m.glb.gz",
     "female": "acid_wash_oversized_80s_tapered_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "y2k_low_rise_puddle_hem_flare_jeans",
@@ -3176,7 +3182,8 @@
     "male": "y2k_low_rise_puddle_hem_flare_jeans_m.glb.gz",
     "female": "y2k_low_rise_puddle_hem_flare_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "multi_pocket_y2k_baggy_parachute_denim_cargo_jeans",
@@ -3191,7 +3198,8 @@
     "male": "multi_pocket_y2k_baggy_parachute_denim_cargo_jeans_m.glb.gz",
     "female": "multi_pocket_y2k_baggy_parachute_denim_cargo_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "ribbed_knee_moto_biker_slim_tapered_jeans",
@@ -3222,7 +3230,8 @@
     "male": "two_tone_patchwork_wide_leg_skater_jeans_m.glb.gz",
     "female": "two_tone_patchwork_wide_leg_skater_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "chain_draped_heavyweight_black_gothic_skater_jeans",
@@ -3237,7 +3246,8 @@
     "male": "chain_draped_heavyweight_black_gothic_skater_jeans_m.glb.gz",
     "female": "chain_draped_heavyweight_black_gothic_skater_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "reinforced_ultra_wide_cyber_skater_jeans",
@@ -3252,7 +3262,8 @@
     "male": "reinforced_ultra_wide_cyber_skater_jeans_m.glb.gz",
     "female": "reinforced_ultra_wide_cyber_skater_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "holographic_weave_y2k_bell_bottom_jeans",
@@ -3267,7 +3278,8 @@
     "male": "holographic_weave_y2k_bell_bottom_jeans_m.glb.gz",
     "female": "holographic_weave_y2k_bell_bottom_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "core_vein_embroidered_mega_jeans",
@@ -3282,7 +3294,8 @@
     "male": "core_vein_embroidered_mega_jeans_m.glb.gz",
     "female": "core_vein_embroidered_mega_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "reinforced_tactical_biker_jeans",
@@ -3312,7 +3325,8 @@
     "male": "articulated_corset_waist_wide_leg_exo_denim_jeans_m.glb.gz",
     "female": "articulated_corset_waist_wide_leg_exo_denim_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "reactive_ink_liquid_indigo_skater_jeans",
@@ -3327,7 +3341,8 @@
     "male": "reactive_ink_liquid_indigo_skater_jeans_m.glb.gz",
     "female": "reactive_ink_liquid_indigo_skater_jeans_f.glb.gz"
    },
-   "long": true
+   "long": true,
+   "designer": true
   },
   {
    "id": "distressed_canvas_trucker_hat",
@@ -6305,7 +6320,8 @@
    "status": "ready",
    "files": {
     "male": "baggy_pleated_gold_trimmed_shinobi_hakama_m.glb.gz"
-   }
+   },
+   "designer": true
   },
   {
    "id": "slashed_faux_leather_flared_catsuit_pants",
@@ -6318,7 +6334,8 @@
    "status": "ready",
    "files": {
     "female": "slashed_faux_leather_flared_catsuit_pants_f.glb.gz"
-   }
+   },
+   "designer": true
   },
   {
    "id": "stitched_band_wide_field_sun_hat",
@@ -7604,6 +7621,353 @@
    },
    "bag_slots": 3,
    "rear_icon": true
+  },
+  {
+   "id": "black_duty_belt",
+   "name": "Black Duty Belt",
+   "category": "Belts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "belt",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "black_duty_belt_m.glb.gz",
+    "female": "black_duty_belt_f.glb.gz"
+   }
+  },
+  {
+   "id": "brown_field_belt",
+   "name": "Brown Field Belt",
+   "category": "Belts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "belt",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "brown_field_belt_m.glb.gz",
+    "female": "brown_field_belt_f.glb.gz"
+   }
+  },
+  {
+   "id": "grey_duty_knee_pads",
+   "name": "Grey Duty Knee Pads",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "leg_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "grey_duty_knee_pads_m.glb.gz",
+    "female": "grey_duty_knee_pads_f.glb.gz"
+   }
+  },
+  {
+   "id": "black_duty_gloves",
+   "name": "Black Duty Gloves",
+   "category": "Gloves",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "gloves",
+   "weight_lb": 0.5,
+   "status": "ready",
+   "files": {
+    "male": "black_duty_gloves_m.glb.gz",
+    "female": "black_duty_gloves_f.glb.gz"
+   }
+  },
+  {
+   "id": "black_patrol_boots",
+   "name": "Black Patrol Boots",
+   "category": "Footwear (Shoes & Boots)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "footwear",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "black_patrol_boots_m.glb.gz",
+    "female": "black_patrol_boots_f.glb.gz"
+   },
+   "top": 0.332
+  },
+  {
+   "id": "brown_field_boots",
+   "name": "Brown Field Boots",
+   "category": "Footwear (Shoes & Boots)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "footwear",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "brown_field_boots_m.glb.gz",
+    "female": "brown_field_boots_f.glb.gz"
+   },
+   "top": 0.315
+  },
+  {
+   "id": "black_duty_shoes",
+   "name": "Black Duty Shoes",
+   "category": "Footwear (Shoes & Boots)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "footwear",
+   "weight_lb": 2.5,
+   "status": "ready",
+   "files": {
+    "male": "black_duty_shoes_m.glb.gz",
+    "female": "black_duty_shoes_f.glb.gz"
+   }
+  },
+  {
+   "id": "commonwealth_patrol_shirt",
+   "name": "Commonwealth Patrol Shirt",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.9,
+   "status": "ready",
+   "files": {
+    "male": "commonwealth_patrol_shirt_m.glb.gz",
+    "female": "commonwealth_patrol_shirt_f.glb.gz"
+   },
+   "faction": "Aurelian Commonwealth"
+  },
+  {
+   "id": "commonwealth_enforcer_shirt",
+   "name": "Commonwealth Enforcer Shirt",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 1,
+   "status": "ready",
+   "files": {
+    "male": "commonwealth_enforcer_shirt_m.glb.gz",
+    "female": "commonwealth_enforcer_shirt_f.glb.gz"
+   },
+   "faction": "Aurelian Commonwealth"
+  },
+  {
+   "id": "commonwealth_cargo_trousers",
+   "name": "Commonwealth Cargo Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.7,
+   "status": "ready",
+   "files": {
+    "male": "commonwealth_cargo_trousers_m.glb.gz",
+    "female": "commonwealth_cargo_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Aurelian Commonwealth"
+  },
+  {
+   "id": "commonwealth_enforcer_trousers",
+   "name": "Commonwealth Enforcer Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.8,
+   "status": "ready",
+   "files": {
+    "male": "commonwealth_enforcer_trousers_m.glb.gz",
+    "female": "commonwealth_enforcer_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Aurelian Commonwealth"
+  },
+  {
+   "id": "commonwealth_plate_carrier",
+   "name": "Commonwealth Plate Carrier",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 11,
+   "status": "ready",
+   "files": {
+    "male": "commonwealth_plate_carrier_m.glb.gz",
+    "female": "commonwealth_plate_carrier_f.glb.gz"
+   },
+   "faction": "Aurelian Commonwealth",
+   "over_jacket": true
+  },
+  {
+   "id": "commonwealth_patrol_cap",
+   "name": "Commonwealth Patrol Cap",
+   "category": "Headwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "commonwealth_patrol_cap_m.glb.gz",
+    "female": "commonwealth_patrol_cap_f.glb.gz"
+   },
+   "faction": "Aurelian Commonwealth"
+  },
+  {
+   "id": "commonwealth_patrol_helmet",
+   "name": "Commonwealth Patrol Helmet",
+   "category": "Headwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "commonwealth_patrol_helmet_m.glb.gz",
+    "female": "commonwealth_patrol_helmet_f.glb.gz"
+   },
+   "faction": "Aurelian Commonwealth"
+  },
+  {
+   "id": "commonwealth_official_jacket",
+   "name": "Commonwealth Official Jacket",
+   "category": "Jackets & Coats",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 2.2,
+   "status": "ready",
+   "files": {
+    "male": "commonwealth_official_jacket_m.glb.gz",
+    "female": "commonwealth_official_jacket_f.glb.gz"
+   },
+   "faction": "Aurelian Commonwealth"
+  },
+  {
+   "id": "aegis_patrol_shirt",
+   "name": "Aegis Patrol Shirt",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.9,
+   "status": "ready",
+   "files": {
+    "male": "aegis_patrol_shirt_m.glb.gz",
+    "female": "aegis_patrol_shirt_f.glb.gz"
+   },
+   "faction": "Aegis Mandate"
+  },
+  {
+   "id": "aegis_sergeant_shirt",
+   "name": "Aegis Sergeant Shirt",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 1,
+   "status": "ready",
+   "files": {
+    "male": "aegis_sergeant_shirt_m.glb.gz",
+    "female": "aegis_sergeant_shirt_f.glb.gz"
+   },
+   "faction": "Aegis Mandate"
+  },
+  {
+   "id": "aegis_cargo_trousers",
+   "name": "Aegis Cargo Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.7,
+   "status": "ready",
+   "files": {
+    "male": "aegis_cargo_trousers_m.glb.gz",
+    "female": "aegis_cargo_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Aegis Mandate"
+  },
+  {
+   "id": "aegis_pocket_vest",
+   "name": "Aegis Pocket Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "aegis_pocket_vest_m.glb.gz",
+    "female": "aegis_pocket_vest_f.glb.gz"
+   },
+   "faction": "Aegis Mandate",
+   "over_jacket": true
+  },
+  {
+   "id": "aegis_light_chest_plate",
+   "name": "Aegis Light Chest Plate",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 7,
+   "status": "ready",
+   "files": {
+    "male": "aegis_light_chest_plate_m.glb.gz",
+    "female": "aegis_light_chest_plate_f.glb.gz"
+   },
+   "faction": "Aegis Mandate",
+   "over_jacket": true
+  },
+  {
+   "id": "aegis_shoulder_guards",
+   "name": "Aegis Shoulder Guards",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "aegis_shoulder_guards_m.glb.gz",
+    "female": "aegis_shoulder_guards_f.glb.gz"
+   },
+   "faction": "Aegis Mandate",
+   "shoulders_only": true
+  },
+  {
+   "id": "aegis_canvas_cap",
+   "name": "Aegis Canvas Cap",
+   "category": "Headwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "aegis_canvas_cap_m.glb.gz",
+    "female": "aegis_canvas_cap_f.glb.gz"
+   },
+   "faction": "Aegis Mandate"
+  },
+  {
+   "id": "aegis_command_jacket",
+   "name": "Aegis Command Jacket",
+   "category": "Jackets & Coats",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "aegis_command_jacket_m.glb.gz",
+    "female": "aegis_command_jacket_f.glb.gz"
+   },
+   "faction": "Aegis Mandate"
   }
  ]
 }
