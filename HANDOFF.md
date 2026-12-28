@@ -647,3 +647,9 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Models: `weapon_dagger/machete/hatchet/fireaxe/shockbaton.glb` (along +Y, edge at +Z) and `tw_gun_*.glb`, painted from CB-equipment `js/firearms.js` with `tools/gun_paint`.
 ## 2026-12-28 Claude: fire in the opening crash (preview only)
 - Mitchell: "the crash scene needs fire and smoke". ShuttleInterior.fires()/start_fires(): four soft additive flame emitters (36 particles each) with dark smoke columns (14 each) and flickering orange lights, at FIRE_SPOTS (left wall, right bench, aisle, rear left). Started at the first crash flash, lights ramp up over 2.5 s; they keep burning in the wreck view. Preview look only (ShuttleInterior.new_look); normal Start Game unchanged. Existing sparks and smoke unchanged. About 200 extra particles, 4 lights without shadows. Not run in Godot: positions and size unverified. Rollback: git revert.
+
+## Face expressions (Character Studio blend shapes + game driver)
+- Character Studio (CB-human, commit c502a04) now exports face blend shapes on Skin, Brows, Teeth and Tongue: JawOpen, MouthSmile, MouthFrown, MouthWide, MouthPucker, BrowUp, BrowDown, BrowAngry, BlinkLeft, BlinkRight, EyesWide. The head has a real mouth interior with teeth and tongue. Characters must be re-exported from the studio to get them; old GLBs keep working unchanged.
+- scripts/face_rig.gd: add as a child of a model, `setup(model)` (false when no blend shapes), `set_look("Panic")`, `speak(level)` each frame. Safe on models without blend shapes.
+- Opening preview (new_look only): each crew member gets a rig; mouth follows the loudness of the voice clip (OpeningAudio.voice_level), laugh after Park's joke, Hale annoyed at "Park!", pilot worried then panic, all crew panic at the crash, eyes closed after the wreck.
+- ModelUtil._mark_hands skips meshes with blend shapes (the hand marking is lost on re-exported characters; nothing else changes).

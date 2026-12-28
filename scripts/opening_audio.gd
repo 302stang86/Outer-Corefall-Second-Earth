@@ -27,6 +27,25 @@ func voice(name: String, gain_db: float = -4.0) -> void:
 	_voice_id = "vo_" + name
 	play(_voice_id, gain_db)
 
+# How loud the line being spoken is right now, 0 to 1, for moving a mouth. 0 when nobody is talking.
+const ENV_WIN := 0.025
+const _FaceScript = preload("res://scripts/face_rig.gd")
+var _envs := {}
+func voice_level() -> float:
+	if _voice_id == "" or not _live.has(_voice_id):
+		return 0.0
+	var p: AudioStreamPlayer = _live[_voice_id]["p"]
+	if not is_instance_valid(p) or not p.playing:
+		return 0.0
+	if not _envs.has(_voice_id):
+		_envs[_voice_id] = _FaceScript.envelope(p.stream, ENV_WIN)
+	var env: PackedFloat32Array = _envs[_voice_id]
+	var t := p.get_playback_position()
+	if env.is_empty():
+		return 0.5 + 0.5 * sin(t * 24.0) * 0.6      # the clip could not be read: flap the jaw instead
+	var i := int(t / ENV_WIN)
+	return env[i] if i >= 0 and i < env.size() else 0.0
+
 func stop_voice() -> void:
 	if _voice_id != "":
 		stop(_voice_id, 0.03)
