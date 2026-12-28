@@ -8,6 +8,9 @@ extends Node3D
 
 const FT := 0.3048
 const _Screen = preload("res://scripts/tw_field_inventory.gd")
+const _RgScreen = preload("res://scripts/rg_inventory.gd")      # the real game's two-pane screen
+const TOOLBOX_AT := Vector3(-1.95, 2.0, -0.55)            # over the workbench in the shed, from the shed centre
+const TOOLBOX := [["crowbar", 1], ["parts", 2], ["cloth", 1], ["ration", 1], ["repair_kit", 1]]      # what the toolbox holds in a new game
 const START := ["standard_cotton_crewneck_t_shirt", "ripstop_multi_pocket_cargo_pants", "colony_issue_rubber_work_boots"]
 # The real game starts in underwear (the bare body's base layer). Shela lends these three from the bedroom wardrobe, and that is where
 # the inventory tutorial happens. With the mature filter on (Family mode) the start is a tank top and shorts instead.
@@ -27,7 +30,7 @@ const CHESTS := [
 var main: Node
 var crater: Crater
 var player: Player
-var screen: _Screen
+var screen              # TwFieldInventory in the Test World, the two-pane RgInventory in the real game
 var _lids: Array = []          # per chest: {lid, open, shut}
 var _pack: Node3D
 var _pack_spot: Interactable
@@ -49,8 +52,10 @@ static func spawn(m: Node, c: Crater, p: Player, saved := {}) -> Node3D:
 	return n
 
 func _ready() -> void:
-	screen = _Screen.new()
+	screen = (_Screen if GameState.test_play else _RgScreen).new()
 	screen.gender = GameState.gender
+	if not GameState.test_play:
+		screen.main = main
 	add_child(screen)
 	screen.closed.connect(_closed)
 	_fresh = _saved.is_empty()
@@ -71,7 +76,7 @@ func _ready() -> void:
 			if not it.is_empty():
 				screen.worn[String(slot)] = it
 		for id in _saved.get("stored", []):
-			var it := _item(String(id))
+			var it := _unser(String(id))
 			if not it.is_empty():
 				screen.stored.append(it)
 		_pack_taken = bool(_saved.get("pack_taken", false))
@@ -80,6 +85,8 @@ func _ready() -> void:
 		_build_chests()                              # chests are for testing only (Mitchell, Dec 28)
 	elif _fresh or _saved.get("chests", {}).has("Wardrobe"):
 		_build_wardrobe()
+	if not GameState.test_play:
+		_build_toolbox()
 	if not _pack_taken:
 		_build_pack()
 	_built = true
@@ -87,21 +94,33 @@ func _ready() -> void:
 	dress()
 
 func _item(id: String) -> Dictionary:
-	var it := screen.find(id)
+	var it: Dictionary = screen.find(id)
 	return it if not it.is_empty() and it["files"].has(screen.gender) else {}
+
+# Saved form of one thing: an equipment id, or "s:key:count" for tools and supplies (real game).
+func _ser(it: Dictionary) -> String:
+	return "s:%s:%d" % [it["supply"], int(it["count"])] if it.has("supply") else str(it["id"])
+
+func _unser(e: String) -> Dictionary:
+	if e.begins_with("s:"):
+		var bits := e.split(":")
+		if bits.size() == 3 and not GameState.test_play and screen.SUPPLY.has(bits[1]):
+			return screen.make_supply(bits[1], int(bits[2]))
+		return {}
+	return _item(e)
 
 # What goes in the save file: item names only.
 func state() -> Dictionary:
 	if not _built:
 		return _saved                                # saved again before the chests were ready: nothing has changed yet
-	var ids := func(l: Array) -> Array: return l.map(func(it): return it["id"])
+	var ids := func(l: Array) -> Array: return l.map(func(it): return _ser(it))
 	var w := {}
 	for slot in screen.worn:
 		w[slot] = screen.worn[slot]["id"]
 	var chests: Dictionary = {} if GameState.test_play else _saved.get("chests", {}).duplicate()      # kept from an older save, so nothing left in one is lost
 	for c in screen._chests.slice(1):
 		chests[c["name"]] = ids.call(c["list"])
-	return {"worn": w, "stored": ids.call(screen.stored), "chests": chests, "pack_taken": _pack_taken, "tutorial_done": _tutorial_done, "wardrobe_on": wardrobe_on}
+	return {"worn": w, "stored": ids.call(screen.stored.filter(func(it): return not it.has("supply"))), "chests": chests, "pack_taken": _pack_taken, "tutorial_done": _tutorial_done, "wardrobe_on": wardrobe_on}
 
 # ------------------------------------------------------------------ chests
 func _build_chests() -> void:
@@ -159,10 +178,10 @@ func _build_wardrobe() -> void:
 	var list: Array = []
 	var left: Dictionary = _saved.get("chests", {})
 	for id in (left["Wardrobe"] if left.has("Wardrobe") else WARDROBE):
-		var it := _item(String(id))
+		var it := _unser(String(id))
 		if not it.is_empty():
 			list.append(it)
-	screen._chests.append({"name": "Wardrobe", "list": list})
+	screen._chests.append({"name": "Wardrobe", "list": list, "cap": 6})
 	_wardrobe_spot = Interactable.new()
 	_wardrobe_spot.prompt = "Open the wardrobe"
 	_wardrobe_spot.one_shot = false
@@ -171,6 +190,40 @@ func _build_wardrobe() -> void:
 	_wardrobe_spot.global_position = crater.house_center + WARDROBE_AT
 	if not wardrobe_on:
 		_wardrobe_spot.remove_from_group("interactable")
+
+# ------------------------------------------------------------------ the toolbox in the shed (real game)
+# A nine-slot container on the workbench. The crowbar that used to lie on the bench is in it. The model is a stand-in (the ammo box).
+func _build_toolbox() -> void:
+	var list: Array = []
+	var left: Dictionary = _saved.get("chests", {})
+	if left.has("Toolbox"):
+		for e in left["Toolbox"]:
+			var it := _unser(String(e))
+			if not it.is_empty():
+				list.append(it)
+	else:
+		for e in TOOLBOX:
+			if e[0] == "crowbar" and bool(main.inventory.get("crowbar", false)):
+				continue      # a game that already has the crowbar
+			list.append(screen.make_supply(e[0], e[1]))
+	screen._chests.append({"name": "Toolbox", "list": list, "cap": 9})
+	var index: int = screen._chests.size() - 1
+	var g := crater.shed_center
+	var at := g + TOOLBOX_AT
+	var q := PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 3.0, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	at.y = hit["position"].y + 0.02 if not hit.is_empty() else g.y + 0.98
+	var model := ModelUtil.spawn("tw_ammo_box")
+	if model != null:
+		add_child(model)
+		model.global_position = at
+		model.rotation_degrees = Vector3(0.0, 8.0, 0.0)
+	var spot := Interactable.new()
+	spot.prompt = "Open the toolbox"
+	spot.one_shot = false
+	spot.on_interact = _open.bind(index)
+	add_child(spot)
+	spot.global_position = at + Vector3(0, 0.25, 0)
 
 # Shela has offered the clothes: the wardrobe can be opened now.
 func enable_wardrobe(on := true) -> void:
@@ -273,7 +326,7 @@ func _take_pack(_p: Player) -> void:
 	screen.worn["back"] = it
 	screen._refresh()
 	dress()
-	main.hud.toast("40L Frame Hiking Backpack: six (6) inventory slots. Press I to open your inventory.", 7.0)
+	main.hud.toast("40L Frame Hiking Backpack: %d inventory slots. Press Tab or I to open your inventory." % screen.inventory_slots(), 7.0)
 
 # ------------------------------------------------------------------ opening and closing the screen
 func _open(_p: Player, i: int) -> void:
@@ -295,6 +348,8 @@ func open_screen(i: int) -> void:
 	screen.set_meta("chest", i)
 
 func _closed() -> void:
+	if screen.has_method("sync_out"):
+		screen.sync_out()
 	if screen.tutorial and is_dressed():
 		_tutorial_done = true            # the I key works from now on
 	screen.tutorial = false
@@ -308,7 +363,7 @@ func _closed() -> void:
 		main.call_deferred("_update_objective")      # "Get dressed" is done once the clothes are on
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_I and not get_tree().paused and main.inventory_test == null and _tutorial_done:
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_I or (event.keycode == KEY_TAB and not GameState.test_play)) and not get_tree().paused and main.inventory_test == null and _tutorial_done:
 		get_viewport().set_input_as_handled()
 		open_screen(0)
 	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK and GameSettings.pad_mode and not get_tree().paused and main.inventory_test == null and _tutorial_done:

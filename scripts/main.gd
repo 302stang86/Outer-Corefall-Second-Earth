@@ -28,8 +28,13 @@ var hour := WorldData.START_HOUR
 var day := WorldData.START_DAY
 var stage := Stage.INTRO
 var found: Dictionary = {}
-var inventory := {"bat": false, "crowbar": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "cloth": 0, "rounds": 0, "parts": 0, "meat": 0}
+var inventory := {"bat": false, "crowbar": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "cloth": 0, "rounds": 0, "parts": 0, "meat": 0, "repair_kit": 0}
 var selected_slot := 0
+# Real game quick slots (Mitchell, Dec 28): 1 and 2 are Weapon A and Weapon B (set on the inventory screen), 3 and 4 are consumables
+# dragged there on the inventory screen. The Test World keeps the older fixed slots.
+var weapon_slots: Array = ["", ""]
+var _weapon_seen: Array = []              # weapons already given a slot once; one put in the bag on purpose stays there
+var hotkeys: Array = ["", "", "ration", "kit"]
 var rook_resolved := false
 var rook_path := ""                  # talk, sneak or fight
 var _o2_warned := false
@@ -244,7 +249,7 @@ func _add_gear(saved := {}) -> void:
 		# a loaded save made before gear was saved: the borrowed clothes on, no wardrobe tutorial
 		g = {"worn": {"shirt": _Gear.START[0], "pants": _Gear.START[1], "footwear": _Gear.START[2]}, "tutorial_done": true}
 	_gear = _Gear.spawn(self, crater, player, g)
-	_build_crowbar.call_deferred()
+	# the crowbar is in the toolbox in the shed now (tw_gear.gd)
 	# Guns, the practice bench and the firing range are Test World only (Mitchell, Dec 28): not built in the real game.
 	# A save made while they existed still loads; its "guns" entry is simply not used.
 	_Natives.spawn(self, crater, player, true)
@@ -761,6 +766,41 @@ func _attack() -> void:
 	player.try_attack(targets)
 
 func _use_slot(i: int) -> void:
+	if GameState.test_play:
+		_use_slot_legacy(i)
+		return
+	match i:
+		0, 1:
+			var key := String(weapon_slots[i])
+			if key != "" and bool(inventory.get(key, false)):
+				selected_slot = i
+				match key:
+					"bat": player.set_weapon("Bat", 18.0)
+					"crowbar": player.set_weapon("Crowbar", 22.0)
+					"knife": player.set_weapon("Knife", 12.0)
+			elif i == 0:
+				selected_slot = 0
+				player.set_weapon("Fists", 8.0)
+		2, 3:
+			match String(hotkeys[i]):
+				"ration":
+					if inventory["ration"] > 0:
+						inventory["ration"] -= 1
+						player.heal(15.0)
+						player.stamina = player.max_stamina
+						_say("Ate a ration.")
+						_sync_flags()
+				"kit":
+					if inventory["kit"] > 0:
+						inventory["kit"] -= 1
+						player.heal(40.0)
+						_say("Used a first aid kit.")
+		5:
+			if inventory["device"]:
+				_say("The device is damaged. It needs repairs before it will work.")
+	_refresh_slots()
+
+func _use_slot_legacy(i: int) -> void:
 	match i:
 		0:
 			if inventory["bat"] and inventory["crowbar"] and selected_slot == 0:
@@ -855,7 +895,43 @@ func _take_crowbar(_p: Player) -> void:
 	_refresh_slots()
 	_say("Received: Crowbar (slot 1). Press 1 again to swap between the crowbar and the bat.", 6.0)
 
+# New weapons take the first free weapon slot once. Lost ones leave their slot.
+func auto_weapons() -> void:
+	for k in ["bat", "crowbar", "knife"]:
+		if bool(inventory.get(k, false)):
+			if not (k in _weapon_seen):
+				_weapon_seen.append(k)
+				if not (k in weapon_slots):
+					for s in 2:
+						if String(weapon_slots[s]) == "":
+							weapon_slots[s] = k
+							break
+		else:
+			_weapon_seen.erase(k)
+			for s in 2:
+				if String(weapon_slots[s]) == k:
+					weapon_slots[s] = ""
+
+# The inventory screen closed: counts, weapon slots and what is carried may have changed.
+func after_inventory() -> void:
+	_sync_flags()
+	auto_weapons()
+	if selected_slot == 0 or selected_slot == 1:
+		_use_slot(selected_slot if String(weapon_slots[selected_slot]) != "" else 0)
+	_refresh_slots()
+	if has_method("_update_objective"):
+		_update_objective()
+
+func _slot_name(key: String) -> String:
+	return {"bat": "Bat", "crowbar": "Crowbar", "knife": "Knife"}.get(key, "")
+
 func _refresh_slots() -> void:
+	if not GameState.test_play:
+		auto_weapons()
+		var w0 := _slot_name(String(weapon_slots[0]))
+		_slots = [w0 if w0 != "" else "Fists", _slot_name(String(weapon_slots[1])), ("Rations x%d" % inventory["ration"]) if String(hotkeys[2]) == "ration" and inventory["ration"] > 0 else (("First aid x%d" % inventory["kit"]) if String(hotkeys[2]) == "kit" and inventory["kit"] > 0 else ""), ("First aid x%d" % inventory["kit"]) if String(hotkeys[3]) == "kit" and inventory["kit"] > 0 else (("Rations x%d" % inventory["ration"]) if String(hotkeys[3]) == "ration" and inventory["ration"] > 0 else ""), _slot4_text(), "Device (damaged)" if inventory["device"] else ""]
+		hud.set_slots(_slots, selected_slot)
+		return
 	_slots = [_melee_label(), "Knife" if inventory["knife"] else "", ("Rations x%d" % inventory["ration"]) if inventory["ration"] > 0 else "", ("First aid x%d" % inventory["kit"]) if inventory["kit"] > 0 else "", _slot4_text(), "Device (damaged)" if inventory["device"] else ""]
 	hud.set_slots(_slots, selected_slot)
 
@@ -1102,7 +1178,7 @@ func _update_objective() -> void:
 	match stage:
 		Stage.INTRO:
 			if _gear != null and not GameState.test_play and not _gear.tutorial_done() and _gear.wardrobe_on and not _gear.is_dressed():
-				t = "Get dressed.\nShela is lending you clothes. Open the wardrobe in the bedroom (E) and put on a shirt, pants and shoes."
+				t = "Get dressed.\nShela is lending you clothes. Open the wardrobe in the bedroom (E), click a shirt, pants and shoes to take them, then press Tab and click each piece to put it on."
 			else:
 				t = "Talk to Shela."
 		Stage.TO_WRECK, Stage.SEARCH:
@@ -1366,6 +1442,7 @@ func _snapshot() -> Dictionary:
 		"stage": int(stage), "found": found, "inventory": inventory,
 		"rook_resolved": rook_resolved, "rook_path": rook_path,
 		"hour": hour, "day": day, "selected_slot": maxi(selected_slot, 0),
+		"weapon_slots": weapon_slots, "weapon_seen": _weapon_seen, "hotkeys": hotkeys,
 		"q2": quest2.save_state(),
 		"fp": free_play.save_state(),
 		"shela_at_shed": _shela_at_shed, "been_at_wreck": _been_at_wreck, "hint_device": _hint_device,
@@ -1406,12 +1483,20 @@ func _apply_save(d: Dictionary) -> void:
 	var inv: Dictionary = d.get("inventory", {})
 	for k in inventory.keys():
 		if inv.has(k):
-			inventory[k] = int(inv[k]) if (k in ["kit", "ration", "seed", "feed", "cloth", "rounds", "parts", "meat"]) else bool(inv[k])
+			inventory[k] = int(inv[k]) if (k in ["kit", "ration", "seed", "feed", "cloth", "rounds", "parts", "meat", "repair_kit"]) else bool(inv[k])
 	rook_resolved = bool(d.get("rook_resolved", false))
 	rook_path = String(d.get("rook_path", ""))
 	hour = float(d.get("hour", hour))
 	day = int(d.get("day", day))
 	selected_slot = int(d.get("selected_slot", 0))
+	var ws: Array = d.get("weapon_slots", ["", ""])
+	weapon_slots = [String(ws[0]) if ws.size() > 0 else "", String(ws[1]) if ws.size() > 1 else ""]
+	_weapon_seen = Array(d.get("weapon_seen", []))
+	var hk: Array = d.get("hotkeys", ["", "", "ration", "kit"])
+	hotkeys = ["", "", String(hk[2]) if hk.size() > 2 else "ration", String(hk[3]) if hk.size() > 3 else "kit"]
+	for hi in [2, 3]:
+		if not (hotkeys[hi] in ["ration", "kit", ""]):
+			hotkeys[hi] = ""
 	_been_at_wreck = bool(d.get("been_at_wreck", false))
 	_hint_device = bool(d.get("hint_device", false))
 	if d.has("fp"):
