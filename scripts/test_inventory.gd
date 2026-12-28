@@ -1245,7 +1245,7 @@ func _order() -> Array:
 const SOLID_WAY := {"F": Vector3(0, 0, 1), "B": Vector3(0, 0, -1), "L": Vector3(0.5, 0.86, 0), "R": Vector3(-0.5, 0.86, 0)}
 const SOLID_CELL := 0.02
 var _solid := {}             # letter -> how far this piece has to move out
-func _solid_shift(meshes: Array, under: PackedVector3Array, pts: PackedVector3Array, nrm: PackedVector3Array, grid: Dictionary, thick: PackedFloat32Array) -> void:
+func _solid_shift(coat: bool, meshes: Array, under: PackedVector3Array, pts: PackedVector3Array, nrm: PackedVector3Array, grid: Dictionary, thick: PackedFloat32Array) -> void:
 	_solid.clear()
 	for letter in SOLID_WAY:
 		var parts := meshes.filter(func(m): return String(m.name).begins_with("EvclSolid" + letter))
@@ -1283,11 +1283,110 @@ func _solid_shift(meshes: Array, under: PackedVector3Array, pts: PackedVector3Ar
 			for m in bits:
 				spot = spot.merge(m.get_aabb())
 			_solid["P%d" % n] = _even_move(spot.get_center(), grid, pts, nrm, thick)
+			if coat and not _clear.is_empty() and _clear_weight(spot.get_center()) > 0.5:
+				var most := 0.0
+				for q in 9:      # the farthest out that the cloth moves under any part of it
+					var at := Vector3(lerpf(spot.position.x, spot.end.x, (q % 3) * 0.5), lerpf(spot.position.y, spot.end.y, (q / 3) * 0.5), spot.get_center().z)
+					most = maxf(most, absf(_clear_move(at).z))
+				_solid["P%d" % n] = Vector3(0, 0, most * signf(spot.get_center().z - _clear["mid"]))
+
+# How far the front and back of a jacket have to move to clear the clothes under it, measured from the clothes themselves on a
+# half-inch grid and then smoothed, so the cloth stays flat across the hollow of the chest and a thick hood or hoodie stays inside.
+const CLEAR_CELL := 0.0125
+var _clear := {}             # "front" and "back": cell -> move, "mid": depth of the middle of the body, "top": height of the shoulders
+
+func _sheet(verts: PackedVector3Array, idx: PackedInt32Array, mid: float, front: Dictionary, back: Dictionary, outside: bool) -> void:
+	for t in range(0, idx.size(), 3):
+		var a := verts[idx[t]]
+		var b := verts[idx[t + 1]]
+		var c := verts[idx[t + 2]]
+		if minf(absf(a.x), minf(absf(b.x), absf(c.x))) > 0.22:
+			continue
+		var n := clampi(ceili(maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a))) / (CLEAR_CELL * 0.8)), 1, 8)
+		for i in n + 1:
+			for j in n + 1 - i:
+				var p := (a * i + b * j + c * (n - i - j)) / n
+				var q := Vector2i((Vector2(p.x, p.y) / CLEAR_CELL).floor())
+				var map := front if p.z > mid else back
+				var far := absf(p.z - mid)
+				if outside:
+					map[q] = maxf(map.get(q, 0.0), far)
+				else:
+					map[q] = minf(map.get(q, INF), far)
+
+func _clear_field(meshes: Array, under: Array, pts: PackedVector3Array) -> void:
+	_clear.clear()
+	var top := 0.0
+	var mid := 0.0
+	var many := 0
+	for p in pts:
+		if absf(p.x) > 0.10 and absf(p.x) < 0.14:
+			top = maxf(top, p.y)
+	for p in pts:
+		if absf(p.x) < 0.14 and p.y < top - 0.08 and p.y > top - 0.40:
+			mid += p.z
+			many += 1
+	if many == 0:
+		return
+	mid /= many
+	var low := [{}, {}]
+	var own := [{}, {}]
+	for u in under:
+		_sheet(u[0], u[1], mid, low[0], low[1], true)
+	for m in meshes:
+		if String(m.name).begins_with("Top") and not String(m.name).begins_with("TopUnder") and not String(m.name).begins_with("TopCollar"):
+			for s in m.mesh.get_surface_count():
+				var a: Array = m.mesh.surface_get_arrays(s)
+				_sheet(a[Mesh.ARRAY_VERTEX], a[Mesh.ARRAY_INDEX], mid, own[0], own[1], false)
+	var out := {"mid": mid, "top": top}
+	for side in 2:
+		var need := {}
+		for q in own[side]:
+			var h: float = low[side].get(q, 0.0)
+			need[q] = clampf(h + 0.004 - own[side][q], 0.0, 0.07) if h > 0.0 else 0.0
+		for step in 5:        # two rounds take the largest neighbor, three take the average
+			var next := {}
+			for q in need:
+				var best := 0.0
+				var sum := 0.0
+				var n := 0
+				for x in range(-1, 2):
+					for y in range(-1, 2):
+						var o = need.get(q + Vector2i(x, y))
+						if o != null:
+							best = maxf(best, o)
+							sum += o
+							n += 1
+				next[q] = best if step < 2 else sum / n
+			need = next
+		out["front" if side == 0 else "back"] = need
+	_clear = out
+
+func _clear_weight(p: Vector3) -> float:
+	return smoothstep(0.19, 0.14, absf(p.x)) * smoothstep(_clear["top"] - 0.02, _clear["top"] - 0.08, p.y)
+
+func _clear_move(p: Vector3) -> Vector3:
+	var side := signf(p.z - _clear["mid"])
+	var map: Dictionary = _clear["front"] if side > 0.0 else _clear["back"]
+	var f := Vector2(p.x, p.y) / CLEAR_CELL - Vector2(0.5, 0.5)
+	var c := Vector2i(f.floor())
+	var e := f - Vector2(c)
+	var sum := 0.0
+	var all := 0.0
+	for x in 2:
+		for y in 2:
+			var o = map.get(c + Vector2i(x, y))
+			if o != null:
+				var w := (e.x if x == 1 else 1.0 - e.x) * (e.y if y == 1 else 1.0 - e.y) + 0.001
+				sum += o * w
+				all += w
+	return Vector3(0, 0, side * sum / all) if all > 0.0 else Vector3.ZERO
 
 func _layer() -> void:
 	var order := _order()
 	var over := LIFTED.filter(func(slot): return worn.has(slot) and order.any(func(u): return worn.has(u) and order.find(u) < order.find(slot)))
 	var below := PackedVector3Array()      # everything already worn under the current piece
+	var sheets := []                       # the same as triangles: [points, order]
 	if over.is_empty():
 		return
 	var pts := PackedVector3Array()
@@ -1314,9 +1413,12 @@ func _layer() -> void:
 			continue
 		var meshes := model.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.visible)
 		if slot in over:
-			_solid_shift(meshes, below, pts, nrm, grid, thick)
+			_clear.clear()
+			if slot == "outer_torso":
+				_clear_field(meshes, sheets, pts)
+			_solid_shift(slot == "outer_torso", meshes, below, pts, nrm, grid, thick)
 			for mi in meshes:
-				_lift(mi, pts, nrm, grid, thick)
+				_lift(mi, slot, pts, nrm, grid, thick)
 		# this piece now counts as thickness for whatever goes over it (a pack bag does not)
 		if slot == "back":
 			continue
@@ -1326,6 +1428,8 @@ func _layer() -> void:
 				var vs: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
 				if slot in ["shirt", "full_body", "outer_torso", "torso_armor"]:
 					below.append_array(vs)
+				if slot in ["pants", "shirt", "full_body", "torso_armor"]:
+					sheets.append([vs, mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX]])
 				for v in vs:
 					var q := Vector3i((v / 0.008).round())
 					if done.has(q):
@@ -1347,7 +1451,7 @@ func _layer() -> void:
 
 # Direction and distance are averaged over the skin within reach, weighted toward the closest.
 const EVEN_REACH := 0.06
-func _even_move(p: Vector3, grid: Dictionary, pts: PackedVector3Array, nrm: PackedVector3Array, thick: PackedFloat32Array) -> Vector3:
+func _even_move(p: Vector3, grid: Dictionary, pts: PackedVector3Array, nrm: PackedVector3Array, thick: PackedFloat32Array, cap := 0.03) -> Vector3:
 	var c := _key(p)
 	var dir := Vector3.ZERO
 	var sum := 0.0
@@ -1366,9 +1470,9 @@ func _even_move(p: Vector3, grid: Dictionary, pts: PackedVector3Array, nrm: Pack
 						sum += w
 	if sum <= 0.0 or dir == Vector3.ZERO:
 		return Vector3.ZERO
-	return dir.normalized() * (minf(high / sum, 0.03) + 0.004)
+	return dir.normalized() * (minf(high / sum, cap) + 0.004)
 
-func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array, grid: Dictionary, thick: PackedFloat32Array) -> void:
+func _lift(mi: MeshInstance3D, slot: String, pts: PackedVector3Array, nrm: PackedVector3Array, grid: Dictionary, thick: PackedFloat32Array) -> void:
 	var flat: ArrayMesh = mi.mesh
 	var name := String(mi.name)
 	# the bag of a pack, with its zips and buckles, moves back as one solid piece; its harness bends over the clothes
@@ -1386,6 +1490,8 @@ func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array,
 	# Sashes, belts, chest rigs and shoulder guards move out by the average of what is under them, so their
 	# edges stay straight and their layers do not cross.
 	var even := ["EvclLamp", "EvclBelt", "EvclPlate", "EvclVest", "EvclHarness", "EvclGuard", "EvclMantle", "EvclWrist", "PackHarnessEvcl", "EvclCoat", "EvclSuitLapel", "EvclSuitButtons", "EvclSuitCollar", "EvclSuitFlap"].any(func(p): return name.begins_with(p))
+	var coat := slot == "outer_torso" and not _clear.is_empty()
+	var jacket: bool = slot == "outer_torso" and name.begins_with("Top")
 	var moves := {}
 	var shift := 0.0
 	if bag:
@@ -1398,6 +1504,7 @@ func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array,
 	for s in flat.get_surface_count():
 		var arrays := flat.surface_get_arrays(s)
 		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var rest := v.duplicate() if coat else v
 		for i in v.size():
 			if name.begins_with("EvclSolid"):
 				v[i] += stiff
@@ -1422,9 +1529,24 @@ func _lift(mi: MeshInstance3D, pts: PackedVector3Array, nrm: PackedVector3Array,
 					# parts hugging the body get the full lift; parts already standing clear get less or none
 					var h := (v[i] - pts[b]).dot(nrm[b])
 					var up := (thick[b] + 0.002) * clampf(1.0 - (h - 0.008) / (thick[b] + 0.01), 0.0, 1.0)
-					if up > 0.0:
-						v[i] += nrm[b] * up
+					var move := nrm[b] * maxf(up, 0.0)
+					# Skin points on the two sides of the chest face each other, and following each one on its own creased the cloth
+					# between them, so the body of a jacket moves by the average of what is under it, like the straps on it.
+					var calm := smoothstep(0.24, 0.20, absf(v[i].x)) if jacket else 0.0
+					if calm > 0.0:
+						var q := Vector3i((v[i] / 0.006).round())
+						if not moves.has(q):
+							moves[q] = _even_move(v[i], grid, pts, nrm, thick, 0.05)
+						move = move.lerp(moves[q], calm)
+					if move != Vector3.ZERO:
+						v[i] += move
 						changed = true
+		if coat and not name.begins_with("EvclSolid"):
+			for i in v.size():
+				var w := _clear_weight(rest[i])
+				if w > 0.0:
+					v[i] = v[i].lerp(rest[i] + _clear_move(rest[i]), w)
+					changed = true
 		arrays[Mesh.ARRAY_VERTEX] = v
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flat.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
 		out.surface_set_material(s, flat.surface_get_material(s))

@@ -516,3 +516,10 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Open: the crater itself uses about 1.7 GB of graphics memory, already at the title screen (textures are uncompressed). Next step if it freezes again.
 - Pack 68: 12 equipment textures earlier packs left out or had old. The install packs must be checked against git ls-files, not only the last diff.
 - Correction: the "1.7 GB crater" figure came from the cloud copy, whose model pictures import uncompressed. On Mitchell's PC they are already compressed. The real gap was pictures built or repainted while loading (ground, crater wall, painted look): scripts/texture_pack.gd now compresses the colour ones, about 240 MB less with his settings. Gear pictures are compressed as they load. Looks compared side by side: no visible change.
+
+## 2026-12-27 (night) Claude: the last seven factions
+- 57 new items: Dustborn Collective, Verdant Compact, Free Horizon Guild, Obsidian Directorate, Cinder Order, Hollow Choir and Zenith Syndicate, three (3) roles each, both bodies, plus four (4) plain shared pieces. All ten factions with uniforms are now built. 627 items in the game. All of them are Uncommon in the item workbook; the game itself still has no rarity or stats.
+- `faction` and `unmarked` are set in items.json as before. Horizon Courier Satchel: bag_slots 3.
+- scripts/test_inventory.gd: jackets now measure the clothes under them (`_clear_field`, `_clear_move`) and move out evenly. This closed a crease and a gap down the front of every jacket on the female body, a ragged back hem on both, and clothes showing through a jacket. It covers slot outer_torso only.
+- Equipment Studio source: js/factions2.js (uniforms), js/factions.js (shared parts, `zip`, `armhole`, `hemBody` in js/prints.js). factions.js and factions2.js must load after denim.js.
+- Still small: a thick hoodie under a jacket shows a sliver at the waist sides on the female body.

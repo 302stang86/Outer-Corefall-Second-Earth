@@ -7985,6 +7985,913 @@
     "female": "aegis_command_jacket_f.glb.gz"
    },
    "faction": "Aegis Mandate"
+  },
+  {
+   "id": "brown_field_gloves",
+   "name": "Brown Field Gloves",
+   "category": "Gloves",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "gloves",
+   "weight_lb": 0.5,
+   "status": "ready",
+   "files": {
+    "male": "brown_field_gloves_m.glb.gz",
+    "female": "brown_field_gloves_f.glb.gz"
+   }
+  },
+  {
+   "id": "black_fingerless_gloves",
+   "name": "Black Fingerless Gloves",
+   "category": "Gloves",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "gloves",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "black_fingerless_gloves_m.glb.gz",
+    "female": "black_fingerless_gloves_f.glb.gz"
+   }
+  },
+  {
+   "id": "sand_cargo_trousers",
+   "name": "Sand Cargo Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.7,
+   "status": "ready",
+   "files": {
+    "male": "sand_cargo_trousers_m.glb.gz",
+    "female": "sand_cargo_trousers_f.glb.gz"
+   },
+   "long": true
+  },
+  {
+   "id": "charcoal_crew_tee",
+   "name": "Charcoal Crew Tee",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "charcoal_crew_tee_m.glb.gz",
+    "female": "charcoal_crew_tee_f.glb.gz"
+   }
+  },
+  {
+   "id": "dustborn_work_coverall",
+   "name": "Dustborn Work Coverall",
+   "category": "Full Outfits",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "dustborn_work_coverall_m.glb.gz",
+    "female": "dustborn_work_coverall_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Dustborn Collective"
+  },
+  {
+   "id": "dustborn_canvas_cap",
+   "name": "Dustborn Canvas Cap",
+   "category": "Headwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "dustborn_canvas_cap_m.glb.gz",
+    "female": "dustborn_canvas_cap_f.glb.gz"
+   },
+   "faction": "Dustborn Collective"
+  },
+  {
+   "id": "dustborn_hooded_top",
+   "name": "Dustborn Hooded Top",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 1.4,
+   "status": "ready",
+   "files": {
+    "male": "dustborn_hooded_top_m.glb.gz",
+    "female": "dustborn_hooded_top_f.glb.gz"
+   },
+   "faction": "Dustborn Collective",
+   "unmarked": true
+  },
+  {
+   "id": "dustborn_salvaged_plate",
+   "name": "Dustborn Salvaged Plate",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 9,
+   "status": "ready",
+   "files": {
+    "male": "dustborn_salvaged_plate_m.glb.gz",
+    "female": "dustborn_salvaged_plate_f.glb.gz"
+   },
+   "faction": "Dustborn Collective",
+   "over_jacket": true
+  },
+  {
+   "id": "dustborn_rust_shoulder_plate",
+   "name": "Dustborn Rust Shoulder Plate",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "dustborn_rust_shoulder_plate_m.glb.gz",
+    "female": "dustborn_rust_shoulder_plate_f.glb.gz"
+   },
+   "faction": "Dustborn Collective",
+   "unmarked": true,
+   "shoulders_only": true
+  },
+  {
+   "id": "dustborn_patched_trousers",
+   "name": "Dustborn Patched Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.8,
+   "status": "ready",
+   "files": {
+    "male": "dustborn_patched_trousers_m.glb.gz",
+    "female": "dustborn_patched_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Dustborn Collective",
+   "unmarked": true
+  },
+  {
+   "id": "dustborn_foreman_shirt",
+   "name": "Dustborn Foreman Shirt",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.9,
+   "status": "ready",
+   "files": {
+    "male": "dustborn_foreman_shirt_m.glb.gz",
+    "female": "dustborn_foreman_shirt_f.glb.gz"
+   },
+   "faction": "Dustborn Collective",
+   "unmarked": true
+  },
+  {
+   "id": "dustborn_foreman_vest",
+   "name": "Dustborn Foreman Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 2.2,
+   "status": "ready",
+   "files": {
+    "male": "dustborn_foreman_vest_m.glb.gz",
+    "female": "dustborn_foreman_vest_f.glb.gz"
+   },
+   "faction": "Dustborn Collective",
+   "over_jacket": true
+  },
+  {
+   "id": "dustborn_foreman_trousers",
+   "name": "Dustborn Foreman Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.8,
+   "status": "ready",
+   "files": {
+    "male": "dustborn_foreman_trousers_m.glb.gz",
+    "female": "dustborn_foreman_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Dustborn Collective",
+   "unmarked": true
+  },
+  {
+   "id": "verdant_field_shirt",
+   "name": "Verdant Field Shirt",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.9,
+   "status": "ready",
+   "files": {
+    "male": "verdant_field_shirt_m.glb.gz",
+    "female": "verdant_field_shirt_f.glb.gz"
+   },
+   "faction": "Verdant Compact"
+  },
+  {
+   "id": "verdant_cargo_trousers",
+   "name": "Verdant Cargo Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.7,
+   "status": "ready",
+   "files": {
+    "male": "verdant_cargo_trousers_m.glb.gz",
+    "female": "verdant_cargo_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Verdant Compact",
+   "unmarked": true
+  },
+  {
+   "id": "verdant_tool_harness",
+   "name": "Verdant Tool Harness",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "verdant_tool_harness_m.glb.gz",
+    "female": "verdant_tool_harness_f.glb.gz"
+   },
+   "faction": "Verdant Compact",
+   "unmarked": true,
+   "over_jacket": true
+  },
+  {
+   "id": "verdant_canvas_cap",
+   "name": "Verdant Canvas Cap",
+   "category": "Headwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "verdant_canvas_cap_m.glb.gz",
+    "female": "verdant_canvas_cap_f.glb.gz"
+   },
+   "faction": "Verdant Compact"
+  },
+  {
+   "id": "verdant_field_jacket",
+   "name": "Verdant Field Jacket",
+   "category": "Jackets & Coats",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 2.6,
+   "status": "ready",
+   "files": {
+    "male": "verdant_field_jacket_m.glb.gz",
+    "female": "verdant_field_jacket_f.glb.gz"
+   },
+   "faction": "Verdant Compact"
+  },
+  {
+   "id": "verdant_watch_shirt",
+   "name": "Verdant Watch Shirt",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.9,
+   "status": "ready",
+   "files": {
+    "male": "verdant_watch_shirt_m.glb.gz",
+    "female": "verdant_watch_shirt_f.glb.gz"
+   },
+   "faction": "Verdant Compact",
+   "unmarked": true
+  },
+  {
+   "id": "verdant_plate_vest",
+   "name": "Verdant Plate Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 9,
+   "status": "ready",
+   "files": {
+    "male": "verdant_plate_vest_m.glb.gz",
+    "female": "verdant_plate_vest_f.glb.gz"
+   },
+   "faction": "Verdant Compact",
+   "over_jacket": true
+  },
+  {
+   "id": "horizon_bomber_jacket",
+   "name": "Horizon Bomber Jacket",
+   "category": "Jackets & Coats",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 2.6,
+   "status": "ready",
+   "files": {
+    "male": "horizon_bomber_jacket_m.glb.gz",
+    "female": "horizon_bomber_jacket_f.glb.gz"
+   },
+   "faction": "Free Horizon Guild"
+  },
+  {
+   "id": "horizon_canvas_cap",
+   "name": "Horizon Canvas Cap",
+   "category": "Headwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "horizon_canvas_cap_m.glb.gz",
+    "female": "horizon_canvas_cap_f.glb.gz"
+   },
+   "faction": "Free Horizon Guild"
+  },
+  {
+   "id": "horizon_courier_satchel",
+   "name": "Horizon Courier Satchel",
+   "category": "Backpacks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "back",
+   "weight_lb": 2.5,
+   "status": "ready",
+   "files": {
+    "male": "horizon_courier_satchel_m.glb.gz",
+    "female": "horizon_courier_satchel_f.glb.gz"
+   },
+   "faction": "Free Horizon Guild",
+   "bag_slots": 3,
+   "rear_icon": true
+  },
+  {
+   "id": "horizon_flight_coverall",
+   "name": "Horizon Flight Coverall",
+   "category": "Full Outfits",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "full_body",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "horizon_flight_coverall_m.glb.gz",
+    "female": "horizon_flight_coverall_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Free Horizon Guild"
+  },
+  {
+   "id": "horizon_flight_harness",
+   "name": "Horizon Flight Harness",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 3.5,
+   "status": "ready",
+   "files": {
+    "male": "horizon_flight_harness_m.glb.gz",
+    "female": "horizon_flight_harness_f.glb.gz"
+   },
+   "faction": "Free Horizon Guild",
+   "unmarked": true,
+   "over_jacket": true
+  },
+  {
+   "id": "horizon_archive_jacket",
+   "name": "Horizon Archive Jacket",
+   "category": "Jackets & Coats",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 2.6,
+   "status": "ready",
+   "files": {
+    "male": "horizon_archive_jacket_m.glb.gz",
+    "female": "horizon_archive_jacket_f.glb.gz"
+   },
+   "faction": "Free Horizon Guild"
+  },
+  {
+   "id": "obsidian_hooded_top",
+   "name": "Obsidian Hooded Top",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 1.4,
+   "status": "ready",
+   "files": {
+    "male": "obsidian_hooded_top_m.glb.gz",
+    "female": "obsidian_hooded_top_f.glb.gz"
+   },
+   "faction": "Obsidian Directorate",
+   "unmarked": true
+  },
+  {
+   "id": "obsidian_chest_plate",
+   "name": "Obsidian Chest Plate",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 8,
+   "status": "ready",
+   "files": {
+    "male": "obsidian_chest_plate_m.glb.gz",
+    "female": "obsidian_chest_plate_f.glb.gz"
+   },
+   "faction": "Obsidian Directorate",
+   "over_jacket": true
+  },
+  {
+   "id": "obsidian_cargo_trousers",
+   "name": "Obsidian Cargo Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.8,
+   "status": "ready",
+   "files": {
+    "male": "obsidian_cargo_trousers_m.glb.gz",
+    "female": "obsidian_cargo_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Obsidian Directorate",
+   "unmarked": true
+  },
+  {
+   "id": "obsidian_combat_helmet",
+   "name": "Obsidian Combat Helmet",
+   "category": "Headwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 3.2,
+   "status": "ready",
+   "files": {
+    "male": "obsidian_combat_helmet_m.glb.gz",
+    "female": "obsidian_combat_helmet_f.glb.gz"
+   },
+   "faction": "Obsidian Directorate",
+   "unmarked": true
+  },
+  {
+   "id": "obsidian_face_cover",
+   "name": "Obsidian Face Cover",
+   "category": "Face Masks",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "face",
+   "weight_lb": 0.2,
+   "status": "ready",
+   "files": {
+    "male": "obsidian_face_cover_m.glb.gz",
+    "female": "obsidian_face_cover_f.glb.gz"
+   },
+   "faction": "Obsidian Directorate",
+   "unmarked": true
+  },
+  {
+   "id": "obsidian_sergeant_shirt",
+   "name": "Obsidian Sergeant Shirt",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 1,
+   "status": "ready",
+   "files": {
+    "male": "obsidian_sergeant_shirt_m.glb.gz",
+    "female": "obsidian_sergeant_shirt_f.glb.gz"
+   },
+   "faction": "Obsidian Directorate"
+  },
+  {
+   "id": "obsidian_pocket_vest",
+   "name": "Obsidian Pocket Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 2.4,
+   "status": "ready",
+   "files": {
+    "male": "obsidian_pocket_vest_m.glb.gz",
+    "female": "obsidian_pocket_vest_f.glb.gz"
+   },
+   "faction": "Obsidian Directorate",
+   "over_jacket": true
+  },
+  {
+   "id": "obsidian_officer_jacket",
+   "name": "Obsidian Officer Jacket",
+   "category": "Jackets & Coats",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "obsidian_officer_jacket_m.glb.gz",
+    "female": "obsidian_officer_jacket_f.glb.gz"
+   },
+   "faction": "Obsidian Directorate"
+  },
+  {
+   "id": "cinder_work_shirt",
+   "name": "Cinder Work Shirt",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "cinder_work_shirt_m.glb.gz",
+    "female": "cinder_work_shirt_f.glb.gz"
+   },
+   "faction": "Cinder Order"
+  },
+  {
+   "id": "cinder_cargo_trousers",
+   "name": "Cinder Cargo Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.7,
+   "status": "ready",
+   "files": {
+    "male": "cinder_cargo_trousers_m.glb.gz",
+    "female": "cinder_cargo_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Cinder Order",
+   "unmarked": true
+  },
+  {
+   "id": "cinder_field_jacket",
+   "name": "Cinder Field Jacket",
+   "category": "Jackets & Coats",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 2.8,
+   "status": "ready",
+   "files": {
+    "male": "cinder_field_jacket_m.glb.gz",
+    "female": "cinder_field_jacket_f.glb.gz"
+   },
+   "faction": "Cinder Order"
+  },
+  {
+   "id": "cinder_shoulder_guard",
+   "name": "Cinder Shoulder Guard",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 2.5,
+   "status": "ready",
+   "files": {
+    "male": "cinder_shoulder_guard_m.glb.gz",
+    "female": "cinder_shoulder_guard_f.glb.gz"
+   },
+   "faction": "Cinder Order",
+   "unmarked": true,
+   "shoulders_only": true
+  },
+  {
+   "id": "cinder_shoulder_guards",
+   "name": "Cinder Shoulder Guards",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 3.5,
+   "status": "ready",
+   "files": {
+    "male": "cinder_shoulder_guards_m.glb.gz",
+    "female": "cinder_shoulder_guards_f.glb.gz"
+   },
+   "faction": "Cinder Order",
+   "unmarked": true,
+   "shoulders_only": true
+  },
+  {
+   "id": "cinder_warden_shirt",
+   "name": "Cinder Warden Shirt",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "cinder_warden_shirt_m.glb.gz",
+    "female": "cinder_warden_shirt_f.glb.gz"
+   },
+   "faction": "Cinder Order",
+   "unmarked": true
+  },
+  {
+   "id": "cinder_warden_vest",
+   "name": "Cinder Warden Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 2.4,
+   "status": "ready",
+   "files": {
+    "male": "cinder_warden_vest_m.glb.gz",
+    "female": "cinder_warden_vest_f.glb.gz"
+   },
+   "faction": "Cinder Order",
+   "over_jacket": true
+  },
+  {
+   "id": "hollow_bomber_jacket",
+   "name": "Hollow Bomber Jacket",
+   "category": "Jackets & Coats",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 2.6,
+   "status": "ready",
+   "files": {
+    "male": "hollow_bomber_jacket_m.glb.gz",
+    "female": "hollow_bomber_jacket_f.glb.gz"
+   },
+   "faction": "Hollow Choir"
+  },
+  {
+   "id": "hollow_plum_tee",
+   "name": "Hollow Plum Tee",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.6,
+   "status": "ready",
+   "files": {
+    "male": "hollow_plum_tee_m.glb.gz",
+    "female": "hollow_plum_tee_f.glb.gz"
+   },
+   "faction": "Hollow Choir",
+   "unmarked": true
+  },
+  {
+   "id": "hollow_cargo_trousers",
+   "name": "Hollow Cargo Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.7,
+   "status": "ready",
+   "files": {
+    "male": "hollow_cargo_trousers_m.glb.gz",
+    "female": "hollow_cargo_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Hollow Choir",
+   "unmarked": true
+  },
+  {
+   "id": "hollow_pocket_vest",
+   "name": "Hollow Pocket Vest",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 2.4,
+   "status": "ready",
+   "files": {
+    "male": "hollow_pocket_vest_m.glb.gz",
+    "female": "hollow_pocket_vest_f.glb.gz"
+   },
+   "faction": "Hollow Choir",
+   "over_jacket": true
+  },
+  {
+   "id": "hollow_shoulder_plate",
+   "name": "Hollow Shoulder Plate",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 2.8,
+   "status": "ready",
+   "files": {
+    "male": "hollow_shoulder_plate_m.glb.gz",
+    "female": "hollow_shoulder_plate_f.glb.gz"
+   },
+   "faction": "Hollow Choir",
+   "unmarked": true,
+   "shoulders_only": true
+  },
+  {
+   "id": "hollow_torn_denim",
+   "name": "Hollow Torn Denim",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.5,
+   "status": "ready",
+   "files": {
+    "male": "hollow_torn_denim_m.glb.gz",
+    "female": "hollow_torn_denim_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Hollow Choir",
+   "unmarked": true
+  },
+  {
+   "id": "hollow_field_jacket",
+   "name": "Hollow Field Jacket",
+   "category": "Jackets & Coats",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 2.8,
+   "status": "ready",
+   "files": {
+    "male": "hollow_field_jacket_m.glb.gz",
+    "female": "hollow_field_jacket_f.glb.gz"
+   },
+   "faction": "Hollow Choir"
+  },
+  {
+   "id": "zenith_bomber_jacket",
+   "name": "Zenith Bomber Jacket",
+   "category": "Jackets & Coats",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 2.6,
+   "status": "ready",
+   "files": {
+    "male": "zenith_bomber_jacket_m.glb.gz",
+    "female": "zenith_bomber_jacket_f.glb.gz"
+   },
+   "faction": "Zenith Syndicate"
+  },
+  {
+   "id": "zenith_canvas_cap",
+   "name": "Zenith Canvas Cap",
+   "category": "Headwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "zenith_canvas_cap_m.glb.gz",
+    "female": "zenith_canvas_cap_f.glb.gz"
+   },
+   "faction": "Zenith Syndicate"
+  },
+  {
+   "id": "zenith_agent_trousers",
+   "name": "Zenith Agent Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.7,
+   "status": "ready",
+   "files": {
+    "male": "zenith_agent_trousers_m.glb.gz",
+    "female": "zenith_agent_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Zenith Syndicate",
+   "unmarked": true
+  },
+  {
+   "id": "zenith_security_shirt",
+   "name": "Zenith Security Shirt",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 1,
+   "status": "ready",
+   "files": {
+    "male": "zenith_security_shirt_m.glb.gz",
+    "female": "zenith_security_shirt_f.glb.gz"
+   },
+   "faction": "Zenith Syndicate",
+   "unmarked": true
+  },
+  {
+   "id": "zenith_security_trousers",
+   "name": "Zenith Security Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.7,
+   "status": "ready",
+   "files": {
+    "male": "zenith_security_trousers_m.glb.gz",
+    "female": "zenith_security_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Zenith Syndicate",
+   "unmarked": true
+  },
+  {
+   "id": "zenith_chest_plate",
+   "name": "Zenith Chest Plate",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 8,
+   "status": "ready",
+   "files": {
+    "male": "zenith_chest_plate_m.glb.gz",
+    "female": "zenith_chest_plate_f.glb.gz"
+   },
+   "faction": "Zenith Syndicate",
+   "over_jacket": true
+  },
+  {
+   "id": "zenith_shoulder_guards",
+   "name": "Zenith Shoulder Guards",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 3.5,
+   "status": "ready",
+   "files": {
+    "male": "zenith_shoulder_guards_m.glb.gz",
+    "female": "zenith_shoulder_guards_f.glb.gz"
+   },
+   "faction": "Zenith Syndicate",
+   "unmarked": true,
+   "shoulders_only": true
+  },
+  {
+   "id": "zenith_tailored_jacket",
+   "name": "Zenith Tailored Jacket",
+   "category": "Jackets & Coats",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 2.2,
+   "status": "ready",
+   "files": {
+    "male": "zenith_tailored_jacket_m.glb.gz",
+    "female": "zenith_tailored_jacket_f.glb.gz"
+   },
+   "faction": "Zenith Syndicate"
+  },
+  {
+   "id": "zenith_tailored_trousers",
+   "name": "Zenith Tailored Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.7,
+   "status": "ready",
+   "files": {
+    "male": "zenith_tailored_trousers_m.glb.gz",
+    "female": "zenith_tailored_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Zenith Syndicate",
+   "unmarked": true
   }
  ]
 }
