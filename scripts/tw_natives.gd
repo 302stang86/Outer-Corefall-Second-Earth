@@ -1,8 +1,10 @@
 class_name TwNatives
 extends Node3D
-# New Game > Test World only: one Dromak and one Vaelith near the start, for looking at. They wander a small patch, turn, and work
+# New Game > Test World only: one Dromak, one Vaelith, three Alegsa (Youngling 5 ft, Adult 7 ft, Alpha 9 ft) and one winged Minsect
+# (3 ft) near the start, for looking at. They wander a small patch, turn, and work
 # through all of their motions in order. No attacks, damage, stats, drops or saves: Mitchell has not decided any behaviour yet.
-# Models: assets/models/dromak.glb and vaelith.glb (Creature Studio, CB-monster creatures/Dromak_v1 and Vaelith_v1).
+# Models: assets/models/<key>.glb, made in Creature Studio (CB-monster creatures/<Name>_v1).
+# The Alegsa and Minsect use the upright motion set: no turning or getting-up clips, so they step while they turn.
 
 const FT := 0.3048
 const MASK := 1
@@ -12,9 +14,18 @@ const KINDS := {
 		"face": {"Threat": "Face · Full roar", "Bite lunge": "Face · Attack sequence", "Hit": "Face · Injured", "Collapse": "Face · Asleep", "Stalk": "Face · Suspicious"}},
 	"vaelith": {"speed": 0.48, "turn": 0.46 / 0.84, "size": Vector3(1.1, 2.0, 1.8), "show": ["Alert", "Threat", "Claw left", "Claw right", "Bite", "Walk back", "Hit", "Collapse", "Run"],
 		"face": {"Alert": "Face · Curious", "Threat": "Face · Full roar", "Claw left": "Face · Attack snarl", "Claw right": "Face · Attack snarl", "Bite": "Face · Attack sequence", "Collapse": "Face · Asleep"}},
+	"youngling_alegsa": {"speed": 0.75, "turn": 0.9, "size": Vector3(0.6, 1.5, 0.6), "reach": 75.0, "show": ["Talking", "Fists up", "Cross punch", "Kneel and fix", "Hit_ chest", "Dance"],
+		"face": {"Talking": "Face · Curious", "Fists up": "Face · Warning growl", "Cross punch": "Face · Attack snarl", "Kneel and fix": "Face · Suspicious", "Hit_ chest": "Face · Injured", "Dance": "Face · Full roar"}},
+	"adult_alegsa": {"speed": 1.08, "turn": 0.9, "size": Vector3(0.8, 2.1, 0.8), "reach": 75.0, "show": ["Talking", "Fists up", "Cross punch", "Kneel and fix", "Hit_ chest", "Dance"],
+		"face": {"Talking": "Face · Curious", "Fists up": "Face · Warning growl", "Cross punch": "Face · Attack snarl", "Kneel and fix": "Face · Suspicious", "Hit_ chest": "Face · Injured", "Dance": "Face · Full roar"}},
+	"alpha_alegsa": {"speed": 1.4, "turn": 0.9, "size": Vector3(1.0, 2.7, 1.0), "reach": 75.0, "show": ["Talking", "Fists up", "Cross punch", "Kneel and fix", "Hit_ chest", "Dance"],
+		"face": {"Talking": "Face · Curious", "Fists up": "Face · Warning growl", "Cross punch": "Face · Attack snarl", "Kneel and fix": "Face · Suspicious", "Hit_ chest": "Face · Injured", "Dance": "Face · Full roar"}},
+	"minsect": {"speed": 0.49, "turn": 1.4, "size": Vector3(0.45, 0.9, 0.45), "reach": 60.0, "rest": "Wings · Fold", "show": ["Fists up", "Crouch_ still", "Jab", "Hit_ head", "Interact"],
+		"face": {"Fists up": "Wings · Open", "Crouch_ still": "Wings · Flutter", "Jab": "Wings · Flutter", "Hit_ head": "Wings · Flutter", "Interact": "Wings · Open"}},
 }
-const LIFT := {"dromak": Color(1.42, 1.50, 1.52), "vaelith": Color(1.44, 1.40, 1.36)}
-const LOOPS := ["Idle", "Walk", "Run", "Stalk", "Walk back", "Turn left", "Turn right"]
+const LIFT := {"dromak": Color(1.42, 1.50, 1.52), "vaelith": Color(1.44, 1.40, 1.36),
+	"youngling_alegsa": Color(1.40, 1.34, 1.28), "adult_alegsa": Color(1.75, 1.60, 1.42), "alpha_alegsa": Color(2.30, 2.05, 1.80), "minsect": Color(1.75, 1.95, 2.10)}
+const LOOPS := ["Talking", "Fists up", "Crouch_ still", "Dance", "Kneel and fix", "Idle", "Walk", "Run", "Stalk", "Walk back", "Turn left", "Turn right"]
 
 var crater: Crater
 var player: Player
@@ -41,7 +52,7 @@ func _ready() -> void:
 		v.spec = KINDS[key]
 		v.host = self
 		v.model = body
-		var home := open_spot(from, 11.0, 24.0, v)
+		var home := open_spot(from, 11.0, 34.0, v)
 		if home == Vector3.INF:
 			home = from + Vector3(12, 0, 0)
 			home.y = crater.terrain.height_at(home.x, home.z)
@@ -108,6 +119,8 @@ class Visitor extends AnimatableBody3D:
 		add_child(model)
 		# The crater's light is much more contrasty than Creature Studio's, so the painted colours are lifted to match the approved art.
 		for mi in model.find_children("*", "MeshInstance3D", true, false):
+			if String(mi.name).begins_with("Fur"):
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			for s in mi.mesh.get_surface_count():
 				var lift: Color = LIFT[key]
 				var mat = mi.get_active_material(s)
@@ -139,7 +152,7 @@ class Visitor extends AnimatableBody3D:
 	func _process(delta: float) -> void:
 		if _body == null:
 			return
-		var far := host.player != null and global_position.distance_to(host.player.global_position) > 120.0
+		var far := host.player != null and global_position.distance_to(host.player.global_position) > float(spec.get("reach", 120.0))
 		visible = not far
 		if far:
 			return
@@ -156,7 +169,7 @@ class Visitor extends AnimatableBody3D:
 				var to := _goal - global_position
 				var want := atan2(to.x, to.z)
 				var gap := wrapf(want - rotation.y, -PI, PI)
-				_play("Turn left" if gap > 0.0 else "Turn right")
+				_play(("Turn left" if gap > 0.0 else "Turn right") if _body.has_animation("Turn left") else "Walk")
 				var step: float = spec["turn"] * delta
 				rotation.y += clampf(gap, -step, step)
 				if absf(gap) < 0.03:
@@ -177,18 +190,20 @@ class Visitor extends AnimatableBody3D:
 				if _wait <= 0.0:
 					if _body.current_animation == "" and _body.assigned_animation == "Collapse":
 						_wait = _body.get_animation("Get up").length
-						_look("Face · Neutral")
+						_look(spec.get("rest", "Face · Neutral"))
 						_play("Get up", 0.1)
 					else:
 						_state = "stand"
 						_wait = 2.0
-						_look("Face · Neutral")
+						_look(spec.get("rest", "Face · Neutral"))
 						_play("Idle", 0.5)
 		_ground(delta)
 
 	# Every second stop shows the next motion; the others are short walks.
 	func _next() -> void:
-		var list: Array = spec["show"]
+		var list: Array = (spec["show"] as Array).filter(func(c): return _body.has_animation(c))
+		if list.is_empty():
+			return
 		if _show % 2 == 0:
 			var clip: String = list[(_show / 2) % list.size()]
 			_state = "show"

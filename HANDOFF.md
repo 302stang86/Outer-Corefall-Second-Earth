@@ -523,3 +523,11 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - scripts/test_inventory.gd: jackets now measure the clothes under them (`_clear_field`, `_clear_move`) and move out evenly. This closed a crease and a gap down the front of every jacket on the female body, a ragged back hem on both, and clothes showing through a jacket. It covers slot outer_torso only.
 - Equipment Studio source: js/factions2.js (uniforms), js/factions.js (shared parts, `zip`, `armhole`, `hemBody` in js/prints.js). factions.js and factions2.js must load after denim.js.
 - Still small: a thick hoodie under a jacket shows a sliver at the waist sides on the female body.
+
+## 2026-12-27 (late night) Claude: Alegsa and Minsect in the Test World
+- Rebuilt from Mitchell's own source models in Creature Studio at his heights, measured to the top of the head without horns: Youngling Alegsa 5 ft, Adult 7 ft, Alpha 9 ft, winged Minsect 3 ft. Presets and GLBs: CB-monster creatures/*_v1. New Creature Studio options: Alegsa hide and Chitin skins, war paint, woven wrap, insect shell plates, insect face (js/tribal.js). The other 30 presets build exactly as before.
+- His Alegsa source models have a tapering, handless upper arm pair; the approved concept shows four hands, so all four arms have hands.
+- scripts/tw_natives.gd places all six natives near Shela's house, New Game > Test World only. They wander and show motions. No attacks, damage, stats, drops or saves.
+- Godot turns a comma in a clip name into "_" ("Hit_ chest"). Their fur casts no shadow, and they are drawn only within 60 to 75 m, to spare Mitchell's graphics chip.
+- Models are PC only: assets/models/youngling_alegsa.glb, adult_alegsa.glb, alpha_alegsa.glb, minsect.glb.
+- Weapon review list sent to Mitchell: Outer_Corefall_Weapon_List_v1.xlsx (builder /home/claude/plan/workbook/build_weapons.py). Nothing changes until he returns it.
