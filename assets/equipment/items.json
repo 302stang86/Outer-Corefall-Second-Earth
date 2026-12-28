@@ -7326,7 +7326,8 @@
     "male": "redline_field_shirt_m.glb.gz",
     "female": "redline_field_shirt_f.glb.gz"
    },
-   "faction": "Redline Cartel"
+   "faction": "Redline Cartel",
+   "unmarked": true
   },
   {
    "id": "redline_enforcer_chest_plate",
@@ -7374,7 +7375,8 @@
     "female": "redline_reinforced_cargo_trousers_f.glb.gz"
    },
    "long": true,
-   "faction": "Redline Cartel"
+   "faction": "Redline Cartel",
+   "unmarked": true
   },
   {
    "id": "redline_thigh_plate",
@@ -7404,7 +7406,8 @@
     "male": "redline_work_gloves_m.glb.gz",
     "female": "redline_work_gloves_f.glb.gz"
    },
-   "faction": "Redline Cartel"
+   "faction": "Redline Cartel",
+   "unmarked": true
   },
   {
    "id": "redline_steel_toe_boots",
@@ -7420,7 +7423,8 @@
     "female": "redline_steel_toe_boots_f.glb.gz"
    },
    "top": 0.261,
-   "faction": "Redline Cartel"
+   "faction": "Redline Cartel",
+   "unmarked": true
   },
   {
    "id": "redline_pouch_belt",
@@ -7435,7 +7439,8 @@
     "male": "redline_pouch_belt_m.glb.gz",
     "female": "redline_pouch_belt_f.glb.gz"
    },
-   "faction": "Redline Cartel"
+   "faction": "Redline Cartel",
+   "unmarked": true
   },
   {
    "id": "redline_cap",
@@ -7465,7 +7470,8 @@
     "male": "redline_raider_hoodie_m.glb.gz",
     "female": "redline_raider_hoodie_f.glb.gz"
    },
-   "faction": "Redline Cartel"
+   "faction": "Redline Cartel",
+   "unmarked": true
   },
   {
    "id": "redline_raider_chest_plate",
@@ -7497,7 +7503,8 @@
     "female": "redline_scored_shoulder_plate_f.glb.gz"
    },
    "faction": "Redline Cartel",
-   "shoulders_only": true
+   "shoulders_only": true,
+   "unmarked": true
   },
   {
    "id": "redline_patched_cargo_trousers",
@@ -7513,7 +7520,8 @@
     "female": "redline_patched_cargo_trousers_f.glb.gz"
    },
    "long": true,
-   "faction": "Redline Cartel"
+   "faction": "Redline Cartel",
+   "unmarked": true
   },
   {
    "id": "redline_fingerless_gloves",
@@ -7528,7 +7536,8 @@
     "male": "redline_fingerless_gloves_m.glb.gz",
     "female": "redline_fingerless_gloves_f.glb.gz"
    },
-   "faction": "Redline Cartel"
+   "faction": "Redline Cartel",
+   "unmarked": true
   },
   {
    "id": "redline_forehead_goggles",
@@ -7543,7 +7552,8 @@
     "male": "redline_forehead_goggles_m.glb.gz",
     "female": "redline_forehead_goggles_f.glb.gz"
    },
-   "faction": "Redline Cartel"
+   "faction": "Redline Cartel",
+   "unmarked": true
   },
   {
    "id": "redline_taskmaster_jacket",
@@ -7558,7 +7568,8 @@
     "male": "redline_taskmaster_jacket_m.glb.gz",
     "female": "redline_taskmaster_jacket_f.glb.gz"
    },
-   "faction": "Redline Cartel"
+   "faction": "Redline Cartel",
+   "unmarked": true
   },
   {
    "id": "redline_taskmaster_chest_plate",
@@ -7605,7 +7616,8 @@
     "male": "redline_ear_defenders_m.glb.gz",
     "female": "redline_ear_defenders_f.glb.gz"
    },
-   "faction": "Redline Cartel"
+   "faction": "Redline Cartel",
+   "unmarked": true
   },
   {
    "id": "crossbody_courier_sling_bag",
@@ -7750,7 +7762,8 @@
     "male": "commonwealth_enforcer_shirt_m.glb.gz",
     "female": "commonwealth_enforcer_shirt_f.glb.gz"
    },
-   "faction": "Aurelian Commonwealth"
+   "faction": "Aurelian Commonwealth",
+   "unmarked": true
   },
   {
    "id": "commonwealth_cargo_trousers",
@@ -7766,7 +7779,8 @@
     "female": "commonwealth_cargo_trousers_f.glb.gz"
    },
    "long": true,
-   "faction": "Aurelian Commonwealth"
+   "faction": "Aurelian Commonwealth",
+   "unmarked": true
   },
   {
    "id": "commonwealth_enforcer_trousers",
@@ -7782,7 +7796,8 @@
     "female": "commonwealth_enforcer_trousers_f.glb.gz"
    },
    "long": true,
-   "faction": "Aurelian Commonwealth"
+   "faction": "Aurelian Commonwealth",
+   "unmarked": true
   },
   {
    "id": "commonwealth_plate_carrier",
@@ -7889,7 +7904,8 @@
     "female": "aegis_cargo_trousers_f.glb.gz"
    },
    "long": true,
-   "faction": "Aegis Mandate"
+   "faction": "Aegis Mandate",
+   "unmarked": true
   },
   {
    "id": "aegis_pocket_vest",
@@ -7937,7 +7953,8 @@
     "female": "aegis_shoulder_guards_f.glb.gz"
    },
    "faction": "Aegis Mandate",
-   "shoulders_only": true
+   "shoulders_only": true,
+   "unmarked": true
   },
   {
    "id": "aegis_canvas_cap",

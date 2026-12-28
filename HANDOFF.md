@@ -503,3 +503,4 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Rendered as full outfits on both bodies. No stats or rarity in the game.
 
 - Mitchell: "automatically set all faction items as uncommon." Applies to every faction, including the plain gear made for the uniforms. Set in the workbook and the CB-equipment catalog; the game still has no rarity.
+- Mitchell: plain gear, or faction gear nobody could identify, does not affect how other factions treat the wearer. items.json "unmarked" marks 17 faction pieces with no emblem, stripes or rank marks; marks_you() in scripts/test_inventory.gd is the one check to use for the warning and, later, for faction reactions.

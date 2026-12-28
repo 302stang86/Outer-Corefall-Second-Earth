@@ -900,10 +900,15 @@ func toggle(it: Dictionary) -> void:
 			worn.erase("head")
 		worn[slot] = it
 	_refresh()
-	if now == "" and it.has("faction"):
+	if now == "" and marks_you(it):
 		_faction_note(it["faction"])
 	if not _hover.is_empty() and _buttons.has(_hover["id"]):
 		_show_tip(_hover, _buttons[_hover["id"]])
+
+# Only gear people can recognize, by its emblem, stripes or rank marks, changes how other factions see you.
+# Plain faction gear ("unmarked" in items.json) and shared duty gear never do.
+static func marks_you(it: Dictionary) -> bool:
+	return it.has("faction") and not it.get("unmarked", false)
 
 # A small notice when a piece of faction gear goes on.
 var _note: PanelContainer
