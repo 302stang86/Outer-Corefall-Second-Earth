@@ -127,6 +127,9 @@ func _show_menu() -> void:
 	menu.start_test_world.connect(_on_start_test_world)
 	menu.start_inventory.connect(_on_start_inventory)
 	menu.play_opening.connect(_on_play_opening)
+	if _preview_again:
+		_preview_again = false
+		_on_play_opening.call_deferred(GameState.gender)
 
 # Title screen > Test Inventory: its own screen with chests of equipment. The crater stays hidden and switched off.
 const _TestInventory = preload("res://scripts/test_inventory.gd")
@@ -161,9 +164,48 @@ func _on_play_opening(g: String) -> void:
 	opening.finished.connect(_opening_preview_done, CONNECT_ONE_SHOT)
 	opening.start()
 
+static var _preview_again := false
+
+# When the preview opening ends (or is skipped): a small menu instead of jumping straight back to the title screen.
 func _opening_preview_done() -> void:
 	ShuttleInterior.new_look = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	var bg := ColorRect.new()
+	bg.color = Color(0.03, 0.035, 0.04, 1.0)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(bg)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_CENTER)
+	box.custom_minimum_size = Vector2(360, 0)
+	box.position = Vector2(-180, -110)
+	box.add_theme_constant_override("separation", 14)
+	layer.add_child(box)
+	var head := Label.new()
+	head.text = "Opening preview finished"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_font_size_override("font_size", 26)
+	box.add_child(head)
+	var items := [["Play again", _preview_replay], ["Back to title screen", _preview_to_title], ["Close game", _preview_quit]]
+	for it in items:
+		var b := Button.new()
+		b.text = it[0]
+		b.custom_minimum_size = Vector2(360, 54)
+		b.add_theme_font_size_override("font_size", 22)
+		b.pressed.connect(it[1])
+		box.add_child(b)
+
+func _preview_replay() -> void:
+	_preview_again = true
 	get_tree().reload_current_scene()
+
+func _preview_to_title() -> void:
+	get_tree().reload_current_scene()
+
+func _preview_quit() -> void:
+	get_tree().quit()
 
 func _on_start_game(g: String) -> void:
 	GameState.gender = g
