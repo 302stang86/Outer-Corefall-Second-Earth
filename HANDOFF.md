@@ -554,3 +554,13 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Models: assets/models/tw_gun_*.glb from CB-equipment js/firearms.js with moving parts (tools/export_guns.js). The Handgun uses the old wearable pistol model as a stand-in until Mitchell approves the ChatGPT design. tw_gun_bench, tw_target_*: tools/tw_props/set4.py. tw_ammo_box: CB-assetslow scifi_essentials/prop_ammo. Sounds: CC0, see assets/audio/sfx/CREDITS.txt.
 - Checked in Linux Godot 4.7, both bodies: real mouse and key input, all four guns, reloads, switching in the middle of a reload, walking, crouching, running, worn gear, inventory, quad mount, death. No script errors; chests still hold 38 items. NOT checked: on Mitchell's PC, frame rate, controller, how it feels to play. Nothing is saved.
 - Also received: ChatGPT weapon styling Batch 1 (partial). Three designs (Handgun, Combat Knife, Pulse Pistol) wait for Mitchell's approval; Pump Shotgun picture was not made. Nothing built from them.
+
+## 2026-12-28 - Claude: gear, guns and creatures added to the real game
+- Mitchell: "lets add all updates to the real game". Rollback branch: field-test-24-before-real-game-gear.
+- main.gd _add_gear() starts tw_gear.gd, tw_guns.gd and tw_natives.gd for a new game, a restart and a loaded save. Same chests, shed backpack, gun bench and targets as the Test World.
+- Saved: worn, carried and chest items, the backpack, guns, loaded and spare ammunition, the gun in hand and the bench position ("gear" and "guns" in the save file). Saves from before today load as before, with the starting clothes and full chests.
+- Creatures stand out in the wild in the real game (WILD in tw_natives.gd), away from every story place. Still no attacks, damage or drops.
+- Rounds from hidden caches become light rounds. Raw meat is now kept in saves. Restarting keeps the chosen character.
+- Controller: bumpers only change weapons now (they used to use up rations and first aid). D-pad left eats a ration, D-pad right uses first aid, Back opens the inventory, Y reloads.
+- Checked in Linux Godot 4.7: new game through the wake-up, both bodies; save, load, a second save right after loading, an old save; the Rook fight with a gun; Shela walking to the shed; talking and dying with a gun out; Test World again. No script errors. NOT checked: on Mitchell's PC, a full play through both quests, a real controller.
+- Test numbers for the guns and the test chests (with Legendary items) are now in the real game too, until Mitchell decides placement and stats.

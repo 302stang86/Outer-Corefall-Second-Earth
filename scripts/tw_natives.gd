@@ -1,6 +1,6 @@
 class_name TwNatives
 extends Node3D
-# New Game > Test World only: one Dromak, one Vaelith, three Alegsa (Youngling 5 ft, Adult 7 ft, Alpha 9 ft) and one winged Minsect
+# Real game and Test World: one Dromak, one Vaelith, three Alegsa (Youngling 5 ft, Adult 7 ft, Alpha 9 ft) and one winged Minsect
 # (3 ft) near the start, for looking at. They wander a small patch, turn, and work
 # through all of their motions in order. No attacks, damage, stats, drops or saves: Mitchell has not decided any behaviour yet.
 # Models: assets/models/<key>.glb, made in Creature Studio (CB-monster creatures/<Name>_v1).
@@ -31,8 +31,14 @@ var crater: Crater
 var player: Player
 var missing: Array = []
 
-static func spawn(m: Node, c: Crater, p: Player) -> Node3D:
+# Test World: near the start, to look at. Real game: out in the wild (WILD, feet on the map), away from the story places, so they are found by
+# exploring and can never stand in anyone's way.
+const WILD := {"dromak": Vector2(-640, 120), "vaelith": Vector2(690, -330), "youngling_alegsa": Vector2(-560, -420), "adult_alegsa": Vector2(-590, -450), "alpha_alegsa": Vector2(-520, -470), "minsect": Vector2(520, 420)}
+var wild := false
+
+static func spawn(m: Node, c: Crater, p: Player, out_there := false) -> Node3D:
 	var n = new()
+	n.wild = out_there
 	n.crater = c
 	n.player = p
 	m.add_child(n)
@@ -52,7 +58,9 @@ func _ready() -> void:
 		v.spec = KINDS[key]
 		v.host = self
 		v.model = body
-		var home := open_spot(from, 11.0, 34.0, v)
+		if wild:
+			from = crater.ground(WILD[key])
+		var home := open_spot(from, 0.0 if wild else 11.0, 34.0, v)
 		if home == Vector3.INF:
 			home = from + Vector3(12, 0, 0)
 			home.y = crater.terrain.height_at(home.x, home.z)

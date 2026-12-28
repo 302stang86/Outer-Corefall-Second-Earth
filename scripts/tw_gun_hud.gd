@@ -1,5 +1,5 @@
 extends Control
-# Test World only: the aiming mark, hit mark, scope and ammunition count for scripts/tw_guns.gd.
+# The aiming mark, hit mark, scope and ammunition count for scripts/tw_guns.gd.
 
 var guns
 var _hit_t := 0.0

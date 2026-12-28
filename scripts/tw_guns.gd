@@ -1,7 +1,7 @@
 extends Node3D
-# New Game > Test World only: aiming, firing, ammunition and reloading.
+# Aiming, firing, ammunition and reloading. In the real game and the Test World alike; the real game saves it (state() and _saved).
 # Four guns wait on a bench by a small practice range near Shela's house. You carry one handgun (key 7) and one long gun (key 8); the mouse
-# wheel goes through everything you can hold. Right click aims, left click fires, R reloads. Nothing here is saved.
+# wheel goes through everything you can hold. Right click aims, left click fires, R reloads.
 #
 # NUMBERS ARE FOR TESTING ONLY. Mitchell has not decided damage, magazine sizes or how much ammunition can be carried. They are all in GUNS and AMMO.
 
@@ -36,6 +36,8 @@ var player: Player
 var hud: Control
 var reserve := {"light": 0, "rifle": 0, "shell": 0}
 var _had := {}
+var _saved := {}                       # from a save file
+var _place: Array = []                 # where the bench stands and which way it faces, kept in the save so it never moves
 var loaded := {}                       # gun -> bullets in it
 var carried := {"side": "", "long": ""}
 var cur := ""                          # the gun in hand, or ""
@@ -61,11 +63,13 @@ var _cycle := -1.0                     # pump or bolt working after a shot
 var _aim_at := Vector3.ZERO
 var _reverse := false
 var _view_w := 0.0
+var _hid := false
 var _slot_was := 0
 var _hint_t := 0.0
 
-static func spawn(m: Node, c: Crater, p: Player) -> Node3D:
+static func spawn(m: Node, c: Crater, p: Player, saved := {}) -> Node3D:
 	var n = new()
+	n._saved = saved
 	n.main = m
 	n.crater = c
 	n.player = p
@@ -84,6 +88,7 @@ func _ready() -> void:
 			InputMap.action_add_event(a[0], j)
 	for g in GUNS:
 		loaded[g] = 0
+	_restore()
 	player.gun = self
 	var layer := CanvasLayer.new()
 	layer.layer = 9
@@ -92,11 +97,37 @@ func _ready() -> void:
 	hud.guns = self
 	layer.add_child(hud)
 	_make_effects()
-	if not GameSettings.pad_mode:
-		main.hud.help_label.text = "Guns: right click aim   Left click fire   R reload\n7 handgun   8 long gun   Mouse wheel change weapon\n" + main.hud.help_label.text
+	if GameSettings.pad_mode:
+		main.hud.help_label.text = "Guns: %s aim   %s fire   Y reload   D-pad left ration   D-pad right first aid   Back inventory\n" % [GameSettings.pad_label("block"), GameSettings.pad_label("pad_attack")] + main.hud.help_label.text
+		main.hud.help_label.offset_top = -126.0
+	else:
+		main.hud.help_label.text = "Guns: right click aim   Left click fire   R reload\n7 handgun   8 long gun   Mouse wheel change weapon   I inventory\n" + main.hud.help_label.text
 		main.hud.help_label.offset_top = -132.0
 	await get_tree().create_timer(2.0).timeout          # the ground and buildings must be in the physics world first
 	_build_range()
+	_show_bench()
+	if String(_saved.get("cur", "")) in carried.values():
+		draw(String(_saved.get("cur", "")))
+
+# What goes in the save file. Plain numbers and text only.
+func state() -> Dictionary:
+	var place: Array = [_place[0].x, _place[0].y, _place[0].z, _place[1].x, _place[1].z] if not _place.is_empty() else _saved.get("place", [])
+	return {"carried": carried, "loaded": loaded, "reserve": reserve, "had": _had.keys(), "cur": cur, "place": place}
+
+func _restore() -> void:
+	var c: Dictionary = _saved.get("carried", {})
+	for s in carried:
+		if GUNS.has(String(c.get(s, ""))):
+			carried[s] = String(c[s])
+	for g in GUNS:
+		loaded[g] = clampi(int((_saved.get("loaded", {}) as Dictionary).get(g, 0)), 0, int(GUNS[g]["size"]))
+	for k in AMMO:
+		reserve[k] = clampi(int((_saved.get("reserve", {}) as Dictionary).get(k, 0)), 0, int(AMMO[k][1]))
+	for g in _saved.get("had", []):
+		_had[String(g)] = true
+	var p: Array = _saved.get("place", [])
+	if p.size() == 5:
+		_place = [Vector3(float(p[0]), float(p[1]), float(p[2])), Vector3(float(p[3]), 0.0, float(p[4])).normalized()]
 
 func _exit_tree() -> void:
 	if player != null and is_instance_valid(player) and player.gun == self:
@@ -183,6 +214,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			holster()
 		else:
 			draw(g)
+	elif event is InputEventJoypadButton and event.pressed and GameSettings.pad_mode and _free() and event.button_index in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+		main._use_slot(2 if event.button_index == JOY_BUTTON_DPAD_LEFT else 3)      # a ration, or first aid
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			cycle(1)
@@ -247,6 +280,12 @@ func step(delta: float) -> void:
 	_raised_t = maxf(_raised_t - delta, 0.0)
 	_want_shot = maxf(_want_shot - delta, 0.0)
 	_hint_t = maxf(_hint_t - delta, 0.0)
+	var loose := int(main.inventory.get("rounds", 0))          # rounds found in hidden caches fit the handgun
+	if loose > 0 and reserve["light"] < int(AMMO["light"][1]):
+		var n := mini(loose, int(AMMO["light"][1]) - reserve["light"])
+		reserve["light"] += n
+		main.inventory["rounds"] = loose - n
+		main._refresh_slots()
 	var was := out
 	out = cur != "" and _free() and not player.climbing
 	if cur != "" and (_sk == null or not is_instance_valid(_sk) or not player.model.is_ancestor_of(_sk)):
@@ -258,7 +297,8 @@ func step(delta: float) -> void:
 		if was:
 			_stop_reload()
 			_apply_show()
-		_view(delta)
+		if was or _view_w > 0.0:
+			_view(delta)
 		return
 	if not was:
 		_apply_show()
@@ -335,7 +375,9 @@ func _view(delta: float) -> void:
 			f = minf(f, 52.0 if spec().get("scope", false) else float(spec()["fov"]))
 		if absf(cam.fov - f) > 0.02:
 			cam.fov = lerpf(cam.fov, f, 1.0 - exp(-12.0 * delta))
-	player.model_holder.visible = not scoped
+	if scoped != _hid:                                       # only ever undoes its own hiding: scenes hide the body too
+		_hid = scoped
+		player.model_holder.visible = not scoped
 	player.look_scale = clampf(cam.fov / GameSettings.fov, 0.12, 1.0) if out and aiming else 1.0
 
 # ------------------------------------------------------------------ aiming
@@ -973,7 +1015,9 @@ var targets: Array = []
 var bench: Node3D
 
 func _build_range() -> void:
-	var found := _find_range()
+	if _place.is_empty():
+		_place = _find_range()
+	var found := _place
 	var at: Vector3 = found[0]
 	var way: Vector3 = found[1]
 	bench = StaticBody3D.new()
@@ -1059,7 +1103,7 @@ func _take_ammo(_p: Player) -> void:
 		_sound("gun_ammo_box", player.global_position + Vector3.UP, -6.0)
 	main.hud.toast("You already have all the ammunition you can carry." if full else "Ammunition filled: %d light rounds, %d rifle rounds, %d shells." % [reserve["light"], reserve["rifle"], reserve["shell"]], 4.0)
 
-# A level spot near Shela's house with the longest clear view away from the buildings, the people and the farm.
+# A level spot near Shela's house with the longest clear view away from the buildings and the farm. Looks only at things that never move.
 func _find_range() -> Array:
 	var began := Time.get_ticks_msec()
 	var space := get_world_3d().direct_space_state
@@ -1112,10 +1156,6 @@ func _find_range() -> Array:
 					var shapes: Array = (h["collider"] as Node).find_children("*", "CollisionShape3D", true, false)
 					if shapes.size() == 1 and shapes[0].shape is BoxShape3D and (shapes[0].shape as BoxShape3D).size.x > 5.0:
 						score -= 150.0                        # a fence line or a building
-			for n in get_tree().get_nodes_in_group("npc"):
-				var to: Vector3 = (n as Node3D).global_position - p
-				if to.length() < 80.0 and to.normalized().dot(way) > 0.85:
-					score -= 60.0
 			if score > top:
 				top = score
 				best = [p, way]

@@ -1,5 +1,5 @@
 extends SkeletonModifier3D
-# Test World only: holds a gun in both hands. Runs after the walk, run, crouch and idle clips, turns the upper body toward the aim, rests the
+# Holds a gun in both hands. Runs after the walk, run, crouch and idle clips, turns the upper body toward the aim, rests the
 # gun against the shoulder (or out in front, for a handgun) and bends both arms to reach it, so the hands stay on the gun in every clip and
 # on both bodies. The arm solution and hand shapes are the ones used in Equipment Studio (CB-equipment js/firearms.js).
 # All positions are in the character's own space: +Z forward, +Y up, +X the character's left.

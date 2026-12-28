@@ -28,7 +28,7 @@ var hour := WorldData.START_HOUR
 var day := WorldData.START_DAY
 var stage := Stage.INTRO
 var found: Dictionary = {}
-var inventory := {"bat": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "cloth": 0, "rounds": 0, "parts": 0}
+var inventory := {"bat": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "cloth": 0, "rounds": 0, "parts": 0, "meat": 0}
 var selected_slot := 0
 var rook_resolved := false
 var rook_path := ""                  # talk, sneak or fight
@@ -109,6 +109,7 @@ func _ready() -> void:
 		_on_start_test_world(pg, true)
 	elif GameState.skip_menu:
 		GameState.skip_menu = false
+		player.set_gender(GameState.gender)        # restarting keeps the chosen character
 		_start_opening()
 	else:
 		_show_menu()
@@ -165,6 +166,17 @@ const _Gear = preload("res://scripts/tw_gear.gd")
 const _Guns = preload("res://scripts/tw_guns.gd")
 var _painted = null   # painted-look preview (Test World only); L swaps it on and off
 
+# The same gear, guns and creatures in the real game (rollback: branch field-test-24-before-real-game-gear). saved = the save file, or empty for
+# a new game or a save made before this existed.
+var _gear = null
+var _guns = null
+func _add_gear(saved := {}) -> void:
+	if _gear != null:
+		return
+	_gear = _Gear.spawn(self, crater, player, saved.get("gear", {}))
+	_guns = _Guns.spawn(self, crater, player, saved.get("guns", {}))
+	_Natives.spawn(self, crater, player, true)
+
 func _on_start_test_world(g: String, full: bool = false) -> void:
 	GameState.gender = g
 	GameState.test_world_active = true
@@ -194,8 +206,8 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_on_test_jump("shed")
 		_apply_world_upgrades()
 		_Natives.spawn(self, crater, player)      # one Dromak and one Vaelith to look at, Test World start only
-		_Gear.spawn(self, crater, player)         # chests near Shela's house and the backpack in the shed, Test World start only
-		_Guns.spawn(self, crater, player)         # aiming, firing, ammunition and reloading, with a bench and practice targets, Test World start only
+		_gear = _Gear.spawn(self, crater, player)         # chests near Shela's house and the backpack in the shed
+		_guns = _Guns.spawn(self, crater, player)         # aiming, firing, ammunition and reloading, with a bench and practice targets
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO
@@ -813,6 +825,7 @@ func _on_dialogue_finished() -> void:
 # ---------------------------------------------------------------- quest
 func _start_opening() -> void:
 	# Act 1, Scene 0: the shuttle descent and crash, then the wake-up.
+	_add_gear()
 	hud.game_hud.visible = false
 	hud.compass.visible = false
 	player.frozen = true
@@ -1202,7 +1215,7 @@ func _snapshot() -> Dictionary:
 		"flags": GameState.flags,
 		"stage": int(stage), "found": found, "inventory": inventory,
 		"rook_resolved": rook_resolved, "rook_path": rook_path,
-		"hour": hour, "day": day, "selected_slot": selected_slot,
+		"hour": hour, "day": day, "selected_slot": maxi(selected_slot, 0),
 		"q2": quest2.save_state(),
 		"fp": free_play.save_state(),
 		"shela_at_shed": _shela_at_shed, "been_at_wreck": _been_at_wreck, "hint_device": _hint_device,
@@ -1212,6 +1225,7 @@ func _snapshot() -> Dictionary:
 		"rook": {"gone": rook.gone, "hostile": rook.hostile, "health": rook.health,
 			"pos": [rook.global_position.x, rook.global_position.y, rook.global_position.z]},
 		"shela": {"pos": [shela.global_position.x, shela.global_position.y, shela.global_position.z]},
+		"gear": _gear.state() if _gear != null else {}, "guns": _guns.state() if _guns != null else {},
 	}
 
 func save_to_slot(slot: int) -> void:
@@ -1242,7 +1256,7 @@ func _apply_save(d: Dictionary) -> void:
 	var inv: Dictionary = d.get("inventory", {})
 	for k in inventory.keys():
 		if inv.has(k):
-			inventory[k] = int(inv[k]) if (k in ["kit", "ration", "seed", "feed", "cloth", "rounds", "parts"]) else bool(inv[k])
+			inventory[k] = int(inv[k]) if (k in ["kit", "ration", "seed", "feed", "cloth", "rounds", "parts", "meat"]) else bool(inv[k])
 	rook_resolved = bool(d.get("rook_resolved", false))
 	rook_path = String(d.get("rook_path", ""))
 	hour = float(d.get("hour", hour))
@@ -1299,6 +1313,7 @@ func _apply_save(d: Dictionary) -> void:
 		crater.shela.wander_points = []
 		crater.shela.route = []
 		crater.shela.follow_target = player
+	_add_gear(d)
 	haze.set_strength(0.0, 0.1)
 	hud.game_hud.visible = true
 	hud.compass.visible = true

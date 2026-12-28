@@ -1,8 +1,9 @@
 class_name TwGear
 extends Node3D
-# New Game > Test World only: five chests around Shela's house and a six-slot backpack in Hurley's shed, for field testing equipment.
+# Real game and Test World: five chests around Shela's house and a six-slot backpack in Hurley's shed, for field testing equipment.
 # The chest screen is the Test Inventory screen. When it closes, the dressed body is put on the walking player, so every item can be
-# checked while walking, running, climbing, fighting and riding. Nothing is saved, and nothing here has stats.
+# checked while walking, running, climbing, fighting and riding. Nothing here has stats. The real game saves what is worn, carried and left in
+# each chest (state() and _saved).
 
 const FT := 0.3048
 const _Screen = preload("res://scripts/tw_field_inventory.gd")
@@ -24,9 +25,13 @@ var screen: _Screen
 var _lids: Array = []          # per chest: {lid, open, shut}
 var _pack: Node3D
 var _pack_spot: Interactable
+var _saved := {}               # from a save file
+var _pack_taken := false
+var _built := false
 
-static func spawn(m: Node, c: Crater, p: Player) -> Node3D:
+static func spawn(m: Node, c: Crater, p: Player, saved := {}) -> Node3D:
 	var n = new()
+	n._saved = saved
 	n.main = m
 	n.crater = c
 	n.player = p
@@ -38,15 +43,46 @@ func _ready() -> void:
 	screen.gender = GameState.gender
 	add_child(screen)
 	screen.closed.connect(_closed)
-	for id in START:
-		var it := screen.find(id)
-		if not it.is_empty() and it["files"].has(screen.gender):
-			screen.worn[it["slot"]] = it
+	if _saved.is_empty():
+		for id in START:
+			var it := _item(id)
+			if not it.is_empty():
+				screen.worn[it["slot"]] = it
+	else:
+		var w: Dictionary = _saved.get("worn", {})
+		for slot in w:
+			var it := _item(String(w[slot]))
+			if not it.is_empty():
+				screen.worn[String(slot)] = it
+		for id in _saved.get("stored", []):
+			var it := _item(String(id))
+			if not it.is_empty():
+				screen.stored.append(it)
+		_pack_taken = bool(_saved.get("pack_taken", false))
 	await get_tree().create_timer(1.6).timeout      # the ground and buildings must be in the physics world first
 	_build_chests()
-	_build_pack()
+	if not _pack_taken:
+		_build_pack()
+	_built = true
 	screen.set_gender(screen.gender)                 # builds the body and what is worn
 	dress()
+
+func _item(id: String) -> Dictionary:
+	var it := screen.find(id)
+	return it if not it.is_empty() and it["files"].has(screen.gender) else {}
+
+# What goes in the save file: item names only.
+func state() -> Dictionary:
+	if not _built:
+		return _saved                                # saved again before the chests were ready: nothing has changed yet
+	var ids := func(l: Array) -> Array: return l.map(func(it): return it["id"])
+	var w := {}
+	for slot in screen.worn:
+		w[slot] = screen.worn[slot]["id"]
+	var chests := {}
+	for c in screen._chests.slice(1):
+		chests[c["name"]] = ids.call(c["list"])
+	return {"worn": w, "stored": ids.call(screen.stored), "chests": chests, "pack_taken": _pack_taken}
 
 # ------------------------------------------------------------------ chests
 func _build_chests() -> void:
@@ -57,10 +93,12 @@ func _build_chests() -> void:
 	for d in CHESTS:
 		var list: Array = []
 		for e in d[3]:
-			var it := screen.find(e[0])
-			if not it.is_empty() and it["files"].has(screen.gender):
+			screen.rarity[e[0]] = e[1]
+		var left: Dictionary = _saved.get("chests", {})
+		for id in (left[d[0]] if left.has(d[0]) else d[3].map(func(e): return e[0])):
+			var it := _item(String(id))
+			if not it.is_empty():
 				list.append(it)
-				screen.rarity[e[0]] = e[1]
 		screen._chests.append({"name": d[0], "list": list})
 		var at := _clear_spot(crater.house_center + d[1])
 		var body := StaticBody3D.new()
@@ -163,6 +201,7 @@ func _build_pack() -> void:
 func _take_pack(_p: Player) -> void:
 	var it := screen.find(SHED_PACK)
 	_pack.queue_free()
+	_pack_taken = true
 	if screen.worn.has("back"):
 		# already wearing one from a chest: this one goes to the expedition chest
 		screen._chests[1]["list"].append(it)
@@ -201,6 +240,9 @@ func _closed() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_I and not get_tree().paused and main.inventory_test == null:
+		get_viewport().set_input_as_handled()
+		open_screen(0)
+	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK and GameSettings.pad_mode and not get_tree().paused and main.inventory_test == null:
 		get_viewport().set_input_as_handled()
 		open_screen(0)
 
@@ -263,7 +305,7 @@ func _lean(mesh: Mesh) -> Mesh:
 	_light[mesh] = out
 	return out
 
-# One line in the log every few seconds, so a freeze on Mitchell's PC can be traced (Test World only).
+# One line in the log every few seconds, so a freeze on Mitchell's PC can be traced.
 var _log_in := 5.0
 func _process(delta: float) -> void:
 	_log_in -= delta
