@@ -209,7 +209,7 @@ func begin_scene() -> void:
 	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sh := Shader.new()
 	_c = ShuttleInterior.new_look
-	sh.code = GRADE_C if _c else GRADE_SHADER
+	sh.code = GRADE_SHADER      # Batch C's own grade (GRADE_C) was far too faint: the original camera look stays
 	_grade = ShaderMaterial.new()
 	_grade.shader = sh
 	grade.material = _grade
@@ -546,11 +546,6 @@ func _process(delta: float) -> void:
 		_grade.set_shader_parameter("sec", _sec_amt)
 		_grade.set_shader_parameter("tint", _tint)
 		_grade.set_shader_parameter("glitch", _glitch)
-		if _c:
-			_grade.set_shader_parameter("t_tint", 0.025 if _c_hull else 0.12)
-			_grade.set_shader_parameter("d_desat", 0.02 if _c_hull else 0.08)
-			_grade.set_shader_parameter("scan_a", 0.012 if _c_hull else 0.03)
-			_grade.set_shader_parameter("noise_a", 0.002 if _c_hull else 0.006)
 	if _dof != null:
 		var d := maxf(dir.length(), 0.5)
 		_dof.dof_blur_far_distance = d * 1.6
