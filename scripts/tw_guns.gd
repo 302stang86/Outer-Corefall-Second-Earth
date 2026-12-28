@@ -7,6 +7,8 @@ extends Node3D
 
 const _Pose = preload("res://scripts/tw_gun_pose.gd")
 const _Hud = preload("res://scripts/tw_gun_hud.gd")
+const _Rack = preload("res://scripts/tw_weapon_rack.gd")
+const _MeleePose = preload("res://scripts/tw_melee_pose.gd")
 const FT := 0.3048
 const SFX := "res://assets/audio/sfx/"
 const MASK := 1 | 4                        # world, then people and animals
@@ -45,14 +47,88 @@ const GUNS := {
 	"scoped_rifle": {"name": "Scoped Rifle", "model": "tw_gun_scoped_rifle", "side": false, "ammo": "rifle", "size": 5, "damage": 60.0, "pellets": 1, "gap": 1.35, "auto": false,
 		"spread": [3.4, 0.02], "range": 900.0, "fov": 14.0, "scope": true, "kick": 2.2, "reload": 2.6, "how": "mag", "moves": "Bolt", "travel": 0.075, "bolt": Vector3(-0.052, 0.042, -0.022),
 		"shot": ["sr_single_near_04"], "pistol": false, "front": Vector3(0, 0.036, 0.260), "butt": -0.345, "muzzle": Vector3(0, 0.084, 0.765), "mag": Vector3(0, 0.004, 0.112), "port": Vector3(-0.02, 0.09, 0.08)},
+	# ---- Batches 3 to 5 (tools, raider and military guns)
+	"rivet_gun": {"name": "Rivet Gun", "model": "tw_gun_rivet_gun", "side": false, "ammo": "rivet", "size": 20, "damage": 16.0, "pellets": 1, "gap": 0.28, "auto": false,
+		"spread": [3, 0.9], "range": 45.0, "fov": 52.0, "kick": 0.8, "reload": 2, "how": "mag", "moves": "", "travel": 0,
+		"shot": ["rivet_shot"], "pistol": false, "front": Vector3(0, -0.029, 0.16), "butt": -0.13, "muzzle": Vector3(0, 0.09, 0.425), "mag": Vector3(0, 0.166, 0.122), "port": Vector3(0, 0.1, 0.1), "over": true, "leaves": "rivet", "nocase": true},
+	"bolt_launcher": {"name": "Bolt Launcher", "model": "tw_gun_bolt_launcher", "side": false, "ammo": "spike", "size": 1, "damage": 140.0, "pellets": 1, "gap": 1, "auto": false,
+		"spread": [3.6, 0.5], "range": 200.0, "fov": 48.0, "kick": 3, "reload": 2.6, "how": "mag", "moves": "", "travel": 0,
+		"shot": ["spike_shot"], "pistol": false, "front": Vector3(0, 0.052, 0.13), "butt": -0.34, "muzzle": Vector3(0, 0.092, 0.66), "mag": Vector3(0, 0.074, 0.44), "port": Vector3(0, 0.1, 0.1), "leaves": "spike", "nocase": true, "blade": 0.55},
+	"machine_pistol": {"name": "Machine Pistol", "model": "tw_gun_machine_pistol", "side": true, "ammo": "light", "size": 24, "damage": 9.0, "pellets": 1, "gap": 0.42, "auto": false,
+		"spread": [3.4, 1], "range": 60.0, "fov": 54.0, "kick": 0.7, "reload": 1.9, "how": "mag", "moves": "Slide", "travel": 0.022,
+		"shot": ["gun_shot_machine_pistol"], "pistol": true, "front": Vector3(0.0125, -0.034, 0.1), "butt": -0.05, "muzzle": Vector3(0, 0.046, 0.208), "mag": Vector3(0, -0.15, -0.042), "port": Vector3(-0.016, 0.055, 0.035), "burst": 3, "burst_gap": 0.065, "near": 0.075},
+	"compact_smg": {"name": "Compact Submachine Gun", "model": "tw_gun_compact_smg", "side": false, "ammo": "light", "size": 30, "damage": 8.0, "pellets": 1, "gap": 0.075, "auto": true,
+		"spread": [3, 0.8], "range": 80.0, "fov": 50.0, "kick": 0.35, "reload": 2, "how": "mag", "moves": "Handle", "travel": 0.045,
+		"shot": ["gun_shot_smg"], "pistol": false, "front": Vector3(0.013, -0.012, 0.108), "butt": -0.245, "muzzle": Vector3(0, 0.078, 0.262), "mag": Vector3(0, -0.14, 0.111), "port": Vector3(-0.024, 0.084, 0.078), "vfront": true},
+	"security_smg": {"name": "Security Submachine Gun", "model": "tw_gun_security_smg", "side": false, "ammo": "light", "size": 40, "damage": 8.0, "pellets": 1, "gap": 0.07, "auto": true,
+		"spread": [2.6, 0.55], "range": 90.0, "fov": 48.0, "kick": 0.28, "reload": 2.2, "how": "mag", "moves": "", "travel": 0,
+		"shot": ["gun_shot_security"], "pistol": false, "front": Vector3(0.014, 0.002, 0.13), "butt": -0.232, "muzzle": Vector3(0, 0.076, 0.28), "mag": Vector3(0, 0.135, -0.05), "port": Vector3(-0.025, 0.07, 0.03), "vfront": true, "over": true},
+	"sawed_off": {"name": "Sawed-Off Shotgun", "model": "tw_gun_sawed_off", "side": true, "ammo": "shell", "size": 2, "damage": 7.0, "pellets": 9, "gap": 0.28, "auto": false,
+		"spread": [6, 4.2], "range": 35.0, "fov": 56.0, "kick": 3.4, "reload": 0.6, "how": "shells", "moves": "Barrels", "travel": 0,
+		"shot": ["gun_shot_sawed_off"], "pistol": true, "front": Vector3(0.019, -0.012, 0.002), "butt": -0.05, "muzzle": Vector3(0, 0.066, 0.335), "mag": Vector3(0.01, 0.086, 0.078), "port": Vector3(0, 0.09, 0.09), "hinge": Vector3(0, 0.022, 0.098), "swing": 34.0, "opens": true, "twin": 0.0124, "mag_home": Vector3(0, 0.078, 0.093), "mag_turn": 124.0, "over": true},
+	"drum_shotgun": {"name": "Drum Shotgun", "model": "tw_gun_drum_shotgun", "side": false, "ammo": "shell", "size": 12, "damage": 6.0, "pellets": 8, "gap": 0.3, "auto": false,
+		"spread": [4.4, 2.6], "range": 60.0, "fov": 52.0, "kick": 2.2, "reload": 3, "how": "mag", "moves": "Handle", "travel": 0.05,
+		"shot": ["gun_shot_drum"], "pistol": false, "front": Vector3(0, 0.052, 0.225), "butt": -0.299, "muzzle": Vector3(0, 0.092, 0.625), "mag": Vector3(0, -0.086, 0.134), "port": Vector3(-0.025, 0.098, 0.106), "blade": 0.72},
+	"tactical_carbine": {"name": "Tactical Carbine", "model": "tw_gun_tactical_carbine", "side": false, "ammo": "rifle", "size": 30, "damage": 14.0, "pellets": 1, "gap": 0.095, "auto": true,
+		"spread": [2.4, 0.2], "range": 320.0, "fov": 42.0, "kick": 0.36, "reload": 2, "how": "mag", "moves": "", "travel": 0,
+		"shot": ["gun_shot_tactical"], "pistol": false, "front": Vector3(0.015, 0.012, 0.258), "butt": -0.275, "muzzle": Vector3(0, 0.092, 0.585), "mag": Vector3(0, -0.106, 0.121), "port": Vector3(-0.018, 0.088, 0.07), "vfront": true},
+	"battle_rifle": {"name": "Battle Rifle", "model": "tw_gun_battle_rifle", "side": false, "ammo": "rifle", "size": 20, "damage": 24.0, "pellets": 1, "gap": 0.55, "auto": false,
+		"spread": [2.8, 0.24], "range": 420.0, "fov": 44.0, "kick": 0.9, "reload": 2.4, "how": "mag", "moves": "Handle", "travel": 0.05,
+		"shot": ["gun_shot_battle"], "pistol": false, "front": Vector3(0, 0.058, 0.215), "butt": -0.299, "muzzle": Vector3(0, 0.092, 0.728), "mag": Vector3(0, -0.068, 0.14), "port": Vector3(-0.02, 0.098, 0.118), "burst": 3, "burst_gap": 0.08, "blade": 0.72},
+	"marksman_rifle": {"name": "Marksman Rifle", "model": "tw_gun_marksman_rifle", "side": false, "ammo": "rifle", "size": 10, "damage": 42.0, "pellets": 1, "gap": 0.42, "auto": false,
+		"spread": [3.2, 0.04], "range": 700.0, "fov": 22.0, "kick": 1.5, "reload": 2.4, "how": "mag", "moves": "Handle", "travel": 0.045,
+		"shot": ["gun_shot_marksman"], "pistol": false, "front": Vector3(0, 0.035, 0.195), "butt": -0.314, "muzzle": Vector3(0, 0.09, 0.764), "mag": Vector3(0, -0.036, 0.13), "port": Vector3(-0.02, 0.092, 0.1), "scope": true, "blade": 0.72},
+	"light_mg": {"name": "Light Machine Gun", "model": "tw_gun_light_mg", "side": false, "ammo": "rifle", "size": 100, "damage": 14.0, "pellets": 1, "gap": 0.085, "auto": true,
+		"spread": [3.4, 0.7], "range": 350.0, "fov": 48.0, "kick": 0.38, "reload": 4, "how": "mag", "moves": "Handle", "travel": 0.05,
+		"shot": ["gun_shot_lmg"], "pistol": false, "front": Vector3(0, 0.05, 0.212), "butt": -0.304, "muzzle": Vector3(0, 0.096, 0.825), "mag": Vector3(0, -0.088, 0.12), "port": Vector3(-0.024, 0.07, 0.1), "blade": 0.72},
+	"heavy_gatling": {"name": "Heavy Gatling", "model": "tw_gun_heavy_gatling", "side": false, "ammo": "rifle", "size": 200, "damage": 12.0, "pellets": 1, "gap": 0.045, "auto": true,
+		"spread": [2.6, 1.3], "range": 300.0, "fov": 52.0, "kick": 0.18, "reload": 5, "how": "mag", "moves": "", "travel": 0,
+		"shot": ["gun_shot_gatling"], "pistol": false, "front": Vector3(0, 0.1675, 0.13), "butt": -0.25, "muzzle": Vector3(0, 0.074, 0.92), "mag": Vector3(0.03, -0.178, 0.11), "port": Vector3(-0.05, -0.05, 0.13), "heavy": true, "spin": 0.7},
+	# ---- Batches 6 and 7 (sci-fi, energy, Legendary): Test World only, because they come after Act 1 of the story
+	"scifi_pistol": {"name": "Sci-Fi Pistol", "model": "tw_gun_scifi_pistol", "side": true, "ammo": "light", "size": 15, "damage": 18.0, "pellets": 1, "gap": 0.17, "auto": false,
+		"spread": [2.2, 0.3], "range": 130.0, "fov": 50.0, "kick": 0.8, "reload": 1.6, "how": "mag", "moves": "Slide", "travel": 0.02,
+		"shot": ["gun_shot_scifi_pistol"], "pistol": true, "front": Vector3(0.02, -0.016, 0.012), "butt": -0.05, "muzzle": Vector3(0, 0.058, 0.2), "mag": Vector3(0, -0.08, -0.016), "port": Vector3(-0.017, 0.066, 0.03), "test": true},
+	"scifi_revolver": {"name": "Sci-Fi Revolver", "model": "tw_gun_scifi_revolver", "side": true, "ammo": "light", "size": 6, "damage": 44.0, "pellets": 1, "gap": 0.42, "auto": false,
+		"spread": [2.8, 0.35], "range": 160.0, "fov": 48.0, "kick": 2.4, "reload": 2.3, "how": "mag", "moves": "Cylinder", "travel": 0,
+		"shot": ["gun_shot_revolver"], "pistol": true, "front": Vector3(0.02, -0.016, 0.012), "butt": -0.05, "muzzle": Vector3(0, 0.066, 0.258), "mag": Vector3(0.034, 0.046, 0.03), "port": Vector3(0, 0, 0), "hinge": Vector3(0, 0.062, 0.036), "turns": 60.0, "loader": true, "mag_home": Vector3(0.034, 0.066, 0.002), "test": true, "nocase": true},
+	"scifi_rifle": {"name": "Sci-Fi Rifle", "model": "tw_gun_scifi_rifle", "side": false, "ammo": "rifle", "size": 36, "damage": 15.0, "pellets": 1, "gap": 0.1, "auto": true,
+		"spread": [2.2, 0.18], "range": 380.0, "fov": 40.0, "kick": 0.34, "reload": 2.1, "how": "mag", "moves": "", "travel": 0,
+		"shot": ["gun_shot_scifi_rifle"], "pistol": false, "front": Vector3(0, 0.021, 0.18), "butt": -0.319, "muzzle": Vector3(0, 0.086, 0.56), "mag": Vector3(0, -0.038, 0.121), "port": Vector3(-0.024, 0.09, 0.08), "test": true, "blade": 0.72},
+	"scifi_sniper": {"name": "Sci-Fi Sniper Rifle", "model": "tw_gun_scifi_sniper", "side": false, "ammo": "rifle", "size": 5, "damage": 95.0, "pellets": 1, "gap": 1.3, "auto": false,
+		"spread": [3.6, 0.01], "range": 1400.0, "fov": 9.0, "kick": 2.8, "reload": 2.7, "how": "mag", "moves": "Bolt", "travel": 0.07,
+		"shot": ["gun_shot_scifi_sniper"], "pistol": false, "front": Vector3(0, 0.04, 0.195), "butt": -0.369, "muzzle": Vector3(0, 0.092, 1.005), "mag": Vector3(0, -0.038, 0.135), "port": Vector3(-0.02, 0.095, 0.06), "scope": true, "bolt": Vector3(-0.05, 0.084, -0.028), "test": true, "blade": 0.72},
+	"arc_carbine": {"name": "Arc Carbine", "model": "tw_gun_arc_carbine", "side": false, "ammo": "cell", "size": 60, "damage": 5.0, "pellets": 1, "gap": 0.09, "auto": true,
+		"spread": [1.6, 1], "range": 40.0, "fov": 50.0, "kick": 0.05, "reload": 1.9, "how": "mag", "moves": "", "travel": 0,
+		"shot": ["arc_zap"], "pistol": false, "front": Vector3(0, 0.04, 0.185), "butt": -0.262, "muzzle": Vector3(0, 0.084, 0.488), "mag": Vector3(0, -0.05, 0.122), "port": Vector3(0, 0, 0), "test": true, "energy": true, "color": "blue", "arc": 52.0, "shot_every": 0.36},
+	"last_verdict": {"name": "The Last Verdict", "model": "tw_gun_last_verdict", "side": true, "ammo": "light", "size": 9, "damage": 34.0, "pellets": 1, "gap": 0.26, "auto": false,
+		"spread": [1.8, 0.12], "range": 200.0, "fov": 46.0, "kick": 1.2, "reload": 1.5, "how": "mag", "moves": "Slide", "travel": 0.022,
+		"shot": ["gun_shot_verdict"], "pistol": true, "front": Vector3(0.02, -0.016, 0.012), "butt": -0.05, "muzzle": Vector3(0, 0.042, 0.172), "mag": Vector3(0, -0.064, -0.014), "port": Vector3(-0.013, 0.055, 0.025), "test": true},
+	"undertaker": {"name": "The Undertaker", "model": "tw_gun_undertaker", "side": true, "ammo": "light", "size": 6, "damage": 58.0, "pellets": 1, "gap": 0.55, "auto": false,
+		"spread": [2.8, 0.4], "range": 120.0, "fov": 48.0, "kick": 3, "reload": 2, "how": "mag", "moves": "Slide", "travel": 0.026,
+		"shot": ["gun_shot_undertaker"], "pistol": true, "front": Vector3(0.02, -0.016, 0.012), "butt": -0.05, "muzzle": Vector3(0, 0.05, 0.191), "mag": Vector3(0, -0.076, -0.014), "port": Vector3(-0.02, 0.066, 0.03), "test": true},
+	"paradox": {"name": "The Paradox", "model": "tw_gun_paradox", "side": true, "ammo": "light", "size": 8, "damage": 40.0, "pellets": 1, "gap": 0.3, "auto": false,
+		"spread": [2.2, 0.3], "range": 160.0, "fov": 48.0, "kick": 1.4, "reload": 1.8, "how": "mag", "moves": "Slide", "travel": 0.016,
+		"shot": ["paradox_shot"], "pistol": true, "front": Vector3(0.02, -0.016, 0.012), "butt": -0.05, "muzzle": Vector3(0, 0.047, 0.201), "mag": Vector3(0, -0.068, -0.016), "port": Vector3(0, 0, 0), "test": true, "energy": true, "color": "amber"},
+	"titanbreaker": {"name": "Titanbreaker", "model": "tw_gun_titanbreaker", "side": false, "ammo": "heavy", "size": 8, "damage": 110.0, "pellets": 1, "gap": 0.9, "auto": false,
+		"spread": [4, 0.6], "range": 260.0, "fov": 48.0, "kick": 4, "reload": 3.4, "how": "mag", "moves": "", "travel": 0,
+		"shot": ["gun_shot_titan"], "pistol": false, "front": Vector3(0, -0.117, 0.165), "butt": -0.349, "muzzle": Vector3(0, 0.07, 0.875), "mag": Vector3(0, -0.116, 0.194), "port": Vector3(-0.045, 0.1, 0.1), "test": true, "nocase": true, "big": true, "blade": 0.72},
+	"desperation": {"name": "Desperation", "model": "tw_gun_desperation", "side": false, "ammo": "cell", "size": 24, "damage": 30.0, "pellets": 1, "gap": 0.2, "auto": false,
+		"spread": [2, 0.15], "range": 420.0, "fov": 40.0, "kick": 0.5, "reload": 2.2, "how": "mag", "moves": "", "travel": 0,
+		"shot": ["desperation_shot"], "pistol": false, "front": Vector3(0, 0.026, 0.19), "butt": -0.309, "muzzle": Vector3(0, 0.086, 0.71), "mag": Vector3(0, -0.048, 0.127), "port": Vector3(0, 0, 0), "test": true, "energy": true, "color": "violet", "blade": 0.72},
+	"astral_judgment": {"name": "Astral Judgment", "model": "tw_gun_astral_judgment", "side": false, "ammo": "slug", "size": 4, "damage": 240.0, "pellets": 1, "gap": 1.2, "auto": false,
+		"spread": [3, 0.01], "range": 2000.0, "fov": 16.0, "kick": 3.2, "reload": 2.8, "how": "mag", "moves": "", "travel": 0,
+		"shot": ["astral_shot"], "pistol": false, "front": Vector3(0, 0.01, 0.225), "butt": -0.352, "muzzle": Vector3(0, 0.086, 0.925), "mag": Vector3(0, -0.058, 0.167), "port": Vector3(0, 0, 0), "test": true, "energy": true, "color": "blue", "scope": true, "charge": 0.9, "beam": true, "blade": 0.72},
 }
-const AMMO := {"light": ["Light rounds", 72], "rifle": ["Rifle rounds", 120], "shell": ["Shells", 30], "cell": ["Power cells", 80]}      # name, most you can carry (testing)
+const AMMO := {"light": ["Light rounds", 240], "rifle": ["Rifle rounds", 400], "shell": ["Shells", 60], "cell": ["Power cells", 180], "rivet": ["Rivets", 120], "spike": ["Steel spikes", 12], "heavy": ["Heavy rounds", 32], "slug": ["Astrinium slugs", 12]}
+# Hand weapons from the rack: name, damage for testing, two hands.
+const MELEE := {"Dagger": ["Dagger", 14.0, false], "Machete": ["Machete", 20.0, false], "Hatchet": ["Hatchet", 18.0, false], "FireAxe": ["Fire Axe", 34.0, true], "ShockBaton": ["Shock Baton", 16.0, false]}      # name, most you can carry (testing)
 
 var main: Node
 var crater: Crater
 var player: Player
 var hud: Control
-var reserve := {"light": 0, "rifle": 0, "shell": 0, "cell": 0}
+var reserve := {"light": 0, "rifle": 0, "shell": 0, "cell": 0, "rivet": 0, "spike": 0, "heavy": 0, "slug": 0}
+var melee := ""                         # the hand weapon taken from the rack (key 9)
 var _had := {}
 var _saved := {}                       # from a save file
 var _place: Array = []                 # where the bench stands and which way it faces, kept in the save so it never moves
@@ -77,6 +153,13 @@ var _want_shot := 0.0
 var _trigger_was := false
 var _reload := {}                      # t, stage list, empty
 var _queued := false
+var _burst := 0                         # shots of a burst still to come
+var _spin := 0.0                        # turning barrels: 0 still, 1 at firing speed
+var _charge := 0.0                      # charged shot: 0 to 1
+var _sound_t := 0.0
+var _mpose
+var _swing_was := 0.0
+var rack
 var _cycle := -1.0                     # pump or bolt working after a shot
 var _aim_at := Vector3.ZERO
 var _reverse := false
@@ -119,10 +202,11 @@ func _ready() -> void:
 		main.hud.help_label.text = "Guns: %s aim   %s fire   Y reload   D-pad left ration   D-pad right first aid   Back inventory\n" % [GameSettings.pad_label("block"), GameSettings.pad_label("pad_attack")] + main.hud.help_label.text
 		main.hud.help_label.offset_top = -126.0
 	else:
-		main.hud.help_label.text = "Guns: right click aim   Left click fire   R reload\n7 handgun   8 long gun   Mouse wheel change weapon   I inventory\n" + main.hud.help_label.text
+		main.hud.help_label.text = "Guns: right click aim   Left click fire   R reload\n7 handgun   8 long gun   9 hand weapon   Mouse wheel change weapon   I inventory\n" + main.hud.help_label.text
 		main.hud.help_label.offset_top = -132.0
 	await get_tree().create_timer(2.0).timeout          # the ground and buildings must be in the physics world first
 	_build_range()
+	rack = _Rack.spawn(self)
 	_show_bench()
 	if String(_saved.get("cur", "")) in carried.values():
 		draw(String(_saved.get("cur", "")))
@@ -130,7 +214,7 @@ func _ready() -> void:
 # What goes in the save file. Plain numbers and text only.
 func state() -> Dictionary:
 	var place: Array = [_place[0].x, _place[0].y, _place[0].z, _place[1].x, _place[1].z] if not _place.is_empty() else _saved.get("place", [])
-	return {"carried": carried, "loaded": loaded, "reserve": reserve, "had": _had.keys(), "cur": cur, "place": place}
+	return {"carried": carried, "loaded": loaded, "reserve": reserve, "had": _had.keys(), "cur": cur, "place": place, "melee": melee}
 
 func _restore() -> void:
 	var c: Dictionary = _saved.get("carried", {})
@@ -143,6 +227,8 @@ func _restore() -> void:
 		reserve[k] = clampi(int((_saved.get("reserve", {}) as Dictionary).get(k, 0)), 0, int(AMMO[k][1]))
 	for g in _saved.get("had", []):
 		_had[String(g)] = true
+	if MELEE.has(String(_saved.get("melee", ""))):
+		melee = String(_saved["melee"])
 	var p: Array = _saved.get("place", [])
 	if p.size() == 5:
 		_place = [Vector3(float(p[0]), float(p[1]), float(p[2])), Vector3(float(p[3]), 0.0, float(p[4])).normalized()]
@@ -187,6 +273,60 @@ func draw(g: String) -> void:
 	main.selected_slot = -1
 	main._refresh_slots()
 
+# ---- hand weapons from the rack
+func take_melee(id: String) -> void:
+	if melee == id:
+		var held: bool = player.weapon_name == id
+		melee = ""
+		if held:
+			main._use_slot(0)
+		_show_bench()
+		main.hud.toast("%s put back." % MELEE[id][0], 2.5)
+		return
+	melee = id
+	_show_bench()
+	draw_melee()
+	_sound("melee_swing_1", player.global_position + Vector3.UP, -8.0)
+	main.hud.toast("%s: left click swings. Key 9 or the mouse wheel brings it out." % MELEE[id][0], 5.0)
+
+func draw_melee() -> void:
+	if melee == "" or not _free():
+		return
+	if cur == "" and main.selected_slot >= 0:
+		_slot_was = main.selected_slot
+	player.set_weapon(melee, float(MELEE[melee][1]))           # also puts the gun away
+	main.selected_slot = -1
+	main._refresh_slots()
+
+# The hand closes round whatever hand weapon is out, and the second hand takes a two-handed one. Also the swing sound and the shock.
+func _melee_step() -> void:
+	var node: Node3D = player._weapon_node if player._weapon_node != null and is_instance_valid(player._weapon_node) else null
+	if node != null and (_mpose == null or not is_instance_valid(_mpose) or _mpose.get_parent() != node.get_parent()):
+		if _mpose != null and is_instance_valid(_mpose):
+			_mpose.queue_free()
+		_mpose = _MeleePose.new()
+		node.get_parent().add_child(_mpose)
+		if not _mpose.setup():
+			_mpose.queue_free()
+			_mpose = null
+	if _mpose != null and is_instance_valid(_mpose):
+		_mpose.held = node
+		_mpose.active = node != null and not out
+		_mpose.both = MELEE.has(player.weapon_name) and MELEE[player.weapon_name][2]
+		_mpose.swinging = player.attack_cooldown > 0.12
+	if player.attack_cooldown > _swing_was + 0.2 and node != null:
+		_sound("melee_swing_%d" % (1 + randi() % 2), player.global_position + Vector3.UP * 1.2, -4.0, 0.82 if player.weapon_name == "FireAxe" else randf_range(0.95, 1.1))
+		if player.weapon_name == "ShockBaton":
+			_sound("arc_zap", player.global_position + Vector3.UP * 1.2, -6.0, randf_range(0.95, 1.1))
+			var tip: Vector3 = node.global_position + node.global_transform.basis.y.normalized() * 0.4 if node.get_child_count() == 0 else (node.get_child(0) as Node3D).global_transform * Vector3(0, 0.44, 0)
+			_light.light_color = Color(0.45, 0.80, 1.0)
+			_light.global_position = tip
+			_light.light_energy = 1.2
+			_flash_t = 0.09
+			for i in 3:
+				_ribbon(_zigzag(tip, tip + Vector3(randf_range(-0.2, 0.2), randf_range(-0.2, 0.2), randf_range(-0.2, 0.2)), 0.03), 0.007, 0.09, "blue")
+	_swing_was = player.attack_cooldown
+
 # Called by the player whenever a melee weapon is chosen, and when the gun key is pressed again.
 func put_away() -> void:
 	_stop_reload()
@@ -208,12 +348,16 @@ func cycle(d: int) -> void:
 	var list: Array = [0]
 	if main.inventory["knife"]:
 		list.append(1)
+	if melee != "":
+		list.append("melee")
 	for s in ["side", "long"]:
 		if carried[s] != "":
 			list.append(carried[s])
-	var now = cur if cur != "" else maxi(main.selected_slot, 0)
+	var now = cur if cur != "" else ("melee" if melee != "" and player.weapon_name == melee else maxi(main.selected_slot, 0))
 	var to = list[posmod(maxi(list.find(now), 0) + d, list.size())]
-	if to is String:
+	if to is String and to == "melee":
+		draw_melee()
+	elif to is String:
 		draw(to)
 	else:
 		main._use_slot(to)
@@ -232,6 +376,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			holster()
 		else:
 			draw(g)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_9:
+		if melee == "":
+			main.hud.toast("You have no hand weapon from the rack. It stands near the gun bench.", 4.0)
+		elif player.weapon_name == melee:
+			main._use_slot(0)
+		else:
+			draw_melee()
 	elif event is InputEventJoypadButton and event.pressed and GameSettings.pad_mode and _free() and event.button_index in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
 		main._use_slot(2 if event.button_index == JOY_BUTTON_DPAD_LEFT else 3)      # a ration, or first aid
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -260,17 +411,36 @@ func _attach() -> void:
 			main.hud.toast("Gun model not found: %s. Close and reopen the Godot project so it imports the new files." % GUNS[cur]["model"], 10.0)
 			cur = ""
 			return
-		var shell := m.find_child("Shell", true, false) as Node3D
-		if shell != null:
-			shell.visible = false
+		_tidy(m)
 		_sk.add_child(m)
 		_models[cur] = m
 	var model: Node3D = _models[cur]
 	_pose.spec = GUNS[cur]
 	_pose.gun = model
-	_pose.mag = model.find_child("Shell" if GUNS[cur]["how"] == "shells" else "Mag", true, false)
+	_pose.mag = model.find_child("Shell" if GUNS[cur]["how"] == "shells" else ("Loader" if GUNS[cur].get("loader", false) else "Mag"), true, false)
 	_pose.mag_in_hand = false
 	_apply_show()
+
+# Loose pieces that are only seen in the hand are hidden, and the painted pictures are compressed so many weapons fit in video memory.
+static var _packed := {}
+static func _tidy(m: Node3D) -> void:
+	for n in ["Shell", "Loader"]:
+		var loose := m.find_child(n, true, false) as Node3D
+		if loose != null:
+			loose.visible = false
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = mi.mesh
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i) as StandardMaterial3D
+			if mat == null or mat.albedo_texture == null:
+				continue
+			var tex := mat.albedo_texture
+			if not _packed.has(tex):
+				_packed[tex] = preload("res://scripts/texture_pack.gd").colour(tex.get_image()) if not tex.get_image().is_compressed() else tex
+				_packed[_packed[tex]] = _packed[tex]
+			mat.albedo_texture = _packed[tex]
+			if mat.emission_enabled:
+				mat.emission_energy_multiplier = 1.0
 
 func _apply_show() -> void:
 	for g in _models:
@@ -288,7 +458,9 @@ func muzzle() -> Vector3:
 
 # ------------------------------------------------------------------ every physics step (called from the player, before it moves)
 func step(delta: float) -> void:
+	_melee_step()
 	_cool = maxf(_cool - delta, 0.0)
+	_sound_t = maxf(_sound_t - delta, 0.0)
 	_kick = maxf(_kick - delta * (9.0 if spec().get("side", false) else 7.0), 0.0)
 	_bloom = maxf(_bloom - delta * 6.0, 0.0)
 	if _climb != Vector2.ZERO:
@@ -326,12 +498,18 @@ func step(delta: float) -> void:
 	aiming = Input.is_action_pressed("block") and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or GameSettings.pad_mode) and not busy
 	_find_aim()
 	_trigger(delta, s, busy)
+	_turn_barrels(delta, s)
 	if Input.is_action_just_pressed("reload"):
 		start_reload()
 	elif _queued and _cycle < 0.0:
 		start_reload()
 	_reload_step(delta)
 	_cycle_step(delta)
+	if is_instance_valid(_pose) and is_instance_valid(_pose.mag) and _pose.mag is Node3D:
+		if s.get("loader", false):
+			_pose.mag.visible = _pose.mag_in_hand
+		elif s.get("leaves", "") == "spike":
+			_pose.mag.visible = loaded[cur] > 0 or _pose.mag_in_hand
 	var up := aiming or _raised_t > 0.0 or _want_shot > 0.0
 	_raise = move_toward(_raise, 1.0 if up and _reload.is_empty() else 0.0, delta * (7.0 if up else 4.0))
 	var sc: bool = aiming and s.get("scope", false) and _raise > 0.92
@@ -369,6 +547,8 @@ func after_clips() -> void:
 # ------------------------------------------------------------------ the view
 func _view(delta: float) -> void:
 	var want := 1.0 if aiming else (0.35 if raised() else 0.0)
+	if rack != null and rack.looked != "":                                                   # over the shoulder, so the player does not stand in front of the choice
+		want = 0.9
 	_view_w = move_toward(_view_w, want, delta * 6.0)
 	var w := smoothstep(0.0, 1.0, _view_w)
 	var cam := player.camera
@@ -454,6 +634,30 @@ func _trigger(_delta: float, s: Dictionary, busy: bool) -> void:
 		_reload["stop"] = true                                 # stop putting shells in and shoot
 	if fresh:
 		_want_shot = 0.35
+	if busy or loaded[cur] <= 0 or friendly:
+		_burst = 0
+	if _burst > 0:
+		_want_shot = 0.1
+		_raised_t = maxf(_raised_t, 0.3)
+	if s.has("spin") or s.has("charge"):                       # nothing leaves the gun until it is turning, or charged
+		var ready: bool = held and not busy and not friendly and loaded[cur] > 0 and _cool <= 0.0
+		if ready:
+			_raised_t = maxf(_raised_t, 0.4)
+		if s.has("charge"):
+			if ready and _charge == 0.0:
+				_sound("astral_charge", muzzle(), -3.0)
+			_charge = minf(_charge + _delta / float(s["charge"]), 1.0) if ready else 0.0
+			if _charge > 0.0:
+				_light.light_color = TINT[s.get("color", "blue")]
+				_light.global_position = muzzle()
+				_light.light_energy = _charge * 0.7
+				_flash_t = 0.03
+		if ready and (_spin if s.has("spin") else _charge) < 1.0:
+			return
+		if ready:
+			_want_shot = 0.1
+		if not ready and loaded[cur] > 0:
+			_want_shot = 0.0
 	if held and s["auto"] and loaded[cur] > 0 and not busy and _raised_t > 0.0:
 		_want_shot = maxf(_want_shot, 0.05)
 	if _want_shot <= 0.0 or busy or _cool > 0.0 or friendly:
@@ -474,10 +678,30 @@ func _trigger(_delta: float, s: Dictionary, busy: bool) -> void:
 		return                                                 # the gun is still coming up
 	_shoot(s)
 
+# Turning barrels speed up while the trigger is held and run down after.
+func _turn_barrels(delta: float, s: Dictionary) -> void:
+	if not s.has("spin"):
+		_spin = 0.0
+		return
+	var on: bool = _trigger_was and _reload.is_empty() and loaded[cur] > 0 and not friendly
+	if on and _spin == 0.0:
+		_sound("gun_charge", muzzle(), -6.0, 0.7)
+	_spin = clampf(_spin + delta / float(s["spin"]) * (1.0 if on else -0.7), 0.0, 1.0)
+	var b := _part("Barrels")
+	if b != null and _spin > 0.0:
+		var axis := Vector3(0, 0.030, 0)
+		b.transform = b.transform * (Transform3D(Basis(), axis) * Transform3D(Basis(Vector3.BACK, _spin * 24.0 * delta), Vector3.ZERO) * Transform3D(Basis(), -axis))
+		b.transform = b.transform.orthonormalized()
+
 func _shoot(s: Dictionary) -> void:
 	_want_shot = 0.0
 	loaded[cur] -= 1
 	_cool = float(s["gap"])
+	_charge = 0.0
+	if s.has("burst"):
+		_burst = int(s["burst"]) - 1 if _burst <= 0 else _burst - 1
+		if _burst > 0:
+			_cool = float(s["burst_gap"])
 	_raised_t = 1.1
 	var wide := spread()
 	var from := muzzle()
@@ -503,16 +727,21 @@ func _shoot(s: Dictionary) -> void:
 	var sway := k * randf_range(-0.35, 0.35)
 	player.yaw += sway
 	_climb = (_climb + Vector2(sway, k) * 0.8).limit_length(0.12)
-	_flash(from, base, int(s["pellets"]) > 1, s.get("energy", false))
-	_sound(s["shot"][randi() % (s["shot"] as Array).size()], from, 2.0, randf_range(0.96, 1.04), 260.0)
+	_flash(from, base, int(s["pellets"]) > 1 or s.get("big", false), _color(s))
+	if _sound_t <= 0.0:
+		_sound_t = float(s.get("shot_every", 0.0))
+		_sound(s["shot"][randi() % (s["shot"] as Array).size()], from, 2.0, randf_range(0.96, 1.04), 260.0)
 	if s["moves"] != "" and not s.get("opens", false):
 		_cycle = 0.0
-	if s["how"] == "mag" and not s.get("scope", false) and not s.get("energy", false):
-		_casing(false)
+	if s["how"] == "mag" and s["moves"] != "Bolt" and not s.get("energy", false) and not s.get("nocase", false):
+		_casing(s["ammo"] == "shell")
 	_scare(from)
 
+func _color(s: Dictionary) -> String:
+	return s.get("color", "blue") if s.get("energy", false) else ""
+
 func _bullet(from: Vector3, dir: Vector3, s: Dictionary, n: int, marks: Dictionary) -> void:
-	var to := from + dir * 700.0
+	var to := from + dir * (float(s["arc"]) * FT if s.has("arc") else 700.0)
 	var hit := _query(from, to)
 	var end: Vector3 = to if hit.is_empty() else hit["position"]
 	var who = null if hit.is_empty() else hit["collider"]
@@ -522,8 +751,16 @@ func _bullet(from: Vector3, dir: Vector3, s: Dictionary, n: int, marks: Dictiona
 		if p != Vector3.INF:
 			end = p
 			who = a
-	if n < 3:
-		_tracer(from, end, s.get("energy", false))
+	if s.has("arc"):
+		if hit.is_empty() and who == null:
+			end = from + dir * randf_range(2.5, 4.5) + Vector3(randf_range(-0.5, 0.5), randf_range(-0.6, 0.3), randf_range(-0.5, 0.5))
+		for i in 2:
+			_ribbon(_zigzag(from, end, 0.05 * minf(from.distance_to(end), 5.0)), 0.016 if i == 0 else 0.008, 0.07, "blue")
+	elif s.get("beam", false):
+		_ribbon([from, end], 0.055, 0.45, _color(s))
+		_ribbon(_zigzag(from, end, 0.16), 0.012, 0.30, _color(s))
+	elif n < 3 and s.get("leaves", "") != "spike":
+		_tracer(from, end, _color(s))
 	if who == null:
 		return
 	if who is Node and (who as Node).has_method("take_hit") and not _peaceful(who):
@@ -538,10 +775,14 @@ func _bullet(from: Vector3, dir: Vector3, s: Dictionary, n: int, marks: Dictiona
 		return
 	if _peaceful(who):
 		return                                                 # a stray pellet never hurts someone friendly
+	if hit.is_empty():
+		return
 	var normal: Vector3 = hit["normal"]
+	if s.has("leaves") and who is StaticBody3D and not (who is Target):
+		_leave(String(s["leaves"]), end, dir, normal, from)
 	var ground: bool = who is Node and (who as Node).is_in_group("terrain")
 	_dust(end, normal, Color(0.55, 0.45, 0.34) if ground else Color(0.62, 0.60, 0.57), 1.0 if ground else 0.7)
-	if not ground and who is StaticBody3D:
+	if not ground and who is StaticBody3D and not s.has("leaves"):
 		_mark(end, normal)
 	if n == 0:
 		_sound("fx_imp_single_near_02", end, -9.0, randf_range(0.9, 1.15), 60.0)
@@ -607,6 +848,8 @@ func _cycle_step(delta: float) -> void:
 			_sound("gun_bolt", muzzle(), -5.0)
 		if before < 0.60 and _cycle >= 0.60:
 			_casing(false)
+	elif s.has("turns"):
+		pull = smoothstep(0.02, 0.15, _cycle)
 	else:
 		pull = sin(clampf(_cycle / done, 0.0, 1.0) * PI)
 	_set_pull(pull, hand)
@@ -620,7 +863,10 @@ func _set_pull(pull: float, hand: float) -> void:
 	var s := spec()
 	if s.get("moves", "") != "":
 		var p := _part(s["moves"])
-		if p != null and s.has("hinge"):
+		if p != null and s.has("turns"):                         # a cylinder turns one chamber and looks the same again
+			var ax: Vector3 = s["hinge"]
+			p.transform = Transform3D(Basis(), ax) * Transform3D(Basis(Vector3.BACK, deg_to_rad(float(s["turns"])) * pull), Vector3.ZERO) * Transform3D(Basis(), -ax)
+		elif p != null and s.has("hinge"):
 			var pin: Vector3 = s["hinge"]
 			p.transform = Transform3D(Basis(), pin) * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(float(s["swing"])) * pull), Vector3.ZERO) * Transform3D(Basis(), -pin)
 		elif p != null:
@@ -692,7 +938,7 @@ func _reload_step(delta: float) -> void:
 		if _reload["empty"]:
 			var u := t - 0.90 * T
 			if _once("charge", 0.90 * T + 0.10, t):
-				_sound({"handgun": "gun_slide", "holdout_pistol": "gun_slide", "scoped_rifle": "gun_bolt", "pulse_pistol": "pulse_ready"}.get(cur, "gun_charge"), hold, -14.0 if s.get("energy", false) else -5.0)
+				_sound({"handgun": "gun_slide", "holdout_pistol": "gun_slide", "scoped_rifle": "gun_bolt", "scifi_pistol": "gun_slide", "last_verdict": "gun_slide", "undertaker": "gun_slide", "scifi_sniper": "gun_bolt", "scifi_revolver": "gun_bolt"}.get(cur, "pulse_ready" if s.get("energy", false) else "gun_charge"), hold, -14.0 if s.get("energy", false) else -5.0)
 			var hand := smoothstep(0.0, 0.14, u) * (1.0 - smoothstep(0.40, 0.55, u)) if s["moves"] == "Bolt" else 0.0
 			_set_pull(smoothstep(0.10, 0.24, u) * (1.0 - smoothstep(0.28, 0.40, u)), hand)
 		if t >= all:
@@ -792,7 +1038,11 @@ var _flash_root: Node3D
 var _light: OmniLight3D
 var _flash_t := 0.0
 var _tracers: Array = []
-var _blue: Array = []                    # the same pictures in blue, for energy weapons: star, tongue, streak
+const TINT := {"blue": Color(0.45, 0.80, 1.0), "violet": Color(0.70, 0.45, 1.0), "amber": Color(1.0, 0.62, 0.20)}
+var _tint := {}                          # color -> the same pictures for energy weapons: star, tongue, streak
+var _ribbons: Array = []                 # lightning and beams: points, width, time left, life, color
+var _ribbon_mesh := {}
+var _left: Array = []                    # spikes and rivets stuck where they hit
 var _dusts: Array = []
 var _marks: Array = []
 var _cases := {false: [], true: []}
@@ -853,20 +1103,34 @@ func _make_effects() -> void:
 	_light.light_energy = 0.0
 	add_child(_light)
 	_flash_root.visible = false
-	var cold := func(tex: ImageTexture) -> StandardMaterial3D:
+	var recolor := func(tex: ImageTexture, name: String) -> StandardMaterial3D:
 		var img := tex.get_image()
 		img.decompress()
+		var to: Color = TINT[name]
 		for y in img.get_height():
 			for x in img.get_width():
 				var c := img.get_pixel(x, y)
-				img.set_pixel(x, y, Color(c.b * 0.75, 0.45 + c.g * 0.5, 1.0, c.a))
+				img.set_pixel(x, y, Color(lerpf(to.r, 1.0, c.b * 0.6), lerpf(to.g, 1.0, c.b * 0.6), lerpf(to.b, 1.0, c.b * 0.6), c.a))
 		img.generate_mipmaps()
 		return _sheet(ImageTexture.create_from_image(img), true)
-	_blue = [cold.call(star), cold.call(tongue)]
 	var streak := _picture(func(p: Vector2) -> Color:
 		var v := pow(clampf(1.0 - absf(p.y), 0.0, 1.0), 2.0) * smoothstep(-1.0, 0.6, p.x) * smoothstep(1.0, 0.92, p.x)
 		return Color(1.0, 0.86, 0.6, v))
-	_blue.append(cold.call(streak))
+	for name in TINT:
+		_tint[name] = [recolor.call(star, name), recolor.call(tongue, name), recolor.call(streak, name)]
+		var im := MeshInstance3D.new()
+		im.mesh = ImmediateMesh.new()
+		im.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		im.top_level = true
+		var glow := StandardMaterial3D.new()
+		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glow.cull_mode = BaseMaterial3D.CULL_DISABLED
+		glow.vertex_color_use_as_albedo = true
+		im.material_override = glow
+		add_child(im)
+		_ribbon_mesh[name] = im
 	for i in 12:
 		var t := _quad(Vector2(1, 1), _sheet(streak, true) if i == 0 else (_tracers[0]["node"].mesh as QuadMesh).material)
 		t.visible = false
@@ -967,10 +1231,10 @@ func _pick(key: String, list: Array):
 	_next[key] = (int(_next.get(key, -1)) + 1) % list.size()
 	return list[_next[key]]
 
-func _flash(at: Vector3, dir: Vector3, big: bool, blue := false) -> void:
-	_light.light_color = Color(0.45, 0.80, 1.0) if blue else Color(1.0, 0.76, 0.45)
+func _flash(at: Vector3, dir: Vector3, big: bool, color := "") -> void:
+	_light.light_color = TINT[color] if color != "" else Color(1.0, 0.76, 0.45)
 	for i in _flash_root.get_child_count():
-		(_flash_root.get_child(i) as MeshInstance3D).material_override = _blue[mini(i, 1)] if blue else null
+		(_flash_root.get_child(i) as MeshInstance3D).material_override = _tint[color][mini(i, 1)] if color != "" else null
 	_light.global_position = at + dir * 0.2
 	_light.light_energy = 1.3 if big else 0.8
 	_flash_t = 0.05
@@ -979,16 +1243,107 @@ func _flash(at: Vector3, dir: Vector3, big: bool, blue := false) -> void:
 	_flash_root.global_transform = Transform3D(_pose._look(dir, Vector3.UP) * Basis(Vector3.BACK, randf() * TAU), at).scaled_local(Vector3.ONE * (1.5 if big else randf_range(0.8, 1.05)))
 	_flash_root.visible = true
 
-func _tracer(from: Vector3, to: Vector3, blue := false) -> void:
+func _tracer(from: Vector3, to: Vector3, color := "") -> void:
 	if from.distance_to(to) < 4.0:
 		return
 	var t: Dictionary = _pick("tracer", _tracers)
 	t["from"] = from
 	t["to"] = to
 	t["t"] = 0.0
-	(t["node"] as MeshInstance3D).material_override = _blue[2] if blue else null
+	(t["node"] as MeshInstance3D).material_override = _tint[color][2] if color != "" else null
 	t["len"] = from.distance_to(to)
 	t["node"].visible = true
+
+func _zigzag(from: Vector3, to: Vector3, wild: float) -> Array:
+	var n := clampi(int(from.distance_to(to) / 0.22), 4, 60)
+	var pts: Array = [from]
+	for i in range(1, n):
+		var u := float(i) / n
+		pts.append(from.lerp(to, u) + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * wild * sin(u * PI))
+	pts.append(to)
+	return pts
+
+func _ribbon(pts: Array, width: float, life: float, color: String) -> void:
+	_ribbons.append({"pts": pts, "w": width, "t": life, "life": life, "c": color})
+
+func _draw_ribbons(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	for c in _ribbon_mesh:
+		(_ribbon_mesh[c].mesh as ImmediateMesh).clear_surfaces()
+	for r in _ribbons:
+		r["t"] -= delta
+	_ribbons = _ribbons.filter(func(r): return r["t"] > 0.0)
+	if cam == null:
+		return
+	for r in _ribbons:
+		var im := _ribbon_mesh[r["c"]].mesh as ImmediateMesh
+		var a: float = r["t"] / r["life"]
+		var edge: Color = TINT[r["c"]]
+		var pts: Array = r["pts"]
+		for lay in [[2.6, Color(edge, 0.30 * a)], [1.0, Color(edge.lerp(Color.WHITE, 0.65), a)]]:      # soft glow, then the bright core
+			im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+			for i in pts.size():
+				var p: Vector3 = pts[i]
+				var d: Vector3 = (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)])
+				var side := d.cross(cam.global_position - p)
+				side = side.normalized() if side.length() > 0.0001 else Vector3.UP
+				var far := maxf(1.0, cam.global_position.distance_to(p) * 0.06)                    # stays visible far away
+				im.surface_set_color(lay[1])
+				im.surface_add_vertex(p + side * r["w"] * lay[0] * 0.5 * far)
+				im.surface_set_color(lay[1])
+				im.surface_add_vertex(p - side * r["w"] * lay[0] * 0.5 * far)
+			im.surface_end()
+
+# A spike or a rivet stays in what it hit. The spike trails its cable for a moment.
+func _leave(kind: String, at: Vector3, dir: Vector3, normal: Vector3, from: Vector3) -> void:
+	var n := Node3D.new()
+	n.top_level = true
+	add_child(n)
+	if kind == "rivet":
+		var m := MeshInstance3D.new()
+		var ball := SphereMesh.new()
+		ball.radius = 0.011
+		ball.height = 0.014
+		ball.radial_segments = 14
+		ball.rings = 6
+		var bm := StandardMaterial3D.new()
+		bm.albedo_color = Color(0.66, 0.50, 0.27)
+		bm.roughness = 0.6
+		ball.material = bm
+		m.mesh = ball
+		n.add_child(m)
+		n.global_transform = Transform3D(_pose._look(normal, Vector3.UP if absf(normal.y) < 0.9 else Vector3.RIGHT) * Basis(Vector3.RIGHT, PI * 0.5), at + normal * 0.002)
+	else:
+		var part := _part("Mag")
+		if part == null:
+			n.queue_free()
+			return
+		for mi in ([part] if part is MeshInstance3D else []) + part.find_children("*", "MeshInstance3D", true, false):
+			var c := MeshInstance3D.new()
+			c.mesh = mi.mesh
+			n.add_child(c)
+		var turn: Basis = _pose._look(dir, Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT)
+		n.global_transform = Transform3D(turn, at + dir * 0.13 - turn * Vector3(0, 0.092, 0.646))
+		var rope := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.004
+		cyl.bottom_radius = 0.004
+		cyl.height = 1.0
+		cyl.radial_segments = 6
+		var rm := StandardMaterial3D.new()
+		rm.albedo_color = Color(0.16, 0.17, 0.19)
+		cyl.material = rm
+		rope.mesh = cyl
+		rope.top_level = true
+		add_child(rope)
+		var tail := at - dir * 0.2
+		var d := tail - from
+		var look: Basis = _pose._look(d.normalized(), Vector3.UP)
+		rope.global_transform = Transform3D(Basis(look.x, look.z * d.length(), -look.y), from + d * 0.5)
+		get_tree().create_timer(0.7).timeout.connect(rope.queue_free)
+	_left.append(n)
+	if _left.size() > 24:
+		_left.pop_front().queue_free()
 
 func _dust(at: Vector3, normal: Vector3, col: Color, size: float) -> void:
 	var c: CPUParticles3D = _pick("dust", _dusts)
@@ -1020,6 +1375,7 @@ func _casing(big: bool) -> void:
 	c["node"].visible = true
 
 func _process(delta: float) -> void:
+	_draw_ribbons(delta)
 	if _flash_t > 0.0:
 		_flash_t -= delta
 		if _flash_t <= 0.0:
@@ -1095,16 +1451,12 @@ func _build_range() -> void:
 	bench.add_to_group("no_climb")
 	if main._painted != null:
 		main._painted.apply(top)
-	for g in GUNS:
-		if GUNS[g].get("test", false) and not GameState.test_play:
-			continue
+	for g in LIE:
 		var m := ModelUtil.spawn(GUNS[g]["model"])
 		if m == null:
 			push_warning("TwGuns: assets/models/%s.glb is missing" % GUNS[g]["model"])
 			continue
-		var shell := m.find_child("Shell", true, false) as Node3D
-		if shell != null:
-			shell.visible = false
+		_tidy(m)
 		var x: float = LIE[g]
 		# lying on its right side across the bench, pointing down the range
 		m.transform = Transform3D(Basis(Vector3.BACK, PI * 0.5) * Basis(), Vector3(x + (0.03 if GUNS[g]["side"] else 0.07), 0.945 if GUNS[g]["side"] else 0.995, 0.0 if GUNS[g]["side"] else -0.12))
@@ -1151,6 +1503,8 @@ func _bench_use(g: String) -> void:
 func _show_bench() -> void:
 	for g in _on_bench:
 		_on_bench[g].visible = not (g in carried.values())
+	if rack != null:
+		rack.refresh()
 
 func _take_ammo(_p: Player) -> void:
 	var full := true
@@ -1162,7 +1516,7 @@ func _take_ammo(_p: Player) -> void:
 			reserve[k] = int(AMMO[k][1])
 	if not full:
 		_sound("gun_ammo_box", player.global_position + Vector3.UP, -6.0)
-	main.hud.toast("You already have all the ammunition you can carry." if full else "Ammunition filled: %d light rounds, %d rifle rounds, %d shells%s." % [reserve["light"], reserve["rifle"], reserve["shell"], ", %d power cells" % reserve["cell"] if GameState.test_play else ""], 4.0)
+	main.hud.toast("You already have all the ammunition you can carry." if full else "All ammunition filled, for every weapon here.", 4.0)
 
 # A level spot near Shela's house with the longest clear view away from the buildings and the farm. Looks only at things that never move.
 func _find_range() -> Array:
@@ -1170,6 +1524,9 @@ func _find_range() -> Array:
 	var space := get_world_3d().direct_space_state
 	var best := [crater.house_center + Vector3(20, 0, 8), Vector3(1, 0, 0)]
 	var top := -INF
+	var alive: Array[RID] = []                                 # people and creatures walk about and never decide where the range goes
+	for b in get_tree().root.find_children("*", "CharacterBody3D", true, false):
+		alive.append(b.get_rid())
 	var spots: Array = []
 	for r in [20.0, 28.0, 36.0, 44.0]:
 		for k in 16:
@@ -1183,6 +1540,7 @@ func _find_range() -> Array:
 		sq.shape = shape
 		sq.transform = Transform3D(Basis(), p + Vector3(0, 1.1, 0))
 		sq.collision_mask = 1
+		sq.exclude = alive
 		if not space.intersect_shape(sq, 8).all(func(h): return h["collider"] is Node and (h["collider"] as Node).is_in_group("terrain")):
 			continue
 		for k in 24:
@@ -1196,7 +1554,7 @@ func _find_range() -> Array:
 				var from: Vector3 = p + side * lane + Vector3(0, 1.4, 0)
 				var end: Vector3 = p + side * lane + way * 62.0
 				end.y = crater.terrain.height_at(end.x, end.z) + 1.4
-				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, end, 1))
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, end, 1, alive))
 				score += 62.0 if hit.is_empty() else from.distance_to(hit["position"])
 			for d in [0.0, 14.0, 28.0, 46.0]:                 # fairly level, dry, inside the crater floor
 				var q: Vector3 = p + way * d
@@ -1211,7 +1569,8 @@ func _find_range() -> Array:
 			lq.shape = lane_box
 			lq.transform = Transform3D(Basis(Vector3.UP, a), p + way * 21.0 + Vector3(0, 1.7, 0))
 			lq.collision_mask = 1
-			for h in space.intersect_shape(lq, 32):
+			lq.exclude = alive
+			for h in space.intersect_shape(lq, 512):
 				if h["collider"] is Node and not (h["collider"] as Node).is_in_group("terrain"):
 					score -= 30.0
 					var shapes: Array = (h["collider"] as Node).find_children("*", "CollisionShape3D", true, false)

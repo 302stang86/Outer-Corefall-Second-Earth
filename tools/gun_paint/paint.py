@@ -106,7 +106,7 @@ sc=trimesh.Scene(); from trimesh.visual.material import PBRMaterial; from trimes
 tex=im.resize((1024,1024),Image.LANCZOS) if len(sys.argv)>3 else im
 UV=np.stack([uv[:,0],1-uv[:,1]],1); mt=PBRMaterial(name='painted',baseColorTexture=tex,metallicFactor=0,roughnessFactor=.8)
 GL={'glow':[.10,.42,.55],'amber':[.55,.30,.06],'violet':[.30,.14,.60]}; gls={t:PBRMaterial(name=t,baseColorTexture=tex,metallicFactor=0,roughnessFactor=.4,emissiveFactor=e) for t,e in GL.items()}
-if 'knife' in src: v2=v2[:,[0,2,1]]*np.array([1,1,-1]); n2=n2[:,[0,2,1]]*np.array([1,1,-1])      # the game holds hand weapons along their own Y axis
+if any(k in src for k in('knife','dagger','machete','hatchet','fireaxe','shockbaton')): v2=v2[:,[0,2,1]]*np.array([1,1,-1]); n2=n2[:,[0,2,1]]*np.array([1,1,-1])      # the game holds hand weapons along their own Y axis
 jobs=[(nd,nd,mt,lambda i,nd=nd:nodes[i]==nd and tags[i] not in GL) for nd in dict.fromkeys(nodes)]+[(nd+'_Glow'+('' if t=='glow' else '_'+t),nd,gls[t],lambda i,nd=nd,t=t:nodes[i]==nd and tags[i]==t) for t in GL for nd in dict.fromkeys(nodes)]
 for nd,par,mt,pick in jobs:
     s=np.array([pick(i) for i in PT])

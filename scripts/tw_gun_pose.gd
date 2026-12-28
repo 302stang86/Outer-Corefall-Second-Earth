@@ -74,7 +74,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 	# ---- upper body: turned to the aim, right shoulder a little back for a long gun, leaning into looking up or down
 	if w > 0.001:
 		var f := _turn("Chest") * Vector3.BACK
-		var gap := wrapf(atan2(flat.x, flat.z) - (0.05 if pistol else 0.30) - atan2(f.x, f.z), -PI, PI)
+		var gap := wrapf(atan2(flat.x, flat.z) - (0.05 if pistol else float(spec.get("blade", 0.30))) - atan2(f.x, f.z), -PI, PI)
 		gap = clampf(gap, -1.5, 1.5) * w
 		var side := Vector3.UP.cross(flat).normalized()
 		for part in [["Spine", 0.45], ["Chest", 1.0]]:
@@ -107,10 +107,15 @@ func _process_modification_with_delta(_delta: float) -> void:
 	if pistol:
 		at_low = C + D * Vector3(-0.018 * _H, rs.y - rc.y - 0.125 * _H, front + 0.125 * _H)
 		var mid := C + D * Vector3(0.0, rs.y - rc.y, 0.0)
-		at_high = mid + high * Vector3(-0.012 * _H, 0.030 * _H, front + 0.235 * _H)
+		at_high = mid + high * Vector3(-0.012 * _H, 0.030 * _H, front + 0.235 * _H - float(spec.get("near", 0.0)))
 	else:
 		at_low = C + D * Vector3(-sx * 0.66, rs.y - rc.y - 0.052 * _H, front + 0.004) - low * Vector3(0, 0.060, spec["butt"])
 		at_high = C + D * Vector3(-sx * 0.60, rs.y - rc.y + 0.020 * _H, front + 0.004) - high * Vector3(0, 0.072, spec["butt"])
+	if spec.get("heavy", false):                                  # carried at the hip by a rear handle and one on top
+		low = _look(D * _dir(deg_to_rad(8.0), deg_to_rad(16.0)), D * Vector3.UP)
+		var hip := C + D * Vector3(-0.115 * _H, rs.y - rc.y - 0.205 * _H, 0.030 * _H)
+		at_low = hip - low * Vector3(0, 0.0265, spec["butt"])
+		at_high = hip + D * Vector3(0, 0.020 * _H, 0.020 * _H) - high * Vector3(0, 0.0265, spec["butt"])
 	var q := Quaternion(low.orthonormalized()).slerp(Quaternion(high.orthonormalized()), w)
 	var basis := Basis(q)
 	var at := at_low.lerp(at_high, w)
@@ -126,6 +131,11 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var g_at: Vector3 = h["d"] * (float(h["reach"]) * 0.80) + h["n"] * 0.0235 - h["t"] * 0.004
 	var ht := basis * hold.inverse()
 	var wrist := at - ht * g_at
+	if spec.get("heavy", false):                                  # fist round a handle that points along the gun, thumb forward, palm down and in
+		var gn := (Vector3(0.75, -0.66, 0.0)).normalized()
+		var gt := Vector3.BACK
+		ht = basis * Basis(gn, gt, gn.cross(gt)) * Basis(h["n"], h["t"], (h["n"] as Vector3).cross(h["t"])).inverse()
+		wrist = gun_xf * Vector3(0, 0.0265, spec["butt"]) - ht * ((h["d"] as Vector3) * (float(h["reach"]) * 0.80) + (h["n"] as Vector3) * 0.0235)
 	if right > 0.0:
 		var bolt: Vector3 = spec.get("bolt", Vector3.ZERO)
 		var reach := gun_xf * (bolt + Vector3(-0.02, -0.035, -0.09 - 0.075 * pull))
@@ -186,8 +196,12 @@ func _left_at(what: String, D: Basis) -> Transform3D:
 				d = Vector3(-0.62, -0.20, 0.55).normalized()
 				n = Vector3(-0.25, -1.0, -0.15)
 		_:
-			d = (Vector3(-0.30, -0.16, 0.94) if pistol else Vector3(-0.66, 0.16, 0.73)).normalized()
-			n = Vector3(-1.0, 0.05, 0.0) if pistol else Vector3(-0.20, 1.0, 0.0)
+			var upright: bool = pistol or spec.get("vfront", false)      # a second hand on the grip, or an upright front handle
+			d = (Vector3(-0.30, -0.16, 0.94) if upright else Vector3(-0.66, 0.16, 0.73)).normalized()
+			n = Vector3(-1.0, 0.05, 0.0) if upright else Vector3(-0.20, 1.0, 0.0)
+			if spec.get("heavy", false):
+				d = Vector3(-1.0, -0.12, 0.10).normalized()
+				n = Vector3(0.0, -1.0, 0.0)
 			touch = spec["front"]
 			if spec.get("pump", false):
 				touch += Vector3(0, 0, -0.085 * pull)

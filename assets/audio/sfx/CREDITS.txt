@@ -8,3 +8,9 @@ Pulse Pistol sounds are from the same CC0 library, renamed: pulse_shot_1 (laser_
 pulse_ready (zap_three_tone_up_48kHz_16bit_1_16s_01_s11).
 gun_shot_holdout, gun_shot_double and gun_shot_salvage are single shots cut from pi_hand_single_near_02, sg_single_near_02 and br_single_near_01 of the same CC0 library.
 ar_single_near_03 and sr_single_near_02 are unchanged.
+Weapon Batches 3 to 7, all from the same CC0 library (gun_shot_* are single shots cut from the named recording): gun_shot_machine_pistol pi_hand_single_near_05,
+smg pi_hand_single_near_06, security pi_hand_single_near_07, sawed_off sg_single_near_03, drum sg_single_near_06, tactical ar_single_near_02, battle mg_single_near_02,
+marksman sr_single_near_03, lmg mg_single_near_04, gatling mg_single_near_06, revolver pi_rev_single_near_02, scifi_pistol pi_hand_single_near_01, scifi_rifle mg_single_near_03,
+scifi_sniper sr_single_near_01, verdict pi_hand_single_near_03, undertaker pi_rev_single_near_04, titan sg_single_near_07.
+desperation_shot laser_heavy_0_68s_01_s15, paradox_shot laser_retro_003_s15, astral_shot laser_heavy_0_72s_02_s15, astral_charge power_up_0_8s_03_s11, arc_zap zap2_s11 (first 0.45 s),
+rivet_shot tube_plastic_whoosh_01_s32, spike_shot tube_plastic_whoosh_02_s32, melee_swing_* swing_0_32s and 0_36s_s37.

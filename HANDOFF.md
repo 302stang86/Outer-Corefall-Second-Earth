@@ -638,3 +638,10 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Outfits: Hale commander tunic, cargo pants, patrol boots, duty belt; Park hazard-stripe polo, mechanic coverall bottoms, steel-toe boots; Pilot horizon flight coverall, orbital service boots; Dario raglan shirt, jeans, field boots, belt; Lena teal v-neck tee, recon cargo pants, trail shoes (female files); Mae flannel work shirt, colorblock cargo pants, field boots, olive field jacket (female files). Lena and Mae female and Dario male are assumed from the names.
 - Not run in Godot. Unverified: fit and clipping on each body, load time at scene start, ChatGPT crew palette not applied (pieces keep their own colors).
 - Rollback: git revert of this commit.
+
+## Dec 28: weapon Batches 3 to 7 are in the Test World (28 weapons, all approved by Mitchell)
+- Test World only. The real game still never starts `scripts/tw_guns.gd`. Batches 6 and 7 are marked `test` (story: after Act 1; Legendary only as side-story rewards).
+- `scripts/tw_weapon_rack.gd`: five wall panels near the gun bench, one batch to a panel. Look at a weapon, E takes it or hangs it back. The LAYOUT table comes from `tools/gun_paint/rack_layout.py`; the panel and hook models from `tools/tw_props/set5.py`.
+- `scripts/tw_guns.gd`: 23 more guns in GUNS, 5 hand weapons in MELEE (key 9). New spec keys: burst, spin, charge, arc, beam, color, leaves, heavy, turns, loader, blade, near, nocase, big. New ammo: rivets, spikes, heavy rounds, Astrinium slugs. EVERY damage, magazine and ammo number is a TEST number until Mitchell decides.
+- `scripts/tw_melee_pose.gd`: closes the hand round any hand weapon (bat and knife included), in the Test World only; two-handed carry for the Fire Axe.
+- Models: `weapon_dagger/machete/hatchet/fireaxe/shockbaton.glb` (along +Y, edge at +Z) and `tw_gun_*.glb`, painted from CB-equipment `js/firearms.js` with `tools/gun_paint`.
