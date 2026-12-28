@@ -115,6 +115,14 @@ void fragment() {
 }
 """
 
+# The outside pictures. In the Test World "play the opening" preview (ShuttleInterior.new_look) ChatGPT's Batch B versions are used.
+static func _otex(name: String, ext: String = "png") -> Texture2D:
+	if ShuttleInterior.new_look:
+		var np := "res://assets/textures/outer/oc_outer_%s_v1.png" % name
+		if ResourceLoader.exists(np):
+			return load(np) as Texture2D
+	return load("res://assets/textures/outer/%s.%s" % [name, ext]) as Texture2D
+
 static func _noise() -> NoiseTexture2D:
 	var fn := FastNoiseLite.new()
 	fn.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
@@ -145,8 +153,8 @@ static func build(st: Node3D, ground: Node3D, procedural: bool = false) -> void:
 		var tm := ShaderMaterial.new()
 		tm.shader = tsh
 		tm.set_shader_parameter("noise_tex", nt)
-		tm.set_shader_parameter("cliff_tex", load("res://assets/textures/outer/cliff.png"))
-		tm.set_shader_parameter("grass_tex", load("res://assets/textures/outer/grass.png"))
+		tm.set_shader_parameter("cliff_tex", _otex("cliff"))
+		tm.set_shader_parameter("grass_tex", _otex("grass"))
 		tm.set_shader_parameter("craters", craters)
 		terrain.material_override = tm
 		terrain.extra_cull_margin = 4000.0
@@ -312,7 +320,7 @@ static func sky_bodies(st: Node3D, earth_pos: Vector3) -> void:
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-		m.albedo_texture = load("res://assets/textures/outer/%s.png" % cfg[0])
+		m.albedo_texture = _otex(cfg[0])
 		m.albedo_color = Color(1, 1, 1, 1)
 		q.material_override = m
 		q.position = cfg[1]
@@ -368,7 +376,7 @@ static func painted(st: Node3D, cam_pos: Vector3, look_pt: Vector3) -> Node3D:
 	sh.code = PAINT
 	var m := ShaderMaterial.new()
 	m.shader = sh
-	m.set_shader_parameter("img", load("res://assets/textures/outer/planet.jpg"))
+	m.set_shader_parameter("img", _otex("planet", "jpg"))
 	q.material_override = m
 	var holder := Node3D.new()
 	st.add_child(holder)
