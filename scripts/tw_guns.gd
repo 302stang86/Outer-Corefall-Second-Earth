@@ -1061,10 +1061,15 @@ func _take_ammo(_p: Player) -> void:
 
 # A level spot near Shela's house with the longest clear view away from the buildings, the people and the farm.
 func _find_range() -> Array:
+	var began := Time.get_ticks_msec()
 	var space := get_world_3d().direct_space_state
 	var best := [crater.house_center + Vector3(20, 0, 8), Vector3(1, 0, 0)]
 	var top := -INF
-	for spot in [Vector3(20, 0, 6), Vector3(20, 0, 14), Vector3(-20, 0, 8), Vector3(-20, 0, 16), Vector3(24, 0, -8), Vector3(-24, 0, -6), Vector3(12, 0, 24), Vector3(-10, 0, 26), Vector3(28, 0, 22), Vector3(-28, 0, 24)]:
+	var spots: Array = []
+	for r in [20.0, 28.0, 36.0, 44.0]:
+		for k in 16:
+			spots.append(Vector3(sin(TAU * k / 16.0), 0, cos(TAU * k / 16.0)) * float(r))
+	for spot in spots:
 		var p: Vector3 = crater.house_center + spot
 		p.y = crater.terrain.height_at(p.x, p.z)
 		var shape := BoxShape3D.new()
@@ -1091,8 +1096,22 @@ func _find_range() -> Array:
 			for d in [0.0, 14.0, 28.0, 46.0]:                 # fairly level, dry, inside the crater floor
 				var q: Vector3 = p + way * d
 				score -= absf(crater.terrain.height_at(q.x, q.z) - p.y) * 9.0
+				score -= p.distance_to(crater.house_center) * 0.2
 				if not TwWildlife.walkable(Vector2(q.x, q.z) / FT):
 					score -= 200.0
+			# trees beside the lane hang their branches across it, so anything standing near the lane counts against it
+			var lane_box := BoxShape3D.new()
+			lane_box.size = Vector3(13.0, 2.4, 54.0)
+			var lq := PhysicsShapeQueryParameters3D.new()
+			lq.shape = lane_box
+			lq.transform = Transform3D(Basis(Vector3.UP, a), p + way * 21.0 + Vector3(0, 1.7, 0))
+			lq.collision_mask = 1
+			for h in space.intersect_shape(lq, 32):
+				if h["collider"] is Node and not (h["collider"] as Node).is_in_group("terrain"):
+					score -= 30.0
+					var shapes: Array = (h["collider"] as Node).find_children("*", "CollisionShape3D", true, false)
+					if shapes.size() == 1 and shapes[0].shape is BoxShape3D and (shapes[0].shape as BoxShape3D).size.x > 5.0:
+						score -= 150.0                        # a fence line or a building
 			for n in get_tree().get_nodes_in_group("npc"):
 				var to: Vector3 = (n as Node3D).global_position - p
 				if to.length() < 80.0 and to.normalized().dot(way) > 0.85:
@@ -1100,6 +1119,7 @@ func _find_range() -> Array:
 			if score > top:
 				top = score
 				best = [p, way]
+	print("TwGuns: range placed in %d ms, score %d" % [Time.get_ticks_msec() - began, top])
 	return best
 
 # A steel plate on chains. It rings and swings when hit.

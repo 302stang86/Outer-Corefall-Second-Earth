@@ -73,7 +73,7 @@ func _count() -> void:
 	var s: Dictionary = guns.spec()
 	if s.is_empty():
 		return
-	var r := Rect2(size.x - 262.0, size.y - 206.0, 242.0, 78.0)
+	var r := Rect2(size.x - 262.0, size.y - 236.0, 242.0, 78.0)
 	var n: int = guns.loaded[guns.cur]
 	var low := n <= int(ceil(float(s["size"]) * 0.25))
 	CyberDraw.frame(self, r, CyberDraw.ACCENT, 9.0, CyberDraw.FILL, 0.8, false)
