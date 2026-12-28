@@ -62,7 +62,7 @@ func _au(m: String) -> void:
 # Batch E: with the preview look on and parental controls filtering swearing, the family-safe wording plays with its voice clip
 # (the subtitle waits for the whole clip, never less than before). Otherwise the old line and timing play unchanged.
 func _vsay(key: String, clip: float, fam_who: String, fam_text: String, who: String, text: String, hold: float = -1.0) -> void:
-	if ShuttleInterior.new_look and _aud != null and ParentalControls.swearing_blocked():
+	if ShuttleInterior.new_look and _aud != null:      # in the preview the family-safe voices always play, so they can be heard
 		var base := hold if hold > 0.0 else 0.9 + 0.028 * fam_text.length()
 		_au_voice(key)
 		await say(fam_who, fam_text, maxf(base, clip + 0.12))

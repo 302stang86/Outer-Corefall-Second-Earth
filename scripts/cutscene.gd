@@ -19,7 +19,8 @@ uniform float sec = 0.0;
 uniform float tint = 1.0;
 uniform float glitch = 0.0;
 uniform float dark = 1.0;
-uniform float fuzz = 0.0;
+uniform float vhs = 0.0;
+float vh(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void fragment() {
 	vec2 c = SCREEN_UV - vec2(0.5);
@@ -43,20 +44,29 @@ void fragment() {
 	col *= 1.0 - smoothstep(0.12, 0.62, r) * 0.6;
 	float g = fract(sin(dot(uv * vec2(1920.0, 1080.0) + vec2(time_s * 61.0, time_s * 37.0), vec2(12.9898, 78.233))) * 43758.5453);
 	col += (g - 0.5) * 0.055;
-	if (sec > 0.0) {
+	if (sec > 0.0 && vhs > 0.5) {
+		// Preview look: the VHS tape recipe from Mitchell's Video Styler (jumping scan lines, rolling band, static fuzz) plus a green hue.
+		float ln = floor(uv.y * 1080.0 / 3.0);
+		float jit = (vh(vec2(ln, floor(time_s * 24.0))) - 0.5) * 2.0 / 1920.0;
+		float bnd = smoothstep(0.04, 0.0, abs(uv.y - fract(1.0 - time_s * 0.17)));
+		jit += bnd * (vh(vec2(ln, time_s)) - 0.5) * 30.0 / 1920.0;
+		vec2 pp = uv + vec2(jit, 0.0);
+		float sh = 4.0 / 1920.0;
+		vec3 v = vec3(texture(screen_tex, pp + vec2(sh, 0.0)).r, (texture(screen_tex, pp).g + texture(screen_tex, pp + vec2(sh * 0.5, 0.0)).g) * 0.5, texture(screen_tex, pp - vec2(sh, 0.0)).b);
+		float lv = dot(v, vec3(0.299, 0.587, 0.114));
+		v = mix(vec3(lv), v, 0.8) * 0.9 + 0.06;
+		v = mix(v, vec3(lv) * vec3(0.62, 1.0, 0.7) + vec3(0.0, 0.02, 0.0), 0.8 * tint);
+		v += (vh(uv * vec2(1920.0, 1080.0) + fract(time_s) * 311.0) - 0.5) * 0.12 + bnd * 0.08;
+		v *= 0.93 + 0.07 * step(0.5, fract(uv.y * 1080.0 / 3.0));
+		col = mix(col, v, sec);
+		col *= mix(1.0, dark, sec);
+	} else if (sec > 0.0) {
 		float lum = dot(col, vec3(0.299, 0.587, 0.114));
 		vec3 cam_col = vec3(lum * 1.1) * vec3(0.7, 1.0, 0.78) + vec3(0.0, 0.015, 0.0);
 		col = mix(col, cam_col, sec * tint);
 		col *= 1.0 - 0.16 * sec * (0.5 + 0.5 * sin(uv.y * 540.0 * 6.2831));
 		col += sec * 0.035 * smoothstep(0.92, 1.0, sin(uv.y * 3.0 - time_s * 0.6));
 		col += (g - 0.5) * 0.05 * sec;
-		col *= mix(1.0, dark, sec);
-		float fk = fuzz * sec;
-		col *= 1.0 + fk * (hash(vec2(floor(time_s * 11.0), 1.7)) - 0.5) * 0.4;
-		float ln = step(0.982, hash(vec2(floor(uv.y * 220.0), floor(time_s * 16.0))));
-		col += fk * ln * 0.22;
-		col += fk * smoothstep(0.965, 1.0, fract(uv.y * 0.7 - time_s * 0.13)) * 0.12;
-		col += (g - 0.5) * 0.11 * fk;
 	}
 	if (glitch > 0.6) {
 		col = mix(col, vec3(g), (glitch - 0.6) * 2.0);
@@ -556,7 +566,7 @@ func _process(delta: float) -> void:
 		_grade.set_shader_parameter("tint", _tint)
 		_grade.set_shader_parameter("glitch", _glitch)
 		_grade.set_shader_parameter("dark", 0.72 if _c else 1.0)
-		_grade.set_shader_parameter("fuzz", 1.0 if _c else 0.0)
+		_grade.set_shader_parameter("vhs", 1.0 if _c else 0.0)
 	if _dof != null:
 		var d := maxf(dir.length(), 0.5)
 		_dof.dof_blur_far_distance = d * 1.6
