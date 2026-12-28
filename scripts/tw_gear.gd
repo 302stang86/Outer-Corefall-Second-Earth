@@ -218,21 +218,56 @@ func dress() -> void:
 			c.queue_free()
 		elif c is MeshInstance3D:
 			c.visible = false      # the clothes built into the player model
+	var used := {}
 	for n in screen._nodes.values():
 		if not n.visible:
 			continue
 		for m in n.find_children("*", "MeshInstance3D", true, false):
-			if not m.visible or m.mesh == null:
+			if not m.visible or m.mesh == null or m.mesh.get_surface_count() == 0:
 				continue
 			var c := MeshInstance3D.new()
 			c.set_meta("gear", true)
 			c.name = m.name
-			c.mesh = m.mesh
+			c.mesh = _lean(m.mesh)
+			used[m.mesh] = true
 			c.skin = m.skin
 			c.transform = m.transform
 			c.material_override = m.material_override
 			for s in m.mesh.get_surface_count():
 				c.set_surface_override_material(s, m.get_surface_override_material(s))
-			c.cast_shadow = m.cast_shadow
+			c.cast_shadow = m.cast_shadow if m.get_aabb().get_longest_axis_size() > 0.25 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			sk.add_child(c)
 			c.skeleton = NodePath("..")
+	for k in _light.keys():
+		if not used.has(k):
+			_light.erase(k)
+	screen.drop_unworn()
+
+# A copy of a worn mesh with lighter versions built in. Godot picks one by size on screen, and uses the lightest for shadows. Equipment is
+# loaded while the game runs, so it does not get these from the importer the way every other model does.
+var _light := {}              # mesh from the screen -> its copy with lighter versions
+func _lean(mesh: Mesh) -> Mesh:
+	if _light.has(mesh):
+		return _light[mesh]
+	var out := mesh
+	if mesh is ArrayMesh and mesh.get_blend_shape_count() == 0:
+		var im := ImporterMesh.new()
+		for s in mesh.get_surface_count():
+			var arrays: Array = mesh.surface_get_arrays(s)
+			var count: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			if arrays[Mesh.ARRAY_INDEX] == null:
+				arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(range(count))
+			im.add_surface(mesh.surface_get_primitive_type(s), arrays, [], {}, mesh.surface_get_material(s), mesh.surface_get_name(s), mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+		im.generate_lods(25.0, 60.0, [])
+		out = im.get_mesh()
+	_light[mesh] = out
+	return out
+
+# One line in the log every few seconds, so a freeze on Mitchell's PC can be traced (Test World only).
+var _log_in := 5.0
+func _process(delta: float) -> void:
+	_log_in -= delta
+	if _log_in > 0.0:
+		return
+	_log_in = 5.0
+	print("load: fps %d  triangles %dk  draws %d  video %d MB  worn %d  riding %s" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1.0e6, screen.worn.size(), player.riding != null])

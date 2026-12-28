@@ -296,6 +296,9 @@ func _matte(n: Node) -> void:
 		var mi := m as MeshInstance3D
 		if mi.mesh == null:
 			continue
+		# bolts, levers and lamps are too small for their shadows to be seen, and each one costs a draw in every shadow pass
+		if (mi.global_transform.basis.get_scale() * mi.mesh.get_aabb().size).length() < 0.34:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mi.mesh.get_surface_count():
 			var mat := mi.get_active_material(i)
 			if mat is StandardMaterial3D:

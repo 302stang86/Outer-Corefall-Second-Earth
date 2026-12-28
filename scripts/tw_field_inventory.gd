@@ -150,3 +150,15 @@ func _show_tip(it: Dictionary, b: Control) -> void:
 	if rarity.has(it["id"]):
 		_tip_text.text = _tip_text.text.replace("\nWeight:", "\nRarity: %s (test)\nWeight:" % RARITY[rarity[it["id"]]][0])
 		_tip.reset_size()
+
+# Frees every loaded model that is not being worn, so trying on a lot of gear does not fill the graphics memory.
+func drop_unworn() -> void:
+	var keep := ["base_%s.glb.gz" % gender[0]]
+	for it in worn.values():
+		keep.append(it["files"].get(gender, ""))
+	for f in _nodes.keys():
+		if not (f in keep):
+			_nodes[f].free()
+			_nodes.erase(f)
+	_lifted = _lifted.filter(func(m): return is_instance_valid(m))
+	_lift_cache.clear()
