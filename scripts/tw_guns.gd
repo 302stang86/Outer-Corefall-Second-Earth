@@ -1,5 +1,5 @@
 extends Node3D
-# Aiming, firing, ammunition and reloading. In the real game and the Test World alike; the real game saves it (state() and _saved).
+# Aiming, firing, ammunition and reloading. Test World only for now (Mitchell, Dec 28); main.gd does not start it in the real game.
 # The guns wait on a bench by a small practice range near Shela's house. You carry one handgun (key 7) and one long gun (key 8); the mouse
 # wheel goes through everything you can hold. Right click aims, left click fires, R reloads.
 #
@@ -22,15 +22,29 @@ const GUNS := {
 	"pulse_pistol": {"name": "Pulse Pistol", "model": "tw_gun_pulse_pistol", "side": true, "ammo": "cell", "size": 16, "damage": 16.0, "pellets": 1, "gap": 0.24, "auto": false, "energy": true, "test": true,
 		"spread": [2.2, 0.35], "range": 120.0, "fov": 52.0, "kick": 0.5, "reload": 1.8, "how": "mag", "moves": "", "travel": 0.0,
 		"shot": ["pulse_shot_1", "pulse_shot_2"], "pistol": true, "front": Vector3(0.020, -0.016, 0.012), "butt": -0.05, "muzzle": Vector3(0, 0.0355, 0.187), "mag": Vector3(0, -0.058, -0.022), "port": Vector3(-0.017, 0.055, 0.05)},
+	"holdout_pistol": {"name": "Holdout Pistol", "model": "tw_gun_holdout_pistol", "side": true, "ammo": "light", "size": 7, "damage": 11.0, "pellets": 1, "gap": 0.18, "auto": false,
+		"spread": [3.2, 0.70], "range": 60.0, "fov": 54.0, "kick": 1.0, "reload": 1.5, "how": "mag", "moves": "Slide", "travel": 0.020,
+		"shot": ["gun_shot_holdout"], "pistol": true, "front": Vector3(0.018, -0.014, 0.010), "butt": -0.05, "muzzle": Vector3(0, 0.0375, 0.097), "mag": Vector3(0, -0.062, -0.014), "port": Vector3(-0.012, 0.048, 0.03)},
 	"carbine_rifle": {"name": "Carbine Rifle", "model": "tw_gun_carbine_rifle", "side": false, "ammo": "rifle", "size": 30, "damage": 13.0, "pellets": 1, "gap": 0.11, "auto": true,
-		"spread": [2.8, 0.28], "range": 300.0, "fov": 46.0, "kick": 0.42, "reload": 2.2, "how": "mag", "moves": "", "travel": 0.0,
-		"shot": ["ar_single_near_01", "ar_single_near_02"], "pistol": false, "front": Vector3(0, 0.067, 0.275), "butt": -0.275, "muzzle": Vector3(0, 0.094, 0.56), "mag": Vector3(0, -0.115, 0.135), "port": Vector3(-0.02, 0.094, 0.07)},
+		"spread": [2.8, 0.28], "range": 300.0, "fov": 46.0, "kick": 0.42, "reload": 2.2, "how": "mag", "moves": "Handle", "travel": 0.040,
+		"shot": ["ar_single_near_01", "ar_single_near_02", "ar_single_near_03"], "pistol": false, "front": Vector3(0, 0.063, 0.240), "butt": -0.275, "muzzle": Vector3(0, 0.090, 0.560), "mag": Vector3(0, -0.088, 0.115), "port": Vector3(-0.02, 0.092, 0.07)},
+	"salvage_rifle": {"name": "Salvage Rifle", "model": "tw_gun_salvage_rifle", "side": false, "ammo": "rifle", "size": 15, "damage": 20.0, "pellets": 1, "gap": 0.28, "auto": false,
+		"spread": [3.6, 0.80], "range": 200.0, "fov": 48.0, "kick": 1.1, "reload": 2.5, "how": "mag", "moves": "Handle", "travel": 0.045,
+		"shot": ["gun_shot_salvage"], "pistol": false, "front": Vector3(0, 0.0625, 0.255), "butt": -0.325, "muzzle": Vector3(0, 0.086, 0.640), "mag": Vector3(0, -0.095, 0.120), "port": Vector3(-0.025, 0.09, 0.09)},
+	# lever: a part that turns on a pin (hinge, degrees). The right hand goes with it.
+	"lever_rifle": {"name": "Lever-Action Rifle", "model": "tw_gun_lever_rifle", "side": false, "ammo": "rifle", "size": 8, "damage": 34.0, "pellets": 1, "gap": 0.72, "auto": false,
+		"spread": [3.0, 0.22], "range": 350.0, "fov": 46.0, "kick": 1.7, "reload": 0.56, "how": "shells", "moves": "Lever", "travel": 0.0, "hinge": Vector3(0, 0.026, 0.122), "swing": -46.0, "lever": true,
+		"shot": ["sr_single_near_02"], "pistol": false, "front": Vector3(0, 0.038, 0.275), "butt": -0.325, "muzzle": Vector3(0, 0.086, 0.640), "mag": Vector3(-0.012, 0.030, 0.105), "mag_home": Vector3(-0.022, 0.052, 0.095), "mag_turn": 90.0, "port": Vector3(0, 0.112, 0.10)},
+	# opens: the barrels swing down on a pin, the empty shells jump out and two fresh ones go in from above
+	"double_barrel": {"name": "Double-Barrel Shotgun", "model": "tw_gun_double_barrel", "side": false, "ammo": "shell", "size": 2, "damage": 8.0, "pellets": 9, "gap": 0.30, "auto": false,
+		"spread": [4.6, 2.8], "range": 55.0, "fov": 52.0, "kick": 3.2, "reload": 0.60, "how": "shells", "moves": "Barrels", "travel": 0.0, "hinge": Vector3(0, 0.036, 0.100), "swing": 34.0, "opens": true, "twin": 0.0118,
+		"shot": ["gun_shot_double"], "pistol": false, "front": Vector3(0, 0.034, 0.230), "butt": -0.345, "muzzle": Vector3(0, 0.078, 0.715), "mag": Vector3(0.010, 0.098, 0.080), "mag_home": Vector3(0.0, 0.090, 0.095), "mag_turn": 124.0, "over": true, "port": Vector3(0, 0.10, 0.09)},
 	"pump_shotgun": {"name": "Pump Shotgun", "model": "tw_gun_pump_shotgun", "side": false, "ammo": "shell", "size": 6, "damage": 7.0, "pellets": 9, "gap": 0.85, "auto": false,
 		"spread": [4.2, 2.4], "range": 60.0, "fov": 52.0, "kick": 2.6, "reload": 0.62, "how": "shells", "moves": "Pump", "travel": 0.085, "pump": true,
 		"shot": ["sg_single_near_04"], "pistol": false, "front": Vector3(0, 0.040, 0.335), "butt": -0.33, "muzzle": Vector3(0, 0.094, 0.605), "mag": Vector3(0, 0.012, 0.11), "mag_home": Vector3(0, 0.03, 0.10), "port": Vector3(-0.02, 0.088, 0.10)},
 	"scoped_rifle": {"name": "Scoped Rifle", "model": "tw_gun_scoped_rifle", "side": false, "ammo": "rifle", "size": 5, "damage": 60.0, "pellets": 1, "gap": 1.35, "auto": false,
-		"spread": [3.4, 0.02], "range": 900.0, "fov": 14.0, "scope": true, "kick": 2.2, "reload": 2.6, "how": "mag", "moves": "Bolt", "travel": 0.075, "bolt": Vector3(-0.0605, 0.0755, 0.0),
-		"shot": ["sr_single_near_04"], "pistol": false, "front": Vector3(0, 0.039, 0.250), "butt": -0.335, "muzzle": Vector3(0, 0.096, 0.785), "mag": Vector3(0, -0.030, 0.128), "port": Vector3(-0.02, 0.10, 0.09)},
+		"spread": [3.4, 0.02], "range": 900.0, "fov": 14.0, "scope": true, "kick": 2.2, "reload": 2.6, "how": "mag", "moves": "Bolt", "travel": 0.075, "bolt": Vector3(-0.052, 0.042, -0.022),
+		"shot": ["sr_single_near_04"], "pistol": false, "front": Vector3(0, 0.036, 0.260), "butt": -0.345, "muzzle": Vector3(0, 0.084, 0.765), "mag": Vector3(0, 0.004, 0.112), "port": Vector3(-0.02, 0.09, 0.08)},
 }
 const AMMO := {"light": ["Light rounds", 72], "rifle": ["Rifle rounds", 120], "shell": ["Shells", 30], "cell": ["Power cells", 80]}      # name, most you can carry (testing)
 
@@ -269,7 +283,8 @@ func _part(n: String) -> Node3D:
 	return _models[cur].find_child(n, true, false) as Node3D if _models.has(cur) else null
 
 func muzzle() -> Vector3:
-	return _sk.global_transform * (_pose.gun_xf * (spec()["muzzle"] as Vector3)) if is_instance_valid(_pose) and out else player.global_position + Vector3.UP * 1.4
+	var tip: Vector3 = spec().get("muzzle", Vector3.ZERO) + Vector3(float(spec().get("twin", 0.0)) * (1.0 if int(loaded.get(cur, 0)) % 2 == 1 else -1.0), 0, 0)      # two barrels take turns
+	return _sk.global_transform * (_pose.gun_xf * tip) if is_instance_valid(_pose) and out else player.global_position + Vector3.UP * 1.4
 
 # ------------------------------------------------------------------ every physics step (called from the player, before it moves)
 func step(delta: float) -> void:
@@ -490,7 +505,7 @@ func _shoot(s: Dictionary) -> void:
 	_climb = (_climb + Vector2(sway, k) * 0.8).limit_length(0.12)
 	_flash(from, base, int(s["pellets"]) > 1, s.get("energy", false))
 	_sound(s["shot"][randi() % (s["shot"] as Array).size()], from, 2.0, randf_range(0.96, 1.04), 260.0)
-	if s["moves"] != "" or cur == "carbine_rifle":
+	if s["moves"] != "" and not s.get("opens", false):
 		_cycle = 0.0
 	if s["how"] == "mag" and not s.get("scope", false) and not s.get("energy", false):
 		_casing(false)
@@ -577,6 +592,13 @@ func _cycle_step(delta: float) -> void:
 			_sound("sg_bolt_near_02", muzzle(), -4.0)
 		if before < 0.40 and _cycle >= 0.40:
 			_casing(true)
+	elif s.get("lever", false):
+		done = 0.62
+		pull = smoothstep(0.12, 0.30, _cycle) * (1.0 - smoothstep(0.36, 0.56, _cycle))
+		if before < 0.14 and _cycle >= 0.14:
+			_sound("gun_bolt", muzzle(), -6.0, 1.25)
+		if before < 0.28 and _cycle >= 0.28:
+			_casing(false)
 	elif s["moves"] == "Bolt":
 		done = 1.25
 		hand = smoothstep(0.15, 0.38, _cycle) * (1.0 - smoothstep(0.98, 1.22, _cycle))
@@ -598,7 +620,10 @@ func _set_pull(pull: float, hand: float) -> void:
 	var s := spec()
 	if s.get("moves", "") != "":
 		var p := _part(s["moves"])
-		if p != null:
+		if p != null and s.has("hinge"):
+			var pin: Vector3 = s["hinge"]
+			p.transform = Transform3D(Basis(), pin) * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(float(s["swing"])) * pull), Vector3.ZERO) * Transform3D(Basis(), -pin)
+		elif p != null:
 			p.position.z = -float(s["travel"]) * pull
 
 # ------------------------------------------------------------------ reloading
@@ -667,7 +692,7 @@ func _reload_step(delta: float) -> void:
 		if _reload["empty"]:
 			var u := t - 0.90 * T
 			if _once("charge", 0.90 * T + 0.10, t):
-				_sound({"handgun": "gun_slide", "scoped_rifle": "gun_bolt", "pulse_pistol": "pulse_ready"}.get(cur, "gun_charge"), hold, -14.0 if s.get("energy", false) else -5.0)
+				_sound({"handgun": "gun_slide", "holdout_pistol": "gun_slide", "scoped_rifle": "gun_bolt", "pulse_pistol": "pulse_ready"}.get(cur, "gun_charge"), hold, -14.0 if s.get("energy", false) else -5.0)
 			var hand := smoothstep(0.0, 0.14, u) * (1.0 - smoothstep(0.40, 0.55, u)) if s["moves"] == "Bolt" else 0.0
 			_set_pull(smoothstep(0.10, 0.24, u) * (1.0 - smoothstep(0.28, 0.40, u)), hand)
 		if t >= all:
@@ -677,7 +702,14 @@ func _reload_step(delta: float) -> void:
 	var step := float(s["reload"])
 	var lead := 0.38
 	if not _reload["end"]:
-		_pose.tilt = smoothstep(0.0, 0.3, t)
+		_pose.tilt = smoothstep(0.0, 0.3, t) * (0.25 if s.get("opens", false) else 1.0)
+		if s.get("opens", false):
+			_set_pull(smoothstep(0.05, 0.30, t), 0.0)
+			if _once("open", 0.05, t):
+				_sound("gun_charge", hold, -6.0, 0.85)
+			if _once("spent", 0.27, t):
+				for i in int(s["size"]) - int(loaded[cur]):
+					_casing(true)
 		var shell: Node3D = _pose.mag
 		if t < lead:
 			_hand_path(t / lead, [[0.0, "fore"], [1.0, "belt"]])
@@ -700,13 +732,18 @@ func _reload_step(delta: float) -> void:
 	if _pose.mag != null and e > 0.05:
 		_pose.mag.visible = false
 	_hand_path(e / 0.32, [[0.0, "mag"], [1.0, "fore"]])
-	_pose.tilt = 1.0 - smoothstep(0.1, 0.4, e)
+	_pose.tilt = (1.0 - smoothstep(0.1, 0.4, e)) * (0.25 if s.get("opens", false) else 1.0)
 	var last := 0.42
-	if _reload["empty"]:
+	if s.get("opens", false):
+		last = 0.55
+		_set_pull(1.0 - smoothstep(0.22, 0.40, e), 0.0)
+		if _once("close", 0.0, 1.0 if e > 0.34 else -1.0):
+			_sound("gun_slide", hold, -4.0, 0.8)
+	elif _reload["empty"]:
 		last = 0.85
 		_set_pull(smoothstep(0.40, 0.54, e) * (1.0 - smoothstep(0.58, 0.74, e)), 0.0)
 		if _once("pump", 0.0, 1.0 if e > 0.40 else -1.0):
-			_sound("sg_bolt_near_02", hold, -4.0)
+			_sound("sg_bolt_near_02" if s.get("pump", false) else "gun_bolt", hold, -4.0)
 	if e >= last:
 		_stop_reload()
 
@@ -1029,7 +1066,7 @@ func _process(delta: float) -> void:
 					c["spin"] *= 0.5
 
 # ------------------------------------------------------------------ the bench and the practice range
-const LIE := {"pulse_pistol": -0.72, "handgun": -1.02, "carbine_rifle": -0.40, "pump_shotgun": 0.12, "scoped_rifle": 0.62}        # place along the bench
+const LIE := {"handgun": -1.06, "holdout_pistol": -0.88, "pulse_pistol": -0.70, "carbine_rifle": -0.46, "salvage_rifle": -0.17, "pump_shotgun": 0.10, "double_barrel": 0.33, "lever_rifle": 0.55, "scoped_rifle": 0.78}        # place along the bench
 var _on_bench := {}
 var targets: Array = []
 var bench: Node3D

@@ -11,6 +11,8 @@ PAL={'metal':('#2B2E34','#5B6067','#8F969B','#CFC4B4'),'steel':('#3C4147','#7B81
  'poly':('#1F2226','#3A3D42','#686C71','#9A948B'),'blade':('#23262C','#3A3F47','#6D747B','#B9B2A6'),'edge':('#7B7E80','#A5A7A5','#CDCBC4','#E0D8CB'),'slate':('#29333F','#46566A','#73869A','#B5B9B8'),
  'ivory':('#9C8769','#D0BA98','#E6D6BB','#C98F5C'),'wrap':('#1E2024','#34373C','#5D5C5B','#8A7763'),'glow':('#2E93B8','#5CC4E0','#C0E9FA','#E6FAFF'),
  'bronze':('#573A20','#8F6236','#BE8D56','#DAB682'),
+ 'navy':('#282C34','#4B525C','#87929A','#CFC4B4'),'rust':('#48291F','#794A38','#A66C54','#CDB29C'),'chest':('#43281B','#74442E','#A26948','#CFA484'),
+ 'brown':('#33261E','#5C4536','#8A6C55','#AE9470'),'khaki':('#4E4534','#82745A','#AB9978','#CBBDA4'),'cloth':('#5A4F3E','#938572','#C0B29B','#DDD2BE'),'leather':('#432E1D','#74563A','#A98860','#CBB593'),'lens':('#1B2B3B','#33526B','#7FA3B5','#7FA3B5'),
  'brass':('#6B5233','#A98A58','#CDB183','#E0CFA9'),'hole':('#0B0C0E','#121418','#1A1D21','#1A1D21')}
 parts=json.load(open(src)); V=[];N=[];PT=[];tags=[]
 def node(p,a,z):
@@ -34,7 +36,7 @@ for k,l in E.items():
     (t,a,b),(u,_,_)=l; c=fn[t]@fn[u]
     if c<np.cos(np.radians(31)) and (cen[u]-v[a])@fn[t]<0: P0.append(v[a]);P1.append(v[b])
 P0,P1=np.array(P0),np.array(P1); tE=[]
-for a,b in zip(P0,P1): m=max(2,int(np.linalg.norm(b-a)/.0008)); tE.append(a+(b-a)*np.linspace(0,1,m)[:,None])
+for a,b in zip(P0,P1): m=max(2,int(np.linalg.norm(b-a)/(.00025 if 'holdout' in src else .0008))); tE.append(a+(b-a)*np.linspace(0,1,m)[:,None])
 kE=cKDTree(np.vstack(tE))
 # ---- unwrap
 at=xatlas.Atlas(); at.add_mesh(v.astype(np.float32),f.astype(np.uint32),n.astype(np.float32)); po=xatlas.PackOptions(); po.resolution=S; po.padding=5; po.bilinear=True; at.generate(pack_options=po)
@@ -73,6 +75,7 @@ crease=np.zeros(len(P)); smp=rng.choice(len(P),min(len(P),700000),False);
 kd=cKDTree(P[smp]); d,j=kd.query(P,k=24,distance_upper_bound=.007); oth=np.where(j<len(smp),I[smp][np.minimum(j,len(smp)-1)]!=I[:,None],False)
 front=np.where(oth,(np.einsum('ijk,ik->ij',P[smp][np.minimum(j,len(smp)-1)]-P[:,None],Q)>.0004),False)
 dd=np.where(front,d,.007).min(1); crease=1-np.clip(dd/.007,0,1)
+if 'holdout' in src: q=cKDTree(P[::3]); _,j=q.query(P,k=36,workers=2); crease=crease[::3][j].mean(1)
 ext=np.array([np.sort(np.ptp(np.array(p['pos']).reshape(-1,3),axis=0))[:2] for p in parts]); thin=np.clip(ext[:,0]/.020,.12,1)[I]*np.clip(ext[:,1]/.03,.35,1)[I]; groove=(ext[:,0]<.0016)[I]
 br=patches(P,.030,21); b2=patches(P,.013,55); n1=lattice(P/.004,5); n2_=lattice(P/.0016,6); big=lattice(P/.055,8)
 mix=lambda a,b,t:a*(1-t[:,None])+b*t[:,None]
@@ -80,18 +83,19 @@ for t in set(tags):
     m=tag==t; dk,md,lt,wr=[hx(h)[None] for h in PAL[t]]; k=m.sum()
     if not k: continue
     val=.48+.20*(br[m]-.5)+.12*(b2[m]-.5)+.17*Q[m,1]+.10*(big[m]-.5)
-    if t=='furn':
+    if t in('furn','chest'):
         p=P[m] if 'handgun' not in src else P[m][:,[0,2,1]]; warp=lattice(p/np.array([.03,.03,.10]),31)*2.2; g=np.sin((p[:,1]*330+p[:,0]*260+warp*5.0+p[:,2]*14)); fine=lattice(p/np.array([.0022,.0022,.045]),32)
         val=val+.13*np.sign(g)*np.abs(g)**.6+.20*(fine-.5)
     c=np.where((val<.5)[:,None],mix(dk.repeat(k,0),md.repeat(k,0),np.clip(val/.5,0,1)),mix(md.repeat(k,0),lt.repeat(k,0),np.clip((val-.5)/.62,0,1)))
+    if t=='cloth': fib=lattice(P[m]/np.array([.0011,.0011,.0011]),72); c=c*(1+.20*(fib-.5))[:,None]
     if t=='wrap': fib=lattice(P[m]/np.array([.0009,.0009,.006]),71); c=c*(1+.22*(fib-.5))[:,None]
     if t=='glow': q=P[m]; c=mix(md.repeat(k,0),lt.repeat(k,0),np.clip(br[m]*1.1-.2,0,1))
-    if t not in('hole','glow'):
-        w0=(.0030 if t in('metal','steel','furn','blade','ivory','brass','bronze','poly') else .0018)*(.35+.65*thin[m])                     # painted edge light, then broken wear along the very edge
+    if t not in('hole','glow','lens'):
+        w0=(.0030 if t in('metal','steel','furn','blade','ivory','brass','bronze','poly','navy','rust','chest','khaki') else .0018)*(.35+.65*thin[m])                     # painted edge light, then broken wear along the very edge
         soft=np.clip(1-dE[m]/w0,0,1)**1.4*(.26+.26*n1[m])*(.4+.6*thin[m])*~groove[m]; c=mix(c,lt.repeat(k,0),np.clip(soft,0,1))
-        th=(.0003+.0017*np.clip((lattice(P[m]/.016,41)-.42)*2.6,0,1)*(.4+.9*n2_[m]))*thin[m]*~groove[m]; worn=np.clip((th-dE[m])/.0005,0,1)*(.88 if t in('metal','steel','brass','bronze','blade') else .6)
+        th=(.0003+.0017*np.clip((lattice(P[m]/.016,41)-.42)*2.6,0,1)*(.4+.9*n2_[m]))*thin[m]*~groove[m]; worn=np.clip((th-dE[m])/.0005,0,1)*(.88 if t in('metal','steel','brass','bronze','blade','navy','rust') else .6)
         c=mix(c,wr.repeat(k,0),worn)
-        if t in('metal','steel'): sc=np.clip((lattice(P[m]/np.array([.02,.0011,.03]),61)-.80)*8,0,1)*np.clip((big[m]-.5)*5,0,1); c=mix(c,lt.repeat(k,0),sc*.35)
+        if t in('metal','steel','navy','rust'): sc=np.clip((lattice(P[m]/np.array([.02,.0011,.03]),61)-.80)*8,0,1)*np.clip((big[m]-.5)*5,0,1); c=mix(c,lt.repeat(k,0),sc*.35)
         c=c*(1-.55*crease[m][:,None]**1.5*np.array([1,.96,.88]))
     col[m]=c; rough[m]={'metal':.52,'steel':.45,'brass':.45}.get(t,.78)
 img=np.zeros((S,S,3)); img[M]=np.clip(col,0,1); from scipy.ndimage import distance_transform_edt as edt

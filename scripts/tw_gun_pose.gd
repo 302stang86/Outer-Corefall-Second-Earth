@@ -130,6 +130,11 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var bolt: Vector3 = spec.get("bolt", Vector3.ZERO)
 		var reach := gun_xf * (bolt + Vector3(-0.02, -0.035, -0.09 - 0.075 * pull))
 		wrist = wrist.lerp(reach, smoothstep(0.0, 1.0, right))
+	if pull > 0.0 and spec.get("lever", false):                    # the hand goes down with the lever and back
+		var pin: Vector3 = spec["hinge"]
+		var turn := Transform3D(gun_xf.basis, gun_xf * pin) * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(float(spec["swing"])) * pull * 0.8), Vector3.ZERO) * Transform3D(gun_xf.basis, gun_xf * pin).affine_inverse()
+		wrist = turn * wrist
+		ht = (turn.basis * ht).orthonormalized()
 	_arm("R", wrist, ht, D * Vector3(-0.62 - (0.0 if pistol else 0.28 * w), -1.0, -0.30))
 	_fingers("R", CURL["R"], 1.0)
 	# ---- left hand
@@ -144,9 +149,12 @@ func _process_modification_with_delta(_delta: float) -> void:
 		if mag_in_hand:
 			# keeps the place in the hand it had when it was gripped
 			var grab := gun_xf.affine_inverse() * _left_at("mag", D)
-			mag.transform = gun_xf.affine_inverse() * lx * grab.affine_inverse() * Transform3D(Basis(), spec.get("mag_home", Vector3.ZERO))
+			mag.transform = gun_xf.affine_inverse() * lx * grab.affine_inverse() * _home()
 		else:
-			mag.transform = Transform3D(Basis(), spec.get("mag_home", Vector3.ZERO))
+			mag.transform = _home()
+
+func _home() -> Transform3D:
+	return Transform3D(Basis(Vector3.RIGHT, deg_to_rad(float(spec.get("mag_turn", 0.0)))), spec.get("mag_home", Vector3.ZERO))
 
 func _dir(yaw: float, down: float) -> Vector3:
 	return Vector3(sin(yaw) * cos(down), -sin(down), cos(yaw) * cos(down))
@@ -174,6 +182,9 @@ func _left_at(what: String, D: Basis) -> Transform3D:
 			d = (Vector3(-0.50, 0.30, 0.80) if not pistol else Vector3(-0.45, 0.45, 0.75)).normalized()
 			n = Vector3(-0.35, 1.0, 0.0)
 			touch = spec["mag"]
+			if spec.get("over", false):                    # put in from above, palm down
+				d = Vector3(-0.62, -0.20, 0.55).normalized()
+				n = Vector3(-0.25, -1.0, -0.15)
 		_:
 			d = (Vector3(-0.30, -0.16, 0.94) if pistol else Vector3(-0.66, 0.16, 0.73)).normalized()
 			n = Vector3(-1.0, 0.05, 0.0) if pistol else Vector3(-0.20, 1.0, 0.0)

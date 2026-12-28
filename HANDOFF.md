@@ -595,3 +595,10 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 
 ## 2026-12-28 Claude: optional crowbar in the shed
 - Mitchell: Shela keeps giving the bat; she also says there is a crowbar in the shed that helps with searching the wreckage; picking it up is optional and the player can then switch between it and the bat. Shela's "intro_dressed" last line mentions the crowbar on the shed workbench. main.gd: inventory["crowbar"] (saved), `_build_crowbar()` puts assets/models/weapon_crowbar.glb on the west workbench (real game only, with a "Take the crowbar" prompt), picking it up equips it (damage 22, bat 18); slot 1 pressed again swaps Bat and Crowbar (`_melee`, `_melee_label()`). The crowbar has no extra effect at the wreck yet. Not run in Godot: lying position and angle on the bench, hand grip angle unverified.
+
+## 2026-12-28 Claude: weapon Batch 2 in the Test World
+- Mitchell approved all six Batch 2 looks (Claude drew them; ChatGPT's image tool refused) and said Claude should make the pictures for Batches 3 to 7 too. ChatGPT is no longer needed for weapon pictures.
+- New on the Test World gun bench: Holdout Pistol, Salvage Rifle, Lever-Action Rifle, Double-Barrel Shotgun. New painted models replace the old Carbine Rifle and Scoped Rifle. The real game still has no guns (tw_guns.gd is not started there).
+- tw_guns.gd GUNS has new optional keys: hinge + swing (the moving part turns on a pin instead of sliding), lever (the right hand goes with it), opens (barrels swing down to load, empties jump out, no work between shots), twin (two barrels take turns), mag_turn, over (left hand loads from above). tw_gun_pose.gd reads lever, hinge, swing, mag_turn and over.
+- All numbers are for testing only. Shapes: CB-equipment js/firearms.js keys holdout, doublebarrel, lever, salvage, hunting, survivor. Paint: tools/gun_paint.
+- Checked in Linux Godot 4.7 with both bodies: aim, fire, hit, reload, animals, death, real game start and save. NOT checked: on the PC, controller, frame rate.
