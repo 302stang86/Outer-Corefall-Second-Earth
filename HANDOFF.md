@@ -479,3 +479,9 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Run and photographed in the Test World in the cloud (OpenGL): no script errors.
 - Heights set by Mitchell: Youngling Alegsa 5 ft, Adult 7 ft, Alpha 9 ft (replaces the 9 ft Adult in the ChatGPT handoff). Mature Minsect stays 3 ft.
 - Faction answers: player and Shela may wear faction uniforms (changes how factions treat them; small warning when faction gear is equipped). Hollow Choir emblem B. Free Horizon satchel and Crossbody Courier Sling Bag: 3 slots each.
+
+## Redline Cartel uniforms (2026-12-27)
+- First of the ten factions, awaiting Mitchell's approval before the others. 19 separate items (CB-equipment js/redline.js, cs_rl_*): Enforcer, Raider and Taskmaster. Unisex, both bodies. No lettering. Two red bands on every striped plate, front and back.
+- items.json: "faction" marks faction gear; "over_jacket" lets the chest plates go on top of a jacket, as in the approved art. Other armor still goes under jackets.
+- scripts/test_inventory.gd: a small notice shows when faction gear is equipped. Parts named EvclSolid<letter> move as one stiff piece over the clothes below.
+- Rendered as full outfits on both bodies in the Test Inventory. No stats or rarity; catalog weights. Not connected to how factions treat the player yet.

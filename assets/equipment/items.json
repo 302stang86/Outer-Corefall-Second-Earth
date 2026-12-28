@@ -7337,6 +7337,300 @@
     "female": "shadow_weave_zero_noise_infiltration_suit_f.glb.gz"
    },
    "hides_hair": true
+  },
+  {
+   "id": "redline_field_shirt",
+   "name": "Redline Field Shirt",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 0.9,
+   "status": "ready",
+   "files": {
+    "male": "redline_field_shirt_m.glb.gz",
+    "female": "redline_field_shirt_f.glb.gz"
+   },
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_enforcer_chest_plate",
+   "name": "Redline Enforcer Chest Plate",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 9,
+   "status": "ready",
+   "files": {
+    "male": "redline_enforcer_chest_plate_m.glb.gz",
+    "female": "redline_enforcer_chest_plate_f.glb.gz"
+   },
+   "faction": "Redline Cartel",
+   "over_jacket": true
+  },
+  {
+   "id": "redline_striped_shoulder_guards",
+   "name": "Redline Striped Shoulder Guards",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "redline_striped_shoulder_guards_m.glb.gz",
+    "female": "redline_striped_shoulder_guards_f.glb.gz"
+   },
+   "faction": "Redline Cartel",
+   "shoulders_only": true
+  },
+  {
+   "id": "redline_reinforced_cargo_trousers",
+   "name": "Redline Reinforced Cargo Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.8,
+   "status": "ready",
+   "files": {
+    "male": "redline_reinforced_cargo_trousers_m.glb.gz",
+    "female": "redline_reinforced_cargo_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_thigh_plate",
+   "name": "Redline Thigh Plate",
+   "category": "Leg Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "leg_armor",
+   "weight_lb": 2.5,
+   "status": "ready",
+   "files": {
+    "male": "redline_thigh_plate_m.glb.gz",
+    "female": "redline_thigh_plate_f.glb.gz"
+   },
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_work_gloves",
+   "name": "Redline Work Gloves",
+   "category": "Gloves",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "gloves",
+   "weight_lb": 0.5,
+   "status": "ready",
+   "files": {
+    "male": "redline_work_gloves_m.glb.gz",
+    "female": "redline_work_gloves_f.glb.gz"
+   },
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_steel_toe_boots",
+   "name": "Redline Steel-Toe Boots",
+   "category": "Footwear (Shoes & Boots)",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "footwear",
+   "weight_lb": 4,
+   "status": "ready",
+   "files": {
+    "male": "redline_steel_toe_boots_m.glb.gz",
+    "female": "redline_steel_toe_boots_f.glb.gz"
+   },
+   "top": 0.261,
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_pouch_belt",
+   "name": "Redline Pouch Belt",
+   "category": "Belts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "belt",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "redline_pouch_belt_m.glb.gz",
+    "female": "redline_pouch_belt_f.glb.gz"
+   },
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_cap",
+   "name": "Redline Cap",
+   "category": "Headwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 2,
+   "status": "ready",
+   "files": {
+    "male": "redline_cap_m.glb.gz",
+    "female": "redline_cap_f.glb.gz"
+   },
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_raider_hoodie",
+   "name": "Redline Raider Hoodie",
+   "category": "Tops & Shirts",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "shirt",
+   "weight_lb": 1.4,
+   "status": "ready",
+   "files": {
+    "male": "redline_raider_hoodie_m.glb.gz",
+    "female": "redline_raider_hoodie_f.glb.gz"
+   },
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_raider_chest_plate",
+   "name": "Redline Raider Chest Plate",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 8,
+   "status": "ready",
+   "files": {
+    "male": "redline_raider_chest_plate_m.glb.gz",
+    "female": "redline_raider_chest_plate_f.glb.gz"
+   },
+   "faction": "Redline Cartel",
+   "over_jacket": true
+  },
+  {
+   "id": "redline_scored_shoulder_plate",
+   "name": "Redline Scored Shoulder Plate",
+   "category": "Arm Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "arm_armor",
+   "weight_lb": 2.5,
+   "status": "ready",
+   "files": {
+    "male": "redline_scored_shoulder_plate_m.glb.gz",
+    "female": "redline_scored_shoulder_plate_f.glb.gz"
+   },
+   "faction": "Redline Cartel",
+   "shoulders_only": true
+  },
+  {
+   "id": "redline_patched_cargo_trousers",
+   "name": "Redline Patched Cargo Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.8,
+   "status": "ready",
+   "files": {
+    "male": "redline_patched_cargo_trousers_m.glb.gz",
+    "female": "redline_patched_cargo_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_fingerless_gloves",
+   "name": "Redline Fingerless Gloves",
+   "category": "Gloves",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "gloves",
+   "weight_lb": 0.4,
+   "status": "ready",
+   "files": {
+    "male": "redline_fingerless_gloves_m.glb.gz",
+    "female": "redline_fingerless_gloves_f.glb.gz"
+   },
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_forehead_goggles",
+   "name": "Redline Forehead Goggles",
+   "category": "Eyewear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "eyewear",
+   "weight_lb": 0.3,
+   "status": "ready",
+   "files": {
+    "male": "redline_forehead_goggles_m.glb.gz",
+    "female": "redline_forehead_goggles_f.glb.gz"
+   },
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_taskmaster_jacket",
+   "name": "Redline Taskmaster Jacket",
+   "category": "Jackets & Coats",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "outer_torso",
+   "weight_lb": 3,
+   "status": "ready",
+   "files": {
+    "male": "redline_taskmaster_jacket_m.glb.gz",
+    "female": "redline_taskmaster_jacket_f.glb.gz"
+   },
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_taskmaster_chest_plate",
+   "name": "Redline Taskmaster Chest Plate",
+   "category": "Chest Armor",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "torso_armor",
+   "weight_lb": 9.5,
+   "status": "ready",
+   "files": {
+    "male": "redline_taskmaster_chest_plate_m.glb.gz",
+    "female": "redline_taskmaster_chest_plate_f.glb.gz"
+   },
+   "faction": "Redline Cartel",
+   "over_jacket": true
+  },
+  {
+   "id": "redline_striped_cargo_trousers",
+   "name": "Redline Striped Cargo Trousers",
+   "category": "Lower Body",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "pants",
+   "weight_lb": 1.8,
+   "status": "ready",
+   "files": {
+    "male": "redline_striped_cargo_trousers_m.glb.gz",
+    "female": "redline_striped_cargo_trousers_f.glb.gz"
+   },
+   "long": true,
+   "faction": "Redline Cartel"
+  },
+  {
+   "id": "redline_ear_defenders",
+   "name": "Redline Ear Defenders",
+   "category": "Headwear",
+   "rarity": "",
+   "bodies": "both",
+   "slot": "head",
+   "weight_lb": 0.8,
+   "status": "ready",
+   "files": {
+    "male": "redline_ear_defenders_m.glb.gz",
+    "female": "redline_ear_defenders_f.glb.gz"
+   },
+   "faction": "Redline Cartel"
   }
  ]
 }
