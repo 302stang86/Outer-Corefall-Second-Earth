@@ -535,3 +535,7 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 ## 2026-12-28 Claude: jackets hide the shirt
 - Mitchell: when a jacket is equipped, the shirt under it is not visible. It stays equipped and still counts. scripts/test_inventory.gd `_jacket_on`: applies to outer_torso items that have a body ("Top" parts), all of which bring their own undershirt. Cloaks, mantles and ponchos still show the shirt. This also removes the hoodie sliver noted above.
 - Hold: he asked for nothing else until he has field tested and returned the weapon list.
+
+## 2026-12-28 Claude: Youngling head, weapon rules
+- Mitchell: the Youngling Alegsa's head was too large for its body. Head size 1.2 to 0.88 (Creature Studio), still 5 ft tall. CB-monster creatures/Youngling_Alegsa_v1, assets/models/youngling_alegsa.glb.
+- Mitchell: no weapons use E2-Bio-1203. Sci-fi and energy guns appear after Act 1. Weapon list is at v2, waiting for his picks; then one ChatGPT styling handoff.

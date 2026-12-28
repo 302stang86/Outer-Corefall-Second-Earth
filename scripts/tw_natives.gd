@@ -14,7 +14,7 @@ const KINDS := {
 		"face": {"Threat": "Face · Full roar", "Bite lunge": "Face · Attack sequence", "Hit": "Face · Injured", "Collapse": "Face · Asleep", "Stalk": "Face · Suspicious"}},
 	"vaelith": {"speed": 0.48, "turn": 0.46 / 0.84, "size": Vector3(1.1, 2.0, 1.8), "show": ["Alert", "Threat", "Claw left", "Claw right", "Bite", "Walk back", "Hit", "Collapse", "Run"],
 		"face": {"Alert": "Face · Curious", "Threat": "Face · Full roar", "Claw left": "Face · Attack snarl", "Claw right": "Face · Attack snarl", "Bite": "Face · Attack sequence", "Collapse": "Face · Asleep"}},
-	"youngling_alegsa": {"speed": 0.75, "turn": 0.9, "size": Vector3(0.6, 1.5, 0.6), "reach": 75.0, "show": ["Talking", "Fists up", "Cross punch", "Kneel and fix", "Hit_ chest", "Dance"],
+	"youngling_alegsa": {"speed": 0.79, "turn": 0.9, "size": Vector3(0.6, 1.5, 0.6), "reach": 75.0, "show": ["Talking", "Fists up", "Cross punch", "Kneel and fix", "Hit_ chest", "Dance"],
 		"face": {"Talking": "Face · Curious", "Fists up": "Face · Warning growl", "Cross punch": "Face · Attack snarl", "Kneel and fix": "Face · Suspicious", "Hit_ chest": "Face · Injured", "Dance": "Face · Full roar"}},
 	"adult_alegsa": {"speed": 1.08, "turn": 0.9, "size": Vector3(0.8, 2.1, 0.8), "reach": 75.0, "show": ["Talking", "Fists up", "Cross punch", "Kneel and fix", "Hit_ chest", "Dance"],
 		"face": {"Talking": "Face · Curious", "Fists up": "Face · Warning growl", "Cross punch": "Face · Attack snarl", "Kneel and fix": "Face · Suspicious", "Hit_ chest": "Face · Injured", "Dance": "Face · Full roar"}},
