@@ -174,7 +174,8 @@ func _add_gear(saved := {}) -> void:
 	if _gear != null:
 		return
 	_gear = _Gear.spawn(self, crater, player, saved.get("gear", {}))
-	_guns = _Guns.spawn(self, crater, player, saved.get("guns", {}))
+	# Guns, the practice bench and the firing range are Test World only (Mitchell, Dec 28): not built in the real game.
+	# A save made while they existed still loads; its "guns" entry is simply not used.
 	_Natives.spawn(self, crater, player, true)
 
 func _on_start_test_world(g: String, full: bool = false) -> void:

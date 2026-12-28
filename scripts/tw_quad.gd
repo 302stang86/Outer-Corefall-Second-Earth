@@ -114,6 +114,11 @@ var _launch_t := 0.0
 var _launch_ready := true
 var _dirt: Array[CPUParticles3D] = []
 
+# Hurley's quad (Act 1 decision): in the real game it stays parked and cannot be ridden until Act 1 is finished (flag "act1_done").
+# The Test World start (GameState.test_play) always lets you ride it.
+static func is_locked() -> bool:
+	return not GameState.test_play and not bool(GameState.get_flag("act1_done"))
+
 static func spawn(parent: Node, c: Crater, p: Player, s: Npc) -> TwQuad:
 	var q := TwQuad.new()
 	q.crater = c
@@ -316,7 +321,7 @@ func _wp(n: Node3D, off: Vector3) -> Vector3:
 
 # ---------------------------------------------------------------- boarding
 func board() -> void:
-	if driver != null or player == null or player.dead or _seat_d == null:
+	if driver != null or player == null or player.dead or _seat_d == null or is_locked():
 		return
 	if _tipped:
 		_try_recover()
@@ -549,6 +554,12 @@ func _physics_process(delta: float) -> void:
 	var gspeed := Vector2(lin.x, lin.z).length()
 	_tipped = up.y < TIPPED_DOT
 	_wheels_on = up.y > (0.35 if _wheels_on else 0.55)
+	if _prompt != null and driver == null:
+		if is_locked():
+			if _prompt.is_in_group("interactable"):
+				_prompt.remove_from_group("interactable")      # no prompt until Act 1 is finished
+		elif not _prompt.is_in_group("interactable"):
+			_prompt.add_to_group("interactable")
 	var want_prompt := "Set the quad upright" if (_tipped and driver == null) else "Ride the quad"
 	if _prompt != null and _prompt.prompt != want_prompt:
 		_prompt.prompt = want_prompt

@@ -572,3 +572,10 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Pulse Pistol: Test World only ("test": true in GUNS), because energy weapons come after Act 1. Blue bolt, no casing, new ammunition "cell". Its numbers are for testing only, like the rest.
 - The knife in the wreck now uses the same model as the knife in the hand. It was hidden under a hull panel before.
 - Checked in Linux Godot 4.7: both bodies in the real game (new game, save, load, older save with chest contents), Test World chests, firing and reloading. NOT checked: on the PC, controller, frame rate.
+
+## 2026-12-28 Claude: guns and range back to Test World only, quad locked, dimmer house
+- Mitchell: some testing items reached the real game. Rollback branch: before-real-game-fixes-dec28 (the state just before this).
+- Guns, gun bench, practice targets and firing range: main.gd `_add_gear` no longer starts tw_guns.gd, so the real game does not build them. The Test World start (`_on_start_test_world`, full) still does. A real-game save made earlier still loads; its "guns" entry is unused and is dropped at the next save.
+- Hurley's quad: `TwQuad.is_locked()` is true in the real game until the flag "act1_done" is set (Act 1 decision: the quad unlocks after Act 1). While locked there is no ride prompt and `board()` does nothing. Nothing sets "act1_done" yet because Quest 3 is not built; set it with GameState.set_flag("act1_done", true) at the end of Act 1. The Test World start (`GameState.test_play`) is never locked.
+- Shela's house lamps: `HOUSE_LIGHT_SCALE` 0.5 in crater.gd (was 1.0). One number, raise it for brighter rooms. Other buildings are unchanged.
+- Gear (clothing), creatures and test numbers for the rest are unchanged. Not run in Godot (no Godot in this session; syntax checked with gdparse only).

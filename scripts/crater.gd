@@ -296,6 +296,8 @@ func _build_pond_edges(c: Vector2) -> void:
 		pad.position = Vector3(cm.x + cos(a2) * r2, water_y + 0.03, cm.y + sin(a2) * r2)
 		add_child(pad)
 
+const HOUSE_LIGHT_SCALE := 0.5   # Shela's house lamps were too bright indoors (Mitchell, Dec 28); raise toward 1.0 for brighter rooms
+
 func _build_house() -> void:
 	# Shela's house: 40 by 30 ft, door on the south wall, worn walls, boarded windows.
 	var c := WorldData.SHELA_HOUSE_FT
@@ -349,11 +351,11 @@ func _build_house() -> void:
 			var rl := OmniLight3D.new()
 			rl.position = g + Vector3(lt[0], lt[1], lt[2])
 			rl.omni_range = lt[3]
-			rl.light_energy = lt[4]
+			rl.light_energy = float(lt[4]) * HOUSE_LIGHT_SCALE
 			rl.light_color = Color(1.0, 0.9, 0.75)
 			rl.shadow_enabled = false
 			rl.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
-			rl.set_meta("base_e", float(lt[4]))
+			rl.set_meta("base_e", float(lt[4]) * HOUSE_LIGHT_SCALE)
 			add_child(rl)
 			house_lights.append(rl)
 		_register_lights(house_lights)
