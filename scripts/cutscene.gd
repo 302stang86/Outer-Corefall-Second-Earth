@@ -325,7 +325,13 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------ timing (all of these pause when the game is paused)
 func _step() -> float:
+	if not is_inside_tree():
+		_ended = true      # the scene was reloaded or freed under us: stop quietly
+		return 0.0
 	await get_tree().process_frame
+	if not is_inside_tree():
+		_ended = true
+		return 0.0
 	if _ended or get_tree().paused:
 		return 0.0
 	return _dt
