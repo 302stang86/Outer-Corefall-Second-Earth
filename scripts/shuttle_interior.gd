@@ -19,6 +19,8 @@ const LEFT_Z := [-1.8, 1.3, 2.4]            # Lena, the MC, Dario
 const RIGHT_Z := [-1.8, -0.5, 0.6, 1.7, 2.8]   # Mae, Hale, Park, two empty seats
 
 static var _crashed := false      # true while building the wrecked copy used at the crash site
+static var new_look := false      # true only while the Test World "play the opening" preview runs (ChatGPT's Batch A textures)
+static var _swaps: Array = []     # [material, crash texture] pairs: the opening swaps them when the cabin is wrecked
 static var _noise_n: NoiseTexture2D
 static var _noise_r: NoiseTexture2D
 
@@ -95,7 +97,22 @@ static func cyl(parent: Node3D, pos: Vector3, radius: float, length: float, m: M
 	parent.add_child(mi)
 	return mi
 
+static func crash_tex(name: String) -> Texture2D:
+	var p := "res://assets/textures/shuttle/oc_shuttle_%s_crash_v1.png" % name
+	if ResourceLoader.exists(p):
+		return load(p) as Texture2D
+	return null
+
+# Swaps every wrecked-state texture in after the crash (preview only; the lists stay empty otherwise).
+static func apply_crash_look(out: Dictionary) -> void:
+	for s in out.get("swaps", []):
+		s[0].albedo_texture = s[1]
+
 static func tex(name: String) -> Texture2D:
+	if new_look:
+		var np := "res://assets/textures/shuttle/oc_shuttle_%s_v1.png" % name
+		if ResourceLoader.exists(np):
+			return load(np) as Texture2D
 	var p := "res://assets/textures/shuttle/%s.png" % name
 	if ResourceLoader.exists(p):
 		return load(p) as Texture2D
@@ -108,6 +125,8 @@ static func tmat(name: String, tint: Color, tile: float, rough: float = 0.7, met
 	if t != null:
 		m.albedo_texture = t
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		if new_look and crash_tex(name) != null:
+			_swaps.append([m, crash_tex(name)])
 	m.uv1_scale = Vector3(tile, tile, tile)
 	return m
 
@@ -123,6 +142,8 @@ static func pmat(name: String, tint: Color, glow: float = 0.0, rough: float = 0.
 	var t := tex(name)
 	if t != null:
 		m.albedo_texture = t
+		if new_look and crash_tex(name) != null:
+			_swaps.append([m, crash_tex(name)])
 		if glow > 0.0:
 			m.emission_enabled = true
 			m.emission_texture = t
@@ -151,7 +172,8 @@ static func label(parent: Node3D, text: String, pos: Vector3, color: Color, size
 # ------------------------------------------------------------------------------------------------ build
 static func build(st: Node3D, crashed: bool = false) -> Dictionary:
 	_crashed = crashed
-	var out := {"lights": [], "glow": []}
+	_swaps = []
+	var out := {"lights": [], "glow": [], "swaps": _swaps}
 	var wall := tmat("wall", Color(1.0, 0.98, 0.95), 0.8, 0.55, 0.45)
 	var wall_d := tmat("wall", Color(0.62, 0.61, 0.6), 0.8, 0.6, 0.5)
 	var steel := mat(Color(0.2, 0.22, 0.26), 0.45, 0.8, 0.0, true)
@@ -335,6 +357,8 @@ static func _bulkhead(st: Node3D, wall: Material, wall_d: Material, steel: Mater
 
 static func _cargo(st: Node3D, out: Dictionary) -> void:
 	var bag_m := mat(Color(0.11, 0.12, 0.08), 0.95, 0.0, 0.0, true)
+	if new_look:
+		bag_m = pmat("bag", Color(1, 1, 1), 0.0, 0.95)
 	var strap := mat(Color(0.12, 0.12, 0.1), 0.9)
 	# rear left stack of backpacks and duffels, rear right smaller stack
 	var specs := [
@@ -397,7 +421,10 @@ static func _bench_seat(st: Node3D, side: int, z: float, steel: Material, chrome
 	box(pan, Vector3(0, 0.05, 0), Vector3(0.44, 0.03, 0.4), leather_d)
 	box(pan, Vector3(-side * 0.0 + (-side) * -0.23, 0.02, 0), Vector3(0.05, 0.08, 0.46), leather)
 	# backrest with side bolsters, stitched panels and a thick headrest
-	var br := box(st, Vector3(back_x - side * 0.02, 0.9, z), Vector3(0.1, 0.84, 0.48), leather, Vector3(0, 0, side * -4.0))
+	var back_m: Material = leather
+	if new_look:
+		back_m = pmat("seat", Color(1, 1, 1), 0.0, 0.7)
+	var br := box(st, Vector3(back_x - side * 0.02, 0.9, z), Vector3(0.1, 0.84, 0.48), back_m, Vector3(0, 0, side * -4.0))
 	for pz in [-0.13, 0.0, 0.13]:
 		box(br, Vector3(side * 0.0 + (-side) * 0.055, 0.02, pz), Vector3(0.012, 0.66, 0.1), leather_d)
 	box(br, Vector3(-side * 0.0, 0.0, -0.25), Vector3(0.14, 0.8, 0.05), steel)

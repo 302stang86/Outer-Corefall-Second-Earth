@@ -24,6 +24,7 @@ var _actors := {}        # lower-case name -> SeatActor
 var _heads := {}         # lower-case name -> world head position
 var _sparks: CPUParticles3D
 var _wreck: Node3D
+var _built: Dictionary = {}
 var _smoke_l: CPUParticles3D
 var _smoke_h: CPUParticles3D
 var _roots := {}         # lower-case name -> the character's root node
@@ -180,6 +181,7 @@ func _build() -> void:
 	var st := stage
 	stage.position = Vector3.ZERO      # children below use cabin coordinates; shift the whole set at the end
 	var built := ShuttleInterior.build(st)
+	_built = built
 	cabin_lights = built["lights"]
 	_glow_mats = built["glow"]
 	_sparks = ShuttleInterior.crash_sparks(st)
@@ -203,6 +205,7 @@ func _wreck_cabin() -> void:
 	if _ended:
 		return
 	_wrecked = true
+	ShuttleInterior.apply_crash_look(_built)
 	if _ok(_wreck):
 		_wreck.visible = true
 	if _ok(_smoke_h):

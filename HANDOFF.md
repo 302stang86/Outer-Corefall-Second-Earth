@@ -605,3 +605,8 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 
 ## 2026-12-28 Claude: "Test World: play the opening" on the title screen
 - Title screen > New Game page (where Test World is): new button "Test World: play the opening (cutscene only)". It plays only the shuttle crash cutscene (OpeningScene) and returns to the title screen when it ends or is skipped (Enter). No game, no story, no saving. Used to look at each batch of the opening restyle (handoff/opening_cinematic). main_menu.gd signal play_opening; main.gd `_on_play_opening`. Not run in Godot.
+
+## 2026-12-28 — Opening cinematic Stage 2 Batch A installed (preview only)
+- ChatGPT's Batch A (16 shuttle textures + motif) checked against SHA256SUMS (all OK), stored in handoff/opening_cinematic/stage2/batch_a/, textures copied (new files, nothing overwritten) to assets/textures/shuttle/oc_shuttle_*_v1.png.
+- ShuttleInterior.new_look (static) is true ONLY during Title > New Game > "Test World: play the opening". tex() then prefers oc_shuttle_<name>_v1.png; seat back and cargo bags now use the seat/bag maps; at the crash OpeningScene._wreck_cabin calls apply_crash_look() which swaps wall/grate/seat/bag to the *_crash_v1 maps. Normal Start Game and the crash-site wreck are unchanged.
+- Not done: crew tints (shared textures with skin, no safe material slots known), mission motif (omitted per spec), cockpit bright diagonal (still undiagnosed, needs a screenshot from the real run).

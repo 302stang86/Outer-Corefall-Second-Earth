@@ -155,10 +155,15 @@ func _on_play_opening(g: String) -> void:
 	hud.compass.visible = false
 	player.frozen = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	ShuttleInterior.new_look = true      # ChatGPT's Batch A shuttle textures, preview only
 	opening = OpeningScene.new()
 	add_child(opening)
-	opening.finished.connect(func(): get_tree().reload_current_scene(), CONNECT_ONE_SHOT)
+	opening.finished.connect(_opening_preview_done, CONNECT_ONE_SHOT)
 	opening.start()
+
+func _opening_preview_done() -> void:
+	ShuttleInterior.new_look = false
+	get_tree().reload_current_scene()
 
 func _on_start_game(g: String) -> void:
 	GameState.gender = g
@@ -920,6 +925,7 @@ func _start_opening() -> void:
 	hud.game_hud.visible = false
 	hud.compass.visible = false
 	player.frozen = true
+	ShuttleInterior.new_look = false
 	opening = OpeningScene.new()
 	add_child(opening)
 	opening.finished.connect(_opening_done, CONNECT_ONE_SHOT)
