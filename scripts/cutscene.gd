@@ -18,6 +18,8 @@ uniform float time_s = 0.0;
 uniform float sec = 0.0;
 uniform float tint = 1.0;
 uniform float glitch = 0.0;
+uniform float dark = 1.0;
+uniform float fuzz = 0.0;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void fragment() {
 	vec2 c = SCREEN_UV - vec2(0.5);
@@ -48,6 +50,13 @@ void fragment() {
 		col *= 1.0 - 0.16 * sec * (0.5 + 0.5 * sin(uv.y * 540.0 * 6.2831));
 		col += sec * 0.035 * smoothstep(0.92, 1.0, sin(uv.y * 3.0 - time_s * 0.6));
 		col += (g - 0.5) * 0.05 * sec;
+		col *= mix(1.0, dark, sec);
+		float fk = fuzz * sec;
+		col *= 1.0 + fk * (hash(vec2(floor(time_s * 11.0), 1.7)) - 0.5) * 0.4;
+		float ln = step(0.982, hash(vec2(floor(uv.y * 220.0), floor(time_s * 16.0))));
+		col += fk * ln * 0.22;
+		col += fk * smoothstep(0.965, 1.0, fract(uv.y * 0.7 - time_s * 0.13)) * 0.12;
+		col += (g - 0.5) * 0.11 * fk;
 	}
 	if (glitch > 0.6) {
 		col = mix(col, vec3(g), (glitch - 0.6) * 2.0);
@@ -546,6 +555,8 @@ func _process(delta: float) -> void:
 		_grade.set_shader_parameter("sec", _sec_amt)
 		_grade.set_shader_parameter("tint", _tint)
 		_grade.set_shader_parameter("glitch", _glitch)
+		_grade.set_shader_parameter("dark", 0.72 if _c else 1.0)
+		_grade.set_shader_parameter("fuzz", 1.0 if _c else 0.0)
 	if _dof != null:
 		var d := maxf(dir.length(), 0.5)
 		_dof.dof_blur_far_distance = d * 1.6

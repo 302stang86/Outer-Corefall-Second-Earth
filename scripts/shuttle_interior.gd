@@ -256,7 +256,7 @@ static func build(st: Node3D, crashed: bool = false) -> Dictionary:
 		sp.rotation_degrees = Vector3(-90, 0, 0)
 		sp.spot_range = 4.5
 		sp.spot_angle = 75.0
-		sp.light_energy = 2.2
+		sp.light_energy = 1.2 if new_look else 2.2      # preview: darker cabin
 		sp.shadow_enabled = true
 		sp.light_color = Color(1.0, 0.95, 0.88)
 		st.add_child(sp)
@@ -265,7 +265,7 @@ static func build(st: Node3D, crashed: bool = false) -> Dictionary:
 		var l := OmniLight3D.new()
 		l.position = Vector3(0, 1.8, z)
 		l.omni_range = 5.0
-		l.light_energy = 0.45
+		l.light_energy = 0.28 if new_look else 0.45
 		l.light_color = Color(1.0, 0.94, 0.86)
 		st.add_child(l)
 		out["lights"].append(l)
@@ -542,7 +542,7 @@ static func _cockpit(st: Node3D, out: Dictionary, wall: Material, wall_d: Materi
 	var fill := OmniLight3D.new()
 	fill.position = Vector3(0, 2.0, cz0 + 3.2)
 	fill.omni_range = 5.0
-	fill.light_energy = 0.8
+	fill.light_energy = 0.5 if new_look else 0.8
 	fill.light_color = Color(1.0, 0.95, 0.88)
 	fill.shadow_enabled = true
 	st.add_child(fill)
@@ -570,6 +570,18 @@ static func _dust(st: Node3D) -> void:
 	m.albedo_color = Color(1, 1, 1, 0.5)
 	if new_look:
 		m.albedo_color = Color("A89B82", 0.5)
+		# round soft motes instead of hard squares
+		var gt := GradientTexture2D.new()
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(0.5, 0.0)
+		gt.width = 32
+		gt.height = 32
+		var gr := Gradient.new()
+		gr.set_color(0, Color(1, 1, 1, 1))
+		gr.set_color(1, Color(1, 1, 1, 0))
+		gt.gradient = gr
+		m.albedo_texture = gt
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	p.material_override = m
