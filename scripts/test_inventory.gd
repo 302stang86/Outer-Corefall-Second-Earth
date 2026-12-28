@@ -525,11 +525,7 @@ func _slot_tile(slot: String, title: String, r: Rect2, big: bool) -> Dictionary:
 	b.size = r.size
 	b.gui_input.connect(func(ev):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT and worn.has(slot):
-			if slot == "back" and bag_locked():
-				_say_locked()
-				return
-			worn.erase(slot)
-			_refresh())
+			_slot_off(slot))
 	var pic := TextureRect.new()
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -548,6 +544,13 @@ func _slot_tile(slot: String, title: String, r: Rect2, big: bool) -> Dictionary:
 	else:
 		_label(b, title.to_upper(), Vector2(8, 2), 11, CyberDraw.ACCENT, r.size.x - 12)
 	return {"button": b, "pic": pic, "name": name}
+
+func _slot_off(slot: String) -> void:
+	if slot == "back" and bag_locked():
+		_say_locked()
+		return
+	worn.erase(slot)
+	_refresh()
 
 # The glowing round platform and the lights around the character.
 func _build_stage(sv: SubViewport) -> void:

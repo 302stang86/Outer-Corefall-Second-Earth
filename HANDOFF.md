@@ -504,3 +504,10 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 
 - Mitchell: "automatically set all faction items as uncommon." Applies to every faction, including the plain gear made for the uniforms. Set in the workbook and the CB-equipment catalog; the game still has no rarity.
 - Mitchell: plain gear, or faction gear nobody could identify, does not affect how other factions treat the wearer. items.json "unmarked" marks 17 faction pieces with no emblem, stripes or rank marks; marks_you() in scripts/test_inventory.gd is the one check to use for the warning and, later, for faction reactions.
+
+## Field test chests in the Test World (2026-12-27)
+- Mitchell: chests near Shela's house with a few wearable items from uncommon to legendary, the new creatures (non attacking), and a six-slot backpack for the main character in the shed.
+- scripts/tw_gear.gd (New Game > Test World only): five chests, the 40L Frame Hiking Backpack on a crate in Hurley's shed, and dress(), which copies the dressed body onto the player's own skeleton (same bones and bind pose), so gear follows every animation, the ragdoll and the quad.
+- scripts/tw_field_inventory.gd: the Test Inventory screen with real items. Each is in a chest, worn, or in a slot. I opens it anywhere (keyboard only). The rarity strip on chest items uses Mitchell's workbook picks and is for this test only.
+- Dromak and Vaelith now wander between the house and the shed. Still no attacks.
+- Played in the cloud as both characters: no script errors, 38 items accounted for after every swap. Nothing is saved.

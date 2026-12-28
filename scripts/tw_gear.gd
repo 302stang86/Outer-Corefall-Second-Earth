@@ -1,0 +1,237 @@
+class_name TwGear
+extends Node3D
+# New Game > Test World only: five chests around Shela's house and a six-slot backpack in Hurley's shed, for field testing equipment.
+# The chest screen is the Test Inventory screen. When it closes, the dressed body is put on the walking player, so every item can be
+# checked while walking, running, climbing, fighting and riding. Nothing is saved, and nothing here has stats.
+
+const FT := 0.3048
+const START := ["standard_cotton_crewneck_t_shirt", "ripstop_multi_pocket_cargo_pants", "colony_issue_rubber_work_boots"]
+const SHED_PACK := "40l_frame_hiking_backpack"
+# name, offset from the middle of the house in meters, which way it faces (degrees), then [item, rarity]. Rarities are Mitchell's workbook picks.
+const CHESTS := [
+	["Expedition chest", Vector3(-4.6, 0, 13.4), 0.0, [["weather_mantle", "L"], ["colony_survey_monocle", "L"], ["pathfinder_target_helm", "R"], ["orbital_service_coverall", "R"], ["orbital_service_boots", "R"], ["multi_tool_forearm_bracers", "R"], ["quiet_step_boots", "U"]]],
+	["Armory chest", Vector3(5.4, 0, 13.6), 0.0, [["low_profile_carbon_weave_recon_respirator", "L"], ["bastion_composite_chestplate", "R"], ["kevlar_pasgt_military_combat_helmet", "R"], ["field_shield_bracer", "R"], ["hard_knuckle_tactical_assault_gloves", "R"], ["exo_skeleton_assisted_thigh_knee_braces", "R"], ["grey_duty_knee_pads", "U"]]],
+	["Street chest", Vector3(-11.6, 0, 3.0), -90.0, [["two_tone_patchwork_wide_leg_skater_jeans", "L"], ["neon_skull_mesh_panel_tee", "L"], ["circuit_acrylic_choker", "L"], ["knurled_tactical_steel_ring", "L"], ["reinforced_ultra_wide_cyber_skater_jeans", "R"], ["unbuttoned_black_leather_moto_jacket", "U"], ["slouch_knit_beanie", "U"]]],
+	["Uniform chest", Vector3(11.8, 0, 3.4), 90.0, [["full_body_sealed_star_cruiser_fleet_captain_dress_uniform", "L"], ["corefall_commander_tunic", "R"], ["redline_enforcer_chest_plate", "U"], ["redline_raider_hoodie", "U"], ["commonwealth_patrol_helmet", "U"], ["aegis_command_jacket", "U"], ["black_patrol_boots", "U"]]],
+	["Deep crater chest", Vector3(-6.4, 0, -10.6), 180.0, [["impact_cell_reactive_suit", "L"], ["cryo_grade_pressurized_tundra_survival_suit", "L"], ["tactical_hydration_molle_assault_pack", "R"], ["utility_manipulators", "R"], ["thermal_regulated_crater_crawler_boots", "R"], ["core_cell_field_power_pack", "U"]]],
+]
+
+var main: Node
+var crater: Crater
+var player: Player
+var screen: TwFieldInventory
+var _lids: Array = []          # per chest: {lid, open, shut}
+var _pack: Node3D
+var _pack_spot: Interactable
+
+static func spawn(m: Node, c: Crater, p: Player) -> TwGear:
+	var n := TwGear.new()
+	n.main = m
+	n.crater = c
+	n.player = p
+	m.add_child(n)
+	return n
+
+func _ready() -> void:
+	screen = TwFieldInventory.new()
+	screen.gender = GameState.gender
+	add_child(screen)
+	screen.closed.connect(_closed)
+	for id in START:
+		var it := screen.find(id)
+		if not it.is_empty() and it["files"].has(screen.gender):
+			screen.worn[it["slot"]] = it
+	await get_tree().create_timer(1.6).timeout      # the ground and buildings must be in the physics world first
+	_build_chests()
+	_build_pack()
+	screen.set_gender(screen.gender)                 # builds the body and what is worn
+	dress()
+
+# ------------------------------------------------------------------ chests
+func _build_chests() -> void:
+	var proto := screen._load_glb("chest.glb.gz")
+	if proto == null:
+		push_warning("TwGear: the chest model is missing")
+		return
+	for d in CHESTS:
+		var list: Array = []
+		for e in d[3]:
+			var it := screen.find(e[0])
+			if not it.is_empty() and it["files"].has(screen.gender):
+				list.append(it)
+				screen.rarity[e[0]] = e[1]
+		screen._chests.append({"name": d[0], "list": list})
+		var at := _clear_spot(crater.house_center + d[1])
+		var body := StaticBody3D.new()
+		body.position = at
+		body.rotation.y = deg_to_rad(d[2])
+		add_child(body)
+		var c := proto.duplicate() as Node3D
+		body.add_child(c)
+		var lid := c.find_child("Prop_Chest_Lid", true, false) as MeshInstance3D
+		var up: Transform3D = lid.transform if lid != null else Transform3D()
+		screen._close_lid(c)
+		var box := AABB()
+		var first := true
+		for m in c.find_children("*", "MeshInstance3D", true, false):
+			var b: AABB = m.transform * m.get_aabb()
+			box = b if first else box.merge(b)
+			first = false
+		var s: float = 1.05 / maxf(box.size.x, maxf(box.size.z, 0.01))
+		c.scale = Vector3.ONE * s
+		c.position = Vector3(-box.get_center().x * s, -box.position.y * s, -box.get_center().z * s)
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = box.size * s
+		cs.shape = bs
+		cs.position.y = bs.size.y * 0.5
+		body.add_child(cs)
+		_lids.append({"lid": lid, "open": up, "shut": lid.transform if lid != null else Transform3D()})
+		var spot := Interactable.new()
+		spot.prompt = "Open the " + str(d[0]).to_lower()
+		spot.one_shot = false
+		spot.position = Vector3(0, 0.2, 0.0)
+		spot.on_interact = _open.bind(_lids.size())
+		body.add_child(spot)
+	proto.free()
+
+# The nearest place to a point where a chest can stand: on the terrain, nothing in the way, and fairly level.
+func _clear_spot(want: Vector3) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.0, 1.2, 2.0)
+	for ring in 10:
+		for k in (1 if ring == 0 else 12):
+			var a := TAU * k / 12.0
+			var p := want + Vector3(cos(a), 0, sin(a)) * ring * 0.6
+			p.y = crater.terrain.height_at(p.x, p.z)
+			var hi := p.y
+			var lo := p.y
+			for o in [Vector2(0.5, 0.5), Vector2(-0.5, 0.5), Vector2(0.5, -0.5), Vector2(-0.5, -0.5)]:
+				var h: float = crater.terrain.height_at(p.x + o.x, p.z + o.y)
+				hi = maxf(hi, h)
+				lo = minf(lo, h)
+			if hi - lo > 0.2:
+				continue
+			var q := PhysicsShapeQueryParameters3D.new()
+			q.shape = shape
+			q.transform = Transform3D(Basis(), p + Vector3(0, 0.9, 0))
+			q.collision_mask = 1
+			if space.intersect_shape(q, 8).all(func(h): return h["collider"] is Node and (h["collider"] as Node).is_in_group("terrain")):
+				p.y = lerpf(lo, hi, 0.5) - 0.02
+				return p
+	want.y = crater.terrain.height_at(want.x, want.z)
+	return want
+
+func _swing(i: int, open: bool) -> void:
+	if i < 1 or i > _lids.size() or _lids[i - 1]["lid"] == null:
+		return
+	var l: Dictionary = _lids[i - 1]
+	create_tween().set_trans(Tween.TRANS_SINE).tween_property(l["lid"], "transform", l["open"] if open else l["shut"], 0.45)
+
+# ------------------------------------------------------------------ the backpack in the shed
+func _build_pack() -> void:
+	var it := screen.find(SHED_PACK)
+	if it.is_empty() or not it["files"].has(screen.gender):
+		push_warning("TwGear: the shed backpack is missing")
+		return
+	_pack = Node3D.new()
+	var model := screen._load_glb(it["files"][screen.gender])
+	var box := AABB()
+	var first := true
+	for m in model.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = m.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	model.position = -Vector3(box.get_center().x, box.position.y, box.get_center().z)
+	_pack.add_child(model)
+	add_child(_pack)
+	var g := crater.shed_center
+	var at := g + Vector3(0.55, 1.25, 2.18)      # on top of the crate at the back
+	var q := PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 2.5, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	at.y = hit["position"].y if not hit.is_empty() else g.y + 0.08
+	_pack.global_position = at
+	_pack.rotation = Vector3(deg_to_rad(6.0), deg_to_rad(14.0), 0)      # leaning back, pockets toward the door
+	_pack_spot = Interactable.new()
+	_pack_spot.prompt = "Take the backpack"
+	_pack_spot.on_interact = _take_pack
+	add_child(_pack_spot)
+	_pack_spot.global_position = at + Vector3(0, 0.3, 0)
+
+func _take_pack(_p: Player) -> void:
+	var it := screen.find(SHED_PACK)
+	_pack.queue_free()
+	if screen.worn.has("back"):
+		# already wearing one from a chest: this one goes to the expedition chest
+		screen._chests[1]["list"].append(it)
+		main.hud.toast("You already have a backpack on. This one was put in the expedition chest.", 6.0)
+		return
+	screen.worn["back"] = it
+	screen._refresh()
+	dress()
+	main.hud.toast("40L Frame Hiking Backpack: six (6) inventory slots. Press I to open your inventory.", 7.0)
+
+# ------------------------------------------------------------------ opening and closing the screen
+func _open(_p: Player, i: int) -> void:
+	open_screen(i)
+
+func open_screen(i: int) -> void:
+	if main.inventory_test != null or player.dead or player.riding != null or player.frozen or main.hud.dialogue_open:
+		return
+	main.inventory_test = screen
+	player.frozen = true
+	player.velocity = Vector3.ZERO
+	_swing(i, true)
+	if i > 0:
+		await get_tree().create_timer(0.45).timeout
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_viewport().disable_3d = true
+	screen.open_chest(i)
+	screen.set_meta("chest", i)
+
+func _closed() -> void:
+	get_viewport().disable_3d = false
+	_swing(int(screen.get_meta("chest", 0)), false)
+	dress()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	player.frozen = false
+	(func(): main.inventory_test = null).call_deferred()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_I and not get_tree().paused and main.inventory_test == null:
+		get_viewport().set_input_as_handled()
+		open_screen(0)
+
+# ------------------------------------------------------------------ putting the clothes on the walking player
+# The equipment, the bare body and the player model all share one skeleton and the same bind pose, so each piece is copied onto the
+# player's own skeleton and follows every animation, the ragdoll and the quad.
+func dress() -> void:
+	var sks := player.model.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty() or screen._body == null:
+		return
+	var sk := sks[0] as Skeleton3D
+	for c in sk.get_children():
+		if c.has_meta("gear"):
+			sk.remove_child(c)
+			c.queue_free()
+		elif c is MeshInstance3D:
+			c.visible = false      # the clothes built into the player model
+	for n in screen._nodes.values():
+		if not n.visible:
+			continue
+		for m in n.find_children("*", "MeshInstance3D", true, false):
+			if not m.visible or m.mesh == null:
+				continue
+			var c := MeshInstance3D.new()
+			c.set_meta("gear", true)
+			c.name = m.name
+			c.mesh = m.mesh
+			c.skin = m.skin
+			c.transform = m.transform
+			c.material_override = m.material_override
+			for s in m.mesh.get_surface_count():
+				c.set_surface_override_material(s, m.get_surface_override_material(s))
+			c.cast_shadow = m.cast_shadow
+			sk.add_child(c)
+			c.skeleton = NodePath("..")

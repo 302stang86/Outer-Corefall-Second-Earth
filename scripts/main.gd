@@ -190,6 +190,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_on_test_jump("shed")
 		_apply_world_upgrades()
 		TwNatives.spawn(self, crater, player)      # one Dromak and one Vaelith to look at, Test World start only
+		TwGear.spawn(self, crater, player)         # chests near Shela's house and the backpack in the shed, Test World start only
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO
@@ -638,7 +639,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_attack()
 
 func _poll_pad() -> void:
-	if not GameSettings.pad_mode or menu != null or get_tree().paused or hud.dialogue_open or player.dead:
+	if not GameSettings.pad_mode or menu != null or inventory_test != null or get_tree().paused or hud.dialogue_open or player.dead:
 		return
 	if Input.is_action_just_pressed("pad_interact"):
 		_interact()

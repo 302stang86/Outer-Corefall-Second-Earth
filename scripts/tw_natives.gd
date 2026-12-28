@@ -29,7 +29,7 @@ static func spawn(m: Node, c: Crater, p: Player) -> TwNatives:
 
 func _ready() -> void:
 	await get_tree().create_timer(1.8).timeout      # the ground and buildings must be in the physics world first
-	var from := player.global_position
+	var from := crater.house_center.lerp(crater.shed_center, 0.5)      # between Shela's house and the shed, in sight of the test chests
 	for key in KINDS:
 		var body := ModelUtil.spawn(key)
 		if body == null:
