@@ -33,7 +33,8 @@ var _wrecked := false
 var _planet_panel: Node3D
 var _env: Environment
 var _env_saved := {}
-var _aud: OpeningAudio           # Batch D sound, preview only
+const _AudioScript = preload("res://scripts/opening_audio.gd")
+var _aud                          # Batch D sound, preview only
 var _cam_seen := {}
 var _shakes := 0
 var _flashes := 0
@@ -43,7 +44,7 @@ var _black_done := false
 func start() -> void:
 	begin_scene()
 	if ShuttleInterior.new_look:
-		_aud = OpeningAudio.new()
+		_aud = _AudioScript.new()
 		add_child(_aud)
 		speaking.connect(_aud.on_speaking)
 	speaking.connect(_on_speaking)
