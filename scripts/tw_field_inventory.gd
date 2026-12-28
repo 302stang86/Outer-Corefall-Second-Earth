@@ -7,6 +7,9 @@ const RARITY := {"U": ["Uncommon", Color("70ad47")], "R": ["Rare", Color("5b9bd5
 var rarity := {}              # item id -> U, R or L, for the test chests only
 var _up := false
 var _title: Label
+var tutorial := false         # real game, first time at Shela's wardrobe: step hints on the screen
+var _hint: PanelContainer
+var _hint_text: Label
 
 func _ready() -> void:
 	super()
@@ -20,6 +23,17 @@ func _ready() -> void:
 		elif c is Label and (c as Label).text.contains("Swap Character"):
 			(c as Label).text = "[LMB] Equip / Take off      [Shift+LMB] Store      [RMB] Inspect (on a slot: take off)      [F] Sort Inventory      Drag: rotate      Wheel: zoom"
 	_title = _label(_page, "", Vector2(1030, 108), 24, CyberDraw.GOLD)
+	_hint = PanelContainer.new()
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint_text = Label.new()
+	_hint_text.custom_minimum_size = Vector2(640, 0)
+	_hint_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint_text.add_theme_font_size_override("font_size", 18)
+	_hint_text.add_theme_color_override("font_color", Color(1.0, 0.78, 0.36))
+	_hint.add_child(_hint_text)
+	_page.add_child(_hint)
+	_hint.position = Vector2(916, 790)
+	_hint.visible = false
 	_up = true
 	visible = false
 	_sleep(true)
@@ -52,7 +66,34 @@ func open_chest(i: int) -> void:
 	_sleep(false)
 	_title.text = str(_chests[i]["name"]).to_upper()
 	super(i)
-	_empty.text = "This chest is empty." if i > 0 else "Nothing here."
+	_empty.text = ("This " + str(_chests[i]["name"]).to_lower() + " is empty.") if i > 0 else "Nothing here."
+	_update_hint()
+
+func _refresh() -> void:
+	super()
+	_update_hint()
+
+# Step hints while the player puts on the borrowed clothes. Gone for good once the tutorial is done.
+func _update_hint() -> void:
+	if _hint == null:
+		return
+	var here := _open > 0 and _open < _chests.size() and str(_chests[_open]["name"]) == "Wardrobe"
+	_hint.visible = tutorial and here
+	if not _hint.visible:
+		return
+	var need: Array = []
+	if not worn.has("full_body"):
+		if not worn.has("shirt"):
+			need.append("a shirt")
+		if not worn.has("pants"):
+			need.append("pants")
+	if not worn.has("footwear"):
+		need.append("shoes")
+	if need.is_empty():
+		_hint_text.text = "You're dressed. Right click a worn item to look it over, or a slot to take it off. Esc closes this screen. From now on the I key opens your inventory any time."
+	else:
+		_hint_text.text = "Shela's spare clothes are in the wardrobe. Left click a piece to put it on. You still need " + ", ".join(need) + "."
+	_hint.reset_size()
 
 func find(id: String) -> Dictionary:
 	for it in items:

@@ -812,8 +812,19 @@ func _interact() -> void:
 func _talk_to(n: Npc) -> void:
 	_freeze(true)
 	if n == crater.shela and stage == Stage.INTRO:
-		hud.dialogue_finished.connect(_intro_done, CONNECT_ONE_SHOT)
-		hud.start_conversation(player, n, "shela", "intro")
+		# Real game: the player wakes in underwear. Shela offers the wardrobe clothes first, the bat and the open door come once they are on.
+		if _gear == null or _gear.tutorial_done() or GameState.test_play:
+			hud.dialogue_finished.connect(_intro_done, CONNECT_ONE_SHOT)
+			hud.start_conversation(player, n, "shela", "intro_full")
+		elif not _gear.wardrobe_on:
+			hud.dialogue_finished.connect(_clothes_offered, CONNECT_ONE_SHOT)
+			hud.start_conversation(player, n, "shela", "intro")
+		elif not _gear.is_dressed():
+			_freeze(false)
+			hud.bark("Shela", "The wardrobe is in the bedroom. A shirt, pants and shoes, then we'll talk.", 5.0)
+		else:
+			hud.dialogue_finished.connect(_intro_done, CONNECT_ONE_SHOT)
+			hud.start_conversation(player, n, "shela", "intro_dressed")
 		return
 	hud.start_conversation(player, n, n.npc_name.to_lower())
 
@@ -853,6 +864,11 @@ func _give_bat() -> void:
 	player.set_weapon("Bat", 18.0)
 	_refresh_slots()
 	_say("Received: Bat (slot 1)")
+
+func _clothes_offered() -> void:
+	_gear.enable_wardrobe(true)
+	_say("Shela is lending you clothes. The wardrobe is in the bedroom.", 5.0)
+	_update_objective()
 
 func _intro_done() -> void:
 	crater.open_house_door()
@@ -958,7 +974,10 @@ func _update_objective() -> void:
 	var t := ""
 	match stage:
 		Stage.INTRO:
-			t = "Talk to Shela."
+			if _gear != null and not GameState.test_play and not _gear.tutorial_done() and _gear.wardrobe_on and not _gear.is_dressed():
+				t = "Get dressed.\nShela is lending you clothes. Open the wardrobe in the bedroom (E) and put on a shirt, pants and shoes."
+			else:
+				t = "Talk to Shela."
 		Stage.TO_WRECK, Stage.SEARCH:
 			var need := ["kit", "radio", "device"]
 			var n := 0
@@ -988,7 +1007,10 @@ func _update_objective() -> void:
 	GameState.set_flag("black_box", names[stage])
 	var marks: Array = []
 	if stage == Stage.INTRO:
-		marks.append({"pos": crater.house_center, "kind": "main"})
+		if _gear != null and not GameState.test_play and not _gear.tutorial_done() and _gear.wardrobe_on and not _gear.is_dressed():
+			marks.append({"pos": _gear.wardrobe_position(), "kind": "main"})
+		else:
+			marks.append({"pos": crater.house_center, "kind": "main"})
 	elif stage == Stage.TO_WRECK or stage == Stage.SEARCH:
 		marks.append({"pos": crater.ground(WorldData.WRECK_FT), "kind": "main"})
 	elif stage == Stage.RETURN:

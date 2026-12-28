@@ -9,6 +9,11 @@ extends Node3D
 const FT := 0.3048
 const _Screen = preload("res://scripts/tw_field_inventory.gd")
 const START := ["standard_cotton_crewneck_t_shirt", "ripstop_multi_pocket_cargo_pants", "colony_issue_rubber_work_boots"]
+# The real game starts in underwear (the bare body's base layer). Shela lends these three from the bedroom wardrobe, and that is where
+# the inventory tutorial happens. With the mature filter on (Family mode) the start is a tank top and shorts instead.
+const WARDROBE := START
+const FAMILY_START := {"male": ["sleeveless_v_neck_club_tank", "khaki_paperbag_shorts"], "female": ["sleeveless_ribbed_tank_top", "khaki_paperbag_shorts"]}
+const WARDROBE_AT := Vector3(-7.0, 1.0, -1.3)      # on the low dresser in the first bedroom, metres from the middle of the house
 const SHED_PACK := "40l_frame_hiking_backpack"
 # name, offset from the middle of the house in meters, which way it faces (degrees), then [item, rarity]. Rarities are Mitchell's workbook picks.
 const CHESTS := [
@@ -29,6 +34,10 @@ var _pack_spot: Interactable
 var _saved := {}               # from a save file
 var _pack_taken := false
 var _built := false
+var _fresh := false            # a new game: nothing was saved yet
+var _tutorial_done := true     # the wardrobe tutorial; the I key stays locked in a new real game until it is done
+var wardrobe_on := false       # Shela has offered the clothes, so the wardrobe can be opened
+var _wardrobe_spot: Interactable
 
 static func spawn(m: Node, c: Crater, p: Player, saved := {}) -> Node3D:
 	var n = new()
@@ -44,8 +53,14 @@ func _ready() -> void:
 	screen.gender = GameState.gender
 	add_child(screen)
 	screen.closed.connect(_closed)
-	if _saved.is_empty():
-		for id in START:
+	_fresh = _saved.is_empty()
+	_tutorial_done = GameState.test_play or bool(_saved.get("tutorial_done", not _fresh))      # older saves skip it
+	wardrobe_on = bool(_saved.get("wardrobe_on", false))
+	if _fresh:
+		var start: Array = START
+		if not GameState.test_play:
+			start = FAMILY_START[screen.gender] if ParentalControls.mature_blocked() else []
+		for id in start:
 			var it := _item(id)
 			if not it.is_empty():
 				screen.worn[it["slot"]] = it
@@ -63,6 +78,8 @@ func _ready() -> void:
 	await get_tree().create_timer(1.6).timeout      # the ground and buildings must be in the physics world first
 	if GameState.test_play:
 		_build_chests()                              # chests are for testing only (Mitchell, Dec 28)
+	elif _fresh or _saved.get("chests", {}).has("Wardrobe"):
+		_build_wardrobe()
 	if not _pack_taken:
 		_build_pack()
 	_built = true
@@ -84,7 +101,7 @@ func state() -> Dictionary:
 	var chests: Dictionary = {} if GameState.test_play else _saved.get("chests", {}).duplicate()      # kept from an older save, so nothing left in one is lost
 	for c in screen._chests.slice(1):
 		chests[c["name"]] = ids.call(c["list"])
-	return {"worn": w, "stored": ids.call(screen.stored), "chests": chests, "pack_taken": _pack_taken}
+	return {"worn": w, "stored": ids.call(screen.stored), "chests": chests, "pack_taken": _pack_taken, "tutorial_done": _tutorial_done, "wardrobe_on": wardrobe_on}
 
 # ------------------------------------------------------------------ chests
 func _build_chests() -> void:
@@ -135,6 +152,45 @@ func _build_chests() -> void:
 		spot.on_interact = _open.bind(_lids.size())
 		body.add_child(spot)
 	proto.free()
+
+# ------------------------------------------------------------------ the wardrobe in Shela's bedroom (real game)
+# One more entry in the chest list, so it uses the same screen. It holds the three borrowed pieces; they are taken out by wearing them.
+func _build_wardrobe() -> void:
+	var list: Array = []
+	var left: Dictionary = _saved.get("chests", {})
+	for id in (left["Wardrobe"] if left.has("Wardrobe") else WARDROBE):
+		var it := _item(String(id))
+		if not it.is_empty():
+			list.append(it)
+	screen._chests.append({"name": "Wardrobe", "list": list})
+	_wardrobe_spot = Interactable.new()
+	_wardrobe_spot.prompt = "Open the wardrobe"
+	_wardrobe_spot.one_shot = false
+	_wardrobe_spot.on_interact = _open.bind(screen._chests.size() - 1)
+	add_child(_wardrobe_spot)
+	_wardrobe_spot.global_position = crater.house_center + WARDROBE_AT
+	if not wardrobe_on:
+		_wardrobe_spot.remove_from_group("interactable")
+
+# Shela has offered the clothes: the wardrobe can be opened now.
+func enable_wardrobe(on := true) -> void:
+	wardrobe_on = on
+	if _wardrobe_spot != null:
+		if on and not _wardrobe_spot.is_in_group("interactable"):
+			_wardrobe_spot.add_to_group("interactable")
+		elif not on and _wardrobe_spot.is_in_group("interactable"):
+			_wardrobe_spot.remove_from_group("interactable")
+
+func wardrobe_position() -> Vector3:
+	return crater.house_center + WARDROBE_AT
+
+func tutorial_done() -> bool:
+	return _tutorial_done
+
+# Shirt, pants and shoes on (or a full-body outfit and shoes).
+func is_dressed() -> bool:
+	var w: Dictionary = screen.worn
+	return w.has("footwear") and (w.has("full_body") or (w.has("shirt") and w.has("pants")))
 
 # The nearest place to a point where a chest can stand: on the terrain, nothing in the way, and fairly level.
 func _clear_spot(want: Vector3) -> Vector3:
@@ -234,22 +290,28 @@ func open_screen(i: int) -> void:
 		await get_tree().create_timer(0.45).timeout
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_viewport().disable_3d = true
+	screen.tutorial = not _tutorial_done and not GameState.test_play
 	screen.open_chest(i)
 	screen.set_meta("chest", i)
 
 func _closed() -> void:
+	if screen.tutorial and is_dressed():
+		_tutorial_done = true            # the I key works from now on
+	screen.tutorial = false
 	get_viewport().disable_3d = false
 	_swing(int(screen.get_meta("chest", 0)), false)
 	dress()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	player.frozen = false
 	(func(): main.inventory_test = null).call_deferred()
+	if main.has_method("_update_objective"):
+		main.call_deferred("_update_objective")      # "Get dressed" is done once the clothes are on
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_I and not get_tree().paused and main.inventory_test == null:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_I and not get_tree().paused and main.inventory_test == null and _tutorial_done:
 		get_viewport().set_input_as_handled()
 		open_screen(0)
-	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK and GameSettings.pad_mode and not get_tree().paused and main.inventory_test == null:
+	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK and GameSettings.pad_mode and not get_tree().paused and main.inventory_test == null and _tutorial_done:
 		get_viewport().set_input_as_handled()
 		open_screen(0)
 
