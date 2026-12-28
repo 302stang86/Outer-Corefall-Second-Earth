@@ -126,6 +126,7 @@ func _show_menu() -> void:
 	menu.load_game.connect(_on_menu_load)
 	menu.start_test_world.connect(_on_start_test_world)
 	menu.start_inventory.connect(_on_start_inventory)
+	menu.play_opening.connect(_on_play_opening)
 
 # Title screen > Test Inventory: its own screen with chests of equipment. The crater stays hidden and switched off.
 const _TestInventory = preload("res://scripts/test_inventory.gd")
@@ -140,6 +141,24 @@ func _on_start_inventory(g: String) -> void:
 	inventory_test.gender = g
 	add_child(inventory_test)
 	inventory_test.closed.connect(func(): get_tree().reload_current_scene())
+
+# Title screen > Test World page > "play the opening": just the shuttle cutscene, for looking at changes to it. When it ends (or
+# is skipped with Enter) the title screen comes back. No game, no story, no saving.
+func _on_play_opening(g: String) -> void:
+	GameState.gender = g
+	player.set_gender(g)
+	menu.queue_free()
+	menu = null
+	get_viewport().disable_3d = false
+	hud.set_process_unhandled_input(true)
+	hud.game_hud.visible = false
+	hud.compass.visible = false
+	player.frozen = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	opening = OpeningScene.new()
+	add_child(opening)
+	opening.finished.connect(func(): get_tree().reload_current_scene(), CONNECT_ONE_SHOT)
+	opening.start()
 
 func _on_start_game(g: String) -> void:
 	GameState.gender = g

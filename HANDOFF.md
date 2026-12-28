@@ -602,3 +602,6 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - tw_guns.gd GUNS has new optional keys: hinge + swing (the moving part turns on a pin instead of sliding), lever (the right hand goes with it), opens (barrels swing down to load, empties jump out, no work between shots), twin (two barrels take turns), mag_turn, over (left hand loads from above). tw_gun_pose.gd reads lever, hinge, swing, mag_turn and over.
 - All numbers are for testing only. Shapes: CB-equipment js/firearms.js keys holdout, doublebarrel, lever, salvage, hunting, survivor. Paint: tools/gun_paint.
 - Checked in Linux Godot 4.7 with both bodies: aim, fire, hit, reload, animals, death, real game start and save. NOT checked: on the PC, controller, frame rate.
+
+## 2026-12-28 Claude: "Test World: play the opening" on the title screen
+- Title screen > New Game page (where Test World is): new button "Test World: play the opening (cutscene only)". It plays only the shuttle crash cutscene (OpeningScene) and returns to the title screen when it ends or is skipped (Enter). No game, no story, no saving. Used to look at each batch of the opening restyle (handoff/opening_cinematic). main_menu.gd signal play_opening; main.gd `_on_play_opening`. Not run in Godot.
