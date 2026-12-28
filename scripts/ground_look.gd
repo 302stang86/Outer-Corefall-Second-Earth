@@ -48,6 +48,7 @@ static func surface(seed_value: int, dark: Color, mid: Color, light: Color, pebb
 	hi.generate_mipmaps()
 	return [ImageTexture.create_from_image(ci), ImageTexture.create_from_image(hi)]
 
+const _TexPack = preload("res://scripts/texture_pack.gd")
 # Library ground textures (CB-assetslow, Yoge nature textures, CC0) with their normal maps. Falls back to nothing if missing.
 static func lib_surface(base: String) -> Array:
 	var ap := "res://assets/textures/%s.webp" % base
@@ -63,7 +64,7 @@ static func lib_surface(base: String) -> Array:
 		if img.is_compressed():
 			img.decompress()
 		img.generate_mipmaps()
-		out.append(ImageTexture.create_from_image(img))
+		out.append(_TexPack.colour(img) if path == ap else ImageTexture.create_from_image(img))
 	return out
 
 static func ground_material() -> ShaderMaterial:

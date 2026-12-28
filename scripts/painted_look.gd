@@ -295,7 +295,7 @@ func _t(name: String, v2: bool = false) -> Texture2D:
 					img.convert(Image.FORMAT_R8)
 				if not img.has_mipmaps():
 					img.generate_mipmaps()
-				t = ImageTexture.create_from_image(img)
+				t = ImageTexture.create_from_image(img) if name == "wall_panorama_vein" or name.ends_with("_n") or name.contains("normal") or name.contains("orm") else _TexPack.colour(img)
 			else:
 				t = src
 	else:
@@ -303,6 +303,7 @@ func _t(name: String, v2: bool = false) -> Texture2D:
 	_tex[key] = t
 	return t
 
+const _TexPack = preload("res://scripts/texture_pack.gd")
 func _flat() -> Texture2D:
 	if _flat_n == null:
 		var img := Image.create(4, 4, true, Image.FORMAT_RGB8)

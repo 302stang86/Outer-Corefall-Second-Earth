@@ -18,6 +18,7 @@ const PROTO_CENTRE_FT := Vector2(-1440.0, 300.0)   # the first section is centre
 
 static var foot_centre_m := Vector2.ZERO   # read by the painted ground (Test World) for the wall-foot blend
 static var foot_r_m := 0.0
+const _TexPack = preload("res://scripts/texture_pack.gd")
 static var _mat: ShaderMaterial = null
 static var _mats: Array = []
 
@@ -31,7 +32,7 @@ static func _load_tex(name: String, single_channel: bool) -> ImageTexture:
 	if single_channel:
 		img.convert(Image.FORMAT_R8)
 	img.generate_mipmaps()
-	return ImageTexture.create_from_image(img)
+	return _TexPack.colour(img) if name.ends_with("_a") else ImageTexture.create_from_image(img)
 
 static func material() -> ShaderMaterial:
 	if _mat == null:

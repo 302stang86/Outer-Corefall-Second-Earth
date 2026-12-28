@@ -162,3 +162,20 @@ func drop_unworn() -> void:
 			_nodes.erase(f)
 	_lifted = _lifted.filter(func(m): return is_instance_valid(m))
 	_lift_cache.clear()
+
+# Gear pictures are compressed as each piece loads. The bare body keeps its full-quality skin.
+const _TexPack = preload("res://scripts/texture_pack.gd")
+func _load_glb(file: String) -> Node3D:
+	var node := super(file)
+	if node == null or file.begins_with("base_"):
+		return node
+	var done := {}
+	for m in node.find_children("*", "MeshInstance3D", true, false):
+		for s in m.mesh.get_surface_count():
+			var mat = m.mesh.surface_get_material(s)
+			if mat is BaseMaterial3D and mat.albedo_texture is ImageTexture:
+				var t: Texture2D = mat.albedo_texture
+				if not done.has(t):
+					done[t] = _TexPack.colour(t.get_image())
+				mat.albedo_texture = done[t]
+	return node
