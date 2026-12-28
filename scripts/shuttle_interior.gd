@@ -562,10 +562,14 @@ static func _dust(st: Node3D) -> void:
 	p.initial_velocity_max = 0.05
 	var qm := QuadMesh.new()
 	qm.size = Vector2(0.006, 0.006)
+	if new_look:
+		qm.size = Vector2(0.02, 0.02)      # Batch C: dust motes .02 to .06 m
 	p.mesh = qm
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = Color(1, 1, 1, 0.5)
+	if new_look:
+		m.albedo_color = Color("A89B82", 0.5)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	p.material_override = m
@@ -593,6 +597,14 @@ static func crash_sparks(st: Node3D) -> CPUParticles3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = Color(1.0, 0.7, 0.25)
+	if new_look:
+		# Batch C: warm body #C77B3C fading from a #FFF1D6 core
+		m.albedo_color = Color.WHITE
+		m.vertex_color_use_as_albedo = true
+		var sg := Gradient.new()
+		sg.set_color(0, Color("FFF1D6"))
+		sg.set_color(1, Color("C77B3C"))
+		p.color_ramp = sg
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	p.material_override = m
 	st.add_child(p)
@@ -654,6 +666,15 @@ static func smoke(st: Node3D, heavy: bool) -> CPUParticles3D:
 	grad.set_color(1, Color(0.35, 0.32, 0.32, 0.0))
 	grad.add_point(0.25, Color(0.5, 0.45, 0.45, 0.22 if heavy else 0.12))
 	grad.add_point(0.7, Color(0.4, 0.37, 0.37, 0.16 if heavy else 0.08))
+	if new_look:
+		# Batch C colors only (sizes and amounts stay as they were so the smoke does not thin out)
+		var c0 := Color("5B5F69") if heavy else Color("A3A7AB")
+		var c1 := Color("444851") if heavy else Color("797D84")
+		# points sit at offsets 0, 0.25, 0.7 and 1.0 (index order)
+		grad.set_color(0, Color(c0, 0.0))
+		grad.set_color(1, Color(c0, 0.22 if heavy else 0.12))
+		grad.set_color(2, Color(c1, 0.16 if heavy else 0.08))
+		grad.set_color(3, Color(c1, 0.0))
 	p.color_ramp = grad
 	var soft := GradientTexture2D.new()
 	var g2 := Gradient.new()

@@ -65,10 +65,10 @@ func _process(delta: float) -> void:
 		_alarm_t += delta
 		var k := 0.5 + 0.5 * sin(_alarm_t * 11.0)
 		for l in cabin_lights:
-			l.light_color = Color(1.0, 0.08, 0.05)
+			l.light_color = Color("BD3039") if ShuttleInterior.new_look else Color(1.0, 0.08, 0.05)
 			l.light_energy = (0.15 + 1.7 * k) * (0.45 if _wrecked else 1.0) * (1.0 if not _wrecked or randf() > 0.12 else 0.0)
 		for gm in _glow_mats:
-			gm.emission = Color(1.0, 0.1, 0.05)
+			gm.emission = Color("BD3039") if ShuttleInterior.new_look else Color(1.0, 0.1, 0.05)
 			gm.emission_energy_multiplier = 0.4 + 1.6 * k
 
 # ------------------------------------------------------------------ the script
@@ -115,7 +115,7 @@ func _play() -> void:
 	shake(0.012)
 	_jolt_crew(0.5)
 	await wait(1.3)
-	flash(Color(1, 0.4, 0.2), 0.35)
+	flash(Color("FFF1D6") if ShuttleInterior.new_look else Color(1, 0.4, 0.2), 0.35)
 	if _ok(_sparks):
 		_sparks.emitting = true
 	if _ok(_smoke_h):
@@ -132,7 +132,7 @@ func _play() -> void:
 	for i in range(8):
 		set_glitch(0.6 + i / 20.0)
 		await wait(0.12)
-	flash(Color.WHITE, 1.2)
+	flash(Color("FFF1D6") if ShuttleInterior.new_look else Color.WHITE, 1.2)
 	set_glitch(1.0)
 	set_black(1.0)
 	shake(0.0)

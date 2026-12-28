@@ -56,6 +56,63 @@ void fragment() {
 }
 """
 
+# ChatGPT's Batch C look (Test World "play the opening" preview only): exact recipe for the camera grade, glitch bands, overlay,
+# subtitle plate and title card. Used when ShuttleInterior.new_look is on.
+const GRADE_C := """
+shader_type canvas_item;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform float time_s = 0.0;
+uniform float sec = 0.0;
+uniform float t_tint = 0.12;
+uniform float d_desat = 0.08;
+uniform float scan_a = 0.03;
+uniform float noise_a = 0.006;
+uniform float glitch = 0.0;
+const float GP[6] = float[6](0.0, 0.2, 0.4, 0.6, 0.8, 1.0);
+const float GB[6] = float[6](0.0, 1.0, 1.0, 2.0, 2.0, 3.0);
+const float GH[6] = float[6](0.0, 3.0, 5.0, 7.0, 10.0, 12.0);
+const float GO[6] = float[6](0.0, 1.0, 3.0, 5.0, 8.0, 12.0);
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float interp(float arr[6], float g) {
+	for (int i = 0; i < 5; i++) {
+		if (g <= GP[i + 1]) {
+			float k = clamp((g - GP[i]) / (GP[i + 1] - GP[i]), 0.0, 1.0);
+			return mix(arr[i], arr[i + 1], k);
+		}
+	}
+	return arr[5];
+}
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	float py = uv.y * 1080.0;
+	if (glitch > 0.0) {
+		float nb = floor(interp(GB, glitch));
+		float bh = interp(GH, glitch);
+		float mo = interp(GO, glitch);
+		float seed = floor(time_s * 14.0);
+		for (int i = 0; i < 3; i++) {
+			if (float(i) < nb) {
+				float y0 = hash(vec2(float(i), seed)) * 1080.0;
+				if (py >= y0 && py < y0 + bh) {
+					float sgn = hash(vec2(float(i), seed + 7.0)) > 0.5 ? 1.0 : -1.0;
+					uv.x = clamp(uv.x + sgn * mo / 1920.0, 0.0, 1.0);
+				}
+			}
+		}
+	}
+	vec3 col = texture(screen_tex, uv).rgb;
+	float l = dot(col, vec3(0.299, 0.587, 0.114));
+	col = mix(col, vec3(l), d_desat * sec);
+	col = mix(col, col * vec3(0.655, 0.706, 0.667), t_tint * sec);
+	if (mod(floor(py), 4.0) < 1.0) {
+		col = mix(col, vec3(0.078, 0.098, 0.114), scan_a * sec);
+	}
+	float n = (hash(floor(vec2(uv.x * 1920.0, py)) + floor(time_s * 8.0)) - 0.5) * 2.0 * noise_a * sec;
+	COLOR = vec4(max(col + vec3(n), vec3(0.0)), 1.0);
+}
+"""
+const FONT_DIR := "res://assets/fonts/opening_batch_c/"
+
 var running := false
 var cam: Camera3D
 var _prev_cam: Camera3D
@@ -80,6 +137,26 @@ var _sec_amt := 0.0
 var _tint_want := 1.0
 var _tint := 1.0
 var _glitch := 0.0
+var _c := false                 # Batch C look on
+var _ui: Control                # 1920 x 1080 logical layer, scaled to fit the window
+var _c_back: Panel
+var _c_cam: Label
+var _c_dot: Panel
+var _c_rec: Label
+var _c_stamp: Label
+var _c_sub: Panel
+var _c_sub_label: Label
+var _c_plate: Panel
+var _c_plate_label: Label
+var _c_title_bg: ColorRect
+var _c_title: Control
+var _c_title_big: Label
+var _c_title_small: Label
+var _c_hull := false
+var _f_mono: Font
+var _f_reg: Font
+var _f_bold: Font
+var _f_grot: Font
 var _cam_label: Label
 var _rec_label: Label
 var _stamp_label: Label
@@ -131,7 +208,8 @@ func begin_scene() -> void:
 	grade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sh := Shader.new()
-	sh.code = GRADE_SHADER
+	_c = ShuttleInterior.new_look
+	sh.code = GRADE_C if _c else GRADE_SHADER
 	_grade = ShaderMaterial.new()
 	_grade.shader = sh
 	grade.material = _grade
@@ -198,6 +276,150 @@ func begin_scene() -> void:
 	UITheme.anchor(hint, Control.PRESET_TOP_RIGHT, -330, 30, -20, 60)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_root.add_child(hint)
+	if _c:
+		_build_c()
+
+func _load_font(file: String) -> Font:
+	var p := FONT_DIR + file
+	if ResourceLoader.exists(p):
+		var f = load(p)
+		if f is Font:
+			return f
+	return null
+
+func _c_label(parent: Control, rect: Rect2, font: Font, size: int, color: Color, align: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := Label.new()
+	l.position = rect.position
+	l.size = rect.size
+	l.horizontal_alignment = align
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if font != null:
+		l.add_theme_font_override("font", font)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	parent.add_child(l)
+	return l
+
+func _c_box(parent: Control, rect: Rect2, color: Color, radius: int = 0) -> Panel:
+	var p := Panel.new()
+	p.position = rect.position
+	p.size = rect.size
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.set_corner_radius_all(radius)
+	p.add_theme_stylebox_override("panel", sb)
+	parent.add_child(p)
+	return p
+
+func _build_c() -> void:
+	_f_mono = _load_font("DejaVuSansMono.ttf")
+	_f_reg = _load_font("DejaVuSans.ttf")
+	_f_bold = _load_font("DejaVuSans-Bold.ttf")
+	var grot := _load_font("SpaceGrotesk_700Bold.ttf")
+	if grot == null:
+		grot = _f_bold
+	if grot != null:
+		var fv := FontVariation.new()
+		fv.base_font = grot
+		fv.spacing_glyph = 8
+		_f_grot = fv
+	_ui = Control.new()
+	_ui.size = Vector2(1920, 1080)
+	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_ui)
+	# the camera overlay
+	_c_back = _c_box(_ui, Rect2(56, 44, 422, 112), Color("14191D", 0.74), 4)
+	_c_cam = _c_label(_ui, Rect2(72, 53, 400, 30), _f_mono, 24, Color("D5CFC0"))
+	_c_dot = _c_box(_ui, Rect2(75, 91, 10, 10), Color("E15D60"), 5)
+	_c_rec = _c_label(_ui, Rect2(94, 84, 120, 24), _f_mono, 18, Color("D5CFC0"))
+	_c_rec.text = "REC"
+	_c_stamp = _c_label(_ui, Rect2(72, 117, 400, 24), _f_mono, 18, Color("C0C9C3"))
+	for n in [_c_back, _c_cam, _c_dot, _c_rec, _c_stamp]:
+		n.visible = false
+	# subtitle and speaker plate (live text)
+	_c_sub = _c_box(_ui, Rect2(336, 948, 1248, 70), Color("14181C", 0.9), 6)
+	var sbs: StyleBoxFlat = _c_sub.get_theme_stylebox("panel")
+	sbs.set_border_width_all(1)
+	sbs.border_color = Color("C0C9C3", 0.2)
+	_c_sub_label = _c_label(_c_sub, Rect2(28, 0, 1192, 70), _f_reg, 34, Color("FFF1D6"))
+	_c_sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_c_sub_label.add_theme_constant_override("line_spacing", 45 - 40)
+	_c_sub.visible = false
+	_c_plate = _c_box(_ui, Rect2(336, 902, 160, 38), Color("14181C", 0.94), 0)
+	var pbs: StyleBoxFlat = _c_plate.get_theme_stylebox("panel")
+	pbs.border_width_left = 3
+	pbs.border_color = Color("65B5C9")
+	_c_plate_label = _c_label(_c_plate, Rect2(12, 0, 240, 38), _f_bold, 22, Color("D5CFC0"))
+	_c_plate.visible = false
+	# title card: live text only
+	_c_title_bg = ColorRect.new()
+	_c_title_bg.color = Color("08090B")
+	_c_title_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_c_title_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_c_title_bg.modulate.a = 0.0
+	_root.add_child(_c_title_bg)
+	_c_title = Control.new()
+	_c_title.size = Vector2(1920, 1080)
+	_c_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_c_title.modulate.a = 0.0
+	_root.add_child(_c_title)
+	_c_title_big = _c_label(_c_title, Rect2(140, 374, 1640, 200), _f_grot, 156, Color("D5CFC0"), HORIZONTAL_ALIGNMENT_CENTER)
+	_c_title_big.text = "OUTER COREFALL"
+	_c_box(_c_title, Rect2(400, 549, 470, 2), Color("C0C9C3", 0.55))
+	_c_box(_c_title, Rect2(1050, 549, 470, 2), Color("C0C9C3", 0.55))
+	_c_box(_c_title, Rect2(880, 548, 160, 4), Color("65B5C9"))
+	var fv2 := FontVariation.new()
+	if _f_reg != null:
+		fv2.base_font = _f_reg
+	fv2.spacing_glyph = 12
+	_c_title_small = _c_label(_c_title, Rect2(260, 570, 1400, 80), fv2, 48, Color("C0C9C3"), HORIZONTAL_ALIGNMENT_CENTER)
+	_c_title_small.text = "SECOND EARTH"
+	if _f_grot != null:
+		var w := _f_grot.get_string_size("OUTER COREFALL", HORIZONTAL_ALIGNMENT_LEFT, -1, 156).x
+		if w > 1640.0:
+			_c_title_big.add_theme_font_size_override("font_size", int(156.0 * 1640.0 / w))
+
+func _c_fit() -> void:
+	var vp := _root.get_viewport_rect().size
+	var k := minf(vp.x / 1920.0, vp.y / 1080.0)
+	_ui.scale = Vector2(k, k)
+	_ui.position = (vp - Vector2(1920, 1080) * k) * 0.5
+	_c_title.scale = _ui.scale
+	_c_title.position = _ui.position
+
+func _count_lines(text: String, font: Font, size: int, width: float) -> int:
+	if font == null:
+		return 1
+	var p := TextParagraph.new()
+	p.add_string(text, font, size)
+	p.width = width
+	return p.get_line_count()
+
+func _c_say(speaker: String, text: String) -> void:
+	var size := 34
+	var lines := _count_lines(text, _f_reg, size, 1192.0)
+	if lines > 2:
+		size = 32
+		lines = _count_lines(text, _f_reg, size, 1192.0)
+	if lines > 2:
+		push_warning("Subtitle needs %d lines at 32 px, shorten it: %s" % [lines, text])
+	var h := 70.0 if lines <= 1 else (115.0 if lines == 2 else 45.0 * lines + 25.0)
+	_c_sub.position = Vector2(336, 1018.0 - h)
+	_c_sub.size = Vector2(1248, h)
+	_c_sub_label.size = Vector2(1192, h)
+	_c_sub_label.add_theme_font_size_override("font_size", size)
+	_c_sub_label.text = text
+	var nw := 120.0
+	if _f_bold != null:
+		nw = clampf(_f_bold.get_string_size(speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 24.0, 120.0, 270.0)
+	_c_plate.size = Vector2(nw, 38)
+	_c_plate.position = Vector2(336, 1018.0 - h - 46.0)
+	_c_plate_label.size = Vector2(nw - 12.0, 38)
+	_c_plate_label.text = speaker
+	_c_sub.visible = true
+	_c_plate.visible = true
 
 func _sec_label(preset: int, x: float, y: float, txt: String) -> Label:
 	var l := Label.new()
@@ -217,6 +439,12 @@ func security_cam(on: bool, cam_name: String = "", tint: float = 1.0) -> void:
 	_sec_on = on
 	_tint_want = tint
 	handheld = not on
+	_c_hull = cam_name.contains("HULL")
+	if _c and _c_cam != null:
+		_c_cam.text = cam_name.replace("  ", " ")
+		for n in [_c_back, _c_cam, _c_dot, _c_rec, _c_stamp]:
+			n.visible = on
+		return
 	if _cam_label != null:
 		_cam_label.text = cam_name
 		_cam_label.visible = on
@@ -228,7 +456,7 @@ func set_glitch(a: float) -> void:
 
 func _stamp_text() -> String:
 	var t := int(_clock_s) % 86400
-	return "%s   %02d:%02d:%02d" % [stamp_prefix, t / 3600, (t / 60) % 60, t % 60]
+	return "%s%s%02d:%02d:%02d" % [stamp_prefix, " " if _c else "   ", t / 3600, (t / 60) % 60, t % 60]
 
 # ------------------------------------------------------------------ camera
 func shot(pos: Vector3, look: Vector3, fov: float = 60.0) -> void:
@@ -305,6 +533,11 @@ func _process(delta: float) -> void:
 	_sec_amt = move_toward(_sec_amt, 1.0 if _sec_on else 0.0, delta * 3.0)
 	_clock_s += delta
 	_tint = move_toward(_tint, _tint_want, delta * 4.0)
+	if _c:
+		_c_fit()
+		if _c_stamp.visible:
+			_c_stamp.text = _stamp_text()
+			_c_dot.modulate.a = 1.0 if fmod(_time, 1.0) < 0.6 else 0.0
 	if _stamp_label != null and _stamp_label.visible:
 		_stamp_label.text = _stamp_text()
 		_rec_label.modulate.a = 1.0 if fmod(_time, 1.2) < 0.7 else 0.15
@@ -313,6 +546,11 @@ func _process(delta: float) -> void:
 		_grade.set_shader_parameter("sec", _sec_amt)
 		_grade.set_shader_parameter("tint", _tint)
 		_grade.set_shader_parameter("glitch", _glitch)
+		if _c:
+			_grade.set_shader_parameter("t_tint", 0.025 if _c_hull else 0.12)
+			_grade.set_shader_parameter("d_desat", 0.02 if _c_hull else 0.08)
+			_grade.set_shader_parameter("scan_a", 0.012 if _c_hull else 0.03)
+			_grade.set_shader_parameter("noise_a", 0.002 if _c_hull else 0.006)
 	if _dof != null:
 		var d := maxf(dir.length(), 0.5)
 		_dof.dof_blur_far_distance = d * 1.6
@@ -361,16 +599,20 @@ func say(speaker: String, text: String, hold: float = -1.0) -> void:
 	text = ParentalControls.clean(text)
 	_sub_label.text = text
 	speaking.emit(speaker)
-	var vp_w := _root.get_viewport_rect().size.x
-	_sub.custom_minimum_size.x = max(760.0, vp_w - 440.0)
-	_plate.reset_size()
-	_sub.reset_size()
-	_sub.visible = true
-	_plate.visible = true
+	if _c:
+		_c_say(speaker, text)
+	else:
+		var vp_w := _root.get_viewport_rect().size.x
+		_sub.custom_minimum_size.x = max(760.0, vp_w - 440.0)
+		_plate.reset_size()
+		_sub.reset_size()
+		_sub.visible = true
+		_plate.visible = true
 	await get_tree().process_frame      # let the panel lay out before the first line, or it shows empty
 	if _ended:
 		return
-	_sub.reset_size()
+	if not _c:
+		_sub.reset_size()
 	_advance = false
 	var total := hold if hold > 0.0 else 0.9 + 0.028 * text.length()
 	var t := 0.0
@@ -380,6 +622,9 @@ func say(speaker: String, text: String, hold: float = -1.0) -> void:
 		return
 	_sub.visible = false
 	_plate.visible = false
+	if _c:
+		_c_sub.visible = false
+		_c_plate.visible = false
 	speaking.emit("")
 	await wait(0.1)
 
@@ -393,9 +638,17 @@ func title_card(text: String, seconds: float) -> void:
 		if _ended:
 			return
 		var k := t / seconds
-		_title.modulate.a = clamp(min(k * 4.0, (1.0 - k) * 4.0), 0.0, 1.0)
+		var a: float = clamp(min(k * 4.0, (1.0 - k) * 4.0), 0.0, 1.0)
+		if _c:
+			_c_title_bg.modulate.a = a
+			_c_title.modulate.a = a
+		else:
+			_title.modulate.a = a
 	if not _ended:
 		_title.modulate.a = 0.0
+		if _c:
+			_c_title_bg.modulate.a = 0.0
+			_c_title.modulate.a = 0.0
 
 # ------------------------------------------------------------------ input and ending
 func _input(event: InputEvent) -> void:
