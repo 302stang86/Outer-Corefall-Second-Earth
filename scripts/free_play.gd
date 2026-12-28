@@ -305,7 +305,7 @@ func _shop_comment() -> void:
 	if _shop_talked or GameState.get_flag("shela_companion") != true:
 		return
 	_shop_talked = true
-	main.hud.bark("Shela", "It's the old repair shop. Locked up since the raid. We'll deal with it when we have a reason.", 7.0)
+	main.hud.bark("Shela", "Old repair shop. Locked since the raid. Later.", 7.0)
 
 # ------------------------------------------------------------------ the ship that passes at night
 func _start_ship() -> void:

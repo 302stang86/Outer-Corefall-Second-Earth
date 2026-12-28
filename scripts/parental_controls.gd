@@ -178,6 +178,18 @@ static func swearing_blocked() -> bool:
 	ensure_loaded()
 	return enabled and filter_swearing
 
+# Dialogue text with a family-safe version: d[key] is the normal line, d[key + "_f"] the family one (used while the swearing filter is on).
+# A line with no "_f" version is the same for everyone (clean() below still catches stray swear words).
+static func pick(d: Dictionary, key: String, fallback := "") -> String:
+	var v = d.get(key, fallback)
+	if swearing_blocked() and d.has(key + "_f"):
+		v = d[key + "_f"]
+	return String(v)
+
+# For a line written in code: the normal text, and the family-safe text.
+static func fam(normal: String, family: String) -> String:
+	return family if (swearing_blocked() and family != "") else normal
+
 static func mature_blocked() -> bool:
 	ensure_loaded()
 	return enabled and filter_mature

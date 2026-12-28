@@ -3,17 +3,17 @@
   "name": "Wren",
   "greetings": [
     {
-      "text": "I was a medic once. Now I count bandages and run out of patience. If you find a kit, you know where I am.",
+      "text": "Ex-medic. Now I count bandages and run out of patience. Find a kit, bring it here.",
       "conditions": {}
     }
   ],
   "barks": [
-    "I count bandages and run out of patience."
+    "Counting bandages. Out of patience."
   ],
   "topics": [
     {
       "id": "bye",
-      "prompt": "Take care.",
+      "prompt": "Later.",
       "conditions": {},
       "ends_dialogue": true
     }

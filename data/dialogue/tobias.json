@@ -3,17 +3,18 @@
   "name": "Tobias",
   "greetings": [
     {
-      "text": "The pond is low and the pump squeaks. Water first, everything else after.",
-      "conditions": {}
+      "text": "Pond's low and the damn pump squeaks. Water first.",
+      "conditions": {},
+      "text_f": "Pond's low and the pump squeaks. Water first."
     }
   ],
   "barks": [
-    "Water first, everything else after."
+    "Water first."
   ],
   "topics": [
     {
       "id": "bye",
-      "prompt": "Take care.",
+      "prompt": "Later.",
       "conditions": {},
       "ends_dialogue": true
     }

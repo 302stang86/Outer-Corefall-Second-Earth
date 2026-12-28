@@ -3,20 +3,24 @@
   "name": "Brenna",
   "greetings": [
     {
-      "text": "Roofs, walls, gates. I fix what I can with scrap. There is always more scrap than time.",
-      "conditions": {}
+      "text": "Roofs, walls, gates. I patch it with scrap. Always more broken shit than time.",
+      "conditions": {},
+      "text_f": "Roofs, walls, gates. I patch it with scrap. Always more broken stuff than time."
     }
   ],
   "barks": [
-    "There is always more scrap than time."
+    "More broken shit than time."
   ],
   "topics": [
     {
       "id": "bye",
-      "prompt": "Take care.",
+      "prompt": "Later.",
       "conditions": {},
       "ends_dialogue": true
     }
   ],
-  "scenes": {}
+  "scenes": {},
+  "barks_f": [
+    "More broken stuff than time."
+  ]
 }

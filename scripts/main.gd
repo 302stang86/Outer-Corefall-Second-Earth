@@ -881,7 +881,7 @@ func _talk_to(n: Npc) -> void:
 			hud.start_conversation(player, n, "shela", "intro")
 		elif not _gear.is_dressed():
 			_freeze(false)
-			hud.bark("Shela", "The wardrobe is in the bedroom. A shirt, pants and shoes, then we'll talk.", 5.0)
+			hud.bark("Shela", "Wardrobe's in the bedroom. Shirt, pants, boots. Then we talk.", 5.0)
 		else:
 			hud.dialogue_finished.connect(_intro_done, CONNECT_ONE_SHOT)
 			hud.start_conversation(player, n, "shela", "intro_dressed")
@@ -963,7 +963,7 @@ func _on_item(_p: Player, key: String) -> void:
 				var notice := 5.5 if player.crouching else 12.0
 				if d < notice:
 					_rook_fights()
-					hud.bark("Rook", "Hey! That's mine. Get away from there!", 5.0)
+					hud.bark("Rook", "Hey! That's mine! Back off!", 5.0)
 				else:
 					rook_path = "sneak"
 					GameState.set_flag("rook_path", "sneak")
@@ -1257,9 +1257,15 @@ func _bark_lines(npc_id: String) -> Array:
 		if FileAccess.file_exists(path):
 			var d = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if d is Dictionary:
-				arr = d.get("barks", [])
+				arr = [d.get("barks", []), d.get("barks_f", [])]
 		_bark_data[npc_id] = arr
-	return _bark_data[npc_id]
+	var both: Array = _bark_data[npc_id]
+	if both.is_empty():
+		return []
+	# family-safe barks when the swearing filter is on (the list has to match the normal one line for line)
+	if ParentalControls.swearing_blocked() and both[1].size() == both[0].size() and not both[1].is_empty():
+		return both[1]
+	return both[0]
 
 # ---------------------------------------------------------------- save and load
 func wake_done() -> bool:

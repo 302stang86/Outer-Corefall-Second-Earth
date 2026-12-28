@@ -18,3 +18,7 @@ Available now: GIVE_BAT, FINISH_QUEST, ROOK_LEAVES, ROOK_FIGHTS, SET_FLAG:name=t
 
 ## Haze on a line
 A scene line may carry "haze": 0.3. That adds a short wave of groggy vision (0 to 1) on top of the main haze, and it dies away in about two and a half seconds. The main haze belongs to the wake-up scene (scripts/wake_up.gd) and clears by itself over about a minute.
+
+## Family-safe versions
+Any text field can have a family-safe twin named with "_f" on the end: "t_f" next to "t" (scene lines and choices), "text_f" next to "text" (greetings), "prompt_f", "response_f". The twin is used while the parental-controls swearing filter is on. A line with no twin is the same for everyone (the word filter in scripts/parental_controls.gd still catches stray swear words). Barks: "barks_f" is a list that matches "barks" line for line. Lines written in code use ParentalControls.fam(normal, family).
+Style: short lines, everyday speech and slang, cussing where it fits the character.

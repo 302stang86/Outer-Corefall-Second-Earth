@@ -3,17 +3,17 @@
   "name": "Hollis",
   "greetings": [
     {
-      "text": "Seeds don't keep forever. If you find any, tell Shela before the next frost.",
+      "text": "Seeds don't last. Find any, tell Shela before frost.",
       "conditions": {}
     }
   ],
   "barks": [
-    "Seeds don't keep forever."
+    "Seeds don't last."
   ],
   "topics": [
     {
       "id": "bye",
-      "prompt": "Take care.",
+      "prompt": "Later.",
       "conditions": {},
       "ends_dialogue": true
     }

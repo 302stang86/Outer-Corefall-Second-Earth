@@ -122,7 +122,7 @@ func start(p: Player, n: Npc, npc_id: String, scene_name: String = "") -> void:
 func _pick_greeting() -> String:
 	for g in data.get("greetings", []):
 		if GameState.check(g.get("conditions", {})):
-			return g["text"]
+			return ParentalControls.pick(g, "text")
 	return "..."
 
 func _set_line(speaker: String, text: String) -> void:
@@ -141,7 +141,7 @@ func _show_scene_line() -> void:
 		_after_scene()
 		return
 	var line: Dictionary = _scene[_scene_idx]
-	_set_line(line.get("s", ""), line.get("t", ""))
+	_set_line(line.get("s", ""), ParentalControls.pick(line, "t"))
 	if line.has("haze"):
 		haze_requested.emit(float(line["haze"]), 2.5)
 	if line.has("action"):
@@ -152,7 +152,7 @@ func _show_scene_line() -> void:
 	var opts: Array = []
 	if line.has("choices"):
 		for c in line["choices"]:
-			opts.append({"label": c["t"], "payload": {"goto": int(c.get("goto", -1))}})
+			opts.append({"label": ParentalControls.pick(c, "t"), "payload": {"goto": int(c.get("goto", -1))}})
 	elif line.has("goto"):
 		opts.append({"label": "Continue", "payload": {"goto": int(line["goto"])}})
 	else:
@@ -222,7 +222,7 @@ func _topic_options(only: Array) -> Array:
 			continue
 		if t.get("once", false) and _used.has(data.get("npc_id", "") + ":" + t.get("id", "")):
 			continue
-		opts.append({"label": t["prompt"], "payload": t})
+		opts.append({"label": ParentalControls.pick(t, "prompt"), "payload": t})
 	return opts
 
 func _choose(i: int) -> void:
@@ -244,7 +244,7 @@ func _choose(i: int) -> void:
 		_used[data.get("npc_id", "") + ":" + payload.get("id", "")] = true
 	_allowed_next = payload.get("next_topics", [])
 	if payload.has("response"):
-		_set_line(data.get("name", "..."), payload["response"])
+		_set_line(data.get("name", "..."), ParentalControls.pick(payload, "response"))
 	if payload.has("action"):
 		_run_actions(payload["action"])
 	if payload.has("scene") and data.get("scenes", {}).has(payload["scene"]):
