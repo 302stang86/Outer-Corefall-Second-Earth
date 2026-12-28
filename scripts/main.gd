@@ -173,7 +173,11 @@ var _guns = null
 func _add_gear(saved := {}) -> void:
 	if _gear != null:
 		return
-	_gear = _Gear.spawn(self, crater, player, saved.get("gear", {}))
+	var g: Dictionary = saved.get("gear", {})
+	if g.is_empty() and not saved.is_empty():
+		# a loaded save made before gear was saved: the borrowed clothes on, no wardrobe tutorial
+		g = {"worn": {"shirt": _Gear.START[0], "pants": _Gear.START[1], "footwear": _Gear.START[2]}, "tutorial_done": true}
+	_gear = _Gear.spawn(self, crater, player, g)
 	# Guns, the practice bench and the firing range are Test World only (Mitchell, Dec 28): not built in the real game.
 	# A save made while they existed still loads; its "guns" entry is simply not used.
 	_Natives.spawn(self, crater, player, true)
