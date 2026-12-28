@@ -162,6 +162,7 @@ const _Cemetery = preload("res://scripts/tw_cemetery.gd")
 # By file path, not by name: a new script's name is unknown until the Godot editor has scanned it.
 const _Natives = preload("res://scripts/tw_natives.gd")
 const _Gear = preload("res://scripts/tw_gear.gd")
+const _Guns = preload("res://scripts/tw_guns.gd")
 var _painted = null   # painted-look preview (Test World only); L swaps it on and off
 
 func _on_start_test_world(g: String, full: bool = false) -> void:
@@ -194,6 +195,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_apply_world_upgrades()
 		_Natives.spawn(self, crater, player)      # one Dromak and one Vaelith to look at, Test World start only
 		_Gear.spawn(self, crater, player)         # chests near Shela's house and the backpack in the shed, Test World start only
+		_Guns.spawn(self, crater, player)         # aiming, firing, ammunition and reloading, with a bench and practice targets, Test World start only
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO
@@ -636,7 +638,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif event.button_index == MOUSE_BUTTON_LEFT and not hud.dialogue_open:
 			# Clicking next to anything with an [E] prompt (a peaceful person, a search spot, a door) does the same as E. Otherwise it attacks.
-			if _nearest_target() != null and not player.dead:
+			if _nearest_target() != null and not player.dead and not (player.gun != null and player.gun.aiming):
 				_interact()
 			else:
 				_attack()
@@ -654,6 +656,9 @@ func _poll_pad() -> void:
 		_cycle_slot(-1)
 
 func _cycle_slot(d: int) -> void:
+	if player.gun != null:
+		player.gun.cycle(d)
+		return
 	for i in range(1, 7):
 		var idx := posmod(selected_slot + d * i, 6)
 		_use_slot(idx)
@@ -661,8 +666,8 @@ func _cycle_slot(d: int) -> void:
 			return
 
 func _attack() -> void:
-	if player.riding != null:
-		return
+	if player.riding != null or (player.gun != null and player.gun.cur != ""):
+		return                               # a gun in hand fires instead (scripts/tw_guns.gd)
 	var targets: Array = []
 	for n in get_tree().get_nodes_in_group("npc"):
 		if n is Npc and n.attackable and not n.gone:
@@ -1087,7 +1092,7 @@ func _process(delta: float) -> void:
 		var t := _nearest_target()
 		hud.set_prompt("")
 		hud.set_key_prompt("")
-		_show_key3d(t)
+		_show_key3d(null if player.gun != null and player.gun.raised() else t)      # no key prompt in the way while aiming
 	_update_barks(delta)
 	_wreck_hints()
 	if player.in_thin_air and player.oxygen < 0.7:

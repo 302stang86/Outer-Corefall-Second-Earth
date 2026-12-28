@@ -26,6 +26,9 @@ var in_thin_air := false
 var in_pocket := false                 # the wreck's local thin-air pocket (never deadly)
 var crouching := false
 var riding: Node3D = null              # the Test World quad while the player is on it
+var gun = null                         # Test World only: scripts/tw_guns.gd while it exists. Everything below that uses it is skipped when it is null.
+var climbing := false
+var look_scale := 1.0                  # slower view while aiming a gun
 var frozen := false                    # true during dialogue and cutscenes
 var dead := false
 var weapon_name := "Fists"
@@ -95,9 +98,9 @@ func set_gender(g: String) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not frozen:
-		yaw -= event.relative.x * mouse_sensitivity
+		yaw -= event.relative.x * mouse_sensitivity * look_scale
 		_chase_pause = 1.2
-		pitch = clamp(pitch - event.relative.y * mouse_sensitivity * (-1.0 if GameSettings.invert_y else 1.0), -1.2, 0.6)
+		pitch = clamp(pitch - event.relative.y * mouse_sensitivity * look_scale * (-1.0 if GameSettings.invert_y else 1.0), -1.2, 0.6)
 
 # Plays a clip for a set time (scenes use this); normal animation resumes afterwards.
 func pose(clip: String, seconds: float) -> void:
@@ -105,8 +108,16 @@ func pose(clip: String, seconds: float) -> void:
 	_lock = seconds
 
 func set_weapon(w_name: String, dmg: float) -> void:
+	if gun != null:
+		gun.put_away()
 	weapon_name = w_name
 	weapon_damage = dmg
+	_attach_weapon()
+
+# A gun is coming out: whatever was in the hand is put away.
+func put_down_melee() -> void:
+	weapon_name = "Fists"
+	weapon_damage = 8.0
 	_attach_weapon()
 
 # Shows the weapon in the right hand. Weapon files are assets/models/weapon_<name>.glb, modeled along their own Y axis
@@ -248,8 +259,8 @@ func _physics_process(delta: float) -> void:
 	if GameSettings.pad_mode and not frozen and not dead:
 		var lv := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 		lv *= lv.length()                      # gentle near the center, full speed at the edge
-		yaw -= lv.x * GameSettings.pad_look * delta
-		pitch = clamp(pitch - lv.y * GameSettings.pad_look * 0.7 * delta * (-1.0 if GameSettings.invert_y else 1.0), -1.2, 0.6)
+		yaw -= lv.x * GameSettings.pad_look * look_scale * delta
+		pitch = clamp(pitch - lv.y * GameSettings.pad_look * look_scale * 0.7 * delta * (-1.0 if GameSettings.invert_y else 1.0), -1.2, 0.6)
 	if riding != null and not frozen and not dead and riding.get("driver") == self:
 		# Chase camera: swing round behind the quad as it turns, so the steering keys are all that is needed. Moving the mouse looks around
 		# for a moment, then the camera settles back behind.
@@ -266,6 +277,8 @@ func _physics_process(delta: float) -> void:
 		var room := ceiling_y - (global_position.y + cam_pivot.position.y)
 		arm_len = clampf(room / sin(-pitch), 0.4, 3.4)
 	arm.spring_length = arm_len
+	if gun != null:
+		gun.step(delta)
 	if riding != null:
 		velocity = Vector3.ZERO           # the quad carries the player; it sets our position every frame
 		return
@@ -273,7 +286,7 @@ func _physics_process(delta: float) -> void:
 		return
 	attack_cooldown = max(attack_cooldown - delta, 0.0)
 	_update_oxygen(delta)
-	var want_block := Input.is_action_pressed("block") and not frozen and not dead and not exhausted
+	var want_block: bool = Input.is_action_pressed("block") and not frozen and not dead and not exhausted and not (gun != null and gun.out)
 	if want_block != blocking:
 		blocking = want_block
 		block_changed.emit(blocking)
@@ -302,6 +315,9 @@ func _physics_process(delta: float) -> void:
 	if blocking:
 		speed = WorldData.CROUCH_SPEED
 		running = false
+	if gun != null and gun.slow():
+		speed = minf(speed, WorldData.WALK_SPEED * 0.8)
+		running = false
 	if running:
 		stamina = max(stamina - 3.5 * delta, 0.0)
 	elif not (is_on_wall() and forward_held and not is_on_floor()):
@@ -309,7 +325,7 @@ func _physics_process(delta: float) -> void:
 
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
-	var climbing := false
+	climbing = false
 	if not is_on_floor():
 		if _climbable_wall() and forward_held and stamina > 0.0 and not frozen and not dead:
 			climbing = true
@@ -334,8 +350,10 @@ func _physics_process(delta: float) -> void:
 		global_position.x = back.x
 		global_position.z = back.y
 
-	# Face the way we move.
-	if dir.length() > 0.1:
+	# Face the way we move, or the aim while a gun is up.
+	if gun != null and gun.raised():
+		model_holder.rotation.y = lerp_angle(model_holder.rotation.y, yaw + PI + gun.leg_turn(dir), 14.0 * delta)
+	elif dir.length() > 0.1:
 		var target := atan2(dir.x, dir.z) + MODEL_FACING_OFFSET
 		model_holder.rotation.y = lerp_angle(model_holder.rotation.y, target, 12.0 * delta)
 	_jump_playing = max(_jump_playing - delta, 0.0)
@@ -364,6 +382,8 @@ func _physics_process(delta: float) -> void:
 			ModelUtil.play(model, "Run" if running else "Walk")
 		else:
 			ModelUtil.play(model, "Idle")
+	if gun != null:
+		gun.after_clips()
 
 func _update_oxygen(delta: float) -> void:
 	var flat := Vector2(global_position.x, global_position.z) / WorldData.FT

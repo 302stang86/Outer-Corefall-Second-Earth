@@ -1,3 +1,6 @@
 Impact, creature and cloth sound effects in this folder were taken from the CB-assetslow sound library (CC0 / public domain, see
 https://creativecommons.org/publicdomain/zero/1.0/ and CB-assetslow/library/SOUND_CREDITS.txt for the original sources by file suffix).
 Files are unchanged. Used by scripts/tw_sfx.gd (Test World only).
+
+Gun sounds (ar_*, sg_*, sr_*, pi_*, fx_imp_*) are from the same CC0 library and are unchanged. gun_*.ogg are short pieces cut from ar_reload_near_02,
+pi_hand_reload_near_04, sg_reload_near_02 and sr_bolt_near_01 of that library. Used by scripts/tw_guns.gd (Test World only).

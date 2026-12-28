@@ -199,6 +199,19 @@ class Visitor extends AnimatableBody3D:
 						_play("Idle", 0.5)
 		_ground(delta)
 
+	# A bullet makes them flinch. No damage, and they never attack: Mitchell has not decided any behaviour yet.
+	func take_hit(_amount: float, _from: Vector3) -> void:
+		if _body == null:
+			return
+		for c in ["Hit", "Hit_ chest", "Hit_ head"]:
+			if _body.has_animation(c):
+				_state = "show"
+				_body.stop(true)
+				_play(c, 0.08)
+				_look("Face · Injured")
+				_wait = _body.get_animation(c).length
+				return
+
 	# Every second stop shows the next motion; the others are short walks.
 	func _next() -> void:
 		var list: Array = (spec["show"] as Array).filter(func(c): return _body.has_animation(c))

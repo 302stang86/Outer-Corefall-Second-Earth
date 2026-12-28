@@ -544,3 +544,13 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Branch field-test-23, made at Mitchell's request. Holds everything up to the smaller Youngling head. The one before it is field-test-22-before-natives.
 - Not yet field tested on his PC: the texture compression and the hand fix, which the real game also uses.
 - Player, people and animal models are not in GitHub, so the branch does not hold them. The creature models are in CB-monster.
+
+## 2026-12-28 - Claude: aiming, firing, ammunition and reloading (Test World only)
+- Mitchell: "start building aiming, firing, ammo and reloading".
+- scripts/tw_guns.gd (carrying, aiming, shots, ammunition, reloading, effects, bench and range), tw_gun_pose.gd (both hands on the gun over any clip, SkeletonModifier3D), tw_gun_hud.gd (aiming mark, scope, count). Started from main.gd for a full Test World start only. player.gd, main.gd and hud help have small hooks that are skipped when player.gun is null, so the real game plays as before.
+- Four guns on a bench beside Shela's house with an ammunition box and three swinging steel targets: Handgun, Carbine Rifle, Pump Shotgun, Scoped Rifle. Carry one handgun and one long gun. Keys: right click aim, left click fire, R (controller Y) reload, 7 and 8 or the mouse wheel to change.
+- Peaceful people cannot be shot. Animals can be hit, and gunfire scares those that do not fight. Dromak, Vaelith, Alegsa and Minsect only flinch.
+- DAMAGE, MAGAZINE SIZES, RANGE AND CARRY LIMITS ARE TEST NUMBERS, all in GUNS and AMMO at the top of tw_guns.gd. Mitchell has not decided any of them.
+- Models: assets/models/tw_gun_*.glb from CB-equipment js/firearms.js with moving parts (tools/export_guns.js). The Handgun uses the old wearable pistol model as a stand-in until Mitchell approves the ChatGPT design. tw_gun_bench, tw_target_*: tools/tw_props/set4.py. tw_ammo_box: CB-assetslow scifi_essentials/prop_ammo. Sounds: CC0, see assets/audio/sfx/CREDITS.txt.
+- Checked in Linux Godot 4.7, both bodies: real mouse and key input, all four guns, reloads, switching in the middle of a reload, walking, crouching, running, worn gear, inventory, quad mount, death. No script errors; chests still hold 38 items. NOT checked: on Mitchell's PC, frame rate, controller, how it feels to play. Nothing is saved.
+- Also received: ChatGPT weapon styling Batch 1 (partial). Three designs (Handgun, Combat Knife, Pulse Pistol) wait for Mitchell's approval; Pump Shotgun picture was not made. Nothing built from them.
