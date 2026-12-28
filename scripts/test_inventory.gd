@@ -864,7 +864,17 @@ func _shows(it: Dictionary) -> bool:
 		return true
 	if it.get("no_show", false):
 		return false
+	if it["slot"] == "shirt" and _jacket_on():
+		return false
 	return it["slot"] not in ["ring", "wrist", "neck"]
+
+# A jacket hides the shirt under it (Mitchell, 2026-12-28). The shirt stays equipped and still counts. Every jacket brings its own
+# undershirt, so nothing is left bare. Cloaks, mantles and ponchos have no body of their own, so the shirt still shows under them.
+func _jacket_on() -> bool:
+	if not worn.has("outer_torso"):
+		return false
+	var coat := _model(worn["outer_torso"]["files"][gender])
+	return coat != null and coat.find_children("*", "MeshInstance3D", true, false).any(func(m): return String(m.name).begins_with("Top"))
 
 # The slot an item is in right now ("" if it is not worn). Rings have two places.
 func _slot_of(it: Dictionary) -> String:

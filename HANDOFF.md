@@ -531,3 +531,7 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Godot turns a comma in a clip name into "_" ("Hit_ chest"). Their fur casts no shadow, and they are drawn only within 60 to 75 m, to spare Mitchell's graphics chip.
 - Models are PC only: assets/models/youngling_alegsa.glb, adult_alegsa.glb, alpha_alegsa.glb, minsect.glb.
 - Weapon review list sent to Mitchell: Outer_Corefall_Weapon_List_v1.xlsx (builder /home/claude/plan/workbook/build_weapons.py). Nothing changes until he returns it.
+
+## 2026-12-28 Claude: jackets hide the shirt
+- Mitchell: when a jacket is equipped, the shirt under it is not visible. It stays equipped and still counts. scripts/test_inventory.gd `_jacket_on`: applies to outer_torso items that have a body ("Top" parts), all of which bring their own undershirt. Cloaks, mantles and ponchos still show the shirt. This also removes the hoodie sliver noted above.
+- Hold: he asked for nothing else until he has field tested and returned the weapon list.
