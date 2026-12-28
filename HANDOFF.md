@@ -653,3 +653,7 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - scripts/face_rig.gd: add as a child of a model, `setup(model)` (false when no blend shapes), `set_look("Panic")`, `speak(level)` each frame. Safe on models without blend shapes.
 - Opening preview (new_look only): each crew member gets a rig; mouth follows the loudness of the voice clip (OpeningAudio.voice_level), laugh after Park's joke, Hale annoyed at "Park!", pilot worried then panic, all crew panic at the crash, eyes closed after the wreck.
 - ModelUtil._mark_hands skips meshes with blend shapes (the hand marking is lost on re-exported characters; nothing else changes).
+
+## NPC faces (Test World and free play)
+- npc.gd creates a FaceRig for every person whose model has the Character Studio expression blend shapes (otherwise nothing happens). The dialogue box calls npc.say_line() for each line: the mouth moves for about as long as the line takes to read. Looks: Angry when hostile, Panic when fleeing, Surprised for 0.9 s after a hit, Talking while speaking, otherwise Neutral (auto blink).
+- Opening preview voices are off (VOICES_ON := false in opening_scene.gd); mouths flap with the subtitles.

@@ -127,6 +127,8 @@ func _pick_greeting() -> String:
 
 func _set_line(speaker: String, text: String) -> void:
 	plate_label.text = speaker
+	if npc != null and is_instance_valid(npc):
+		npc.say_line(text, speaker != "You" and speaker != GameState.player_name)
 	subtitle_label.text = ParentalControls.clean(text).replace("[player name]", GameState.player_name if GameState.player_name != "" else "stranger")
 
 # ------------------------------------------------------------------ scenes

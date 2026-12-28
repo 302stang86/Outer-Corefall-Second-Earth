@@ -1,6 +1,7 @@
 class_name Npc
 extends CharacterBody3D
 const _StepUp = preload("res://scripts/step_up.gd")
+const _FaceScript = preload("res://scripts/face_rig.gd")
 # A person in the world. Uses your GLB if it is in assets/models/, otherwise a colored capsule.
 # Rook can be made hostile: he chases and swings, flees at low health, and never dies.
 
@@ -43,6 +44,10 @@ var _ride_replans := 0
 var _ride_bad: Array[Vector3] = []
 var follow_target: Player             # companion mode: walks after this player
 var in_talk := false                 # true during a conversation: stops walking
+var face: Node = null                # FaceRig, only when the character was exported from Character Studio with expressions
+var _talk_t := 0.0                   # seconds of speech left for the line on screen
+var _hit_face := 0.0
+var _face_state := ""
 # Test World daily life (see TwNpcLife): when life_on is set, this person walks to life_goal, faces life_face and plays life_clip there.
 var life_on := false
 var life_goal := Vector3.ZERO
@@ -84,6 +89,12 @@ func _ready() -> void:
 		model = ModelUtil.placeholder(color)
 	add_child(model)
 	ModelUtil.play(model, "Idle")
+	face = _FaceScript.new()
+	face.name = "FaceRig"
+	add_child(face)
+	if not face.setup(model):
+		face.queue_free()
+		face = null
 	_label = Label3D.new()
 	_label.text = npc_name
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -147,6 +158,7 @@ func take_hit(amount: float, from: Vector3) -> void:
 	if invulnerable_to_death:
 		health = max(health, 1.0)
 	ModelUtil.play(model, "Hit")
+	_hit_face = 0.9
 	_swing_lock = 0.4
 	if health <= max_health * 0.25 and not fleeing and invulnerable_to_death:
 		fleeing = true
@@ -264,6 +276,35 @@ func _ride_step(delta: float) -> void:
 				_ride_failed = _ride_replans > 6
 		else:
 			_ride_stuck = maxf(_ride_stuck - delta, 0.0)
+
+# Called by the dialogue box for each line on screen. The mouth moves for about as long as the line takes to read.
+func say_line(text: String, by_npc: bool) -> void:
+	_talk_t = (0.6 + 0.05 * text.length()) if by_npc else 0.0
+
+func _process(delta: float) -> void:
+	if face == null:
+		return
+	if not in_talk:
+		_talk_t = 0.0
+	_talk_t = maxf(_talk_t - delta, 0.0)
+	_hit_face = maxf(_hit_face - delta, 0.0)
+	var lvl := 0.0
+	if _talk_t > 0.0:
+		var t := Time.get_ticks_msec() * 0.001
+		lvl = clampf(0.35 + 0.35 * sin(t * 17.0) * sin(t * 6.3 + 1.0) + 0.3 * sin(t * 9.0), 0.0, 1.0)
+	face.speak(lvl)
+	var st := "Neutral"
+	if _hit_face > 0.0:
+		st = "Surprised"
+	elif fleeing:
+		st = "Panic"
+	elif hostile:
+		st = "Angry"
+	elif _talk_t > 0.0:
+		st = "Talking"
+	if st != _face_state:
+		_face_state = st
+		face.set_look(st, 12.0 if st != "Neutral" else 5.0)
 
 func _physics_process(delta: float) -> void:
 	if gone:
