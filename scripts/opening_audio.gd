@@ -17,6 +17,20 @@ var _stopped := false
 var _glitch_a := false
 var _glitch_b := false
 var _last_speaker := ""
+var _voice_id := ""
+
+# Batch E: one spoken line at a time. A new line replaces the old one with a very short fade.
+func voice(name: String, gain_db: float = -4.0) -> void:
+	if _stopped:
+		return
+	stop_voice()
+	_voice_id = "vo_" + name
+	play(_voice_id, gain_db)
+
+func stop_voice() -> void:
+	if _voice_id != "":
+		stop(_voice_id, 0.03)
+		_voice_id = ""
 
 func _stream(id: String) -> AudioStream:
 	if _cache.has(id):
@@ -24,6 +38,8 @@ func _stream(id: String) -> AudioStream:
 	var prefix := "oc_open_music_" if id.begins_with("music_") else "oc_open_sfx_"
 	var name := id.trim_prefix("music_")
 	var path := "%s%s%s_v1.wav" % [DIR, prefix, name]
+	if id.begins_with("vo_"):
+		path = "%svoice/family_safe/oc_open_%s_v1.wav" % [DIR, id]      # Batch E: family-safe voice clips
 	var s: AudioStream = null
 	if ResourceLoader.exists(path):
 		s = load(path)
@@ -114,6 +130,7 @@ func on_speaking(who: String) -> void:
 					_live[id]["base"] = float(_live[id]["base"]) - 6.0
 	else:
 		_duck_want = 0.0
+		stop_voice()      # the line was advanced or has ended
 		if _last_speaker.begins_with("Pilot"):
 			play("intercom_close", -21.0)
 	_last_speaker = who

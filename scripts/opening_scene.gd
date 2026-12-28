@@ -59,6 +59,20 @@ func _au(m: String) -> void:
 	if _aud != null and is_instance_valid(_aud) and not _ended:
 		_aud.call(m)
 
+# Batch E: with the preview look on and parental controls filtering swearing, the family-safe wording plays with its voice clip
+# (the subtitle waits for the whole clip, never less than before). Otherwise the old line and timing play unchanged.
+func _vsay(key: String, clip: float, fam_who: String, fam_text: String, who: String, text: String, hold: float = -1.0) -> void:
+	if ShuttleInterior.new_look and _aud != null and ParentalControls.swearing_blocked():
+		var base := hold if hold > 0.0 else 0.9 + 0.028 * fam_text.length()
+		_au_voice(key)
+		await say(fam_who, fam_text, maxf(base, clip + 0.12))
+	else:
+		await say(who, text, hold)
+
+func _au_voice(key: String) -> void:
+	if _aud != null and is_instance_valid(_aud) and not _ended:
+		_aud.voice(key)
+
 func security_cam(on: bool, cam_name: String = "", tint: float = 1.0) -> void:
 	super(on, cam_name, tint)
 	if not on or _aud == null:
@@ -148,7 +162,7 @@ func _play() -> void:
 	security_cam(true, "CAM 03  COCKPIT")
 	shot(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(-0.3, 0.1, 0)), 50.0)
 	move(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(0.0, 0.1, 0)), 9.0)
-	await say("Pilot (intercom)", "Folks, we are beginning our descent into E2. Local time is whenever you feel like it. Please keep your trays up and your expectations low.")
+	await _vsay("pilot_descent", 7.99, "Pilot (intercom)", "Folks, starting our descent into E2. Local time is whenever. Keep your trays up and your expectations low.", "Pilot (intercom)", "Folks, we are beginning our descent into E2. Local time is whenever you feel like it. Please keep your trays up and your expectations low.")
 	# A camera on the outside of the hull: the crater rim glows purple below, E1 hangs in the dark sky.
 	security_cam(true, "CAM 05  HULL PORT", 0.12)   # keeps the overlay and scanlines but almost none of the green, so the crater colors show
 	shot(w(Vector3(-1.9, 1.3, 0.6)), w(Vector3(-260, -150, -40)), 62.0)
@@ -163,18 +177,18 @@ func _play() -> void:
 	security_cam(true, "CAM 01  CABIN")
 	shot(w(Vector3(-1.3, 2.28, 3.9)), w(Vector3(1.2, 1.1, 0.9)), 52.0)
 	move(w(Vector3(-1.3, 2.28, 3.9)), w(Vector3(1.2, 1.1, -1.3)), 26.0)
-	await say("Hale", "Everyone clear on the plan? We test it, we approve it, we go home. Nobody says the word weapon.")
-	await say("Park", "I wasn't going to say weapon. I was going to say bad ass gun that happens to be for mining.")
-	await say("Hale", "Park!", 0.9)
-	await say("Park", "Fine… Mining device.", 1.4)
-	await say("Hale", "Try not to break it before lunch this time.")
+	await _vsay("hale_plan", 6.83, "Hale", "Everyone clear on the plan? We test it, approve it, go home. Nobody says the word weapon.", "Hale", "Everyone clear on the plan? We test it, we approve it, we go home. Nobody says the word weapon.")
+	await _vsay("park_joke", 6.29, "Park", "I wasn't gonna say weapon. I was gonna say awesome gun that happens to mine.", "Park", "I wasn't going to say weapon. I was going to say bad ass gun that happens to be for mining.")
+	await _vsay("hale_park", 1.25, "Hale", "Park!", "Hale", "Park!", 0.9)
+	await _vsay("park_mining", 2.35, "Park", "Fine… Mining device.", "Park", "Fine… Mining device.", 1.4)
+	await _vsay("hale_lunch", 3.60, "Hale", "Try not to break it before lunch this time.", "Hale", "Try not to break it before lunch this time.")
 	security_cam(true, "CAM 03  COCKPIT")
 	shot(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(0.0, 0.1, 0)), 50.0)
 	move(w(Vector3(-1.3, 2.2, -7.9)), w(_pilot_head + Vector3(-0.25, 0.1, 0)), 4.0)
 	if _ok(_smoke_l):
 		_smoke_l.emitting = true
 	_au("smoke_at_pilot")
-	await say("Pilot", "Oh shit. Everyone hang on!", 1.8)
+	await _vsay("pilot_warning", 2.10, "Pilot", "Oh no! Hang on!", "Pilot", "Oh shit. Everyone hang on!", 1.8)
 	# The alarm, the hit, the crash: the feed shakes, tears and dies.
 	security_cam(true, "CAM 01  CABIN")
 	shot(w(Vector3(-1.3, 2.28, 3.9)), w(Vector3(0.3, 1.1, -3.0)), 62.0)
@@ -218,7 +232,7 @@ func _play() -> void:
 	await wait(0.4)
 	move(w(Vector3(0.1, 0.34, 3.0)), w(Vector3(0.05, 0.9, -3.0)), 7.0)
 	await fade_to(0.35, 2.0)
-	await say("Unknown voice", "Hey. Hey, stay with me. Are you ok?", 3.5)
+	await _vsay("unknown_voice", 3.01, "Unknown voice", "Hey. Stay with me. You okay?", "Unknown voice", "Hey. Hey, stay with me. Are you ok?", 3.5)
 	await fade_to(1.0, 1.4)
 	if _ok(_sparks):
 		_sparks.emitting = false
