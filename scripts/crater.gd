@@ -800,7 +800,7 @@ func _add_spot(key: String, prompt_text: String, pos: Vector3) -> Interactable:
 	wreck_items[key] = it
 	return it
 
-const ITEM_MODELS := {"kit": ["item_medkit", 0.42], "knife": ["item_dagger", 0.4], "radio": ["item_radio", 0.4], "device": ["item_case", 0.62], "ration": ["item_box", 0.42]}
+const ITEM_MODELS := {"kit": ["item_medkit", 0.42], "knife": ["weapon_knife", 0.32], "radio": ["item_radio", 0.4], "device": ["item_case", 0.62], "ration": ["item_box", 0.42]}
 
 func _add_item(key: String, prompt_text: String, pos: Vector3, color: Color) -> void:
 	var it := Interactable.new()
@@ -817,6 +817,13 @@ func _add_item(key: String, prompt_text: String, pos: Vector3, color: Color) -> 
 		m.emission = color * 0.4
 		mi.material_override = m
 		it.add_child(mi)
+	if key == "knife" and it.get_child_count() > 0 and it.get_child(-1) is Node3D:      # lying flat on the torn hull panel, which tilts a little here
+		var k := it.get_child(-1) as Node3D
+		var up := Vector3(-0.118, 0.992, -0.053).normalized()
+		var tip := Vector3(0.88, 0.0, -0.48).slide(up).normalized()
+		var turn := Basis(up, tip, up.cross(tip))
+		var big := k.scale.x
+		k.transform = Transform3D(turn.scaled(Vector3.ONE * big), Vector3(0, -0.131, 0) + up * 0.019 * big - tip * 0.10 * big)
 	if key == "ration":
 		ItemModel.attach(it, "item_tin", 0.16, -0.32, 0.6)
 	var glow := OmniLight3D.new()

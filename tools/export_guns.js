@@ -1,10 +1,11 @@
+// The Handgun, Pump Shotgun, Pulse Pistol and Combat Knife are painted instead: tools/gun_paint (dump.js, then paint.py).
 // Exports the Equipment Studio firearms for the game with their moving parts as separate nodes (Body, Slide, Pump, Bolt, Mag, Shell).
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const http=require('http'),fs=require('fs'),path=require('path'),root='/home/claude/cbeq',out=process.argv[2];
 const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',{'.js':'text/javascript','.html':'text/html','.css':'text/css'}[path.extname(p)]||'application/octet-stream');r.end(d)})}).listen(8778);
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const pg=await b.newPage();pg.on('pageerror',e=>console.log('PAGE',e.message));
 await pg.goto('http://localhost:8778/');await pg.waitForFunction(()=>typeof meshes!=='undefined'&&meshes.length>0,null,{timeout:90000});
-for(const [g,name,furn] of [['pistol','handgun','#8f6244'],['shotgun','pump_shotgun','#7f5739'],['carbine','carbine_rifle','#7f8862'],['scoped','scoped_rifle','#7f5739']]){
+for(const [g,name,furn] of [['carbine','carbine_rifle','#7f8862'],['scoped','scoped_rifle','#7f5739']]){
 const r=await pg.evaluate(async([g,name,furn])=>{
  const rule={pistol:(t,a,c)=>a[1]>=.0435&&c[1]>.05?'Slide':t==='dark'&&c[1]<-.06?'Mag':'Body',
   shotgun:(t,a,c,z)=>(t==='furn'&&a[2]>.24)||(t==='steel'&&a[2]>.17&&z[2]<.26)?'Pump':'Body',

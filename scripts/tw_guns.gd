@@ -1,6 +1,6 @@
 extends Node3D
 # Aiming, firing, ammunition and reloading. In the real game and the Test World alike; the real game saves it (state() and _saved).
-# Four guns wait on a bench by a small practice range near Shela's house. You carry one handgun (key 7) and one long gun (key 8); the mouse
+# The guns wait on a bench by a small practice range near Shela's house. You carry one handgun (key 7) and one long gun (key 8); the mouse
 # wheel goes through everything you can hold. Right click aims, left click fires, R reloads.
 #
 # NUMBERS ARE FOR TESTING ONLY. Mitchell has not decided damage, magazine sizes or how much ammunition can be carried. They are all in GUNS and AMMO.
@@ -17,7 +17,11 @@ const MASK := 1 | 4                        # world, then people and animals
 const GUNS := {
 	"handgun": {"name": "Handgun", "model": "tw_gun_handgun", "side": true, "ammo": "light", "size": 12, "damage": 14.0, "pellets": 1, "gap": 0.20, "auto": false,
 		"spread": [2.6, 0.45], "range": 100.0, "fov": 52.0, "kick": 0.9, "reload": 1.7, "how": "mag", "moves": "Slide", "travel": 0.028,
-		"shot": ["pi_hand_single_near_04"], "pistol": true, "front": Vector3(0.020, -0.016, 0.012), "butt": -0.05, "muzzle": Vector3(0, 0.056, 0.155), "mag": Vector3(0, -0.095, -0.022), "port": Vector3(-0.015, 0.062, 0.05)},
+		"shot": ["pi_hand_single_near_04"], "pistol": true, "front": Vector3(0.020, -0.016, 0.012), "butt": -0.05, "muzzle": Vector3(0, 0.053, 0.183), "mag": Vector3(0, -0.065, -0.006), "port": Vector3(-0.017, 0.062, 0.05)},
+	# energy: blue bolt, no brass. test: Test World only, because energy weapons come after Act 1 of the story.
+	"pulse_pistol": {"name": "Pulse Pistol", "model": "tw_gun_pulse_pistol", "side": true, "ammo": "cell", "size": 16, "damage": 16.0, "pellets": 1, "gap": 0.24, "auto": false, "energy": true, "test": true,
+		"spread": [2.2, 0.35], "range": 120.0, "fov": 52.0, "kick": 0.5, "reload": 1.8, "how": "mag", "moves": "", "travel": 0.0,
+		"shot": ["pulse_shot_1", "pulse_shot_2"], "pistol": true, "front": Vector3(0.020, -0.016, 0.012), "butt": -0.05, "muzzle": Vector3(0, 0.0355, 0.187), "mag": Vector3(0, -0.058, -0.022), "port": Vector3(-0.017, 0.055, 0.05)},
 	"carbine_rifle": {"name": "Carbine Rifle", "model": "tw_gun_carbine_rifle", "side": false, "ammo": "rifle", "size": 30, "damage": 13.0, "pellets": 1, "gap": 0.11, "auto": true,
 		"spread": [2.8, 0.28], "range": 300.0, "fov": 46.0, "kick": 0.42, "reload": 2.2, "how": "mag", "moves": "", "travel": 0.0,
 		"shot": ["ar_single_near_01", "ar_single_near_02"], "pistol": false, "front": Vector3(0, 0.067, 0.275), "butt": -0.275, "muzzle": Vector3(0, 0.094, 0.56), "mag": Vector3(0, -0.115, 0.135), "port": Vector3(-0.02, 0.094, 0.07)},
@@ -28,13 +32,13 @@ const GUNS := {
 		"spread": [3.4, 0.02], "range": 900.0, "fov": 14.0, "scope": true, "kick": 2.2, "reload": 2.6, "how": "mag", "moves": "Bolt", "travel": 0.075, "bolt": Vector3(-0.0605, 0.0755, 0.0),
 		"shot": ["sr_single_near_04"], "pistol": false, "front": Vector3(0, 0.039, 0.250), "butt": -0.335, "muzzle": Vector3(0, 0.096, 0.785), "mag": Vector3(0, -0.030, 0.128), "port": Vector3(-0.02, 0.10, 0.09)},
 }
-const AMMO := {"light": ["Light rounds", 72], "rifle": ["Rifle rounds", 120], "shell": ["Shells", 30]}      # name, most you can carry (testing)
+const AMMO := {"light": ["Light rounds", 72], "rifle": ["Rifle rounds", 120], "shell": ["Shells", 30], "cell": ["Power cells", 80]}      # name, most you can carry (testing)
 
 var main: Node
 var crater: Crater
 var player: Player
 var hud: Control
-var reserve := {"light": 0, "rifle": 0, "shell": 0}
+var reserve := {"light": 0, "rifle": 0, "shell": 0, "cell": 0}
 var _had := {}
 var _saved := {}                       # from a save file
 var _place: Array = []                 # where the bench stands and which way it faces, kept in the save so it never moves
@@ -270,7 +274,7 @@ func muzzle() -> Vector3:
 # ------------------------------------------------------------------ every physics step (called from the player, before it moves)
 func step(delta: float) -> void:
 	_cool = maxf(_cool - delta, 0.0)
-	_kick = maxf(_kick - delta * (7.0 if cur != "handgun" else 9.0), 0.0)
+	_kick = maxf(_kick - delta * (9.0 if spec().get("side", false) else 7.0), 0.0)
 	_bloom = maxf(_bloom - delta * 6.0, 0.0)
 	if _climb != Vector2.ZERO:
 		var back := _climb * (1.0 - exp(-7.0 * delta))
@@ -484,11 +488,11 @@ func _shoot(s: Dictionary) -> void:
 	var sway := k * randf_range(-0.35, 0.35)
 	player.yaw += sway
 	_climb = (_climb + Vector2(sway, k) * 0.8).limit_length(0.12)
-	_flash(from, base, int(s["pellets"]) > 1)
+	_flash(from, base, int(s["pellets"]) > 1, s.get("energy", false))
 	_sound(s["shot"][randi() % (s["shot"] as Array).size()], from, 2.0, randf_range(0.96, 1.04), 260.0)
 	if s["moves"] != "" or cur == "carbine_rifle":
 		_cycle = 0.0
-	if s["how"] == "mag" and not s.get("scope", false):
+	if s["how"] == "mag" and not s.get("scope", false) and not s.get("energy", false):
 		_casing(false)
 	_scare(from)
 
@@ -504,7 +508,7 @@ func _bullet(from: Vector3, dir: Vector3, s: Dictionary, n: int, marks: Dictiona
 			end = p
 			who = a
 	if n < 3:
-		_tracer(from, end)
+		_tracer(from, end, s.get("energy", false))
 	if who == null:
 		return
 	if who is Node and (who as Node).has_method("take_hit") and not _peaceful(who):
@@ -663,7 +667,7 @@ func _reload_step(delta: float) -> void:
 		if _reload["empty"]:
 			var u := t - 0.90 * T
 			if _once("charge", 0.90 * T + 0.10, t):
-				_sound("gun_slide" if cur == "handgun" else ("gun_bolt" if cur == "scoped_rifle" else "gun_charge"), hold, -5.0)
+				_sound({"handgun": "gun_slide", "scoped_rifle": "gun_bolt", "pulse_pistol": "pulse_ready"}.get(cur, "gun_charge"), hold, -14.0 if s.get("energy", false) else -5.0)
 			var hand := smoothstep(0.0, 0.14, u) * (1.0 - smoothstep(0.40, 0.55, u)) if s["moves"] == "Bolt" else 0.0
 			_set_pull(smoothstep(0.10, 0.24, u) * (1.0 - smoothstep(0.28, 0.40, u)), hand)
 		if t >= all:
@@ -751,6 +755,7 @@ var _flash_root: Node3D
 var _light: OmniLight3D
 var _flash_t := 0.0
 var _tracers: Array = []
+var _blue: Array = []                    # the same pictures in blue, for energy weapons: star, tongue, streak
 var _dusts: Array = []
 var _marks: Array = []
 var _cases := {false: [], true: []}
@@ -811,9 +816,20 @@ func _make_effects() -> void:
 	_light.light_energy = 0.0
 	add_child(_light)
 	_flash_root.visible = false
+	var cold := func(tex: ImageTexture) -> StandardMaterial3D:
+		var img := tex.get_image()
+		img.decompress()
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				img.set_pixel(x, y, Color(c.b * 0.75, 0.45 + c.g * 0.5, 1.0, c.a))
+		img.generate_mipmaps()
+		return _sheet(ImageTexture.create_from_image(img), true)
+	_blue = [cold.call(star), cold.call(tongue)]
 	var streak := _picture(func(p: Vector2) -> Color:
 		var v := pow(clampf(1.0 - absf(p.y), 0.0, 1.0), 2.0) * smoothstep(-1.0, 0.6, p.x) * smoothstep(1.0, 0.92, p.x)
 		return Color(1.0, 0.86, 0.6, v))
+	_blue.append(cold.call(streak))
 	for i in 12:
 		var t := _quad(Vector2(1, 1), _sheet(streak, true) if i == 0 else (_tracers[0]["node"].mesh as QuadMesh).material)
 		t.visible = false
@@ -914,7 +930,10 @@ func _pick(key: String, list: Array):
 	_next[key] = (int(_next.get(key, -1)) + 1) % list.size()
 	return list[_next[key]]
 
-func _flash(at: Vector3, dir: Vector3, big: bool) -> void:
+func _flash(at: Vector3, dir: Vector3, big: bool, blue := false) -> void:
+	_light.light_color = Color(0.45, 0.80, 1.0) if blue else Color(1.0, 0.76, 0.45)
+	for i in _flash_root.get_child_count():
+		(_flash_root.get_child(i) as MeshInstance3D).material_override = _blue[mini(i, 1)] if blue else null
 	_light.global_position = at + dir * 0.2
 	_light.light_energy = 1.3 if big else 0.8
 	_flash_t = 0.05
@@ -923,13 +942,14 @@ func _flash(at: Vector3, dir: Vector3, big: bool) -> void:
 	_flash_root.global_transform = Transform3D(_pose._look(dir, Vector3.UP) * Basis(Vector3.BACK, randf() * TAU), at).scaled_local(Vector3.ONE * (1.5 if big else randf_range(0.8, 1.05)))
 	_flash_root.visible = true
 
-func _tracer(from: Vector3, to: Vector3) -> void:
+func _tracer(from: Vector3, to: Vector3, blue := false) -> void:
 	if from.distance_to(to) < 4.0:
 		return
 	var t: Dictionary = _pick("tracer", _tracers)
 	t["from"] = from
 	t["to"] = to
 	t["t"] = 0.0
+	(t["node"] as MeshInstance3D).material_override = _blue[2] if blue else null
 	t["len"] = from.distance_to(to)
 	t["node"].visible = true
 
@@ -1009,7 +1029,7 @@ func _process(delta: float) -> void:
 					c["spin"] *= 0.5
 
 # ------------------------------------------------------------------ the bench and the practice range
-const LIE := {"handgun": -0.98, "carbine_rifle": -0.40, "pump_shotgun": 0.12, "scoped_rifle": 0.62}        # place along the bench
+const LIE := {"pulse_pistol": -0.72, "handgun": -1.02, "carbine_rifle": -0.40, "pump_shotgun": 0.12, "scoped_rifle": 0.62}        # place along the bench
 var _on_bench := {}
 var targets: Array = []
 var bench: Node3D
@@ -1039,6 +1059,8 @@ func _build_range() -> void:
 	if main._painted != null:
 		main._painted.apply(top)
 	for g in GUNS:
+		if GUNS[g].get("test", false) and not GameState.test_play:
+			continue
 		var m := ModelUtil.spawn(GUNS[g]["model"])
 		if m == null:
 			push_warning("TwGuns: assets/models/%s.glb is missing" % GUNS[g]["model"])
@@ -1048,7 +1070,7 @@ func _build_range() -> void:
 			shell.visible = false
 		var x: float = LIE[g]
 		# lying on its right side across the bench, pointing down the range
-		m.transform = Transform3D(Basis(Vector3.BACK, PI * 0.5) * Basis(), Vector3(x + 0.07, 0.995 if g != "handgun" else 0.945, -0.12 if g != "handgun" else 0.0))
+		m.transform = Transform3D(Basis(Vector3.BACK, PI * 0.5) * Basis(), Vector3(x + (0.03 if GUNS[g]["side"] else 0.07), 0.945 if GUNS[g]["side"] else 0.995, 0.0 if GUNS[g]["side"] else -0.12))
 		bench.add_child(m)
 		_on_bench[g] = m
 		var spot := Interactable.new()
@@ -1096,12 +1118,14 @@ func _show_bench() -> void:
 func _take_ammo(_p: Player) -> void:
 	var full := true
 	for k in AMMO:
+		if k == "cell" and not GameState.test_play:
+			continue
 		if reserve[k] < int(AMMO[k][1]):
 			full = false
 			reserve[k] = int(AMMO[k][1])
 	if not full:
 		_sound("gun_ammo_box", player.global_position + Vector3.UP, -6.0)
-	main.hud.toast("You already have all the ammunition you can carry." if full else "Ammunition filled: %d light rounds, %d rifle rounds, %d shells." % [reserve["light"], reserve["rifle"], reserve["shell"]], 4.0)
+	main.hud.toast("You already have all the ammunition you can carry." if full else "Ammunition filled: %d light rounds, %d rifle rounds, %d shells%s." % [reserve["light"], reserve["rifle"], reserve["shell"], ", %d power cells" % reserve["cell"] if GameState.test_play else ""], 4.0)
 
 # A level spot near Shela's house with the longest clear view away from the buildings and the farm. Looks only at things that never move.
 func _find_range() -> Array:

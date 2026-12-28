@@ -101,7 +101,11 @@ func toggle(it: Dictionary) -> void:
 	_refresh()
 	_fill()
 	if not ok:
-		_say("Put the backpack in a chest." if it["slot"] == "back" else "No free inventory slot for that. Use a chest.")
+		var chests := _chests.size() > 1            # there are none in the real game
+		if it["slot"] == "back":
+			_say("Put the backpack in a chest." if chests else "There is nowhere to put the backpack down yet.")
+		else:
+			_say("No free inventory slot for that." + (" Use a chest." if chests else ""))
 
 func _slot_off(slot: String) -> void:
 	if worn.has(slot):
@@ -126,7 +130,7 @@ func take_out(it: Dictionary) -> void:
 
 func _take_all_off() -> void:
 	if not _in_chest():
-		_say("Open a chest first, so your gear has somewhere to go.")
+		_say("Open a chest first, so your gear has somewhere to go." if _chests.size() > 1 else "Take things off one at a time. Each needs a free inventory slot.")
 		return
 	for slot in worn.keys():
 		if worn.has(slot) and not (slot == "back" and bag_locked()):

@@ -564,3 +564,11 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Controller: bumpers only change weapons now (they used to use up rations and first aid). D-pad left eats a ration, D-pad right uses first aid, Back opens the inventory, Y reloads.
 - Checked in Linux Godot 4.7: new game through the wake-up, both bodies; save, load, a second save right after loading, an old save; the Rook fight with a gun; Shela walking to the shed; talking and dying with a gun out; Test World again. No script errors. NOT checked: on Mitchell's PC, a full play through both quests, a real controller.
 - Test numbers for the guns and the test chests (with Legendary items) are now in the real game too, until Mitchell decides placement and stats.
+
+## Weapon Batch 1, and test chests out of the real game (2026-12-28)
+- Mitchell: "chests are for testing only", and approved the four Batch 1 looks. The five chests are built only when GameState.test_play is true. A real-game save made while the chests were there keeps what was left in them (gear.chests in the save), so nothing is lost. The gun bench is still in the real game; asked Mitchell whether it should be.
+- Without chests a taken-off item needs a free inventory slot (3 with no backpack), and a worn backpack cannot be put down.
+- Handgun, Pump Shotgun, Pulse Pistol and Combat Knife are painted models from the approved sheets. Shapes: CB-equipment js/firearms.js (handgun, shotgun, pulse, knife). Paint: tools/gun_paint (dump.js KEY OUT.json, then paint.py IN.json OUT.glb small). paint.py also writes a _paint.png beside the GLB; delete it.
+- Pulse Pistol: Test World only ("test": true in GUNS), because energy weapons come after Act 1. Blue bolt, no casing, new ammunition "cell". Its numbers are for testing only, like the rest.
+- The knife in the wreck now uses the same model as the knife in the hand. It was hidden under a hull panel before.
+- Checked in Linux Godot 4.7: both bodies in the real game (new game, save, load, older save with chest contents), Test World chests, firing and reloading. NOT checked: on the PC, controller, frame rate.

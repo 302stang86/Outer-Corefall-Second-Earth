@@ -1,6 +1,7 @@
 class_name TwGear
 extends Node3D
-# Real game and Test World: five chests around Shela's house and a six-slot backpack in Hurley's shed, for field testing equipment.
+# Real game and Test World: the inventory screen and a six-slot backpack in Hurley's shed. Test World only: five chests of equipment around
+# Shela's house for field testing.
 # The chest screen is the Test Inventory screen. When it closes, the dressed body is put on the walking player, so every item can be
 # checked while walking, running, climbing, fighting and riding. Nothing here has stats. The real game saves what is worn, carried and left in
 # each chest (state() and _saved).
@@ -60,7 +61,8 @@ func _ready() -> void:
 				screen.stored.append(it)
 		_pack_taken = bool(_saved.get("pack_taken", false))
 	await get_tree().create_timer(1.6).timeout      # the ground and buildings must be in the physics world first
-	_build_chests()
+	if GameState.test_play:
+		_build_chests()                              # chests are for testing only (Mitchell, Dec 28)
 	if not _pack_taken:
 		_build_pack()
 	_built = true
@@ -79,7 +81,7 @@ func state() -> Dictionary:
 	var w := {}
 	for slot in screen.worn:
 		w[slot] = screen.worn[slot]["id"]
-	var chests := {}
+	var chests: Dictionary = {} if GameState.test_play else _saved.get("chests", {}).duplicate()      # kept from an older save, so nothing left in one is lost
 	for c in screen._chests.slice(1):
 		chests[c["name"]] = ids.call(c["list"])
 	return {"worn": w, "stored": ids.call(screen.stored), "chests": chests, "pack_taken": _pack_taken}
@@ -194,13 +196,18 @@ func _build_pack() -> void:
 	_pack.rotation = Vector3(deg_to_rad(6.0), deg_to_rad(14.0), 0)      # leaning back, pockets toward the door
 	_pack_spot = Interactable.new()
 	_pack_spot.prompt = "Take the backpack"
+	_pack_spot.one_shot = false
 	_pack_spot.on_interact = _take_pack
 	add_child(_pack_spot)
 	_pack_spot.global_position = at + Vector3(0, 0.3, 0)
 
 func _take_pack(_p: Player) -> void:
 	var it := screen.find(SHED_PACK)
+	if screen.worn.has("back") and screen._chests.size() < 2:
+		main.hud.toast("You already have a backpack on. Leave this one here.", 5.0)
+		return
 	_pack.queue_free()
+	_pack_spot.queue_free()
 	_pack_taken = true
 	if screen.worn.has("back"):
 		# already wearing one from a chest: this one goes to the expedition chest
