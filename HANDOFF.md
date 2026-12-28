@@ -641,7 +641,7 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 
 ## Dec 28: weapon Batches 3 to 7 are in the Test World (28 weapons, all approved by Mitchell)
 - Test World only. The real game still never starts `scripts/tw_guns.gd`. Batches 6 and 7 are marked `test` (story: after Act 1; Legendary only as side-story rewards).
-- `scripts/tw_weapon_rack.gd`: five wall panels near the gun bench, one batch to a panel. Look at a weapon, E takes it or hangs it back. The LAYOUT table comes from `tools/gun_paint/rack_layout.py`; the panel and hook models from `tools/tw_props/set5.py`.
+- `scripts/tw_weapon_chests.gd` (replaced the wall rack the same day; Mitchell could not pick weapons off it): seven chests in a half circle behind the gun bench hold all 37 weapons, sorted by kind. E opens one; the screen shows a picture card per weapon, click to take, click again to put back. The guns no longer lie on the bench; it keeps the ammunition box. Pictures: assets/weapon_icons, made with tools/gun_paint/weapon_icons.gd.
 - `scripts/tw_guns.gd`: 23 more guns in GUNS, 5 hand weapons in MELEE (key 9). New spec keys: burst, spin, charge, arc, beam, color, leaves, heavy, turns, loader, blade, near, nocase, big. New ammo: rivets, spikes, heavy rounds, Astrinium slugs. EVERY damage, magazine and ammo number is a TEST number until Mitchell decides.
 - `scripts/tw_melee_pose.gd`: closes the hand round any hand weapon (bat and knife included), in the Test World only; two-handed carry for the Fire Axe.
 - Models: `weapon_dagger/machete/hatchet/fireaxe/shockbaton.glb` (along +Y, edge at +Z) and `tw_gun_*.glb`, painted from CB-equipment `js/firearms.js` with `tools/gun_paint`.

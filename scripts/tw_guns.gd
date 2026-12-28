@@ -1,13 +1,13 @@
 extends Node3D
 # Aiming, firing, ammunition and reloading. Test World only for now (Mitchell, Dec 28); main.gd does not start it in the real game.
-# The guns wait on a bench by a small practice range near Shela's house. You carry one handgun (key 7) and one long gun (key 8); the mouse
+# The guns wait in chests (tw_weapon_chests.gd) by a small practice range near Shela's house. You carry one handgun (key 7) and one long gun (key 8); the mouse
 # wheel goes through everything you can hold. Right click aims, left click fires, R reloads.
 #
 # NUMBERS ARE FOR TESTING ONLY. Mitchell has not decided damage, magazine sizes or how much ammunition can be carried. They are all in GUNS and AMMO.
 
 const _Pose = preload("res://scripts/tw_gun_pose.gd")
 const _Hud = preload("res://scripts/tw_gun_hud.gd")
-const _Rack = preload("res://scripts/tw_weapon_rack.gd")
+const _Chests = preload("res://scripts/tw_weapon_chests.gd")
 const _MeleePose = preload("res://scripts/tw_melee_pose.gd")
 const FT := 0.3048
 const SFX := "res://assets/audio/sfx/"
@@ -120,7 +120,7 @@ const GUNS := {
 		"shot": ["astral_shot"], "pistol": false, "front": Vector3(0, 0.01, 0.225), "butt": -0.352, "muzzle": Vector3(0, 0.086, 0.925), "mag": Vector3(0, -0.058, 0.167), "port": Vector3(0, 0, 0), "test": true, "energy": true, "color": "blue", "scope": true, "charge": 0.9, "beam": true, "blade": 0.72},
 }
 const AMMO := {"light": ["Light rounds", 240], "rifle": ["Rifle rounds", 400], "shell": ["Shells", 60], "cell": ["Power cells", 180], "rivet": ["Rivets", 120], "spike": ["Steel spikes", 12], "heavy": ["Heavy rounds", 32], "slug": ["Astrinium slugs", 12]}
-# Hand weapons from the rack: name, damage for testing, two hands.
+# Hand weapons from the chests: name, damage for testing, two hands.
 const MELEE := {"Dagger": ["Dagger", 14.0, false], "Machete": ["Machete", 20.0, false], "Hatchet": ["Hatchet", 18.0, false], "FireAxe": ["Fire Axe", 34.0, true], "ShockBaton": ["Shock Baton", 16.0, false]}      # name, most you can carry (testing)
 
 var main: Node
@@ -128,7 +128,7 @@ var crater: Crater
 var player: Player
 var hud: Control
 var reserve := {"light": 0, "rifle": 0, "shell": 0, "cell": 0, "rivet": 0, "spike": 0, "heavy": 0, "slug": 0}
-var melee := ""                         # the hand weapon taken from the rack (key 9)
+var melee := ""                         # the hand weapon taken from a chest (key 9)
 var _had := {}
 var _saved := {}                       # from a save file
 var _place: Array = []                 # where the bench stands and which way it faces, kept in the save so it never moves
@@ -159,7 +159,7 @@ var _charge := 0.0                      # charged shot: 0 to 1
 var _sound_t := 0.0
 var _mpose
 var _swing_was := 0.0
-var rack
+var chests                              # scripts/tw_weapon_chests.gd: every weapon waits in these
 var _cycle := -1.0                     # pump or bolt working after a shot
 var _aim_at := Vector3.ZERO
 var _reverse := false
@@ -206,8 +206,7 @@ func _ready() -> void:
 		main.hud.help_label.offset_top = -132.0
 	await get_tree().create_timer(2.0).timeout          # the ground and buildings must be in the physics world first
 	_build_range()
-	rack = _Rack.spawn(self)
-	_show_bench()
+	chests = _Chests.spawn(self)
 	if String(_saved.get("cur", "")) in carried.values():
 		draw(String(_saved.get("cur", "")))
 
@@ -253,7 +252,6 @@ func take(g: String) -> void:
 		loaded[g] = GUNS[g]["size"]
 		var kind: String = GUNS[g]["ammo"]
 		reserve[kind] = maxi(reserve[kind], int(GUNS[g]["size"]) * 2)
-	_show_bench()
 	draw(g)
 	_sound("gun_mag_in", player.global_position + Vector3.UP, -8.0)
 	main.hud.toast("%s: right click aims, left click fires, R reloads. Key %d or the mouse wheel brings it out." % [GUNS[g]["name"], 7 if slot == "side" else 8], 6.0)
@@ -273,18 +271,16 @@ func draw(g: String) -> void:
 	main.selected_slot = -1
 	main._refresh_slots()
 
-# ---- hand weapons from the rack
+# ---- hand weapons from the chests
 func take_melee(id: String) -> void:
 	if melee == id:
 		var held: bool = player.weapon_name == id
 		melee = ""
 		if held:
 			main._use_slot(0)
-		_show_bench()
 		main.hud.toast("%s put back." % MELEE[id][0], 2.5)
 		return
 	melee = id
-	_show_bench()
 	draw_melee()
 	_sound("melee_swing_1", player.global_position + Vector3.UP, -8.0)
 	main.hud.toast("%s: left click swings. Key 9 or the mouse wheel brings it out." % MELEE[id][0], 5.0)
@@ -371,14 +367,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_7, KEY_8]:
 		var g: String = carried["side" if event.keycode == KEY_7 else "long"]
 		if g == "":
-			main.hud.toast("You are not carrying a %s. The gun bench is near Shela's house." % ("handgun" if event.keycode == KEY_7 else "long gun"), 4.0)
+			main.hud.toast("You are not carrying a %s. The weapon chests are near Shela's house." % ("handgun" if event.keycode == KEY_7 else "long gun"), 4.0)
 		elif g == cur:
 			holster()
 		else:
 			draw(g)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_9:
 		if melee == "":
-			main.hud.toast("You have no hand weapon from the rack. It stands near the gun bench.", 4.0)
+			main.hud.toast("You have no hand weapon from the chests. They are near the gun bench.", 4.0)
 		elif player.weapon_name == melee:
 			main._use_slot(0)
 		else:
@@ -547,8 +543,6 @@ func after_clips() -> void:
 # ------------------------------------------------------------------ the view
 func _view(delta: float) -> void:
 	var want := 1.0 if aiming else (0.35 if raised() else 0.0)
-	if rack != null and rack.looked != "":                                                   # over the shoulder, so the player does not stand in front of the choice
-		want = 0.9
 	_view_w = move_toward(_view_w, want, delta * 6.0)
 	var w := smoothstep(0.0, 1.0, _view_w)
 	var cam := player.camera
@@ -670,7 +664,7 @@ func _trigger(_delta: float, s: Dictionary, busy: bool) -> void:
 			if reserve[s["ammo"]] > 0:
 				start_reload()
 			else:
-				main.hud.toast("Out of %s. The ammunition box is on the gun bench." % str(AMMO[s["ammo"]][0]).to_lower(), 3.5)
+				main.hud.toast("Out of %s. Fill up at the ammunition box on the bench, or in any weapon chest." % str(AMMO[s["ammo"]][0]).to_lower(), 3.5)
 		return
 	if _raise < 0.85:
 		_raised_t = maxf(_raised_t, 0.3)
@@ -884,7 +878,7 @@ func start_reload() -> void:
 	if loaded[cur] >= int(s["size"]):
 		return
 	if reserve[s["ammo"]] <= 0:
-		main.hud.toast("No spare %s. The ammunition box is on the gun bench." % str(AMMO[s["ammo"]][0]).to_lower(), 3.5)
+		main.hud.toast("No spare %s. Fill up at the ammunition box on the bench, or in any weapon chest." % str(AMMO[s["ammo"]][0]).to_lower(), 3.5)
 		return
 	_want_shot = 0.0
 	_raised_t = 0.0
@@ -1422,8 +1416,6 @@ func _process(delta: float) -> void:
 					c["spin"] *= 0.5
 
 # ------------------------------------------------------------------ the bench and the practice range
-const LIE := {"handgun": -1.06, "holdout_pistol": -0.88, "pulse_pistol": -0.70, "carbine_rifle": -0.46, "salvage_rifle": -0.17, "pump_shotgun": 0.10, "double_barrel": 0.33, "lever_rifle": 0.55, "scoped_rifle": 0.78}        # place along the bench
-var _on_bench := {}
 var targets: Array = []
 var bench: Node3D
 
@@ -1451,23 +1443,6 @@ func _build_range() -> void:
 	bench.add_to_group("no_climb")
 	if main._painted != null:
 		main._painted.apply(top)
-	for g in LIE:
-		var m := ModelUtil.spawn(GUNS[g]["model"])
-		if m == null:
-			push_warning("TwGuns: assets/models/%s.glb is missing" % GUNS[g]["model"])
-			continue
-		_tidy(m)
-		var x: float = LIE[g]
-		# lying on its right side across the bench, pointing down the range
-		m.transform = Transform3D(Basis(Vector3.BACK, PI * 0.5) * Basis(), Vector3(x + (0.03 if GUNS[g]["side"] else 0.07), 0.945 if GUNS[g]["side"] else 0.995, 0.0 if GUNS[g]["side"] else -0.12))
-		bench.add_child(m)
-		_on_bench[g] = m
-		var spot := Interactable.new()
-		spot.prompt = "Take the " + str(GUNS[g]["name"])
-		spot.one_shot = false
-		spot.position = Vector3(x, 0.55, -0.45)
-		spot.on_interact = func(_p: Player) -> void: _bench_use(g)
-		bench.add_child(spot)
 	var box := ModelUtil.spawn("tw_ammo_box")
 	if box != null:
 		box.position = Vector3(1.02, 0.92, 0.05)
@@ -1495,16 +1470,9 @@ func _bench_use(g: String) -> void:
 		if cur == g:
 			holster()
 		carried["side" if GUNS[g]["side"] else "long"] = ""
-		_show_bench()
 		main.hud.toast("%s put back." % GUNS[g]["name"], 2.5)
 	else:
 		take(g)
-
-func _show_bench() -> void:
-	for g in _on_bench:
-		_on_bench[g].visible = not (g in carried.values())
-	if rack != null:
-		rack.refresh()
 
 func _take_ammo(_p: Player) -> void:
 	var full := true
