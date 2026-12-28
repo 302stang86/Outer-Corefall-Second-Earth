@@ -1,13 +1,14 @@
 class_name WakeUp
 extends Node
-# Opening scene: black screen, a slow fade into a hazy view of the ceiling from the bed, then the camera pulls back to show the
-# character sit up, swing her legs over the edge of the bed and stand. Press E, Space or click to skip.
+# Opening scene: black screen, a slow fade into a hazy view of the ceiling from the bed. The player's own eyes stay the camera while
+# they sit up, swing their legs over the edge of the bed and stand (first person, the body is not drawn). Then the camera pulls back
+# into the normal third-person view and the body appears. Press E, Space or click to skip.
 
 signal finished
 
 const FADE_START := 0.8
 const FADE_END := 5.4
-const SHOW_AT := 6.0        # the body appears, lying on the bed
+const SHOW_AT := 6.0        # (unused now: the body stays hidden until the pull-back)
 const SIT_A := 6.8          # torso rises
 const SIT_B := 8.8
 const TURN_A := 8.6         # swing around and put the legs over the edge
@@ -42,6 +43,7 @@ var _speed := 1.0
 var _house := Vector3.ZERO
 var _pose: WakePose
 var _hip_rest := Vector3(0, 0.95, 0)
+var _hips_now := Vector3.ZERO     # hips, meters from the house centre (set by _apply_body)
 
 func begin(p: Player, h: Haze, hd: HUD, look_dir: Vector3, house: Vector3) -> void:
 	player = p
@@ -125,6 +127,7 @@ func _apply_body() -> void:
 		var a := k * PI * 0.5
 		hips = Vector3(STAND_SPOT.x - THIGH * cos(a), FLOOR + SHIN_TOP + THIGH * sin(a) + 0.01 + 0.24 * (1.0 - k) * (1.0 - k) - 0.0, STAND_SPOT.z)
 		hips.y = maxf(hips.y, FLOOR + 0.02)
+	_hips_now = hips
 	holder.global_position = _house + hips - holder.global_transform.basis * _hip_rest
 	if _pose != null:
 		var slouch := sit * (1.0 - k)
@@ -143,19 +146,33 @@ func _process(delta: float) -> void:
 	if _t >= FADE_END and not _haze_cleared:
 		_haze_cleared = true
 		haze.set_strength(0.0, 60.0)   # the fog clears slowly over about a minute
-	if _t >= SHOW_AT and not _shown:
-		_shown = true
-		player.model_holder.visible = true
 	_apply_body()
-	# Camera: lying on the bed looking up, breathing a little; then a side view; then back behind the player.
-	var sway := Basis.from_euler(Vector3(sin(_t * 0.7) * 0.02, sin(_t * 0.5) * 0.03, sin(_t * 0.4) * 0.02))
-	var base := Transform3D(_lying.basis * sway, _lying.origin + Vector3(0, sin(_t * 0.9) * 0.01, 0))
-	var to_side := smoothstep(SHOW_AT + 0.2, SIT_A + 1.2, _t)
-	var cam_t := base.interpolate_with(_side, to_side)
+	# Camera: the player's eyes (first person) the whole way up; then back behind the player.
 	var p := smoothstep(PAN_START, PAN_END, _t)
-	_cam.global_transform = cam_t.interpolate_with(player.camera.global_transform, p)
+	if p > 0.3 and not _shown:
+		_shown = true                     # the body appears once the camera has left the head
+		player.model_holder.visible = true
+	_cam.global_transform = _eye_view().interpolate_with(player.camera.global_transform, p)
 	if _t >= PAN_END:
 		_finish()
+
+# The view from the player's eyes: lying looking up, sitting up, looking down at the legs going over the edge, standing.
+func _eye_view() -> Transform3D:
+	var sit := smoothstep(SIT_A, SIT_B, _t)
+	var turn := smoothstep(TURN_A, TURN_B, _t)
+	var k := smoothstep(STAND_A, STAND_B, _t)
+	var th := (PI * 0.5) * sit * (1.0 - k)           # how far the torso has risen from lying flat
+	var phi := (PI * 0.5) * turn                      # which way they face: +z (feet end of the bed) to +x (the east edge)
+	var h := Vector3(sin(phi), 0.0, cos(phi))
+	var eye := _hips_now + Vector3(0.0, 0.06 + 0.58 * sin(th), 0.0) - h * (0.58 * cos(th)) + h * (0.08 * sin(th) * (1.0 - k))
+	eye.y += sin(_t * 0.9) * 0.01 * (1.0 - sit)       # breathing
+	var pitch := lerpf(1.40, -0.12, smoothstep(SIT_A + 0.3, SIT_B + 0.2, _t))
+	pitch += -0.4 * sin(PI * turn)                    # glance down at the feet
+	pitch = lerpf(pitch, -0.2, k)
+	var f := Vector3(cos(pitch) * sin(phi), sin(pitch), cos(pitch) * cos(phi))
+	var up := Vector3.UP * cos(pitch) - h * sin(pitch)
+	var sw := Basis.from_euler(Vector3(sin(_t * 0.7) * 0.02, sin(_t * 0.5) * 0.03, sin(_t * 0.4) * 0.02) * (1.0 - k))
+	return Transform3D(Basis.looking_at(f, up) * sw, _house + eye)
 
 func _finish() -> void:
 	_running = false
