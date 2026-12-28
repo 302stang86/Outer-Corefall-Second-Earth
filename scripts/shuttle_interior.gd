@@ -205,7 +205,7 @@ static func build(st: Node3D, crashed: bool = false) -> Dictionary:
 		box(st, Vector3(sx * 0.5, 0.006, 0.2), Vector3(0.05, 0.01, 7.4), steel)
 
 	# ----- wall ribs, bolts, panel seams, conduits
-	for z in [-3.2, -2.0, -0.8, 0.4, 1.6, 2.8, 3.9]:
+	for z in [-3.4, -1.8, -0.2, 1.4, 3.0, 3.9]:   # halfway between the round windows (PORT_Z)
 		for sx in [-1.0, 1.0]:
 			box(st, Vector3(sx * 1.55, 1.2, z), Vector3(0.12, 2.4, 0.12), steel)
 			box(st, Vector3(sx * 1.2, 2.37, z), Vector3(0.9, 0.12, 0.12), steel, Vector3(0, 0, -sx * 18.0))
