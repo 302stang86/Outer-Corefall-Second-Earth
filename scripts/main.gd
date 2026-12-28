@@ -159,6 +159,9 @@ var test_world: Node3D = null
 const _PaintedLookScript = preload("res://scripts/painted_look.gd")
 const _RuinHomes = preload("res://scripts/tw_ruin_homes.gd")
 const _Cemetery = preload("res://scripts/tw_cemetery.gd")
+# By file path, not by name: a new script's name is unknown until the Godot editor has scanned it.
+const _Natives = preload("res://scripts/tw_natives.gd")
+const _Gear = preload("res://scripts/tw_gear.gd")
 var _painted = null   # painted-look preview (Test World only); L swaps it on and off
 
 func _on_start_test_world(g: String, full: bool = false) -> void:
@@ -189,8 +192,8 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		# with the story items already found (same as the F7 shortcut).
 		_on_test_jump("shed")
 		_apply_world_upgrades()
-		TwNatives.spawn(self, crater, player)      # one Dromak and one Vaelith to look at, Test World start only
-		TwGear.spawn(self, crater, player)         # chests near Shela's house and the backpack in the shed, Test World start only
+		_Natives.spawn(self, crater, player)      # one Dromak and one Vaelith to look at, Test World start only
+		_Gear.spawn(self, crater, player)         # chests near Shela's house and the backpack in the shed, Test World start only
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO

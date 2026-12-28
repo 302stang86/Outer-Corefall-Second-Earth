@@ -20,8 +20,8 @@ var crater: Crater
 var player: Player
 var missing: Array = []
 
-static func spawn(m: Node, c: Crater, p: Player) -> TwNatives:
-	var n := TwNatives.new()
+static func spawn(m: Node, c: Crater, p: Player) -> Node3D:
+	var n = new()
 	n.crater = c
 	n.player = p
 	m.add_child(n)
@@ -83,7 +83,7 @@ func open_spot(at: Vector3, near: float, far: float, who: Visitor) -> Vector3:
 class Visitor extends AnimatableBody3D:
 	var key := ""
 	var spec: Dictionary
-	var host: TwNatives
+	var host: Node3D
 	var model: Node3D
 	var home := Vector3.ZERO
 	var _body: AnimationPlayer
@@ -109,7 +109,7 @@ class Visitor extends AnimatableBody3D:
 		# The crater's light is much more contrasty than Creature Studio's, so the painted colours are lifted to match the approved art.
 		for mi in model.find_children("*", "MeshInstance3D", true, false):
 			for s in mi.mesh.get_surface_count():
-				var lift: Color = TwNatives.LIFT[key]
+				var lift: Color = LIFT[key]
 				var mat = mi.get_active_material(s)
 				if mat is BaseMaterial3D:
 					mat = mat.duplicate()
@@ -119,7 +119,7 @@ class Visitor extends AnimatableBody3D:
 		if _body == null:
 			return
 		for clip in _body.get_animation_list():
-			_body.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if String(clip) in TwNatives.LOOPS else Animation.LOOP_NONE
+			_body.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if String(clip) in LOOPS else Animation.LOOP_NONE
 		# Expressions run on a second player, on top of whatever the body does.
 		_face = AnimationPlayer.new()
 		_body.get_parent().add_child(_face)
@@ -193,7 +193,7 @@ class Visitor extends AnimatableBody3D:
 			var clip: String = list[(_show / 2) % list.size()]
 			_state = "show"
 			_play(clip, 0.25)
-			_wait = _body.get_animation(clip).length * (3.0 if clip in TwNatives.LOOPS else 1.0) + (2.5 if clip == "Collapse" else 0.0)
+			_wait = _body.get_animation(clip).length * (3.0 if clip in LOOPS else 1.0) + (2.5 if clip == "Collapse" else 0.0)
 			if (spec["face"] as Dictionary).has(clip):
 				_look(spec["face"][clip])
 		else:

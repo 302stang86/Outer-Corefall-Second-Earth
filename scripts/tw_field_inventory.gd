@@ -1,5 +1,5 @@
 class_name TwFieldInventory
-extends TestInventory
+extends "res://scripts/test_inventory.gd"
 # The Test Inventory screen used inside the Test World. Items are real things here: each one is in a chest, worn, or in an
 # inventory slot. Chest 0 is "no chest": the I key opens the screen anywhere with only what the player carries.
 

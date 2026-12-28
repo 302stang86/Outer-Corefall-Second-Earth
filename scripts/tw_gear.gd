@@ -5,6 +5,7 @@ extends Node3D
 # checked while walking, running, climbing, fighting and riding. Nothing is saved, and nothing here has stats.
 
 const FT := 0.3048
+const _Screen = preload("res://scripts/tw_field_inventory.gd")
 const START := ["standard_cotton_crewneck_t_shirt", "ripstop_multi_pocket_cargo_pants", "colony_issue_rubber_work_boots"]
 const SHED_PACK := "40l_frame_hiking_backpack"
 # name, offset from the middle of the house in meters, which way it faces (degrees), then [item, rarity]. Rarities are Mitchell's workbook picks.
@@ -19,13 +20,13 @@ const CHESTS := [
 var main: Node
 var crater: Crater
 var player: Player
-var screen: TwFieldInventory
+var screen: _Screen
 var _lids: Array = []          # per chest: {lid, open, shut}
 var _pack: Node3D
 var _pack_spot: Interactable
 
-static func spawn(m: Node, c: Crater, p: Player) -> TwGear:
-	var n := TwGear.new()
+static func spawn(m: Node, c: Crater, p: Player) -> Node3D:
+	var n = new()
 	n.main = m
 	n.crater = c
 	n.player = p
@@ -33,7 +34,7 @@ static func spawn(m: Node, c: Crater, p: Player) -> TwGear:
 	return n
 
 func _ready() -> void:
-	screen = TwFieldInventory.new()
+	screen = _Screen.new()
 	screen.gender = GameState.gender
 	add_child(screen)
 	screen.closed.connect(_closed)

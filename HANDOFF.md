@@ -511,3 +511,4 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - scripts/tw_field_inventory.gd: the Test Inventory screen with real items. Each is in a chest, worn, or in a slot. I opens it anywhere (keyboard only). The rarity strip on chest items uses Mitchell's workbook picks and is for this test only.
 - Dromak and Vaelith now wander between the house and the shed. Still no attacks.
 - Played in the cloud as both characters: no script errors, 38 items accounted for after every swap. Nothing is saved.
+- Fix: main.gd failed to load on Mitchell's PC ("TwNatives / TwGear not declared") because Godot had not scanned the new class names. Rule for new scripts: load them with preload("res://scripts/x.gd"), and do not use a new script's own class_name inside it. Test new scripts with their entries removed from .godot/global_script_class_cache.cfg.
