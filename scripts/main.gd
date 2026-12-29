@@ -134,7 +134,12 @@ func _show_menu() -> void:
 	menu.start_test_world.connect(_on_start_test_world)
 	menu.start_inventory.connect(_on_start_inventory)
 	menu.play_opening.connect(_on_play_opening)
-	if _preview_again:
+	menu.play_scene.connect(_on_play_scene)
+	if _preview_scene != "":
+		var again := _preview_scene
+		_preview_scene = ""
+		_on_play_scene.call_deferred(again, GameState.gender)
+	elif _preview_again:
 		_preview_again = false
 		_on_play_opening.call_deferred(GameState.gender)
 
@@ -172,6 +177,29 @@ func _on_play_opening(g: String) -> void:
 	opening.start()
 
 static var _preview_again := false
+static var _preview_scene := ""          # id of the title-screen cutscene to play again after the reload
+
+# Title screen > Test World > cutscene list: the crater-jump arrival scenes. The ship is placed at the repair shop pad, the scene plays,
+# and the same small menu as the opening preview comes up. Nothing is saved and no story flag is touched.
+func _on_play_scene(id: String, g: String) -> void:
+	GameState.gender = g
+	player.set_gender(g)
+	if menu != null:
+		menu.queue_free()
+		menu = null
+	get_viewport().disable_3d = false
+	hud.set_process_unhandled_input(true)
+	hud.game_hud.visible = false
+	hud.compass.visible = false
+	player.frozen = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_preview_scene = id
+	var sh = _Ship.spawn(self, crater, player)
+	await get_tree().process_frame
+	sh.play_preview(id.begins_with("jump_duo"), id.ends_with("_civ"))
+	await sh.preview_done
+	sh.queue_free()
+	_opening_preview_done()
 
 # When the preview opening ends (or is skipped): a small menu instead of jumping straight back to the title screen.
 func _opening_preview_done() -> void:
@@ -205,13 +233,15 @@ func _opening_preview_done() -> void:
 		box.add_child(b)
 
 func _preview_replay() -> void:
-	_preview_again = true
+	_preview_again = (_preview_scene == "")
 	get_tree().reload_current_scene()
 
 func _preview_to_title() -> void:
+	_preview_scene = ""
 	get_tree().reload_current_scene()
 
 func _preview_quit() -> void:
+	_preview_scene = ""
 	get_tree().quit()
 
 func _on_start_game(g: String) -> void:

@@ -8,6 +8,17 @@ signal load_game(slot: int)
 signal start_test_world(gender: String, full: bool)
 signal start_inventory(gender: String)
 signal play_opening(gender: String)
+signal play_scene(scene_id: String, gender: String)
+
+# Test World cutscene list (title screen). To add a scene: add a row here and handle its id in Main._on_play_scene.
+const TEST_SCENES := [
+	["opening", "Opening: shuttle crash"],
+	["jump_solo_gov", "Crater jump: MC alone, government Patrol"],
+	["jump_solo_civ", "Crater jump: MC alone, civilian Patrol (markings removed)"],
+	["jump_duo_gov", "Crater jump: MC and Shela, government Patrol"],
+	["jump_duo_civ", "Crater jump: MC and Shela, civilian Patrol (markings removed)"],
+]
+var _scene_pick: OptionButton
 
 var gender := ""
 var _root: Control
@@ -244,7 +255,13 @@ func _build_character() -> void:
 	_start_btn = _button(v, "Start Game", func(): _begin())
 	_start_btn.disabled = true
 	_button(v, "Test World (copy of the real crater)", func(): _begin_test(true))
-	_button(v, "Test World: play the opening (cutscene only)", func(): _begin_opening_test())
+	v.add_child(_label("Test cutscenes (nothing is saved)", 14, CyberDraw.DIM))
+	_scene_pick = OptionButton.new()
+	_scene_pick.focus_mode = Control.FOCUS_NONE
+	for sc in TEST_SCENES:
+		_scene_pick.add_item(str(sc[1]))
+	v.add_child(_scene_pick)
+	_button(v, "Play the selected cutscene", func(): _begin_scene())
 	_button(v, "Test Inventory", func(): start_inventory.emit(gender if gender != "" else "female"))
 	_button(v, "Back", func(): _show("main"))
 	v.add_child(_label("Pick a name and a character to start.", 14, CyberDraw.DIM))
@@ -263,6 +280,15 @@ func _refresh_start() -> void:
 func _begin() -> void:
 	GameState.player_name = _name_edit.text.strip_edges()
 	start_game.emit(gender)
+
+func _begin_scene() -> void:
+	var nm := _name_edit.text.strip_edges()
+	GameState.player_name = nm if nm != "" else "Tester"
+	var id := str(TEST_SCENES[_scene_pick.selected][0])
+	if id == "opening":
+		_begin_opening_test()
+	else:
+		play_scene.emit(id, gender if gender != "" else "female")
 
 # Plays only the shuttle crash cutscene, then comes back to this title screen. No game starts, nothing is saved.
 func _begin_opening_test() -> void:

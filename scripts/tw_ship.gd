@@ -33,6 +33,8 @@ var _pivot: Node3D
 var _spot: Interactable
 var _civ := false
 var _fade_layer: CanvasLayer
+var preview := false            # title-screen cutscene viewer: no map, no fade, no story flags, nothing kept
+signal preview_done
 
 static func spawn(m: Node, c: Crater, p: Player) -> Node3D:
 	var n = load("res://scripts/tw_ship.gd").new()
@@ -177,11 +179,17 @@ func _fly(id: String) -> void:
 	await get_tree().create_timer(1.6).timeout
 	await _arrive(id)
 
-func _arrive(id: String) -> void:
+# Title screen > Test World > cutscene list: plays only the arrival scene. with_shela false = MC alone. civ true = the modified Patrol.
+func play_preview(with_shela: bool, civ: bool) -> void:
+	preview = true
+	await _arrive("vespera", with_shela, civ)
+	preview_done.emit()
+
+func _arrive(id: String, with_shela := true, force_civ := -1) -> void:
 	var d := _dest(id)
 	# a real crater would load here: main.load_crater(id) once more than one crater is built
 	current = id
-	var want_civ := bool(GameState.get_flag("patrol_markings_removed"))
+	var want_civ := bool(GameState.get_flag("patrol_markings_removed")) if force_civ < 0 else bool(force_civ)
 	if want_civ != _civ or _model == null:
 		_build_model(want_civ)
 	_park(id)
@@ -198,14 +206,19 @@ func _arrive(id: String) -> void:
 	player.yaw = ship_yaw                      # facing the way the nose points: the ship is on the player's left when the scene ends
 	player.model_holder.rotation.y = atan2((_ship.global_position - mc_pos).x, (_ship.global_position - mc_pos).z)
 	var shela: Npc = crater.shela
-	if shela != null:
-		GameState.set_flag("shela_companion", true)
-		shela.wander_points = []
-		shela.route = []
-		shela.follow_target = player
+	var shela_was_visible := true
+	if shela != null and with_shela:
+		if not preview:
+			GameState.set_flag("shela_companion", true)
+			shela.wander_points = []
+			shela.route = []
+			shela.follow_target = player
 		shela.in_talk = true
 		shela.global_position = sh_pos
 		shela.face(_ship.global_position)
+	elif shela != null:
+		shela_was_visible = shela.visible       # MC alone: Shela is not in the shot
+		shela.visible = false
 	var sc = _Scene.new()
 	sc.ship = _ship
 	sc.pivot = _pivot
@@ -215,15 +228,17 @@ func _arrive(id: String) -> void:
 	sc.play()
 	await get_tree().process_frame
 	# the scene starts black, so the transfer fade can go away now
-	var rect := _fade_layer.get_node("Black") as ColorRect
-	var lab := _fade_layer.get_node("Text") as Label
-	rect.color.a = 0.0
-	lab.modulate.a = 0.0
+	if _fade_layer != null:
+		(_fade_layer.get_node("Black") as ColorRect).color.a = 0.0
+		(_fade_layer.get_node("Text") as Label).modulate.a = 0.0
 	await play_done
 	sc.queue_free()
 	_set_canopy(0.0)
 	if shela != null:
 		shela.in_talk = false
+		shela.visible = shela_was_visible
+	if preview:
+		return
 	main.hud.game_hud.visible = true
 	player.frozen = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
