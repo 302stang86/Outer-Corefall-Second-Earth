@@ -199,7 +199,7 @@ func title(id: String) -> String:
 func _detail(id: String) -> String:
 	if guns.MELEE.has(id):
 		return "Two hands. Key 9" if guns.MELEE[id][2] else "One hand. Key 9"
-	var s: Dictionary = guns.GUNS[id]
+	var s: Dictionary = guns.eff(id)
 	var ammo: String = str(guns.AMMO[s["ammo"]][0]).to_lower().replace("astrinium", "Astrinium")
 	return "%d %s. Key %d" % [s["size"], ammo.trim_suffix("s") if int(s["size"]) == 1 else ammo, 7 if s["side"] else 8]
 
@@ -304,8 +304,13 @@ func _fill(i: int) -> void:
 		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		var state := _text("", Vector2(16, 10), 20, CyberDraw.GOLD, b)
 		state.name = "State"
-		_text(title(id), Vector2(16, 228), 25, CyberDraw.TEXT, b)
-		_text(_detail(id), Vector2(16, 268), 20, CyberDraw.DIM, b)
+		_text(title(id), Vector2(16, 212), 25, CyberDraw.TEXT, b)
+		_text(_detail(id), Vector2(16, 248), 20, CyberDraw.DIM, b)
+		var extra: Array = guns._Bonus.lines(id)
+		if not extra.is_empty():
+			var bl := _text(", ".join(extra), Vector2(16, 280), 16, CyberDraw.ACCENT, b)
+			bl.size = Vector2(335, 36)
+			bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_grid.add_child(b)
 		_cards[id] = b
 	refresh()

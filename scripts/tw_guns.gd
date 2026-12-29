@@ -9,6 +9,7 @@ const _Pose = preload("res://scripts/tw_gun_pose.gd")
 const _Hud = preload("res://scripts/tw_gun_hud.gd")
 const _Chests = preload("res://scripts/tw_weapon_chests.gd")
 const _MeleePose = preload("res://scripts/tw_melee_pose.gd")
+const _Bonus = preload("res://scripts/tw_weapon_bonus.gd")      # fixed special bonuses per weapon (proposed, Test World only)
 const FT := 0.3048
 const SFX := "res://assets/audio/sfx/"
 const MASK := 1 | 4                        # world, then people and animals
@@ -178,6 +179,8 @@ static func spawn(m: Node, c: Crater, p: Player, saved := {}) -> Node3D:
 	return n
 
 func _ready() -> void:
+	for problem in _Bonus.audit(GUNS, MELEE):
+		push_warning("Weapon bonuses: " + problem)
 	for a in [["reload", KEY_R, JOY_BUTTON_Y]]:
 		if not InputMap.has_action(a[0]):
 			InputMap.add_action(a[0])
@@ -221,7 +224,7 @@ func _restore() -> void:
 		if GUNS.has(String(c.get(s, ""))):
 			carried[s] = String(c[s])
 	for g in GUNS:
-		loaded[g] = clampi(int((_saved.get("loaded", {}) as Dictionary).get(g, 0)), 0, int(GUNS[g]["size"]))
+		loaded[g] = clampi(int((_saved.get("loaded", {}) as Dictionary).get(g, 0)), 0, int(eff(g)["size"]))
 	for k in AMMO:
 		reserve[k] = clampi(int((_saved.get("reserve", {}) as Dictionary).get(k, 0)), 0, int(AMMO[k][1]))
 	for g in _saved.get("had", []):
@@ -238,7 +241,14 @@ func _exit_tree() -> void:
 
 # ------------------------------------------------------------------ carrying
 func spec() -> Dictionary:
-	return GUNS.get(cur, {})
+	return eff(cur) if GUNS.has(cur) else {}
+
+# The weapon's stats with its special bonuses applied once to the untouched base values in GUNS (cached, never compounds).
+var _eff := {}
+func eff(g: String) -> Dictionary:
+	if not _eff.has(g):
+		_eff[g] = _Bonus.resolve(GUNS[g], g)
+	return _eff[g]
 
 func take(g: String) -> void:
 	var slot := "side" if GUNS[g]["side"] else "long"
@@ -249,9 +259,9 @@ func take(g: String) -> void:
 	carried[slot] = g
 	if not _had.has(g):                                    # each gun comes loaded, with two spare magazines the first time
 		_had[g] = true
-		loaded[g] = GUNS[g]["size"]
+		loaded[g] = eff(g)["size"]
 		var kind: String = GUNS[g]["ammo"]
-		reserve[kind] = maxi(reserve[kind], int(GUNS[g]["size"]) * 2)
+		reserve[kind] = maxi(reserve[kind], int(eff(g)["size"]) * 2)
 	draw(g)
 	_sound("gun_mag_in", player.global_position + Vector3.UP, -8.0)
 	main.hud.toast("%s: right click aims, left click fires, R reloads. Key %d or the mouse wheel brings it out." % [GUNS[g]["name"], 7 if slot == "side" else 8], 6.0)
