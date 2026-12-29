@@ -30,7 +30,7 @@ var xp := 0                        # experience toward the next level
 var day := WorldData.START_DAY
 var stage := Stage.INTRO
 var found: Dictionary = {}
-var inventory := {"bat": false, "crowbar": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "photo": false, "package": false, "cloth": 0, "rounds": 0, "parts": 0, "meat": 0, "repair_kit": 0, "claw": 0, "tooth": 0, "stinger": 0, "wing_plate": 0}
+var inventory := {"bat": false, "crowbar": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "gp2": 0, "photo": false, "package": false, "cloth": 0, "rounds": 0, "parts": 0, "meat": 0, "repair_kit": 0, "claw": 0, "tooth": 0, "stinger": 0, "wing_plate": 0}
 var selected_slot := 0
 # Real game quick slots (Mitchell, Dec 28): 1 and 2 are Weapon A and Weapon B (set on the inventory screen), 3 and 4 are consumables
 # dragged there on the inventory screen. The Test World keeps the older fixed slots.
@@ -90,7 +90,7 @@ func _ready() -> void:
 		"GIVE_SEEDS": func(_a): quest2.give_seeds(),
 		"SHELA_FOLLOWS": func(_a): _shela_follow(),
 		"FINISH_Q2": func(_a): _finish_q2(),
-		"OPEN_VENDOR": func(_a): _say("Shops open in a later phase."),
+		"OPEN_VENDOR": func(a): _open_vendor(a),
 	}
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_refresh_slots()
@@ -278,6 +278,7 @@ var _guns = null
 const _Ship = preload("res://scripts/tw_ship.gd")
 const _WreckGraves = preload("res://scripts/tw_wreck_graves.gd")
 const _Side = preload("res://scripts/tw_side_quests.gd")
+const _Vendor = preload("res://scripts/tw_vendor.gd")
 var _side = null
 var _ship = null                 # Test World only: the crater transfer ship (Aurelian Patrol) at the repair shop
 func _add_gear(saved := {}) -> void:
@@ -1237,6 +1238,18 @@ func _set_flag_action(arg: String) -> void:
 	var bits := arg.split("=", true, 1)
 	var v: String = bits[1] if bits.size() > 1 else "true"
 	GameState.set_flag(bits[0], true if v == "true" else (false if v == "false" else v))      # SET_FLAG:name=text also works (text flags like photo_quest=asked)
+
+# GP2 is the currency (1 GP2 = 1 US dollar). Prices are in data/item_prices.json.
+func add_gp2(n: int, why: String = "") -> void:
+	inventory["gp2"] = int(inventory.get("gp2", 0)) + n
+	_say(("%s: %d GP2." % [why, n]) if why != "" else ("Found %d GP2." % n), 4.0)
+
+func _open_vendor(who: String) -> void:
+	if _side != null and GameState.get_flag("shop_quest") == "open":
+		await get_tree().create_timer(0.35).timeout          # let the conversation close first
+		_Vendor.open(self, player, who)
+	else:
+		_say("Shops open in a later phase.")
 
 func _rook_leaves() -> void:
 	rook_resolved = true

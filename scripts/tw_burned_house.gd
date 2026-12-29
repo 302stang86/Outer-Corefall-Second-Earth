@@ -146,7 +146,7 @@ func _contents() -> void:
 	gear.add_world_chest("Burned dresser", [RING], 6, "", center + DRESSER_AT + Vector3(0, 1.0, 0), 0.0, "Search the dresser", _dresser_opened)
 	# 2. a footlocker where the living room table used to stand: the gloves
 	var a := _free_spot(FOOTLOCKER_TRY)
-	gear.add_world_chest("Burned footlocker", [GLOVES], 6, "tw_storage_footlocker", a, 0.4, "Search the footlocker")
+	gear.add_world_chest("Burned footlocker", [GLOVES], 6, "tw_storage_footlocker", a, 0.4, "Search the footlocker", _foot_opened)
 	# 3. a medical case in the back room: supplies
 	var b := _free_spot(MEDCASE_TRY)
 	gear.add_world_chest("Burned medical case", [], 6, "tw_storage_medical_case", b, -0.3, "Search the medical case", _case_opened)
@@ -160,6 +160,14 @@ func _dresser_opened(_p) -> void:
 	if GameState.get_flag("photo_quest") == "asked":
 		GameState.set_flag("photo_quest", "found")
 	main._say("Behind the burnt drawers: a photo of a family, scorched at the edges. Added to your key items.", 6.0)
+	main.add_gp2(12, "Tucked in the drawer")
+
+var _foot_given := false
+func _foot_opened(_p) -> void:
+	if _foot_given:
+		return
+	_foot_given = true
+	main.add_gp2(9, "Under the gloves")
 
 var _case_given := false
 func _case_opened(_p) -> void:
@@ -169,6 +177,7 @@ func _case_opened(_p) -> void:
 	main.inventory["kit"] += 1
 	main.inventory["cloth"] += 2
 	main._say("The medical case is mostly ash, but a first aid kit and some cloth survived.", 5.0)
+	main.add_gp2(6, "Under the kit")
 	main._refresh_slots()
 
 # The first spot in the list with floor under it and nothing solid in the way; falls back to the first one.

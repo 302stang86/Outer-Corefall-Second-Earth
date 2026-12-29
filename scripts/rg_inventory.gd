@@ -439,6 +439,8 @@ func _key_items_text() -> String:
 	for k in KEY_ITEMS:
 		if bool(main.inventory.get(k[0], false)):
 			bits.append(k[1])
+	if int(main.inventory.get("gp2", 0)) > 0:
+		bits.append("GP2 x%d" % int(main.inventory["gp2"]))
 	if int(main.inventory.get("seed", 0)) > 0:
 		bits.append("Seeds x%d" % int(main.inventory["seed"]))
 	if int(main.inventory.get("feed", 0)) > 0:

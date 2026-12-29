@@ -1,0 +1,4024 @@
+{
+ "_note": "Prices are GP2 (1 GP2 = 1 US dollar). base = standard price. The merchant pays base x sell_rate and charges base x buy_rate. Edit any number; the game reads this file. rates and shop stock are placeholders until the planned sell adjustments are confirmed.",
+ "currency": "GP2",
+ "rates": {
+  "sell": 0.4,
+  "buy": 1.25
+ },
+ "sell_rate_by_rarity": {
+  "C": 1.0,
+  "U": 1.0,
+  "R": 1.0,
+  "L": 1.0
+ },
+ "shops": {
+  "hollis": {
+   "sells": "common supplies",
+   "buys": "everything"
+  }
+ },
+ "supplies": {
+  "kit": {
+   "rarity": "U",
+   "base": 30
+  },
+  "ration": {
+   "rarity": "C",
+   "base": 4
+  },
+  "cloth": {
+   "rarity": "C",
+   "base": 3
+  },
+  "rounds": {
+   "rarity": "C",
+   "base": 1
+  },
+  "parts": {
+   "rarity": "C",
+   "base": 6
+  },
+  "meat": {
+   "rarity": "C",
+   "base": 5
+  },
+  "repair_kit": {
+   "rarity": "U",
+   "base": 40
+  },
+  "light": {
+   "rarity": "C",
+   "base": 1
+  },
+  "claw": {
+   "rarity": "U",
+   "base": 12
+  },
+  "tooth": {
+   "rarity": "U",
+   "base": 10
+  },
+  "stinger": {
+   "rarity": "C",
+   "base": 6
+  },
+  "wing_plate": {
+   "rarity": "C",
+   "base": 8
+  },
+  "rifle": {
+   "rarity": "C",
+   "base": 1.5
+  },
+  "shell": {
+   "rarity": "C",
+   "base": 2
+  },
+  "rivet": {
+   "rarity": "C",
+   "base": 1
+  },
+  "spike": {
+   "rarity": "U",
+   "base": 3
+  },
+  "heavy": {
+   "rarity": "R",
+   "base": 4
+  },
+  "cell": {
+   "rarity": "R",
+   "base": 6
+  },
+  "slug": {
+   "rarity": "R",
+   "base": 4
+  }
+ },
+ "weapons": {
+  "Dagger": {
+   "rarity": "U",
+   "base": 60
+  },
+  "Machete": {
+   "rarity": "C",
+   "base": 45
+  },
+  "Hatchet": {
+   "rarity": "C",
+   "base": 40
+  },
+  "FireAxe": {
+   "rarity": "U",
+   "base": 110
+  },
+  "ShockBaton": {
+   "rarity": "U",
+   "base": 180
+  },
+  "handgun": {
+   "rarity": "U",
+   "base": 350
+  },
+  "holdout_pistol": {
+   "rarity": "C",
+   "base": 120
+  },
+  "machine_pistol": {
+   "rarity": "U",
+   "base": 350
+  },
+  "sawed_off": {
+   "rarity": "U",
+   "base": 350
+  },
+  "pump_shotgun": {
+   "rarity": "U",
+   "base": 350
+  },
+  "double_barrel": {
+   "rarity": "C",
+   "base": 120
+  },
+  "drum_shotgun": {
+   "rarity": "R",
+   "base": 900
+  },
+  "compact_smg": {
+   "rarity": "U",
+   "base": 350
+  },
+  "security_smg": {
+   "rarity": "R",
+   "base": 900
+  },
+  "carbine_rifle": {
+   "rarity": "U",
+   "base": 350
+  },
+  "salvage_rifle": {
+   "rarity": "C",
+   "base": 120
+  },
+  "lever_rifle": {
+   "rarity": "C",
+   "base": 120
+  },
+  "scoped_rifle": {
+   "rarity": "U",
+   "base": 350
+  },
+  "tactical_carbine": {
+   "rarity": "R",
+   "base": 900
+  },
+  "battle_rifle": {
+   "rarity": "R",
+   "base": 900
+  },
+  "marksman_rifle": {
+   "rarity": "R",
+   "base": 900
+  },
+  "light_mg": {
+   "rarity": "R",
+   "base": 900
+  },
+  "heavy_gatling": {
+   "rarity": "R",
+   "base": 900
+  },
+  "rivet_gun": {
+   "rarity": "U",
+   "base": 350
+  },
+  "bolt_launcher": {
+   "rarity": "R",
+   "base": 900
+  },
+  "pulse_pistol": {
+   "rarity": "R",
+   "base": 900
+  },
+  "scifi_pistol": {
+   "rarity": "R",
+   "base": 900
+  },
+  "scifi_revolver": {
+   "rarity": "R",
+   "base": 900
+  },
+  "scifi_rifle": {
+   "rarity": "R",
+   "base": 900
+  },
+  "scifi_sniper": {
+   "rarity": "R",
+   "base": 900
+  },
+  "arc_carbine": {
+   "rarity": "R",
+   "base": 900
+  },
+  "last_verdict": {
+   "rarity": "L",
+   "base": 2500
+  },
+  "undertaker": {
+   "rarity": "L",
+   "base": 2500
+  },
+  "paradox": {
+   "rarity": "L",
+   "base": 2500
+  },
+  "titanbreaker": {
+   "rarity": "L",
+   "base": 2500
+  },
+  "desperation": {
+   "rarity": "L",
+   "base": 2500
+  },
+  "astral_judgment": {
+   "rarity": "L",
+   "base": 2500
+  },
+  "bat": {
+   "rarity": "C",
+   "base": 25
+  },
+  "crowbar": {
+   "rarity": "C",
+   "base": 22
+  },
+  "knife": {
+   "rarity": "C",
+   "base": 30
+  }
+ },
+ "items": {
+  "canvas_deck_shoes": {
+   "name": "Canvas Deck Shoes",
+   "rarity": "C",
+   "slot": "footwear",
+   "base": 55
+  },
+  "low_top_suede_flats": {
+   "name": "Low-Top Suede Flats",
+   "rarity": "C",
+   "slot": "footwear",
+   "base": 55
+  },
+  "worn_canvas_sneakers": {
+   "name": "Worn Canvas Sneakers",
+   "rarity": "C",
+   "slot": "footwear",
+   "base": 55
+  },
+  "scuffed_leather_slip_on_loafers": {
+   "name": "Scuffed Leather Slip-On Loafers",
+   "rarity": "C",
+   "slot": "footwear",
+   "base": 55
+  },
+  "strappy_flat_gladiator_sandals": {
+   "name": "Strappy Flat Gladiator Sandals",
+   "rarity": "C",
+   "slot": "footwear",
+   "base": 55
+  },
+  "colony_issue_rubber_work_boots": {
+   "name": "Colony-Issue Rubber Work Boots",
+   "rarity": "C",
+   "slot": "footwear",
+   "base": 55
+  },
+  "waterproof_insulated_hiking_boots": {
+   "name": "Waterproof Insulated Hiking Boots",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "knee_high_reinforced_riding_boots": {
+   "name": "Knee-High Reinforced Riding Boots",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "steel_toe_industrial_mining_boots": {
+   "name": "Steel-Toe Industrial Mining Boots",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "chunky_platform_combat_boots": {
+   "name": "Chunky Platform Combat Boots",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "all_terrain_trail_running_shoes": {
+   "name": "All-Terrain Trail Running Shoes",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "shock_absorbing_paratrooper_jump_boots": {
+   "name": "Shock-Absorbing Paratrooper Jump Boots",
+   "rarity": "R",
+   "slot": "footwear",
+   "base": 330
+  },
+  "carbon_plated_agile_recon_boots": {
+   "name": "Carbon-Plated Agile Recon Boots",
+   "rarity": "R",
+   "slot": "footwear",
+   "base": 330
+  },
+  "magnetic_grip_exo_boots": {
+   "name": "Magnetic-Grip Exo-Boots",
+   "rarity": "R",
+   "slot": "footwear",
+   "base": 330
+  },
+  "glossy_thigh_high_tactical_stiletto_boots": {
+   "name": "Glossy Thigh-High Tactical Stiletto Boots",
+   "rarity": "R",
+   "slot": "footwear",
+   "base": 330
+  },
+  "thermal_regulated_crater_crawler_boots": {
+   "name": "Thermal-Regulated Crater-Crawler Boots",
+   "rarity": "R",
+   "slot": "footwear",
+   "base": 330
+  },
+  "cotton_chino_shorts": {
+   "name": "Cotton Chino Shorts",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "pleated_cotton_knee_length_skirt": {
+   "name": "Pleated Cotton Knee-Length Skirt",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "faded_straight_leg_denim_jeans": {
+   "name": "Faded Straight-Leg Denim Jeans",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "colony_mechanic_coverall_bottoms": {
+   "name": "Colony Mechanic Coverall Bottoms",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "heavy_duty_canvas_work_shorts": {
+   "name": "Heavy-Duty Canvas Work Shorts",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "tactical_utility_mini_skirt_with_undershorts": {
+   "name": "Tactical Utility Mini-Skirt with Undershorts",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "ripstop_multi_pocket_cargo_pants": {
+   "name": "Ripstop Multi-Pocket Cargo Pants",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "reinforced_knee_pad_mechanic_jeans": {
+   "name": "Reinforced Knee-Pad Mechanic Jeans",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "fleece_lined_expedition_trekking_pants": {
+   "name": "Fleece-Lined Expedition Trekking Pants",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "kevlar_weave_combat_trousers": {
+   "name": "Kevlar-Weave Combat Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "fire_retardant_nomex_flight_pants": {
+   "name": "Fire-Retardant Nomex Flight Pants",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "core_shielded_hazard_containment_slacks": {
+   "name": "Core-Shielded Hazard Containment Slacks",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "short_sleeve_polo_shirt": {
+   "name": "Short-Sleeve Polo Shirt",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "sleeveless_ribbed_tank_top": {
+   "name": "Sleeveless Ribbed Tank Top",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "standard_cotton_crewneck_t_shirt": {
+   "name": "Standard Cotton Crewneck T-Shirt",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "open_collar_linen_button_up": {
+   "name": "Open-Collar Linen Button-Up",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "cropped_long_sleeve_thermal_top": {
+   "name": "Cropped Long-Sleeve Thermal Top",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "flannel_button_up_work_shirt": {
+   "name": "Flannel Button-Up Work Shirt",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "heavy_duty_canvas_utility_overshirt": {
+   "name": "Heavy-Duty Canvas Utility Overshirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "fitted_breathable_mesh_sports_top": {
+   "name": "Fitted Breathable Mesh Sports Top",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "moisture_wicking_compression_shirt": {
+   "name": "Moisture-Wicking Compression Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "fitted_teal_v_neck_adventure_tee": {
+   "name": "Fitted Teal V-Neck Adventure Tee",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "quilted_thermal_base_layer_henley": {
+   "name": "Quilted Thermal Base-Layer Henley",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "bio_monitoring_smart_fabric_tactical_jersey": {
+   "name": "Bio-Monitoring Smart-Fabric Tactical Jersey",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "thin_cotton_driving_gloves": {
+   "name": "Thin Cotton Driving Gloves",
+   "rarity": "C",
+   "slot": "gloves",
+   "base": 30
+  },
+  "knit_fingerless_wool_gloves": {
+   "name": "Knit Fingerless Wool Gloves",
+   "rarity": "C",
+   "slot": "gloves",
+   "base": 30
+  },
+  "canvas_utility_work_gloves": {
+   "name": "Canvas Utility Work Gloves",
+   "rarity": "C",
+   "slot": "gloves",
+   "base": 30
+  },
+  "latex_medical_exam_gloves": {
+   "name": "Latex Medical Exam Gloves",
+   "rarity": "C",
+   "slot": "gloves",
+   "base": 30
+  },
+  "padded_fingerless_weightlifting_gloves": {
+   "name": "Padded Fingerless Weightlifting Gloves",
+   "rarity": "U",
+   "slot": "gloves",
+   "base": 75
+  },
+  "insulated_fleece_lined_winter_gloves": {
+   "name": "Insulated Fleece-Lined Winter Gloves",
+   "rarity": "U",
+   "slot": "gloves",
+   "base": 75
+  },
+  "suede_leather_work_gloves": {
+   "name": "Suede Leather Work Gloves",
+   "rarity": "U",
+   "slot": "gloves",
+   "base": 75
+  },
+  "reinforced_mechanic_grip_gloves": {
+   "name": "Reinforced Mechanic Grip Gloves",
+   "rarity": "U",
+   "slot": "gloves",
+   "base": 75
+  },
+  "high_voltage_arc_flash_insulated_gauntlets": {
+   "name": "High-Voltage Arc-Flash Insulated Gauntlets",
+   "rarity": "R",
+   "slot": "gloves",
+   "base": 180
+  },
+  "high_visibility_reflective_construction_vest": {
+   "name": "High-Visibility Reflective Construction Vest",
+   "rarity": "C",
+   "slot": "torso_armor",
+   "base": 120
+  },
+  "heavy_leather_biker_jacket": {
+   "name": "Heavy Leather Biker Jacket",
+   "rarity": "C",
+   "slot": "outer_torso",
+   "base": 90
+  },
+  "padded_puffer_vest": {
+   "name": "Padded Puffer Vest",
+   "rarity": "C",
+   "slot": "torso_armor",
+   "base": 120
+  },
+  "molle_tactical_load_bearing_vest": {
+   "name": "MOLLE Tactical Load-Bearing Vest",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "ceramic_plate_ballistic_carrier_rig": {
+   "name": "Ceramic-Plate Ballistic Carrier Rig",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "padded_skateboarding_elbow_pads": {
+   "name": "Padded Skateboarding Elbow Pads",
+   "rarity": "C",
+   "slot": "arm_armor",
+   "base": 70
+  },
+  "hard_shell_motocross_elbow_forearm_guards": {
+   "name": "Hard-Shell Motocross Elbow & Forearm Guards",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "padded_rollerblade_knee_pads": {
+   "name": "Padded Rollerblade Knee Pads",
+   "rarity": "C",
+   "slot": "leg_armor",
+   "base": 90
+  },
+  "tactical_drop_leg_holster_thigh_rig": {
+   "name": "Tactical Drop-Leg Holster & Thigh Rig",
+   "rarity": "U",
+   "slot": "leg_armor",
+   "base": 225
+  },
+  "wide_brim_canvas_boonie_hat": {
+   "name": "Wide-Brim Canvas Boonie Hat",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "straw_canvas_sun_visor": {
+   "name": "Straw/Canvas Sun Visor",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "colony_issue_baseball_cap": {
+   "name": "Colony-Issue Baseball Cap",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "neon_cat_ear_headband": {
+   "name": "Neon Cat-Ear Headband",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "knit_fold_over_beanie": {
+   "name": "Knit Fold-Over Beanie",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "osha_rated_construction_hard_hat": {
+   "name": "OSHA-Rated Construction Hard Hat",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "high_cut_tactical_helmet_with_rails": {
+   "name": "High-Cut Tactical Helmet with Rails",
+   "rarity": "R",
+   "slot": "head",
+   "base": 180
+  },
+  "lightweight_recon_ballistic_helmet_with_flip_visor": {
+   "name": "Lightweight Recon Ballistic Helmet with Flip-Visor",
+   "rarity": "R",
+   "slot": "head",
+   "base": 180
+  },
+  "kevlar_pasgt_military_combat_helmet": {
+   "name": "Kevlar PASGT Military Combat Helmet",
+   "rarity": "R",
+   "slot": "head",
+   "base": 180
+  },
+  "plastic_aviator_sunglasses": {
+   "name": "Plastic Aviator Sunglasses",
+   "rarity": "C",
+   "slot": "eyewear",
+   "base": 35
+  },
+  "oversized_tortoiseshell_sunglasses": {
+   "name": "Oversized Tortoiseshell Sunglasses",
+   "rarity": "C",
+   "slot": "eyewear",
+   "base": 35
+  },
+  "wire_frame_prescription_glasses": {
+   "name": "Wire-Frame Prescription Glasses",
+   "rarity": "C",
+   "slot": "eyewear",
+   "base": 35
+  },
+  "square_matte_black_wayfarers": {
+   "name": "Square Matte-Black Wayfarers",
+   "rarity": "C",
+   "slot": "eyewear",
+   "base": 35
+  },
+  "cat_eye_retro_tinted_shades": {
+   "name": "Cat-Eye Retro Tinted Shades",
+   "rarity": "C",
+   "slot": "eyewear",
+   "base": 35
+  },
+  "clear_workshop_safety_glasses": {
+   "name": "Clear Workshop Safety Glasses",
+   "rarity": "C",
+   "slot": "eyewear",
+   "base": 35
+  },
+  "sealed_dust_sandstorm_goggles": {
+   "name": "Sealed Dust & Sandstorm Goggles",
+   "rarity": "U",
+   "slot": "eyewear",
+   "base": 88
+  },
+  "sleek_mirrored_visor_glasses": {
+   "name": "Sleek Mirrored Visor Glasses",
+   "rarity": "U",
+   "slot": "eyewear",
+   "base": 88
+  },
+  "polarized_wrap_around_sport_shades": {
+   "name": "Polarized Wrap-Around Sport Shades",
+   "rarity": "U",
+   "slot": "eyewear",
+   "base": 88
+  },
+  "tinted_ski_snow_goggles": {
+   "name": "Tinted Ski/Snow Goggles",
+   "rarity": "U",
+   "slot": "eyewear",
+   "base": 88
+  },
+  "ballistic_rated_tactical_eye_pro_goggles": {
+   "name": "Ballistic-Rated Tactical Eye-Pro Goggles",
+   "rarity": "R",
+   "slot": "eyewear",
+   "base": 210
+  },
+  "sub_vocal_throat_mic_comms_collar": {
+   "name": "Sub-Vocal Throat-Mic Comms Collar",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "thin_sterling_silver_stackable_ring": {
+   "name": "Thin Sterling Silver Stackable Ring",
+   "rarity": "C",
+   "slot": "ring",
+   "base": 60
+  },
+  "plain_copper_band": {
+   "name": "Plain Copper Band",
+   "rarity": "C",
+   "slot": "ring",
+   "base": 60
+  },
+  "silicone_athletic_wedding_band": {
+   "name": "Silicone Athletic Wedding Band",
+   "rarity": "C",
+   "slot": "ring",
+   "base": 60
+  },
+  "tungsten_carbide_heavy_ring": {
+   "name": "Tungsten Carbide Heavy Ring",
+   "rarity": "U",
+   "slot": "ring",
+   "base": 150
+  },
+  "brushed_titanium_band": {
+   "name": "Brushed Titanium Band",
+   "rarity": "U",
+   "slot": "ring",
+   "base": 150
+  },
+  "classic_stitched_leather_belt": {
+   "name": "Classic Stitched Leather Belt",
+   "rarity": "C",
+   "slot": "belt",
+   "base": 25
+  },
+  "canvas_school_backpack": {
+   "name": "Canvas School Backpack",
+   "rarity": "C",
+   "slot": "back",
+   "base": 60
+  },
+  "wide_canvas_military_web_belt": {
+   "name": "Wide Canvas Military Web Belt",
+   "rarity": "C",
+   "slot": "belt",
+   "base": 25
+  },
+  "digital_plastic_wristwatch": {
+   "name": "Digital Plastic Wristwatch",
+   "rarity": "C",
+   "slot": "wrist",
+   "base": 45
+  },
+  "heavy_duty_tool_belt_with_pouches": {
+   "name": "Heavy-Duty Tool Belt with Pouches",
+   "rarity": "U",
+   "slot": "belt",
+   "base": 62
+  },
+  "40l_frame_hiking_backpack": {
+   "name": "40L Frame Hiking Backpack",
+   "rarity": "C",
+   "slot": "back",
+   "base": 60
+  },
+  "rugged_analog_compass_watch": {
+   "name": "Rugged Analog Compass Watch",
+   "rarity": "U",
+   "slot": "wrist",
+   "base": 112
+  },
+  "tactical_hydration_molle_assault_pack": {
+   "name": "Tactical Hydration & MOLLE Assault Pack",
+   "rarity": "R",
+   "slot": "back",
+   "base": 360
+  },
+  "quick_release_tactical_utility_rig_belt": {
+   "name": "Quick-Release Tactical Utility Rig Belt",
+   "rarity": "R",
+   "slot": "belt",
+   "base": 150
+  },
+  "open_collar_fitted_satin_dress_shirt": {
+   "name": "Open-Collar Fitted Satin Dress Shirt",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "sleeveless_v_neck_club_tank": {
+   "name": "Sleeveless V-Neck Club Tank",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "high_waisted_faux_leather_leggings": {
+   "name": "High-Waisted Faux-Leather Leggings",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "fitted_black_turtleneck_chains": {
+   "name": "Fitted Black Turtleneck & Chains",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "unbuttoned_black_leather_moto_jacket": {
+   "name": "Unbuttoned Black Leather Moto-Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "slim_fit_wet_look_tuxedo_pants": {
+   "name": "Slim-Fit Wet-Look Tuxedo Pants",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "solid_color_swim_trunks": {
+   "name": "Solid-Color Swim Trunks",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "basic_triangle_string_bikini_bottom": {
+   "name": "Basic Triangle String Bikini Bottom",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "basic_triangle_string_bikini_top": {
+   "name": "Basic Triangle String Bikini Top",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "rubber_flip_flops": {
+   "name": "Rubber Flip-Flops",
+   "rarity": "C",
+   "slot": "footwear",
+   "base": 55
+  },
+  "floral_hawaiian_button_up_shirt": {
+   "name": "Floral Hawaiian Button-Up Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "quick_dry_board_shorts_with_surf_wax_pocket": {
+   "name": "Quick-Dry Board Shorts with Surf Wax Pocket",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "waterproof_hydro_grip_surf_shorts": {
+   "name": "Waterproof Hydro-Grip Surf Shorts",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "quilted_flannel_insulated_shirt": {
+   "name": "Quilted Flannel Insulated Shirt",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "thick_knit_cable_sweater": {
+   "name": "Thick Knit Cable Sweater",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "thermal_waffle_knit_long_johns": {
+   "name": "Thermal Waffle-Knit Long Johns",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "fleece_lined_cropped_puffer_jacket": {
+   "name": "Fleece-Lined Cropped Puffer Jacket",
+   "rarity": "C",
+   "slot": "outer_torso",
+   "base": 90
+  },
+  "heavy_duty_sub_zero_snowmobile_suit": {
+   "name": "Heavy-Duty Sub-Zero Snowmobile Suit",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "thermal_shearling_suede_winter_boots": {
+   "name": "Thermal Shearling Suede Winter Boots",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "fur_trimmed_insulated_arctic_parka": {
+   "name": "Fur-Trimmed Insulated Arctic Parka",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "wool_lined_shearling_bomber_jacket": {
+   "name": "Wool-Lined Shearling Bomber Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "olive_drab_ripstop_combat_shirt": {
+   "name": "Olive Drab Ripstop Combat Shirt",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "fitted_od_green_tactical_tank_top": {
+   "name": "Fitted OD-Green Tactical Tank Top",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "faded_olive_drab_field_jacket": {
+   "name": "Faded Olive Drab Field Jacket",
+   "rarity": "C",
+   "slot": "outer_torso",
+   "base": 90
+  },
+  "surplus_canvas_field_trousers": {
+   "name": "Surplus Canvas Field Trousers",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "slim_fit_cargo_recon_pants": {
+   "name": "Slim-Fit Cargo Recon Pants",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "woodland_camo_fatigue_pants": {
+   "name": "Woodland Camo Fatigue Pants",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "reinforced_black_ops_entry_breacher_vest": {
+   "name": "Reinforced Black-Ops Entry Breacher Vest",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "high_mobility_recon_thigh_strap_rig": {
+   "name": "High-Mobility Recon Thigh-Strap Rig",
+   "rarity": "U",
+   "slot": "leg_armor",
+   "base": 225
+  },
+  "urban_digital_camo_combat_fatigues": {
+   "name": "Urban Digital-Camo Combat Fatigues",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "core_powered_exo_assist_tactical_plate_carrier": {
+   "name": "Core-Powered Exo-Assist Tactical Plate Carrier",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "suede_desert_chukka_boots": {
+   "name": "Suede Desert Chukka Boots",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "heavy_cleat_titanium_assault_boots": {
+   "name": "Heavy-Cleat Titanium Assault Boots",
+   "rarity": "R",
+   "slot": "footwear",
+   "base": 330
+  },
+  "titanium_cleat_ice_climbing_crampon_boots": {
+   "name": "Titanium-Cleat Ice-Climbing Crampon Boots",
+   "rarity": "R",
+   "slot": "footwear",
+   "base": 330
+  },
+  "colony_survey_monocle": {
+   "name": "Colony Survey Monocle",
+   "rarity": "L",
+   "slot": "eyewear",
+   "base": 525
+  },
+  "echo_survey_visor": {
+   "name": "Echo-Survey Visor",
+   "rarity": "U",
+   "slot": "eyewear",
+   "base": 88
+  },
+  "atmosphere_filter_mask": {
+   "name": "Atmosphere Filter Mask",
+   "rarity": "U",
+   "slot": "face",
+   "base": 62
+  },
+  "pathfinder_target_helm": {
+   "name": "Pathfinder Target Helm",
+   "rarity": "R",
+   "slot": "head",
+   "base": 180
+  },
+  "thick_steel_curb_chain": {
+   "name": "Thick Steel Curb Chain",
+   "rarity": "C",
+   "slot": "neck",
+   "base": 40
+  },
+  "thin_silver_chain_with_bead": {
+   "name": "Thin Silver Chain with Bead",
+   "rarity": "C",
+   "slot": "neck",
+   "base": 40
+  },
+  "rangefinder_optics": {
+   "name": "Rangefinder Optics",
+   "rarity": "R",
+   "slot": "eyewear",
+   "base": 210
+  },
+  "comms_filter_collar": {
+   "name": "Comms-Filter Collar",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "colony_field_terminal": {
+   "name": "Colony Field Terminal",
+   "rarity": "R",
+   "slot": "wrist",
+   "base": 270
+  },
+  "trailfinder_wristband": {
+   "name": "Trailfinder Wristband",
+   "rarity": "R",
+   "slot": "wrist",
+   "base": 270
+  },
+  "weather_mantle": {
+   "name": "Weather Mantle",
+   "rarity": "L",
+   "slot": "outer_torso",
+   "base": 1350
+  },
+  "multi_tool_forearm_bracers": {
+   "name": "Multi-Tool Forearm Bracers",
+   "rarity": "R",
+   "slot": "arm_armor",
+   "base": 420
+  },
+  "hydraulic_impact_gloves": {
+   "name": "Hydraulic Impact Gloves",
+   "rarity": "C",
+   "slot": "gloves",
+   "base": 30
+  },
+  "field_shield_bracer": {
+   "name": "Field-Shield Bracer",
+   "rarity": "R",
+   "slot": "arm_armor",
+   "base": 420
+  },
+  "vibration_damping_combat_wraps": {
+   "name": "Vibration-Damping Combat Wraps",
+   "rarity": "C",
+   "slot": "gloves",
+   "base": 30
+  },
+  "dockworker_servo_bracer": {
+   "name": "Dockworker Servo Bracer",
+   "rarity": "C",
+   "slot": "arm_armor",
+   "base": 70
+  },
+  "repair_technician_gauntlet": {
+   "name": "Repair Technician Gauntlet",
+   "rarity": "C",
+   "slot": "gloves",
+   "base": 30
+  },
+  "modular_tool_belt": {
+   "name": "Modular Tool Belt",
+   "rarity": "C",
+   "slot": "belt",
+   "base": 25
+  },
+  "bastion_composite_chestplate": {
+   "name": "Bastion Composite Chestplate",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "colony_weighted_training_vest": {
+   "name": "Colony Weighted Training Vest",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "salvage_shoulder_guard_set": {
+   "name": "Salvage Shoulder Guard Set",
+   "rarity": "R",
+   "slot": "arm_armor",
+   "base": 420
+  },
+  "flex_web_support_harness": {
+   "name": "Flex-Web Support Harness",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "quick_access_utility_vest": {
+   "name": "Quick-Access Utility Vest",
+   "rarity": "C",
+   "slot": "torso_armor",
+   "base": 120
+  },
+  "ridgeguard_chest_plate": {
+   "name": "Ridgeguard Chest Plate",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "ridgeguard_mantle": {
+   "name": "Ridgeguard Mantle",
+   "rarity": "R",
+   "slot": "outer_torso",
+   "base": 540
+  },
+  "ridgeguard_wrist_guards": {
+   "name": "Ridgeguard Wrist Guards",
+   "rarity": "R",
+   "slot": "wrist",
+   "base": 270
+  },
+  "wayfarer_lamellar_vest": {
+   "name": "Wayfarer Lamellar Vest",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "wayfarer_glider_mantle": {
+   "name": "Wayfarer Glider Mantle",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "field_investigator_harness": {
+   "name": "Field Investigator Harness",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "quiet_step_boots": {
+   "name": "Quiet-Step Boots",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "mineral_field_stabilizer_harness": {
+   "name": "Mineral-Field Stabilizer Harness",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "medical_rescue_harness": {
+   "name": "Medical Rescue Harness",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "core_cell_field_power_pack": {
+   "name": "Core-Cell Field Power Pack",
+   "rarity": "U",
+   "slot": "back",
+   "base": 150
+  },
+  "mineral_sampling_backpack": {
+   "name": "Mineral Sampling Backpack",
+   "rarity": "U",
+   "slot": "back",
+   "base": 150
+  },
+  "twin_line_survey_rig": {
+   "name": "Twin-Line Survey Rig",
+   "rarity": "R",
+   "slot": "back",
+   "base": 360
+  },
+  "folding_ridge_glider": {
+   "name": "Folding Ridge Glider",
+   "rarity": "U",
+   "slot": "back",
+   "base": 150
+  },
+  "utility_manipulators": {
+   "name": "Utility Manipulators",
+   "rarity": "R",
+   "slot": "back",
+   "base": 360
+  },
+  "mini_hydration_pack": {
+   "name": "Mini Hydration Pack",
+   "rarity": "R",
+   "slot": "back",
+   "base": 360
+  },
+  "cooling_neck_wrap": {
+   "name": "Cooling Neck Wrap",
+   "rarity": "C",
+   "slot": "neck",
+   "base": 40
+  },
+  "impact_cell_reactive_suit": {
+   "name": "Impact-Cell Reactive Suit",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "sealed_atmosphere_liner": {
+   "name": "Sealed Atmosphere Liner",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "fold_cell_expedition_suit": {
+   "name": "Fold-Cell Expedition Suit",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "fold_cell_expedition_shells": {
+   "name": "Fold-Cell Expedition Shells",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "orbital_service_coverall": {
+   "name": "Orbital Service Coverall",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "orbital_service_boots": {
+   "name": "Orbital Service Boots",
+   "rarity": "R",
+   "slot": "footwear",
+   "base": 330
+  },
+  "civic_formal_shirt": {
+   "name": "Civic Formal Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "civic_formal_jacket": {
+   "name": "Civic Formal Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "civic_formal_trousers": {
+   "name": "Civic Formal Trousers",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "civic_signal_cuff": {
+   "name": "Civic Signal Cuff",
+   "rarity": "R",
+   "slot": "wrist",
+   "base": 270
+  },
+  "vector_assist_greaves": {
+   "name": "Vector-Assist Greaves",
+   "rarity": "C",
+   "slot": "leg_armor",
+   "base": 90
+  },
+  "vector_assist_boots": {
+   "name": "Vector-Assist Boots",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "touch_second_earth_grass_tee": {
+   "name": "Touch Second Earth Grass Tee",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "acid_wash_oversized_streetwear": {
+   "name": "Acid-Wash Oversized Streetwear",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "tropical_alien_flora_camp_shirt": {
+   "name": "Tropical Alien-Flora Camp Shirt",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "cyber_shinobi_high_collar_top": {
+   "name": "Cyber-Shinobi High-Collar Top",
+   "rarity": "R",
+   "slot": "shirt",
+   "base": 150
+  },
+  "crater_patch_denim_shorts": {
+   "name": "Crater Patch Denim Shorts",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "pleated_charcoal_dress_slacks": {
+   "name": "Pleated Charcoal Dress Slacks",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "colorblock_cargo_pants": {
+   "name": "Colorblock Cargo Pants",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "holo_circuit_micro_shorts": {
+   "name": "Holo-Circuit Micro-Shorts",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "drop_pod_blueprint_tee": {
+   "name": "Drop-Pod Blueprint Tee",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "paperclip_souvenir_tee": {
+   "name": "Paperclip Souvenir Tee",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "crater_fissure_neon_tee": {
+   "name": "Crater-Fissure Neon Tee",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "earth_orbit_ringer_tee": {
+   "name": "Earth-Orbit Ringer Tee",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "corefall_salvage_crew_tee": {
+   "name": "Corefall Salvage Crew Tee",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "crater_static_cutoff_tank": {
+   "name": "Crater Static Cutoff Tank",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "aurora_tie_dye_oversized_tee": {
+   "name": "Aurora Tie-Dye Oversized Tee",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "core_vein_circuitry_long_sleeve": {
+   "name": "Core-Vein Circuitry Long Sleeve",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "hazard_stripe_mechanic_polo": {
+   "name": "Hazard-Stripe Mechanic Polo",
+   "rarity": "R",
+   "slot": "shirt",
+   "base": 150
+  },
+  "neon_skull_mesh_panel_tee": {
+   "name": "Neon-Skull Mesh-Panel Tee",
+   "rarity": "L",
+   "slot": "shirt",
+   "base": 375
+  },
+  "colony_raglan_baseball_shirt": {
+   "name": "Colony Raglan Baseball Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "ripstop_tactical_henley": {
+   "name": "Ripstop Tactical Henley",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "exo_runner_compression_top": {
+   "name": "Exo-Runner Compression Top",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "reactor_core_tee": {
+   "name": "Reactor-Core Tee",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "matte_black_weave_tactical_top": {
+   "name": "Matte-Black Weave Tactical Top",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "chameleon_camo_long_sleeve": {
+   "name": "Chameleon Camo Long Sleeve",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "corefall_commander_tunic": {
+   "name": "Corefall Commander Tunic",
+   "rarity": "R",
+   "slot": "shirt",
+   "base": 150
+  },
+  "deep_crater_flora_bodysuit_top": {
+   "name": "Deep-Crater Flora Bodysuit Top",
+   "rarity": "R",
+   "slot": "shirt",
+   "base": 150
+  },
+  "faraday_copper_thread_top": {
+   "name": "Faraday Copper-Thread Top",
+   "rarity": "R",
+   "slot": "shirt",
+   "base": 150
+  },
+  "twin_moons_constellation_tee": {
+   "name": "Twin-Moons Constellation Tee",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "checkerboard_stretch_leggings": {
+   "name": "Checkerboard Stretch Leggings",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "aurora_swirl_biker_shorts": {
+   "name": "Aurora-Swirl Biker Shorts",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "star_map_straight_trousers": {
+   "name": "Star-Map Straight Trousers",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "ribbed_olive_lounge_tights": {
+   "name": "Ribbed Olive Lounge Tights",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "khaki_paperbag_shorts": {
+   "name": "Khaki Paperbag Shorts",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "pinstripe_clerk_dress_pants": {
+   "name": "Pinstripe Clerk Dress Pants",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "core_vein_seam_leggings": {
+   "name": "Core-Vein Seam Leggings",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "mesh_panel_faux_leather_tights": {
+   "name": "Mesh-Panel Faux-Leather Tights",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "satin_gold_button_dress_pants": {
+   "name": "Satin Gold-Button Dress Pants",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "camo_compression_shorts": {
+   "name": "Camo Compression Shorts",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "floral_wide_leg_utility_trousers": {
+   "name": "Floral Wide-Leg Utility Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "silver_stripe_cyber_track_pants": {
+   "name": "Silver-Stripe Cyber Track Pants",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "lace_up_stretch_shorts": {
+   "name": "Lace-Up Stretch Shorts",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "aurora_wave_carbon_tights": {
+   "name": "Aurora-Wave Carbon Tights",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "executive_gold_trim_trousers": {
+   "name": "Executive Gold-Trim Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "hex_stealth_combat_leggings": {
+   "name": "Hex Stealth Combat Leggings",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "neo_tech_pleated_slacks": {
+   "name": "Neo-Tech Pleated Slacks",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "thermal_vine_expedition_tights": {
+   "name": "Thermal Vine Expedition Tights",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "liquid_chrome_lounge_pants": {
+   "name": "Liquid-Chrome Lounge Pants",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "faraday_mesh_compression_shorts": {
+   "name": "Faraday-Mesh Compression Shorts",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "low_rise_y2k_bootcut_flare_jeans": {
+   "name": "Low-Rise Y2K Bootcut Flare Jeans",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "ultra_wide_90s_pipe_jeans": {
+   "name": "Ultra-Wide 90s Pipe Jeans",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "relaxed_fit_90s_carpenter_jeans": {
+   "name": "Relaxed-Fit 90s Carpenter Jeans",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "high_waisted_vintage_mom_jeans": {
+   "name": "High-Waisted Vintage Mom Jeans",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "faded_baggy_skater_jeans": {
+   "name": "Faded Baggy Skater Jeans",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "distressed_straight_leg_grunge_jeans": {
+   "name": "Distressed Straight-Leg Grunge Jeans",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "acid_wash_oversized_80s_tapered_jeans": {
+   "name": "Acid-Wash Oversized 80s Tapered Jeans",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "y2k_low_rise_puddle_hem_flare_jeans": {
+   "name": "Y2K Low-Rise Puddle-Hem Flare Jeans",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "multi_pocket_y2k_baggy_parachute_denim_cargo_jeans": {
+   "name": "Multi-Pocket Y2K Baggy Parachute-Denim Cargo Jeans",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "ribbed_knee_moto_biker_slim_tapered_jeans": {
+   "name": "Ribbed-Knee Moto-Biker Slim-Tapered Jeans",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "two_tone_patchwork_wide_leg_skater_jeans": {
+   "name": "Two-Tone Patchwork Wide-Leg Skater Jeans",
+   "rarity": "L",
+   "slot": "pants",
+   "base": 525
+  },
+  "chain_draped_heavyweight_black_gothic_skater_jeans": {
+   "name": "Chain-Draped Heavyweight Black Gothic-Skater Jeans",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "reinforced_ultra_wide_cyber_skater_jeans": {
+   "name": "Reinforced Ultra-Wide Cyber-Skater Jeans",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "holographic_weave_y2k_bell_bottom_jeans": {
+   "name": "Holographic-Weave Y2K Bell-Bottom Jeans",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "core_vein_embroidered_mega_jeans": {
+   "name": "Core-Vein Embroidered Mega-Jeans",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "reinforced_tactical_biker_jeans": {
+   "name": "Reinforced Tactical Biker Jeans",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "articulated_corset_waist_wide_leg_exo_denim_jeans": {
+   "name": "Articulated Corset-Waist Wide-Leg Exo-Denim Jeans",
+   "rarity": "L",
+   "slot": "pants",
+   "base": 525
+  },
+  "reactive_ink_liquid_indigo_skater_jeans": {
+   "name": "Reactive-Ink Liquid-Indigo Skater Jeans",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "distressed_canvas_trucker_hat": {
+   "name": "Distressed Canvas Trucker Hat",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "floppy_woven_sun_hat": {
+   "name": "Floppy Woven Sun Hat",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "frayed_cotton_bucket_hat": {
+   "name": "Frayed Cotton Bucket Hat",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "corduroy_newsboy_cap": {
+   "name": "Corduroy Newsboy Cap",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "slouch_knit_beanie": {
+   "name": "Slouch Knit Beanie",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "classic_six_panel_dad_hat": {
+   "name": "Classic Six-Panel Dad Hat",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "outfitter_safari_boonie_hat": {
+   "name": "Outfitter Safari Boonie Hat",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "crocheted_pastel_beret": {
+   "name": "Crocheted Pastel Beret",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "reversible_fleece_watch_cap": {
+   "name": "Reversible Fleece Watch Cap",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "weathered_australian_outlaw_cowboy_hat": {
+   "name": "Weathered Australian Outlaw Cowboy Hat",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "rhinestone_denim_baker_boy_cap": {
+   "name": "Rhinestone Denim Baker Boy Cap",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "five_panel_ripstop_trail_camper_hat": {
+   "name": "Five-Panel Ripstop Trail Camper Hat",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "pinstripe_fedora": {
+   "name": "Pinstripe Fedora",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "studded_faux_leather_peaked_cap": {
+   "name": "Studded Faux-Leather Peaked Cap",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "oversized_faux_fur_bucket_hat": {
+   "name": "Oversized Faux-Fur Bucket Hat",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "waxed_canvas_bushcraft_oilskin_hat": {
+   "name": "Waxed Canvas Bushcraft Oilskin Hat",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "gothic_velvet_felt_hat": {
+   "name": "Gothic Velvet Felt Hat",
+   "rarity": "R",
+   "slot": "head",
+   "base": 180
+  },
+  "embroidered_cyber_flat_brim_snapback": {
+   "name": "Embroidered Cyber Flat-Brim Snapback",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "outer_corefall_fleet_officer_visor_cap": {
+   "name": "Outer Corefall Fleet Officer Visor Cap",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "pearlescent_cyber_visor_cap": {
+   "name": "Pearlescent Cyber-Visor Cap",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "solar_expedition_sun_hat": {
+   "name": "Solar Expedition Sun Hat",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "reinforced_western_hat_with_monocle_clip": {
+   "name": "Reinforced Western Hat with Monocle Clip",
+   "rarity": "R",
+   "slot": "head",
+   "base": 180
+  },
+  "cyber_beret_with_comms_pin": {
+   "name": "Cyber Beret with Comms Pin",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "chameleon_weave_geometric_boonie": {
+   "name": "Chameleon-Weave Geometric Boonie",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "brass_goggled_steampunk_top_hat": {
+   "name": "Brass-Goggled Steampunk Top Hat",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "cryo_crystal_halo_circlet_crown": {
+   "name": "Cryo-Crystal Halo Circlet Crown",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "arctic_weather_sealed_ushanka": {
+   "name": "Arctic Weather-Sealed Ushanka",
+   "rarity": "R",
+   "slot": "head",
+   "base": 180
+  },
+  "oil_stained_mechanic_cloth_half_mask": {
+   "name": "Oil-Stained Mechanic Cloth Half-Mask",
+   "rarity": "C",
+   "slot": "face",
+   "base": 25
+  },
+  "floral_embroidered_reusable_cotton_face_mask": {
+   "name": "Floral-Embroidered Reusable Cotton Face Mask",
+   "rarity": "C",
+   "slot": "face",
+   "base": 25
+  },
+  "colony_issue_disposable_dust_mask": {
+   "name": "Colony-Issue Disposable Dust Mask",
+   "rarity": "C",
+   "slot": "face",
+   "base": 25
+  },
+  "faded_camo_bandana_face_wrap": {
+   "name": "Faded Camo Bandana Face Wrap",
+   "rarity": "C",
+   "slot": "face",
+   "base": 25
+  },
+  "ribbed_knit_thermal_neck_to_nose_gaiter": {
+   "name": "Ribbed Knit Thermal Neck-to-Nose Gaiter",
+   "rarity": "U",
+   "slot": "face",
+   "base": 62
+  },
+  "clear_plastic_workshop_splash_shield": {
+   "name": "Clear Plastic Workshop Splash Shield",
+   "rarity": "U",
+   "slot": "face",
+   "base": 62
+  },
+  "dual_canister_painter_mining_half_face_respirator": {
+   "name": "Dual-Canister Painter/Mining Half-Face Respirator",
+   "rarity": "C",
+   "slot": "face",
+   "base": 25
+  },
+  "sleek_contoured_silicone_dust_filter_mask": {
+   "name": "Sleek Contoured Silicone Dust-Filter Mask",
+   "rarity": "C",
+   "slot": "face",
+   "base": 25
+  },
+  "vintage_rubber_surplus_gas_mask_single_filter": {
+   "name": "Vintage Rubber Surplus Gas Mask (Single Filter)",
+   "rarity": "U",
+   "slot": "face",
+   "base": 62
+  },
+  "steel_mesh_lower_face_tactical_mask": {
+   "name": "Steel-Mesh Lower-Face Tactical Mask",
+   "rarity": "C",
+   "slot": "face",
+   "base": 25
+  },
+  "cyberpunk_led_printed_half_face_street_mask": {
+   "name": "Cyberpunk LED-Printed Half-Face Street Mask",
+   "rarity": "C",
+   "slot": "face",
+   "base": 25
+  },
+  "industrial_welding_flip_down_face_shield": {
+   "name": "Industrial Welding Flip-Down Face Shield",
+   "rarity": "U",
+   "slot": "face",
+   "base": 62
+  },
+  "full_face_twin_canister_tactical_cbrn_mask": {
+   "name": "Full-Face Twin-Canister Tactical CBRN Mask",
+   "rarity": "U",
+   "slot": "face",
+   "base": 62
+  },
+  "low_profile_carbon_weave_recon_respirator": {
+   "name": "Low-Profile Carbon-Weave Recon Respirator",
+   "rarity": "L",
+   "slot": "face",
+   "base": 375
+  },
+  "core_energy_hazmat_gas_mask_with_hud_look": {
+   "name": "Core-Energy Hazmat Gas Mask with HUD Look",
+   "rarity": "U",
+   "slot": "face",
+   "base": 62
+  },
+  "heavy_armored_skull_visor_gas_mask": {
+   "name": "Heavy Armored Skull-Visor Gas Mask",
+   "rarity": "R",
+   "slot": "face",
+   "base": 150
+  },
+  "oni_inspired_holographic_filtered_combat_mask": {
+   "name": "Oni-Inspired Holographic Filtered Combat Mask",
+   "rarity": "R",
+   "slot": "face",
+   "base": 150
+  },
+  "self_sealing_exoplanet_oxygen_scrubber_gas_mask": {
+   "name": "Self-Sealing Exoplanet Oxygen-Scrubber Gas Mask",
+   "rarity": "U",
+   "slot": "face",
+   "base": 62
+  },
+  "hammered_copper_mechanic_band": {
+   "name": "Hammered Copper Mechanic Band",
+   "rarity": "U",
+   "slot": "ring",
+   "base": 150
+  },
+  "twin_moons_and_star_stack_rings": {
+   "name": "Twin-Moons and Star Stack Rings",
+   "rarity": "U",
+   "slot": "ring",
+   "base": 150
+  },
+  "silicone_survival_band": {
+   "name": "Silicone Survival Band",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "colony_drop_pod_signet": {
+   "name": "Colony Drop-Pod Signet",
+   "rarity": "U",
+   "slot": "ring",
+   "base": 150
+  },
+  "magenta_y2k_resin_ring": {
+   "name": "Magenta Y2K Resin Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "copper_wire_crater_stone_wrap": {
+   "name": "Copper Wire Crater-Stone Wrap",
+   "rarity": "C",
+   "slot": "ring",
+   "base": 60
+  },
+  "tire_tread_steel_band": {
+   "name": "Tire-Tread Steel Band",
+   "rarity": "U",
+   "slot": "ring",
+   "base": 150
+  },
+  "rose_gold_vine_midi_ring": {
+   "name": "Rose-Gold Vine Midi Ring",
+   "rarity": "U",
+   "slot": "ring",
+   "base": 150
+  },
+  "paperclip_souvenir_aluminum_band": {
+   "name": "Paperclip Souvenir Aluminum Band",
+   "rarity": "U",
+   "slot": "ring",
+   "base": 150
+  },
+  "amber_fissure_tungsten_band": {
+   "name": "Amber Fissure Tungsten Band",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "gothic_claw_tip_finger_armor_ring": {
+   "name": "Gothic Claw-Tip Finger Armor Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "compartment_signet_ring": {
+   "name": "Compartment Signet Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "knurled_tactical_steel_ring": {
+   "name": "Knurled Tactical Steel Ring",
+   "rarity": "L",
+   "slot": "ring",
+   "base": 900
+  },
+  "ice_blue_step_cut_core_solitaire": {
+   "name": "Ice-Blue Step-Cut Core Solitaire",
+   "rarity": "L",
+   "slot": "ring",
+   "base": 900
+  },
+  "cyber_fidget_band": {
+   "name": "Cyber Fidget Band",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "compass_dial_navigator_ring": {
+   "name": "Compass Dial Navigator Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "aurora_swirl_titanium_band": {
+   "name": "Aurora-Swirl Titanium Band",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "colony_vault_key_signet": {
+   "name": "Colony Vault Key Signet",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "violet_projector_signet": {
+   "name": "Violet Projector Signet",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "crimson_core_energy_band": {
+   "name": "Crimson Core-Energy Band",
+   "rarity": "L",
+   "slot": "ring",
+   "base": 900
+  },
+  "industrial_knuckle_statement_ring": {
+   "name": "Industrial Knuckle Statement Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "cryo_diamond_halo_ring": {
+   "name": "Cryo-Diamond Halo Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "copper_core_shielding_band": {
+   "name": "Copper-Core Shielding Band",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "obsidian_dragon_claw_signet": {
+   "name": "Obsidian Dragon-Claw Signet",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "liquid_chrome_gradient_band": {
+   "name": "Liquid-Chrome Gradient Band",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "terraforming_beacon_locator_ring": {
+   "name": "Terraforming Beacon Locator Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "steel_cable_bolt_necklace": {
+   "name": "Steel-Cable Bolt Necklace",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "layered_silver_twin_moons_necklace": {
+   "name": "Layered Silver Twin-Moons Necklace",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "paperclip_explorer_lanyard": {
+   "name": "Paperclip Explorer Lanyard",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "salvaged_colony_sector_tag": {
+   "name": "Salvaged Colony Sector Tag",
+   "rarity": "C",
+   "slot": "neck",
+   "base": 40
+  },
+  "crater_pebble_choker": {
+   "name": "Crater Pebble Choker",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "cracked_compass_vial_necklace": {
+   "name": "Cracked Compass Vial Necklace",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "industrial_carabiner_link_chain": {
+   "name": "Industrial Carabiner-Link Chain",
+   "rarity": "C",
+   "slot": "neck",
+   "base": 40
+  },
+  "y2k_daisy_and_alien_beads": {
+   "name": "Y2K Daisy and Alien Beads",
+   "rarity": "C",
+   "slot": "neck",
+   "base": 40
+  },
+  "hazard_webbing_whistle_lanyard": {
+   "name": "Hazard Webbing Whistle Lanyard",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "titanium_skull_chain": {
+   "name": "Titanium Skull Chain",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "gothic_velvet_wing_choker": {
+   "name": "Gothic Velvet Wing Choker",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "amber_core_vein_resin_shard": {
+   "name": "Amber Core-Vein Resin Shard",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "expedition_survival_necklace": {
+   "name": "Expedition Survival Necklace",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "cascading_gold_medallion_collar": {
+   "name": "Cascading Gold Medallion Collar",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "circuit_acrylic_choker": {
+   "name": "Circuit Acrylic Choker",
+   "rarity": "L",
+   "slot": "neck",
+   "base": 600
+  },
+  "brass_gearwork_watch_pendant": {
+   "name": "Brass Gearwork Watch Pendant",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "starlight_butterfly_necklace": {
+   "name": "Starlight Butterfly Necklace",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "second_earth_pioneer_dog_tags": {
+   "name": "Second Earth Pioneer Dog Tags",
+   "rarity": "C",
+   "slot": "neck",
+   "base": 40
+  },
+  "crimson_throat_mic_collar": {
+   "name": "Crimson Throat-Mic Collar",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "core_resonance_crystal_choker": {
+   "name": "Core-Resonance Crystal Choker",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "ice_blue_fissure_geode_amulet": {
+   "name": "Ice-Blue Fissure Geode Amulet",
+   "rarity": "C",
+   "slot": "neck",
+   "base": 40
+  },
+  "armored_survey_collar": {
+   "name": "Armored Survey Collar",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "golden_serpent_crest_collar": {
+   "name": "Golden Serpent-Crest Collar",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "kinetic_shield_emitter_pendant": {
+   "name": "Kinetic-Shield Emitter Pendant",
+   "rarity": "C",
+   "slot": "neck",
+   "base": 40
+  },
+  "obsidian_liquid_silver_heavy_chain": {
+   "name": "Obsidian Liquid-Silver Heavy Chain",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "aurora_light_weave_necklace": {
+   "name": "Aurora Light-Weave Necklace",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "terraforming_keycard_reliquary": {
+   "name": "Terraforming Keycard Reliquary",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "ice_blue_regency_collar_necklace": {
+   "name": "Ice-Blue Regency Collar Necklace",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "scuffed_brass_signet_ring": {
+   "name": "Scuffed Brass Signet Ring",
+   "rarity": "U",
+   "slot": "ring",
+   "base": 150
+  },
+  "brushed_steel_thumb_ring": {
+   "name": "Brushed Steel Thumb Ring",
+   "rarity": "U",
+   "slot": "ring",
+   "base": 150
+  },
+  "knotted_minimalist_rose_gold_ring": {
+   "name": "Knotted Minimalist Rose-Gold Ring",
+   "rarity": "C",
+   "slot": "ring",
+   "base": 60
+  },
+  "braided_stainless_steel_ring": {
+   "name": "Braided Stainless Steel Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "engraved_skull_crest_band": {
+   "name": "Engraved Skull-Crest Band",
+   "rarity": "U",
+   "slot": "ring",
+   "base": 150
+  },
+  "tear_drop_emerald_accent_ring": {
+   "name": "Tear-Drop Emerald Accent Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "hidden_compartment_pill_compass_ring": {
+   "name": "Hidden-Compartment Pill/Compass Ring",
+   "rarity": "U",
+   "slot": "ring",
+   "base": 150
+  },
+  "encrypted_colony_security_keycard_ring": {
+   "name": "Encrypted Colony Security Keycard Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "micro_laser_cutter_utility_ring": {
+   "name": "Micro-Laser Cutter Utility Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "biometric_health_tracking_smart_ring": {
+   "name": "Biometric Health-Tracking Smart Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "heavy_chrono_dial_navigator_ring": {
+   "name": "Heavy Chrono-Dial Navigator Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "articulated_claw_tip_midi_ring_set": {
+   "name": "Articulated Claw-Tip Midi Ring Set",
+   "rarity": "L",
+   "slot": "ring",
+   "base": 900
+  },
+  "grounded_anti_static_core_mineral_ring": {
+   "name": "Grounded Anti-Static Core-Mineral Ring",
+   "rarity": "R",
+   "slot": "ring",
+   "base": 360
+  },
+  "leather_cord_with_brass_washer_pendant": {
+   "name": "Leather Cord with Brass Washer Pendant",
+   "rarity": "C",
+   "slot": "neck",
+   "base": 40
+  },
+  "braided_hemp_cord_necklace": {
+   "name": "Braided Hemp Cord Necklace",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "velvet_ribbon_choker": {
+   "name": "Velvet Ribbon Choker",
+   "rarity": "C",
+   "slot": "neck",
+   "base": 40
+  },
+  "paracord_survival_lanyard_with_whistle": {
+   "name": "Paracord Survival Lanyard with Whistle",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "stainless_steel_locket_pendant": {
+   "name": "Stainless Steel Locket Pendant",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "stamped_metal_colony_id_dog_tags": {
+   "name": "Stamped Metal Colony ID Dog Tags",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "high_collar_leather_buckle_choker": {
+   "name": "High-Collar Leather Buckle Choker",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "gold_medallion_coin_necklace": {
+   "name": "Gold Medallion Coin Necklace",
+   "rarity": "U",
+   "slot": "neck",
+   "base": 100
+  },
+  "micro_filtration_electronic_air_purifier_necklace": {
+   "name": "Micro-Filtration Electronic Air-Purifier Necklace",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "personal_geiger_counter_radiation_dosimeter_tag": {
+   "name": "Personal Geiger-Counter & Radiation Dosimeter Tag",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "crimson_glow_core_fiber_neck_seal": {
+   "name": "Crimson-Glow Core-Fiber Neck Seal",
+   "rarity": "L",
+   "slot": "neck",
+   "base": 600
+  },
+  "ornate_serpent_crest_gold_choker": {
+   "name": "Ornate Serpent-Crest Gold Choker",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "core_crystal_resonance_pendant": {
+   "name": "Core-Crystal Resonance Pendant",
+   "rarity": "R",
+   "slot": "neck",
+   "base": 240
+  },
+  "brass_rimmed_steampunk_goggles": {
+   "name": "Brass-Rimmed Steampunk Goggles",
+   "rarity": "U",
+   "slot": "eyewear",
+   "base": 88
+  },
+  "rimless_heart_tinted_club_glasses": {
+   "name": "Rimless Heart-Tinted Club Glasses",
+   "rarity": "U",
+   "slot": "eyewear",
+   "base": 88
+  },
+  "low_light_night_vision_monocle_rig": {
+   "name": "Low-Light Night-Vision Monocle Rig",
+   "rarity": "L",
+   "slot": "eyewear",
+   "base": 525
+  },
+  "ar_hud_smart_reconnaissance_glasses": {
+   "name": "AR-HUD Smart Reconnaissance Glasses",
+   "rarity": "R",
+   "slot": "eyewear",
+   "base": 210
+  },
+  "cyberpunk_slit_led_visor_shades": {
+   "name": "Cyberpunk Slit-LED Visor Shades",
+   "rarity": "R",
+   "slot": "eyewear",
+   "base": 210
+  },
+  "holographic_butterfly_tactical_visor": {
+   "name": "Holographic Butterfly Tactical Visor",
+   "rarity": "R",
+   "slot": "eyewear",
+   "base": 210
+  },
+  "auto_dimming_welding_core_flash_goggles": {
+   "name": "Auto-Dimming Welding & Core-Flash Goggles",
+   "rarity": "R",
+   "slot": "eyewear",
+   "base": 210
+  },
+  "thin_braided_waist_belt": {
+   "name": "Thin Braided Waist Belt",
+   "rarity": "C",
+   "slot": "belt",
+   "base": 25
+  },
+  "faux_leather_ring_buckle_belt": {
+   "name": "Faux-Leather Ring-Buckle Belt",
+   "rarity": "C",
+   "slot": "belt",
+   "base": 25
+  },
+  "double_buckle_leather_mercenary_waist_rig": {
+   "name": "Double-Buckle Leather Mercenary Waist Rig",
+   "rarity": "U",
+   "slot": "belt",
+   "base": 62
+  },
+  "chain_linked_multi_ring_punk_belt": {
+   "name": "Chain-Linked Multi-Ring Punk Belt",
+   "rarity": "U",
+   "slot": "belt",
+   "base": 62
+  },
+  "wrist_mounted_gps_core_scanner_pad": {
+   "name": "Wrist-Mounted GPS & Core-Scanner Pad",
+   "rarity": "R",
+   "slot": "wrist",
+   "base": 270
+  },
+  "compact_kinetic_charger_wrist_cuff": {
+   "name": "Compact Kinetic-Charger Wrist Cuff",
+   "rarity": "R",
+   "slot": "wrist",
+   "base": 270
+  },
+  "metallic_o_ring_harness_belt": {
+   "name": "Metallic O-Ring Harness Belt",
+   "rarity": "R",
+   "slot": "belt",
+   "base": 150
+  },
+  "polarized_floating_watersports_sunglasses": {
+   "name": "Polarized Floating Watersports Sunglasses",
+   "rarity": "U",
+   "slot": "eyewear",
+   "base": 88
+  },
+  "sleeveless_red_button_front_brawler_vest": {
+   "name": "Sleeveless Red Button-Front Brawler Vest",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "temperature_adapting_micro_weave_bodysuit_top": {
+   "name": "Temperature-Adapting Micro-Weave Bodysuit Top",
+   "rarity": "R",
+   "slot": "shirt",
+   "base": 150
+  },
+  "kevlar_lined_concealed_armor_undershirt": {
+   "name": "Kevlar-Lined Concealed-Armor Undershirt",
+   "rarity": "R",
+   "slot": "shirt",
+   "base": 150
+  },
+  "sleeveless_mandarin_collar_gold_trim_tunic": {
+   "name": "Sleeveless Mandarin-Collar Gold-Trim Tunic",
+   "rarity": "R",
+   "slot": "shirt",
+   "base": 150
+  },
+  "ribbon_laced_gothic_halter_crop_top": {
+   "name": "Ribbon-Laced Gothic Halter Crop Top",
+   "rarity": "R",
+   "slot": "shirt",
+   "base": 150
+  },
+  "energy_dissipating_faraday_under_tunic": {
+   "name": "Energy-Dissipating Faraday Under-Tunic",
+   "rarity": "R",
+   "slot": "shirt",
+   "base": 150
+  },
+  "sheer_mesh_long_sleeve_top": {
+   "name": "Sheer Mesh Long-Sleeve Top",
+   "rarity": "C",
+   "slot": "shirt",
+   "base": 25
+  },
+  "fishnet_layered_oversized_street_shirt": {
+   "name": "Fishnet-Layered Oversized Street Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "draped_open_chest_silk_syndicate_shirt": {
+   "name": "Draped Open-Chest Silk Syndicate Shirt",
+   "rarity": "R",
+   "slot": "shirt",
+   "base": 150
+  },
+  "open_terrycloth_cabana_shirt": {
+   "name": "Open Terrycloth Cabana Shirt",
+   "rarity": "R",
+   "slot": "shirt",
+   "base": 150
+  },
+  "neoprene_rash_guard_swim_top": {
+   "name": "Neoprene Rash Guard Swim Top",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "lace_trimmed_fingerless_wrist_gloves": {
+   "name": "Lace-Trimmed Fingerless Wrist Gloves",
+   "rarity": "C",
+   "slot": "gloves",
+   "base": 30
+  },
+  "thin_satin_evening_gloves": {
+   "name": "Thin Satin Evening Gloves",
+   "rarity": "C",
+   "slot": "gloves",
+   "base": 30
+  },
+  "stitched_leather_biker_gauntlets": {
+   "name": "Stitched Leather Biker Gauntlets",
+   "rarity": "U",
+   "slot": "gloves",
+   "base": 75
+  },
+  "ribbed_knit_elbow_length_arm_warmers": {
+   "name": "Ribbed Knit Elbow-Length Arm Warmers",
+   "rarity": "U",
+   "slot": "gloves",
+   "base": 75
+  },
+  "servo_assisted_heavy_lifting_gloves": {
+   "name": "Servo-Assisted Heavy Lifting Gloves",
+   "rarity": "R",
+   "slot": "gloves",
+   "base": 180
+  },
+  "kevlar_reinforced_cut_proof_recon_gloves": {
+   "name": "Kevlar-Reinforced Cut-Proof Recon Gloves",
+   "rarity": "R",
+   "slot": "gloves",
+   "base": 180
+  },
+  "hard_knuckle_tactical_assault_gloves": {
+   "name": "Hard-Knuckle Tactical Assault Gloves",
+   "rarity": "R",
+   "slot": "gloves",
+   "base": 180
+  },
+  "armored_paneled_sci_fi_hero_gloves": {
+   "name": "Armored Paneled Sci-Fi Hero Gloves",
+   "rarity": "R",
+   "slot": "gloves",
+   "base": 180
+  },
+  "silver_clawed_opera_length_leather_gloves": {
+   "name": "Silver-Clawed Opera-Length Leather Gloves",
+   "rarity": "R",
+   "slot": "gloves",
+   "base": 180
+  },
+  "rawhide_archer_s_armguard": {
+   "name": "Rawhide Archer's Armguard",
+   "rarity": "C",
+   "slot": "arm_armor",
+   "base": 70
+  },
+  "stitched_leather_wrist_cuffs": {
+   "name": "Stitched Leather Wrist Cuffs",
+   "rarity": "C",
+   "slot": "arm_armor",
+   "base": 70
+  },
+  "duct_taped_magazine_forearm_wraps": {
+   "name": "Duct-Taped Magazine Forearm Wraps",
+   "rarity": "C",
+   "slot": "arm_armor",
+   "base": 70
+  },
+  "padded_cotton_elbow_sleeves": {
+   "name": "Padded Cotton Elbow Sleeves",
+   "rarity": "C",
+   "slot": "arm_armor",
+   "base": 70
+  },
+  "ribbon_tied_forearm_wraps": {
+   "name": "Ribbon-Tied Forearm Wraps",
+   "rarity": "C",
+   "slot": "arm_armor",
+   "base": 70
+  },
+  "riot_police_polycarbonate_forearm_shields": {
+   "name": "Riot-Police Polycarbonate Forearm Shields",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "lightweight_kevlar_sleeve_bracers": {
+   "name": "Lightweight Kevlar-Sleeve Bracers",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "layered_leather_mercenary_pauldron_guard": {
+   "name": "Layered Leather Mercenary Pauldron & Guard",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "fitted_mesh_backed_forearm_bracers": {
+   "name": "Fitted Mesh-Backed Forearm Bracers",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "reinforced_steel_mesh_butcher_s_gauntlet_guards": {
+   "name": "Reinforced Steel-Mesh Butcher's Gauntlet Guards",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "pneumatic_shock_absorbing_arm_bracers": {
+   "name": "Pneumatic Shock-Absorbing Arm Bracers",
+   "rarity": "R",
+   "slot": "arm_armor",
+   "base": 420
+  },
+  "low_profile_carbon_weave_tactical_sleeves": {
+   "name": "Low-Profile Carbon-Weave Tactical Sleeves",
+   "rarity": "R",
+   "slot": "arm_armor",
+   "base": 420
+  },
+  "articulated_titanium_vambraces": {
+   "name": "Articulated Titanium Vambraces",
+   "rarity": "R",
+   "slot": "arm_armor",
+   "base": 420
+  },
+  "red_piped_composite_tactical_arm_guards": {
+   "name": "Red-Piped Composite Tactical Arm Guards",
+   "rarity": "R",
+   "slot": "arm_armor",
+   "base": 420
+  },
+  "articulated_chrome_valkyrie_forearm_plates": {
+   "name": "Articulated Chrome Valkyrie Forearm Plates",
+   "rarity": "R",
+   "slot": "arm_armor",
+   "base": 420
+  },
+  "grounded_copper_coil_arc_shield_bracers": {
+   "name": "Grounded Copper-Coil Arc-Shield Bracers",
+   "rarity": "R",
+   "slot": "arm_armor",
+   "base": 420
+  },
+  "heavy_leather_brush_chaps": {
+   "name": "Heavy Leather Brush Chaps",
+   "rarity": "C",
+   "slot": "leg_armor",
+   "base": 90
+  },
+  "thick_neoprene_knee_braces": {
+   "name": "Thick Neoprene Knee Braces",
+   "rarity": "C",
+   "slot": "leg_armor",
+   "base": 90
+  },
+  "canvas_shin_gaiters": {
+   "name": "Canvas Shin Gaiters",
+   "rarity": "C",
+   "slot": "leg_armor",
+   "base": 90
+  },
+  "belted_faux_leather_thigh_garters": {
+   "name": "Belted Faux-Leather Thigh Garters",
+   "rarity": "C",
+   "slot": "leg_armor",
+   "base": 90
+  },
+  "plastic_soccer_shin_guards": {
+   "name": "Plastic Soccer Shin Guards",
+   "rarity": "C",
+   "slot": "leg_armor",
+   "base": 90
+  },
+  "lightweight_composite_shin_knee_greaves": {
+   "name": "Lightweight Composite Shin & Knee Greaves",
+   "rarity": "U",
+   "slot": "leg_armor",
+   "base": 225
+  },
+  "hinged_motocross_knee_shin_guards": {
+   "name": "Hinged Motocross Knee & Shin Guards",
+   "rarity": "U",
+   "slot": "leg_armor",
+   "base": 225
+  },
+  "gold_strapped_cross_wrap_shin_guards": {
+   "name": "Gold-Strapped Cross-Wrap Shin Guards",
+   "rarity": "U",
+   "slot": "leg_armor",
+   "base": 225
+  },
+  "chain_draped_buckle_belt_thigh_skirt_rig": {
+   "name": "Chain-Draped Buckle Belt Thigh Skirt-Rig",
+   "rarity": "U",
+   "slot": "leg_armor",
+   "base": 225
+  },
+  "industrial_logger_s_cut_resistant_leggings": {
+   "name": "Industrial Logger's Cut-Resistant Leggings",
+   "rarity": "U",
+   "slot": "leg_armor",
+   "base": 225
+  },
+  "heavy_ballistic_plate_riot_greaves": {
+   "name": "Heavy Ballistic-Plate Riot Greaves",
+   "rarity": "R",
+   "slot": "leg_armor",
+   "base": 540
+  },
+  "agile_carbon_fiber_articulated_leg_guards": {
+   "name": "Agile Carbon-Fiber Articulated Leg Guards",
+   "rarity": "R",
+   "slot": "leg_armor",
+   "base": 540
+  },
+  "exo_skeleton_assisted_thigh_knee_braces": {
+   "name": "Exo-Skeleton Assisted Thigh & Knee Braces",
+   "rarity": "R",
+   "slot": "leg_armor",
+   "base": 540
+  },
+  "reinforced_paneled_hero_suit_shin_plates": {
+   "name": "Reinforced Paneled Hero Suit Shin Plates",
+   "rarity": "R",
+   "slot": "leg_armor",
+   "base": 540
+  },
+  "slouchy_ribbed_knit_garter_clip_thigh_socks": {
+   "name": "Slouchy Ribbed-Knit Garter-Clip Thigh Socks",
+   "rarity": "R",
+   "slot": "leg_armor",
+   "base": 540
+  },
+  "radiation_shielded_lead_weave_thigh_guards": {
+   "name": "Radiation-Shielded Lead-Weave Thigh Guards",
+   "rarity": "R",
+   "slot": "leg_armor",
+   "base": 540
+  },
+  "quilted_canvas_field_vest": {
+   "name": "Quilted Canvas Field Vest",
+   "rarity": "C",
+   "slot": "torso_armor",
+   "base": 120
+  },
+  "cropped_denim_utility_vest": {
+   "name": "Cropped Denim Utility Vest",
+   "rarity": "C",
+   "slot": "torso_armor",
+   "base": 120
+  },
+  "fitted_faux_leather_moto_vest": {
+   "name": "Fitted Faux-Leather Moto Vest",
+   "rarity": "C",
+   "slot": "torso_armor",
+   "base": 120
+  },
+  "cropped_reinforced_motocross_chest_guard": {
+   "name": "Cropped Reinforced Motocross Chest Guard",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "padded_riot_control_chest_protector": {
+   "name": "Padded Riot-Control Chest Protector",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "studded_leather_cross_strap_chest_harness": {
+   "name": "Studded Leather Cross-Strap Chest Harness",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "strappy_underbust_leather_buckle_harness": {
+   "name": "Strappy Underbust Leather Buckle Harness",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "heavy_welder_s_leather_apron_mantle": {
+   "name": "Heavy Welder's Leather Apron & Mantle",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "composite_alloy_exo_frame_cuirass": {
+   "name": "Composite Alloy Exo-Frame Cuirass",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "articulated_carbon_fiber_recon_vest": {
+   "name": "Articulated Carbon-Fiber Recon Vest",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "asymmetrical_multi_belt_pauldron_chest_rig": {
+   "name": "Asymmetrical Multi-Belt Pauldron Chest Rig",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "form_fitting_molded_tactical_corset_plate": {
+   "name": "Form-Fitting Molded Tactical Corset Plate",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "core_energy_deflection_hazard_chestplate": {
+   "name": "Core-Energy Deflection Hazard Chestplate",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "relaxed_fit_khaki_cargo_shorts": {
+   "name": "Relaxed-Fit Khaki Cargo Shorts",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "high_waisted_denim_mini_shorts": {
+   "name": "High-Waisted Denim Mini-Shorts",
+   "rarity": "C",
+   "slot": "pants",
+   "base": 35
+  },
+  "grommet_accented_side_slit_mini_skirt": {
+   "name": "Grommet-Accented Side-Slit Mini-Skirt",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "layered_ballistic_mesh_tactical_skirt": {
+   "name": "Layered Ballistic-Mesh Tactical Skirt",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "baggy_pleated_gold_trimmed_shinobi_hakama": {
+   "name": "Baggy Pleated Gold-Trimmed Shinobi Hakama",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "slashed_faux_leather_flared_catsuit_pants": {
+   "name": "Slashed Faux-Leather Flared Catsuit Pants",
+   "rarity": "R",
+   "slot": "pants",
+   "base": 210
+  },
+  "stitched_band_wide_field_sun_hat": {
+   "name": "Stitched-Band Wide Field Sun Hat",
+   "rarity": "C",
+   "slot": "head",
+   "base": 30
+  },
+  "off_road_dirtbike_helmet_with_visor": {
+   "name": "Off-Road Dirtbike Helmet with Visor",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "full_face_street_motorcycle_helmet": {
+   "name": "Full-Face Street Motorcycle Helmet",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "distressed_leather_aviator_cap": {
+   "name": "Distressed Leather Aviator Cap",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "ruffled_lace_maid_headpiece": {
+   "name": "Ruffled Lace Maid Headpiece",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "matte_black_recon_cowl": {
+   "name": "Matte-Black Recon Cowl",
+   "rarity": "R",
+   "slot": "head",
+   "base": 180
+  },
+  "sculpted_leather_cat_ear_eye_mask": {
+   "name": "Sculpted Leather Cat-Ear Eye Mask",
+   "rarity": "R",
+   "slot": "head",
+   "base": 180
+  },
+  "sealed_hazmat_core_mining_respirator_helmet": {
+   "name": "Sealed Hazmat/Core-Mining Respirator Helmet",
+   "rarity": "R",
+   "slot": "head",
+   "base": 180
+  },
+  "tactical_dual_strap_utility_harness": {
+   "name": "Tactical Dual-Strap Utility Harness",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "victorian_plague_doctor_leather_mask_cloak": {
+   "name": "Victorian Plague Doctor Leather Mask & Cloak",
+   "rarity": "R",
+   "slot": "outer_torso",
+   "base": 540
+  },
+  "self_heating_core_filament_parka": {
+   "name": "Self-Heating Core-Filament Parka",
+   "rarity": "R",
+   "slot": "outer_torso",
+   "base": 540
+  },
+  "sleek_matte_black_zippered_recon_jacket": {
+   "name": "Sleek Matte-Black Zippered Recon Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "ghillie_suit_leaf_mesh_sniper_poncho": {
+   "name": "Ghillie Suit Leaf-Mesh Sniper Poncho",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "active_camo_chameleon_ghillie_cloak": {
+   "name": "Active-Camo Chameleon Ghillie Cloak",
+   "rarity": "R",
+   "slot": "outer_torso",
+   "base": 540
+  },
+  "scrapyard_brawler_set": {
+   "name": "Scrapyard Brawler Set",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "survey_cartographer_set": {
+   "name": "Survey Cartographer Set",
+   "rarity": "C",
+   "slot": "full_body",
+   "base": 80
+  },
+  "cardboard_duct_tape_mech_armor": {
+   "name": "Cardboard Duct-Tape Mech Armor",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "simple_ribbed_cat_girl_lounge_set": {
+   "name": "Simple Ribbed Cat-Girl Lounge Set",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "faded_foam_medieval_knight_helmet_tunic": {
+   "name": "Faded Foam Medieval Knight Helmet & Tunic",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "thrift_store_karate_gi_with_black_belt": {
+   "name": "Thrift-Store Karate Gi with Black Belt",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "sailor_collar_deck_officer_uniform": {
+   "name": "Sailor-Collar Deck Officer Uniform",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "paper_mache_alien_antennae_foil_jumpsuit": {
+   "name": "Paper Mache Alien Antennae & Foil Jumpsuit",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "sleeveless_gold_trim_shinobi_fighter_outfit_hakama_wraps": {
+   "name": "Sleeveless Gold-Trim Shinobi Fighter Outfit (Hakama & Wraps)",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "teal_striped_nautical_bikini_pleated_blue_chain_belt_skirt": {
+   "name": "Teal-Striped Nautical Bikini & Pleated Blue Chain-Belt Skirt",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "tactical_ninja_shinobi_wrap_split_toe_tabi": {
+   "name": "Tactical Ninja Shinobi Wrap & Split-Toe Tabi",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "wasteland_raider_spiked_shoulder_pad_harness": {
+   "name": "Wasteland Raider Spiked Shoulder Pad & Harness",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "off_shoulder_lace_up_gothic_maid_ruched_mini_dress": {
+   "name": "Off-Shoulder Lace-Up Gothic Maid Ruched Mini-Dress",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "steampunk_brass_riveted_leather_vest_goggles": {
+   "name": "Steampunk Brass-Riveted Leather Vest & Goggles",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "red_and_black_masked_vigilante_hoodie_gloves": {
+   "name": "Red-and-Black Masked Vigilante Hoodie & Gloves",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "olive_green_ribbed_turtleneck_shrug_bikini_garter_socks": {
+   "name": "Olive-Green Ribbed Turtleneck Shrug, Bikini & Garter Socks",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "desert_nomad_wrapped_tunic_scarf_set": {
+   "name": "Desert Nomad Wrapped Tunic & Scarf Set",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "pastel_magical_girl_pleated_battle_skirt_ribbon_bow": {
+   "name": "Pastel Magical-Girl Pleated Battle Skirt & Ribbon Bow",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "asymmetrical_buckled_fantasy_mercenary_armor_single_pauldron_dual_belts": {
+   "name": "Asymmetrical Buckled Fantasy Mercenary Armor (Single Pauldron & Dual Belts)",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "high_slit_crimson_satin_floral_cheongsam_with_side_lacing_gold_medallion": {
+   "name": "High-Slit Crimson Satin Floral Cheongsam with Side Lacing & Gold Medallion",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "high_detail_anime_mecha_pilot_plugsuit": {
+   "name": "High-Detail Anime Mecha Pilot Plugsuit",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "sleek_black_and_red_paneled_sci_fi_hero_jumpsuit_gloves_boots": {
+   "name": "Sleek Black-and-Red Paneled Sci-Fi Hero Jumpsuit, Gloves & Boots",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "night_courier_climbing_suit": {
+   "name": "Night Courier Climbing Suit",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "glow_in_the_dark_core_energy_skeleton_suit": {
+   "name": "Glow-In-The-Dark Core-Energy Skeleton Suit",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "polished_chrome_retro_sci_fi_space_ranger_armor": {
+   "name": "Polished Chrome Retro-Sci-Fi Space Ranger Armor",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "holographic_cyber_valkyrie_wings_armored_corset": {
+   "name": "Holographic Cyber-Valkyrie Wings & Armored Corset",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "fully_functional_led_samurai_kabuto_mempo_mask": {
+   "name": "Fully Functional LED Samurai Kabuto & Mempo Mask",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "golden_trimmed_cyber_empress_bodysuit_floating_halo": {
+   "name": "Golden-Trimmed Cyber-Empress Bodysuit & Floating Halo",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "full_body_sealed_star_cruiser_fleet_captain_dress_uniform": {
+   "name": "Full-Body Sealed Star-Cruiser Fleet Captain Dress Uniform",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "tight_ribbed_bodycon_mini_dress": {
+   "name": "Tight Ribbed Bodycon Mini-Dress",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "fitted_tailored_vest_with_no_undershirt": {
+   "name": "Fitted Tailored Vest with No Undershirt",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "strappy_lace_up_corset_top_micro_shorts": {
+   "name": "Strappy Lace-Up Corset Top & Micro-Shorts",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "backless_halter_neck_cutout_jumpsuit": {
+   "name": "Backless Halter-Neck Cutout Jumpsuit",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "gold_trimmed_vip_lounge_blazer": {
+   "name": "Gold-Trimmed VIP Lounge Blazer",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "fiber_optic_illuminated_cocktail_dress": {
+   "name": "Fiber-Optic Illuminated Cocktail Dress",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "velvet_harnessed_tactical_chic_rig": {
+   "name": "Velvet Harnessed Tactical-Chic Rig",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "form_fitting_carbon_silk_stealth_bodysuit": {
+   "name": "Form-Fitting Carbon-Silk Stealth Bodysuit",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "metallic_liquid_silver_clubwear_set": {
+   "name": "Metallic Liquid-Silver Clubwear Set",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "knotted_tie_front_beach_cover_up": {
+   "name": "Knotted Tie-Front Beach Cover-Up",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "oversized_cotton_beach_towel_wrap": {
+   "name": "Oversized Cotton Beach Towel Wrap",
+   "rarity": "C",
+   "slot": "full_body",
+   "base": 80
+  },
+  "one_piece_cutout_athletic_swimsuit": {
+   "name": "One-Piece Cutout Athletic Swimsuit",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "sheer_crochet_beach_cover_up_sarong": {
+   "name": "Sheer Crochet Beach Cover-Up Sarong",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "uv_shielding_holographic_swimwear_set": {
+   "name": "UV-Shielding Holographic Swimwear Set",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "full_body_thermal_scuba_wetsuit_oxygen_rig": {
+   "name": "Full-Body Thermal Scuba Wetsuit & Oxygen Rig",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "resort_vip_linen_suit_shorts_shades": {
+   "name": "Resort-VIP Linen Suit Shorts & Shades",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "gold_ring_cutout_monokini_chiffon_wrap": {
+   "name": "Gold-Ring Cutout Monokini & Chiffon Wrap",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "motorized_underwater_scooter_harness": {
+   "name": "Motorized Underwater Scooter Harness",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "fuzzy_earmuffs_knit_leg_warmers": {
+   "name": "Fuzzy Earmuffs & Knit Leg Warmers",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "fleece_lined_plaid_trapper_hat_ushanka": {
+   "name": "Fleece-Lined Plaid Trapper Hat / Ushanka",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "quilted_belted_down_ski_suit": {
+   "name": "Quilted Belted Down Ski Suit",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "sleek_alpine_recon_white_out_camo_suit": {
+   "name": "Sleek Alpine Recon White-Out Camo Suit",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "cryo_grade_pressurized_tundra_survival_suit": {
+   "name": "Cryo-Grade Pressurized Tundra Survival Suit",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "thermal_reflective_silver_ski_catsuit": {
+   "name": "Thermal-Reflective Silver Ski Catsuit",
+   "rarity": "R",
+   "slot": "full_body",
+   "base": 480
+  },
+  "heavy_kevlar_shoulder_pad_assault_harness": {
+   "name": "Heavy Kevlar Shoulder-Pad Assault Harness",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "heavy_juggernaut_bomb_disposal_eod_suit": {
+   "name": "Heavy Juggernaut Bomb-Disposal EOD Suit",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "night_stalker_adaptive_black_matte_stealth_suit": {
+   "name": "Night-Stalker Adaptive Black-Matte Stealth Suit",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "exo_reinforced_breacher_ballistic_armor": {
+   "name": "Exo-Reinforced Breacher Ballistic Armor",
+   "rarity": "R",
+   "slot": "torso_armor",
+   "base": 720
+  },
+  "shadow_weave_zero_noise_infiltration_suit": {
+   "name": "Shadow-Weave Zero-Noise Infiltration Suit",
+   "rarity": "L",
+   "slot": "full_body",
+   "base": 1200
+  },
+  "redline_field_shirt": {
+   "name": "Redline Field Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "redline_enforcer_chest_plate": {
+   "name": "Redline Enforcer Chest Plate",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "redline_striped_shoulder_guards": {
+   "name": "Redline Striped Shoulder Guards",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "redline_reinforced_cargo_trousers": {
+   "name": "Redline Reinforced Cargo Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "redline_thigh_plate": {
+   "name": "Redline Thigh Plate",
+   "rarity": "U",
+   "slot": "leg_armor",
+   "base": 225
+  },
+  "redline_work_gloves": {
+   "name": "Redline Work Gloves",
+   "rarity": "U",
+   "slot": "gloves",
+   "base": 75
+  },
+  "redline_steel_toe_boots": {
+   "name": "Redline Steel-Toe Boots",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "redline_pouch_belt": {
+   "name": "Redline Pouch Belt",
+   "rarity": "U",
+   "slot": "belt",
+   "base": 62
+  },
+  "redline_cap": {
+   "name": "Redline Cap",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "redline_raider_hoodie": {
+   "name": "Redline Raider Hoodie",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "redline_raider_chest_plate": {
+   "name": "Redline Raider Chest Plate",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "redline_scored_shoulder_plate": {
+   "name": "Redline Scored Shoulder Plate",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "redline_patched_cargo_trousers": {
+   "name": "Redline Patched Cargo Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "redline_fingerless_gloves": {
+   "name": "Redline Fingerless Gloves",
+   "rarity": "U",
+   "slot": "gloves",
+   "base": 75
+  },
+  "redline_forehead_goggles": {
+   "name": "Redline Forehead Goggles",
+   "rarity": "U",
+   "slot": "eyewear",
+   "base": 88
+  },
+  "redline_taskmaster_jacket": {
+   "name": "Redline Taskmaster Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "redline_taskmaster_chest_plate": {
+   "name": "Redline Taskmaster Chest Plate",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "redline_striped_cargo_trousers": {
+   "name": "Redline Striped Cargo Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "redline_ear_defenders": {
+   "name": "Redline Ear Defenders",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "crossbody_courier_sling_bag": {
+   "name": "Crossbody Courier Sling Bag",
+   "rarity": "U",
+   "slot": "back",
+   "base": 150
+  },
+  "black_duty_belt": {
+   "name": "Black Duty Belt",
+   "rarity": "U",
+   "slot": "belt",
+   "base": 62
+  },
+  "brown_field_belt": {
+   "name": "Brown Field Belt",
+   "rarity": "U",
+   "slot": "belt",
+   "base": 62
+  },
+  "grey_duty_knee_pads": {
+   "name": "Grey Duty Knee Pads",
+   "rarity": "U",
+   "slot": "leg_armor",
+   "base": 225
+  },
+  "black_duty_gloves": {
+   "name": "Black Duty Gloves",
+   "rarity": "U",
+   "slot": "gloves",
+   "base": 75
+  },
+  "black_patrol_boots": {
+   "name": "Black Patrol Boots",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "brown_field_boots": {
+   "name": "Brown Field Boots",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "black_duty_shoes": {
+   "name": "Black Duty Shoes",
+   "rarity": "U",
+   "slot": "footwear",
+   "base": 138
+  },
+  "commonwealth_patrol_shirt": {
+   "name": "Commonwealth Patrol Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "commonwealth_enforcer_shirt": {
+   "name": "Commonwealth Enforcer Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "commonwealth_cargo_trousers": {
+   "name": "Commonwealth Cargo Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "commonwealth_enforcer_trousers": {
+   "name": "Commonwealth Enforcer Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "commonwealth_plate_carrier": {
+   "name": "Commonwealth Plate Carrier",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "commonwealth_patrol_cap": {
+   "name": "Commonwealth Patrol Cap",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "commonwealth_patrol_helmet": {
+   "name": "Commonwealth Patrol Helmet",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "commonwealth_official_jacket": {
+   "name": "Commonwealth Official Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "aegis_patrol_shirt": {
+   "name": "Aegis Patrol Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "aegis_sergeant_shirt": {
+   "name": "Aegis Sergeant Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "aegis_cargo_trousers": {
+   "name": "Aegis Cargo Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "aegis_pocket_vest": {
+   "name": "Aegis Pocket Vest",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "aegis_light_chest_plate": {
+   "name": "Aegis Light Chest Plate",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "aegis_shoulder_guards": {
+   "name": "Aegis Shoulder Guards",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "aegis_canvas_cap": {
+   "name": "Aegis Canvas Cap",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "aegis_command_jacket": {
+   "name": "Aegis Command Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "brown_field_gloves": {
+   "name": "Brown Field Gloves",
+   "rarity": "U",
+   "slot": "gloves",
+   "base": 75
+  },
+  "black_fingerless_gloves": {
+   "name": "Black Fingerless Gloves",
+   "rarity": "U",
+   "slot": "gloves",
+   "base": 75
+  },
+  "sand_cargo_trousers": {
+   "name": "Sand Cargo Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "charcoal_crew_tee": {
+   "name": "Charcoal Crew Tee",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "dustborn_work_coverall": {
+   "name": "Dustborn Work Coverall",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "dustborn_canvas_cap": {
+   "name": "Dustborn Canvas Cap",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "dustborn_hooded_top": {
+   "name": "Dustborn Hooded Top",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "dustborn_salvaged_plate": {
+   "name": "Dustborn Salvaged Plate",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "dustborn_rust_shoulder_plate": {
+   "name": "Dustborn Rust Shoulder Plate",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "dustborn_patched_trousers": {
+   "name": "Dustborn Patched Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "dustborn_foreman_shirt": {
+   "name": "Dustborn Foreman Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "dustborn_foreman_vest": {
+   "name": "Dustborn Foreman Vest",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "dustborn_foreman_trousers": {
+   "name": "Dustborn Foreman Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "verdant_field_shirt": {
+   "name": "Verdant Field Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "verdant_cargo_trousers": {
+   "name": "Verdant Cargo Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "verdant_tool_harness": {
+   "name": "Verdant Tool Harness",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "verdant_canvas_cap": {
+   "name": "Verdant Canvas Cap",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "verdant_field_jacket": {
+   "name": "Verdant Field Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "verdant_watch_shirt": {
+   "name": "Verdant Watch Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "verdant_plate_vest": {
+   "name": "Verdant Plate Vest",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "horizon_bomber_jacket": {
+   "name": "Horizon Bomber Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "horizon_canvas_cap": {
+   "name": "Horizon Canvas Cap",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "horizon_courier_satchel": {
+   "name": "Horizon Courier Satchel",
+   "rarity": "U",
+   "slot": "back",
+   "base": 150
+  },
+  "horizon_flight_coverall": {
+   "name": "Horizon Flight Coverall",
+   "rarity": "U",
+   "slot": "full_body",
+   "base": 200
+  },
+  "horizon_flight_harness": {
+   "name": "Horizon Flight Harness",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "horizon_archive_jacket": {
+   "name": "Horizon Archive Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "obsidian_hooded_top": {
+   "name": "Obsidian Hooded Top",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "obsidian_chest_plate": {
+   "name": "Obsidian Chest Plate",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "obsidian_cargo_trousers": {
+   "name": "Obsidian Cargo Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "obsidian_combat_helmet": {
+   "name": "Obsidian Combat Helmet",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "obsidian_face_cover": {
+   "name": "Obsidian Face Cover",
+   "rarity": "U",
+   "slot": "face",
+   "base": 62
+  },
+  "obsidian_sergeant_shirt": {
+   "name": "Obsidian Sergeant Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "obsidian_pocket_vest": {
+   "name": "Obsidian Pocket Vest",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "obsidian_officer_jacket": {
+   "name": "Obsidian Officer Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "cinder_work_shirt": {
+   "name": "Cinder Work Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "cinder_cargo_trousers": {
+   "name": "Cinder Cargo Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "cinder_field_jacket": {
+   "name": "Cinder Field Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "cinder_shoulder_guard": {
+   "name": "Cinder Shoulder Guard",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "cinder_shoulder_guards": {
+   "name": "Cinder Shoulder Guards",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "cinder_warden_shirt": {
+   "name": "Cinder Warden Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "cinder_warden_vest": {
+   "name": "Cinder Warden Vest",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "hollow_bomber_jacket": {
+   "name": "Hollow Bomber Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "hollow_plum_tee": {
+   "name": "Hollow Plum Tee",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "hollow_cargo_trousers": {
+   "name": "Hollow Cargo Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "hollow_pocket_vest": {
+   "name": "Hollow Pocket Vest",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "hollow_shoulder_plate": {
+   "name": "Hollow Shoulder Plate",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "hollow_torn_denim": {
+   "name": "Hollow Torn Denim",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "hollow_field_jacket": {
+   "name": "Hollow Field Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "zenith_bomber_jacket": {
+   "name": "Zenith Bomber Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "zenith_canvas_cap": {
+   "name": "Zenith Canvas Cap",
+   "rarity": "U",
+   "slot": "head",
+   "base": 75
+  },
+  "zenith_agent_trousers": {
+   "name": "Zenith Agent Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "zenith_security_shirt": {
+   "name": "Zenith Security Shirt",
+   "rarity": "U",
+   "slot": "shirt",
+   "base": 62
+  },
+  "zenith_security_trousers": {
+   "name": "Zenith Security Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  },
+  "zenith_chest_plate": {
+   "name": "Zenith Chest Plate",
+   "rarity": "U",
+   "slot": "torso_armor",
+   "base": 300
+  },
+  "zenith_shoulder_guards": {
+   "name": "Zenith Shoulder Guards",
+   "rarity": "U",
+   "slot": "arm_armor",
+   "base": 175
+  },
+  "zenith_tailored_jacket": {
+   "name": "Zenith Tailored Jacket",
+   "rarity": "U",
+   "slot": "outer_torso",
+   "base": 225
+  },
+  "zenith_tailored_trousers": {
+   "name": "Zenith Tailored Trousers",
+   "rarity": "U",
+   "slot": "pants",
+   "base": 88
+  }
+ }
+}

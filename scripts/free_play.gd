@@ -149,6 +149,8 @@ func _cache(_p: Player, id: String, kind: String, holder: Node3D) -> void:
 			main.inventory["rounds"] += 6
 			main._say("Hidden cache: six (6) rounds of ammunition.", 4.0)
 	main._refresh_slots()
+	if main.has_method("add_gp2"):
+		main.add_gp2(5 + (abs(id.hash()) % 11), "Hidden cache")      # 5 to 15 GP2 in each hidden cache
 
 # ------------------------------------------------------------------ spare parts in Hurley's shed
 func _build_salvage() -> void:

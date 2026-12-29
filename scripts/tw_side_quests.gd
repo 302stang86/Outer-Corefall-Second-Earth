@@ -51,6 +51,7 @@ func _photo_done() -> void:
 	main._sync_flags()
 	main._refresh_slots()
 	main._say("Tobias gave you two rations.", 4.0)
+	main.add_gp2(15, "Tobias paid you")
 
 # ------------------------------------------------------------------ Brenna: the package for Rook
 func _package_give() -> void:
@@ -65,10 +66,12 @@ func _package_deliver() -> void:
 	if path == "fight":
 		main.inventory["ration"] += 1
 		main._say("Rook took the package and tossed you a ration. That's all you get.", 5.0)
+		main.add_gp2(5, "Rook flicked you")
 	else:
 		main.inventory["ration"] += 3
 		main.inventory["kit"] += 1
 		main._say("Rook thanked you for the package: three rations and a first aid kit.", 5.0)
+		main.add_gp2(20, "Rook paid you")
 	main._sync_flags()
 	main._refresh_slots()
 
