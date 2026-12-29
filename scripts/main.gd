@@ -1165,13 +1165,14 @@ func _start_opening() -> void:
 	hud.game_hud.visible = false
 	hud.compass.visible = false
 	player.frozen = true
-	ShuttleInterior.new_look = false
+	ShuttleInterior.new_look = true      # the updated opening (Stage 2 shuttle textures, grade, sound, fire, crew clothes) is the real opening now
 	opening = OpeningScene.new()
 	add_child(opening)
 	opening.finished.connect(_opening_done, CONNECT_ONE_SHOT)
 	opening.start()
 
 func _opening_done() -> void:
+	ShuttleInterior.new_look = false
 	_game_started = true
 	hud.compass.visible = true
 	_start_intro()
