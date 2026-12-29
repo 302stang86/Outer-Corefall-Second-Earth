@@ -36,10 +36,11 @@ const KINDS := {
 		"dmg": [4.0, 4.0], "gap": 1.0, "reach": 1.6, "hit_at": 0.25, "lunge": 0.0, "knock": 0.0, "respawn": 300.0, "xp": 6, "day_n": 2,
 		"size": Vector3(0.45, 0.9, 0.45), "swarm": true, "fights": true, "fly": 24.0, "fly_h": 1.2,
 		"zones": [[Vector2(520, 420), 300.0]],
-		"warn_clip": "Fists up", "attack_clip": "Jab", "attack2_clip": "Jab", "hit_clips": ["Hit_ head", "Hit"], "die_clip": "Collapse",
-		"face": {"Fists up": "Wings · Open", "Jab": "Wings · Flutter", "Hit_ head": "Wings · Flutter"}, "rest": "Wings · Fold",
+		"warn_clip": "Fists up", "attack_clip": "Jab", "attack2_clip": "Jab", "hit_clips": ["Hit_ head", "Hit_ chest", "Hit"], "die_clip": "Fall down", "relax_arms": 1.2,
+		"face": {"Fists up": "Wings · Open", "Jab": "Wings · Flutter", "Hit_ head": "Wings · Flutter", "Fall down": "Wings · Fold"}, "rest": "Wings · Fold",
 		"drops": [["stinger", 1, 1], ["wing_plate", 1, 1]], "label": "Minsect"},
 }
+const _Pose = preload("res://scripts/tw_pose.gd")
 const DROP_NAMES := {"claw": "claw", "tooth": "tooth", "stinger": "stinger", "wing_plate": "wing plate"}
 
 var main: Node
@@ -217,6 +218,7 @@ class Monster extends CharacterBody3D:
 	var _lean := Basis()
 	var _air := 0.0                            # how high it hovers (metres), 0 = on the ground
 	var _flying := false
+	var _topple := false
 	var _graze := false
 	var _hop_t := 0.0
 
@@ -253,6 +255,8 @@ class Monster extends CharacterBody3D:
 		if _body != null:
 			for clip in _body.get_animation_list():
 				_body.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if String(clip) in LOOPS else Animation.LOOP_NONE
+			if float(spec.get("relax_arms", 0.0)) > 0.0:
+				_Pose.relax_idle(_body, float(spec["relax_arms"]))
 			# Expressions (and the Minsect's wings) run on a second player on top of whatever the body does.
 			_face = AnimationPlayer.new()
 			_body.get_parent().add_child(_face)
@@ -358,9 +362,14 @@ class Monster extends CharacterBody3D:
 		collision_layer = 0
 		velocity = Vector3.ZERO
 		_body_t = KEEP_BODY
+		collision_mask = 0
+		for cs in find_children("*", "CollisionShape3D", false, false):
+			(cs as CollisionShape3D).set_deferred("disabled", true)      # a body is never in anyone's way
 		var clip_len := _play_once(String(spec["die_clip"]), 0.1)
+		if clip_len <= 0.0 and _body != null:
+			clip_len = _play_once("Fall down", 0.1)
 		if clip_len <= 0.0:
-			model.rotation.z = PI * 0.5
+			_topple = true                        # no death clip in this model: it tips over instead of snapping
 		_harvest = Interactable.new()
 		_harvest.prompt = "Collect from " + String(spec["label"]).to_lower()
 		_harvest.position = Vector3(0, 0.5, 0)
@@ -384,6 +393,8 @@ class Monster extends CharacterBody3D:
 		if d.length() > 0.01 and speed > 0.0:
 			d = _steer(d.normalized())
 		var h := d * speed
+		if speed > 0.0 and bool(spec["swarm"]):
+			h += _separation() * 1.6              # a swarm spreads out instead of piling onto one spot
 		velocity.x = h.x
 		velocity.z = h.z
 		velocity.y = velocity.y - 14.0 * delta if not is_on_floor() else -1.0
@@ -391,6 +402,23 @@ class Monster extends CharacterBody3D:
 		var fd := _flat(face_dir) if face_dir != Vector3.ZERO else d
 		if fd.length() > 0.01:
 			rotation.y = lerp_angle(rotation.y, atan2(fd.x, fd.z), minf(8.0 * delta, 1.0))
+
+	func _separation() -> Vector3:
+		var push := Vector3.ZERO
+		for o in get_tree().get_nodes_in_group(key):
+			if o == self:
+				continue
+			var off: Vector3 = _flat(global_position - (o as Node3D).global_position)
+			var dd := off.length()
+			if dd < 1.3:
+				push += off.normalized() * (1.3 - dd) if dd > 0.01 else Vector3(randf() - 0.5, 0.0, randf() - 0.5)
+		return push
+
+	# The shape bullets test against: the body, not the wings, and it follows the picture up when it flies.
+	func hit_box() -> AABB:
+		var sz: Vector3 = spec["size"]
+		var lift: float = model.position.y if model != null else 0.0
+		return AABB(Vector3(-sz.x * 0.75, lift, -sz.z * 0.75), Vector3(sz.x * 1.5, sz.y * 1.1, sz.z * 1.5))
 
 	func _face_player(delta: float) -> void:
 		var to := _flat(player.global_position - global_position)
@@ -441,6 +469,8 @@ class Monster extends CharacterBody3D:
 	func _physics_process(delta: float) -> void:
 		if not alive:
 			_body_t -= delta
+			if _topple:
+				model.rotation.z = move_toward(model.rotation.z, PI * 0.5, delta * 3.5)
 			_ground(delta)
 			if _body_t <= 0.0:
 				_remove()

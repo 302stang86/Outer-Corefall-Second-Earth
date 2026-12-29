@@ -698,3 +698,9 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 ## 2026-12-28 (Claude, later) - Test World Minsect horde
 - Test World start (full crater) now spawns 8 Minsects about 200 to 320 ft from the player start (a message shows the spot). They graze (Crouch_ still clip where the model has it, else Idle), wander, and sometimes take a short hop-flight to a new spot; the rings, chase, flight and attacks are the same as the real game. Always about, day and night. Real game unchanged. tw_monsters.gd: spawn(..., test_horde), _make_horde, state "hop". Not run in Godot.
 - Fix: the Test World horde was placed inside the story-safe middle strip (|x-40| < 170 ft), where monsters ignore the player and few spots were free. It is now placed 340 to 520 ft east or west of the strip, with 8 validated spots, and a message says where it is.
+
+## 2026-12-28 (Claude, late) - Fixes from Mitchell's horde recording
+- Idle arms: new scripts/tw_pose.gd relax_idle() swings the upper arms in 20 percent further than the Idle clip (from the T-pose) for Minsect and the Alegsa (monsters and Test World natives), once per loaded model. Number is "relax_arms" 1.2 in the Minsect spec.
+- Death: the Minsect had no "Collapse" clip, so it never played one. Minsect now uses "Fall down" (Hit_ chest added to its hit clips); any monster with no death clip falls back to "Fall down", then tips over smoothly. Test World natives show "Fall down" too.
+- Bodies no longer get in the way: dead monsters disable their collision shape and mask; bullets skip anything not alive; monsters now use a body-sized hit box (follows the picture up in flight) instead of a box measured once from the model with its wings out; swarm members push apart (no more piling onto one spot).
+- Not run in Godot. Could not see a corpse block shots in the code beyond the above, so if it still happens, send a clip.

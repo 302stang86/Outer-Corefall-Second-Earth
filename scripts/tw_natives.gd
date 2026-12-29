@@ -14,17 +14,18 @@ const KINDS := {
 		"face": {"Threat": "Face · Full roar", "Bite lunge": "Face · Attack sequence", "Hit": "Face · Injured", "Collapse": "Face · Asleep", "Stalk": "Face · Suspicious"}},
 	"vaelith": {"speed": 0.48, "turn": 0.46 / 0.84, "size": Vector3(1.1, 2.0, 1.8), "show": ["Alert", "Threat", "Claw left", "Claw right", "Bite", "Walk back", "Hit", "Collapse", "Run"],
 		"face": {"Alert": "Face · Curious", "Threat": "Face · Full roar", "Claw left": "Face · Attack snarl", "Claw right": "Face · Attack snarl", "Bite": "Face · Attack sequence", "Collapse": "Face · Asleep"}},
-	"youngling_alegsa": {"speed": 0.79, "turn": 0.9, "size": Vector3(0.6, 1.5, 0.6), "reach": 75.0, "show": ["Talking", "Fists up", "Cross punch", "Kneel and fix", "Hit_ chest", "Dance"],
-		"face": {"Talking": "Face · Curious", "Fists up": "Face · Warning growl", "Cross punch": "Face · Attack snarl", "Kneel and fix": "Face · Suspicious", "Hit_ chest": "Face · Injured", "Dance": "Face · Full roar"}},
-	"adult_alegsa": {"speed": 1.08, "turn": 0.9, "size": Vector3(0.8, 2.1, 0.8), "reach": 75.0, "show": ["Talking", "Fists up", "Cross punch", "Kneel and fix", "Hit_ chest", "Dance"],
-		"face": {"Talking": "Face · Curious", "Fists up": "Face · Warning growl", "Cross punch": "Face · Attack snarl", "Kneel and fix": "Face · Suspicious", "Hit_ chest": "Face · Injured", "Dance": "Face · Full roar"}},
-	"alpha_alegsa": {"speed": 1.4, "turn": 0.9, "size": Vector3(1.0, 2.7, 1.0), "reach": 75.0, "show": ["Talking", "Fists up", "Cross punch", "Kneel and fix", "Hit_ chest", "Dance"],
-		"face": {"Talking": "Face · Curious", "Fists up": "Face · Warning growl", "Cross punch": "Face · Attack snarl", "Kneel and fix": "Face · Suspicious", "Hit_ chest": "Face · Injured", "Dance": "Face · Full roar"}},
-	"minsect": {"speed": 0.49, "turn": 1.4, "size": Vector3(0.45, 0.9, 0.45), "reach": 60.0, "rest": "Wings · Fold", "show": ["Fists up", "Crouch_ still", "Jab", "Hit_ head", "Interact"],
-		"face": {"Fists up": "Wings · Open", "Crouch_ still": "Wings · Flutter", "Jab": "Wings · Flutter", "Hit_ head": "Wings · Flutter", "Interact": "Wings · Open"}},
+	"youngling_alegsa": {"speed": 0.79, "turn": 0.9, "size": Vector3(0.6, 1.5, 0.6), "reach": 75.0, "show": ["Talking", "Fists up", "Cross punch", "Kneel and fix", "Hit_ chest", "Fall down", "Dance"],
+		"face": {"Talking": "Face · Curious", "Fists up": "Face · Warning growl", "Cross punch": "Face · Attack snarl", "Kneel and fix": "Face · Suspicious", "Hit_ chest": "Face · Injured", "Fall down": "Face · Asleep", "Dance": "Face · Full roar"}},
+	"adult_alegsa": {"speed": 1.08, "turn": 0.9, "size": Vector3(0.8, 2.1, 0.8), "reach": 75.0, "show": ["Talking", "Fists up", "Cross punch", "Kneel and fix", "Hit_ chest", "Fall down", "Dance"],
+		"face": {"Talking": "Face · Curious", "Fists up": "Face · Warning growl", "Cross punch": "Face · Attack snarl", "Kneel and fix": "Face · Suspicious", "Hit_ chest": "Face · Injured", "Fall down": "Face · Asleep", "Dance": "Face · Full roar"}},
+	"alpha_alegsa": {"speed": 1.4, "turn": 0.9, "size": Vector3(1.0, 2.7, 1.0), "reach": 75.0, "show": ["Talking", "Fists up", "Cross punch", "Kneel and fix", "Hit_ chest", "Fall down", "Dance"],
+		"face": {"Talking": "Face · Curious", "Fists up": "Face · Warning growl", "Cross punch": "Face · Attack snarl", "Kneel and fix": "Face · Suspicious", "Hit_ chest": "Face · Injured", "Fall down": "Face · Asleep", "Dance": "Face · Full roar"}},
+	"minsect": {"speed": 0.49, "turn": 1.4, "size": Vector3(0.45, 0.9, 0.45), "reach": 60.0, "rest": "Wings · Fold", "show": ["Fists up", "Crouch_ still", "Jab", "Hit_ head", "Fall down", "Interact"],
+		"face": {"Fists up": "Wings · Open", "Crouch_ still": "Wings · Flutter", "Jab": "Wings · Flutter", "Hit_ head": "Wings · Flutter", "Fall down": "Wings · Fold", "Interact": "Wings · Open"}},
 }
 const LIFT := {"dromak": Color(1.42, 1.50, 1.52), "vaelith": Color(1.44, 1.40, 1.36),
 	"youngling_alegsa": Color(1.40, 1.34, 1.28), "adult_alegsa": Color(1.75, 1.60, 1.42), "alpha_alegsa": Color(2.30, 2.05, 1.80), "minsect": Color(1.75, 1.95, 2.10)}
+const _Pose = preload("res://scripts/tw_pose.gd")
 const LOOPS := ["Talking", "Fists up", "Crouch_ still", "Dance", "Kneel and fix", "Idle", "Walk", "Run", "Stalk", "Walk back", "Turn left", "Turn right"]
 
 var crater: Crater
@@ -141,6 +142,8 @@ class Visitor extends AnimatableBody3D:
 			return
 		for clip in _body.get_animation_list():
 			_body.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if String(clip) in LOOPS else Animation.LOOP_NONE
+		if key.ends_with("alegsa") or key == "minsect":
+			_Pose.relax_idle(_body, 1.2)
 		# Expressions run on a second player, on top of whatever the body does.
 		_face = AnimationPlayer.new()
 		_body.get_parent().add_child(_face)

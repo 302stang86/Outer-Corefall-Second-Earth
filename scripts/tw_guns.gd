@@ -796,6 +796,12 @@ var _boxes := {}
 func _through(a: Node3D, from: Vector3, to: Vector3) -> Vector3:
 	if a.global_position.distance_to(from) > from.distance_to(to) + 3.0:
 		return Vector3.INF
+	if a.get("alive") == false:
+		return Vector3.INF                           # a body is never in the way
+	if a.has_method("hit_box"):
+		var inv3 := a.global_transform.affine_inverse()
+		var q = (a.hit_box() as AABB).intersects_segment(inv3 * from, inv3 * to)
+		return a.global_transform * (q as Vector3) if q != null else Vector3.INF
 	var key = a.get("key")
 	if not _boxes.has(key):
 		var box := AABB()
