@@ -760,6 +760,8 @@ func _build_tilled_field() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
+var covered_bodies: Array = []       # the three covered crew bodies at the wreck (the Test World swaps them for fresh graves)
+
 func _build_wreck() -> void:
 	var c := WorldData.WRECK_FT
 	var g := ground(c)
@@ -769,7 +771,9 @@ func _build_wreck() -> void:
 	shuttle_root = site["hull"]
 	# Fallen team members: brief and respectful, shown as covered shapes.
 	for off in [Vector3(-8.0, 0, 7.6), Vector3(-6.6, 0, 8.6), Vector3(7.5, 0, 9.0)]:
-		TwProps.tag(_box(g + off, Vector3(1.8, 0.3, 0.6), Color(0.45, 0.44, 0.42), false, 0.5), "tw_covered_body", Vector3(0, -0.15, 0), 0.0, Vector3(0.9, 1.0, 0.8))
+		var body := _box(g + off, Vector3(1.8, 0.3, 0.6), Color(0.45, 0.44, 0.42), false, 0.5)
+		TwProps.tag(body, "tw_covered_body", Vector3(0, -0.15, 0), 0.0, Vector3(0.9, 1.0, 0.8))
+		covered_bodies.append(body)
 	# Searchable items (E to search). Each sits outside the hull so it can be seen, with a small colored glow.
 	_add_item("kit", "Search wreck: first aid kit", hull_pos(Vector3(-0.7, 0.4, 3.0)), Color(0.85, 0.15, 0.15))
 	_add_item("knife", "Search wreck: weapon", _on_ground(hull_pos(Vector3(-3.0, 0.0, 1.9)), 0.4), Color(0.7, 0.7, 0.75))

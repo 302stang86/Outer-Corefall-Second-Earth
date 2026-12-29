@@ -246,6 +246,7 @@ var _painted = null   # painted-look preview (Test World only); L swaps it on an
 var _gear = null
 var _guns = null
 const _Ship = preload("res://scripts/tw_ship.gd")
+const _WreckGraves = preload("res://scripts/tw_wreck_graves.gd")
 var _ship = null                 # Test World only: the crater transfer ship (Aurelian Patrol) at the repair shop
 func _add_gear(saved := {}) -> void:
 	if _gear != null:
@@ -293,6 +294,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_Monsters.spawn(self, crater, player, true)   # a small Minsect horde to walk up to, Test World start only
 		_gear = _Gear.spawn(self, crater, player)         # test chests near Shela's house and the backpack in the shed
 		_guns = _Guns.spawn(self, crater, player)         # aiming, firing, ammunition and reloading, with a bench and practice targets
+		_WreckGraves.build(crater)                         # Test World only: fresh crew graves at the wreck (no headstones) instead of covered bodies
 		_ship = _Ship.spawn(self, crater, player)         # the Patrol at the repair shop: E opens the world map, then the arrival scene
 	else:
 		player.global_position = test_world.spawn_point
@@ -755,6 +757,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_H and GameState.test_play and _painted != null:
 			_painted.set_shutters(not _painted.shutters_on)
 			hud.toast("Window shutters: " + ("on" if _painted.shutters_on else "off (old boards)") + "  (H switches)", 3.0)
+		elif event.keycode == KEY_F9 and GameState.test_play:
+			var qr: bool = not bool(GameState.get_flag("quad_repaired"))
+			GameState.set_flag("quad_repaired", qr)
+			hud.toast("Test: quad " + ("repaired" if qr else "broken again"), 3.0)
 		elif event.keycode == KEY_F8 and GameState.test_play and _ship != null and not hud.dialogue_open and not _ship.busy:
 			_teleport(_ship._ship.global_position + Basis(Vector3.UP, _ship._ship.rotation.y) * Vector3(3.4, 0.0, 0.6))
 			hud.toast("At the Patrol. Press E beside the cockpit.", 4.0)

@@ -65,6 +65,7 @@ var _pillion_goal := Vector3.ZERO
 var _has_goal := false
 var _model: Node3D
 var _prompt: Interactable
+var _main: Node
 var _steer := 0.0
 var _wheels: Array[Node3D] = []
 var _bar: Node3D
@@ -117,10 +118,13 @@ var _dirt: Array[CPUParticles3D] = []
 # Hurley's quad (Act 1 decision): in the real game it stays parked and cannot be ridden until Act 1 is finished (flag "act1_done").
 # The Test World start (GameState.test_play) always lets you ride it.
 static func is_locked() -> bool:
-	return not GameState.test_play and not bool(GameState.get_flag("act1_done"))
+	# Dec 29: the quad starts broken. The parts come from a quest in crater 2, which sets the flag quad_repaired.
+	# (Test World: F9 flips the flag so driving can still be tried.)
+	return not bool(GameState.get_flag("quad_repaired"))
 
 static func spawn(parent: Node, c: Crater, p: Player, s: Npc) -> TwQuad:
 	var q := TwQuad.new()
+	q._main = parent
 	q.crater = c
 	q.player = p
 	q.shela = s
@@ -321,7 +325,11 @@ func _wp(n: Node3D, off: Vector3) -> Vector3:
 
 # ---------------------------------------------------------------- boarding
 func board() -> void:
-	if driver != null or player == null or player.dead or _seat_d == null or is_locked():
+	if driver != null or player == null or player.dead or _seat_d == null:
+		return
+	if is_locked():
+		if _main != null and _main.has_method("_say"):
+			_main._say("Needs repairs.", 3.0)
 		return
 	if _tipped:
 		_try_recover()
@@ -555,12 +563,11 @@ func _physics_process(delta: float) -> void:
 	_tipped = up.y < TIPPED_DOT
 	_wheels_on = up.y > (0.35 if _wheels_on else 0.55)
 	if _prompt != null and driver == null:
-		if is_locked():
-			if _prompt.is_in_group("interactable"):
-				_prompt.remove_from_group("interactable")      # no prompt until Act 1 is finished
-		elif not _prompt.is_in_group("interactable"):
+		if not _prompt.is_in_group("interactable"):
 			_prompt.add_to_group("interactable")
 	var want_prompt := "Set the quad upright" if (_tipped and driver == null) else "Ride the quad"
+	if is_locked():
+		want_prompt = "Needs repairs"
 	if _prompt != null and _prompt.prompt != want_prompt:
 		_prompt.prompt = want_prompt
 	var want := signf(throttle) if absf(throttle) > 0.05 else 0.0

@@ -12,11 +12,7 @@ var main: Node
 var taken: Array = []                  # ids of caches and salvage already collected
 var _items: Dictionary = {}            # id -> Interactable
 
-# fishing
-var _fish_spot: Interactable
-var _fish_state := "idle"              # idle, waiting, bite, rest
-var _fish_t := 0.0
-var _fish_talked := false
+# pond (fishing was removed Dec 29: the dock stays as scenery, the fish are decoration only)
 var _shop_talked := false
 var pond_life: PondLife
 
@@ -112,61 +108,6 @@ func _build_fishing() -> void:
 		var wood := Color(0.36, 0.27, 0.18)
 		_blk(self, g + Vector3(0, 0.1, 0), Vector3(1.6, 0.12, 2.6), wood, false)
 		_blk(self, g + Vector3(0.9, 0.0, -1.0), Vector3(0.05, 1.5, 0.05), Color(0.3, 0.24, 0.16), false)
-	_fish_spot = Interactable.new()
-	_fish_spot.prompt = "Fish in the pond"
-	_fish_spot.one_shot = false
-	_fish_spot.position = g + out * 5.6 + Vector3(0, 0.95, 0)
-	_fish_spot.on_interact = _fish
-	add_child(_fish_spot)
-
-func _fish(_p: Player) -> void:
-	match _fish_state:
-		"idle":
-			_fish_state = "waiting"
-			_fish_t = randf_range(3.0, 7.0)
-			_fish_spot.prompt = "Wait for a bite... (E to pull early)"
-			main._say("You cast the line. Wait for a pull, then press " + GameSettings.interact_key() + " to reel in.", 5.0)
-			if not _fish_talked and GameState.get_flag("shela_companion") == true:
-				_fish_talked = true
-				main.hud.bark("Shela", "I tried fishing once. The pond won.", 5.0)
-		"waiting":
-			_fish_state = "idle"
-			_fish_spot.prompt = "Fish in the pond"
-			main._say("Too soon. You pulled the line in empty.", 3.0)
-		"bite":
-			_fish_state = "rest"
-			_fish_t = 20.0
-			_fish_spot.prompt = "Fish in the pond (the line is tangled)"
-			if randf() < 0.7:
-				pond_life.catch_one()
-				main.inventory["ration"] += 1
-				main._say("Caught a pond fish. Added to your rations.", 4.0)
-				main._sync_flags()
-				main._refresh_slots()
-			else:
-				main._say("It slipped off the hook.", 3.0)
-		"rest":
-			main._say("The line is tangled. Give it a moment.", 2.5)
-
-func _fish_step(delta: float) -> void:
-	if _fish_state == "idle":
-		return
-	_fish_t -= delta
-	if _fish_t > 0.0:
-		return
-	match _fish_state:
-		"waiting":
-			_fish_state = "bite"
-			_fish_t = 2.2
-			_fish_spot.prompt = "Reel in!"
-			main._say("Something is pulling! Press " + GameSettings.interact_key() + "!", 2.2)
-		"bite":
-			_fish_state = "idle"
-			_fish_spot.prompt = "Fish in the pond"
-			main._say("It got away.", 3.0)
-		"rest":
-			_fish_state = "idle"
-			_fish_spot.prompt = "Fish in the pond"
 
 # ------------------------------------------------------------------ hidden caches
 func _build_caches() -> void:
@@ -356,7 +297,6 @@ func _ship_step(delta: float) -> void:
 func _process(delta: float) -> void:
 	if player == null or main == null or main.hud == null:
 		return
-	_fish_step(delta)
 	_ship_step(delta)
 	if _ship_t < 0.0 and GameState.get_flag("ship_seen") != true and main._game_started and int(main.stage) >= 5:
 		var hr: float = main.hour
