@@ -691,3 +691,6 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - People can be killed by animals and monsters (Npc.creature_hit in npc.gd): wolves now bite people instead of only knocking them down; monsters attack any person inside their defend ring; a swarm joins in. A dead person lies 25 s, then is gone and comes back at their own spot after 10 real minutes at full health (waits if the player stands there). Survivors run home when a monster is within about 85 ft (tw_npc_life.gd reads the "predator" group).
 - Minsects: 12 in the swarm; 2 are about by day, all 12 between sunset and sunrise (WorldData SUNRISE_HOUR and SUNSET_HOUR). The night ones are hidden and cannot be hit by day, and come back on a fresh spot at sunset.
 - Still to do (Mitchell's phases 2 and 3): Minsect flight, then a screen to sell the drops. Not run in Godot.
+
+## 2026-12-28 (Claude, later) - Phase 2: Minsect flight
+- tw_monsters.gd: Minsects lift off while chasing (hover 1.2 m, about 4 ft), fly at 24 ft/s (they run at 18), drop to about 1.7 ft to bite, settle when calm; wings flutter while up. Only the picture rises, the body stays on the ground so hits, steering and the chase limit behave as before. Spec keys "fly" and "fly_h". Not run in Godot.

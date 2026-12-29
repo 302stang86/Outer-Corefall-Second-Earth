@@ -11,7 +11,7 @@ extends Node3D
 #  - damage: the sheet's health, armour (percent of damage ignored), attack damage and seconds between attacks.
 # No experience points yet (the game has no level system); the value is kept in XP below for when it does.
 # NPCs: a monster attacks any person who comes inside its defend ring, and people can die (Npc.creature_hit; they come back home after 10 real minutes).
-# Minsects: a few (DAY_N) are about in daylight, the whole swarm at night (sunset to sunrise). Not done yet: Minsect flight (phase 2), a sell screen (phase 3).
+# Minsects: a few (DAY_N) are about in daylight, the whole swarm at night (sunset to sunrise). Minsects fly while they chase (phase 2). Not done yet: a sell screen (phase 3).
 
 const FT := 0.3048
 const KEEP_BODY := 180.0
@@ -34,7 +34,7 @@ const KINDS := {
 		"drops": [["claw", 1, 2], ["tooth", 1, 2]], "label": "Dromak"},
 	"minsect": {"n": 12, "hp": 25.0, "armor": 0.10, "walk": 16.0, "run": 18.0, "watch": 80.0, "warn": 40.0, "defend": 20.0,
 		"dmg": [4.0, 4.0], "gap": 1.0, "reach": 1.6, "hit_at": 0.25, "lunge": 0.0, "knock": 0.0, "respawn": 300.0, "xp": 6, "day_n": 2,
-		"size": Vector3(0.45, 0.9, 0.45), "swarm": true, "fights": true,
+		"size": Vector3(0.45, 0.9, 0.45), "swarm": true, "fights": true, "fly": 24.0, "fly_h": 1.2,
 		"zones": [[Vector2(520, 420), 300.0]],
 		"warn_clip": "Fists up", "attack_clip": "Jab", "attack2_clip": "Jab", "hit_clips": ["Hit_ head", "Hit"], "die_clip": "Collapse",
 		"face": {"Fists up": "Wings · Open", "Jab": "Wings · Flutter", "Hit_ head": "Wings · Flutter"}, "rest": "Wings · Fold",
@@ -173,6 +173,8 @@ class Monster extends CharacterBody3D:
 	var _face: AnimationPlayer
 	var _harvest: Interactable
 	var _lean := Basis()
+	var _air := 0.0                            # how high it hovers (metres), 0 = on the ground
+	var _flying := false
 
 	func _ready() -> void:
 		add_to_group("wildlife")
@@ -300,6 +302,10 @@ class Monster extends CharacterBody3D:
 	func _die() -> void:
 		alive = false
 		angry = false
+		_air = 0.0
+		_flying = false
+		if model != null:
+			model.position.y = 0.0
 		if player != null and player.credit:
 			host.main.add_xp(int(spec["xp"]))
 		remove_from_group("wildlife")
@@ -350,6 +356,10 @@ class Monster extends CharacterBody3D:
 	# Night Minsects are gone in daylight: hidden, not hittable, not attacking. They come back at sunset on a fresh spot.
 	func _sleep() -> void:
 		_dormant = true
+		_air = 0.0
+		_flying = false
+		if model != null:
+			model.position.y = 0.0
 		visible = false
 		collision_layer = 0
 		remove_from_group("wildlife")
@@ -425,6 +435,8 @@ class Monster extends CharacterBody3D:
 		var threat := _can_threat()
 		var zone_gap := _flat(global_position - _zone_centre()).length() - _zone_radius()
 		var run := float(spec["run"]) * ft
+		if spec.has("fly") and (_state == "chase" or _state == "attack"):
+			run = float(spec["fly"]) * ft          # Minsects take off to chase: faster than they run
 		# a person who comes inside the defend ring is attacked too (people can die: Npc.creature_hit)
 		_scan_t -= delta
 		if _scan_t <= 0.0:
@@ -548,6 +560,28 @@ class Monster extends CharacterBody3D:
 			"attack":
 				_attack_step(delta, foe_to, foe_d)
 		_ground(delta)
+		_fly_step(delta)
+
+	# Flight (Minsect): it lifts off while it chases, drops to biting height when it attacks and settles when it calms down.
+	# The body stays on the ground for collision; only the picture rises, so hits and steering behave as before.
+	func _fly_step(delta: float) -> void:
+		if not spec.has("fly") or model == null:
+			return
+		var want := 0.0
+		if _state == "chase":
+			want = float(spec["fly_h"])
+		elif _state == "attack":
+			want = float(spec["fly_h"]) * 0.45
+		var rate := 3.0 if want > _air else 1.5
+		_air = move_toward(_air, want, rate * delta)
+		var up := _air > 0.05
+		if up != _flying:
+			_flying = up
+			_look("Wings · Flutter" if up else String(spec.get("rest", "Face · Neutral")))
+		if up:
+			model.position.y = _air + sin(float(Time.get_ticks_msec()) * 0.02 + float(get_instance_id() % 7)) * 0.06
+		else:
+			model.position.y = 0.0
 
 	func _begin_attack(foe_d: float) -> void:
 		_state = "attack"
