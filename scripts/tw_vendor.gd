@@ -1,7 +1,8 @@
 extends CanvasLayer
 # Test World only: the merchant screen (Hollis in the restored repair shop). Prices are GP2 from data/item_prices.json (scripts/item_prices.gd).
 # Buy side: the shop sells Common supplies only. Sell side: it buys anything that has a price and is counted in main.inventory
-# (supplies, creature drops, ammunition). Selling or buying clothing, gear and weapons in the bag is not wired yet.
+# (supplies, creature drops, ammunition), clothing and gear in the bag (worn pieces must come off first), and carried guns.
+# Common clothing, gear and guns are for sale too. Creatures never drop GP2 (they drop items and quest items only).
 # Esc or Close leaves.
 
 const _P = preload("res://scripts/item_prices.gd")
@@ -9,6 +10,10 @@ const STOCK := ["ration", "cloth", "parts", "meat", "rounds"]      # Common supp
 const SELLABLE := ["ration", "cloth", "parts", "meat", "rounds", "kit", "repair_kit", "claw", "tooth", "stinger", "wing_plate"]
 const NAMES := {"ration": "Ration", "cloth": "Cloth", "parts": "Spare parts", "meat": "Raw meat", "rounds": "Rounds", "kit": "First aid kit",
 	"repair_kit": "Small repair kit", "claw": "Claw", "tooth": "Tooth", "stinger": "Stinger", "wing_plate": "Wing plate"}
+
+const GEAR_SLOTS := ["pants", "shirt", "footwear", "gloves", "head", "belt", "eyewear", "wrist"]     # Hollis stocks two Common pieces of each
+const COMMON_GUNS := ["holdout_pistol", "double_barrel", "salvage_rifle", "lever_rifle"]
+var _gear_stock: Array = []
 
 signal closed
 
@@ -71,21 +76,29 @@ func _build(who: String) -> void:
 	_refresh()
 
 func _column(parent: Node, title: String) -> VBoxContainer:
-	var c := VBoxContainer.new()
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.add_theme_constant_override("separation", 6)
-	parent.add_child(c)
+	var outer := VBoxContainer.new()
+	outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	outer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(outer)
 	var t := Label.new()
 	t.text = title
 	t.add_theme_font_size_override("font_size", 16)
 	t.add_theme_color_override("font_color", CyberDraw.TEXT)
-	c.add_child(t)
+	outer.add_child(t)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(sc)
+	var c := VBoxContainer.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.add_theme_constant_override("separation", 6)
+	sc.add_child(c)
 	return c
 
 func _refresh() -> void:
 	_gp_label.text = "You have %d GP2" % int(main.inventory.get("gp2", 0))
 	for box in [_buy_box, _sell_box]:
-		for ch in box.get_children().slice(1):
+		for ch in box.get_children():
 			ch.queue_free()
 	for k in STOCK:
 		var price: int = _P.buy_price(k)
@@ -95,6 +108,7 @@ func _refresh() -> void:
 		b.disabled = int(main.inventory.get("gp2", 0)) < price
 		b.pressed.connect(_buy.bind(k))
 		_buy_box.add_child(b)
+	_gear_and_guns()
 	var any := false
 	for k in SELLABLE:
 		var have := int(main.inventory.get(k, 0))
@@ -106,6 +120,21 @@ func _refresh() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(_sell.bind(k))
 		_sell_box.add_child(b)
+	var sc: Object = _screen()
+	if sc != null:
+		for it in (sc.stored as Array):
+			var key := str(it.get("id", ""))
+			if not _P.known(key):
+				continue
+			any = true
+			_row(_sell_box, "%s   sell for %d GP2" % [it["name"], _P.sell_price(key)], _sell_gear.bind(it))
+	var gu: Object = main._guns
+	if gu != null:
+		for slot in ["side", "long"]:
+			var g := str(gu.carried[slot])
+			if g != "" and _P.known(g):
+				any = true
+				_row(_sell_box, "%s (gun)   sell for %d GP2" % [gu.GUNS[g]["name"], _P.sell_price(g)], _sell_gun.bind(slot))
 	if not any:
 		var l := Label.new()
 		l.text = "Nothing to sell."
@@ -143,3 +172,101 @@ func _close() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	closed.emit()
 	queue_free()
+
+# ------------------------------------------------------------------ clothing, gear and guns
+func _screen() -> Object:
+	return main._gear.screen if main._gear != null else null
+
+func _row(box: Node, text: String, cb: Callable, off := false) -> void:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.disabled = off
+	b.pressed.connect(cb)
+	box.add_child(b)
+
+func _gear_and_guns() -> void:
+	var sc: Object = _screen()
+	var gp := int(main.inventory.get("gp2", 0))
+	if sc != null:
+		if _gear_stock.is_empty():
+			_gear_stock = _pick_gear(sc)
+		for it in _gear_stock:
+			var key := str(it["id"])
+			var price: int = _P.buy_price(key)
+			_row(_buy_box, "%s   %d GP2" % [it["name"], price], _buy_gear.bind(it), gp < price)
+	var gu: Object = main._guns
+	if gu != null:
+		for g in COMMON_GUNS:
+			if not gu.GUNS.has(g):
+				continue
+			var price: int = _P.buy_price(g)
+			_row(_buy_box, "%s (gun)   %d GP2" % [gu.GUNS[g]["name"], price], _buy_gun.bind(g), gp < price)
+
+# Two Common pieces of each slot that exist for the current character (a fixed pick, so the shop looks the same each visit).
+func _pick_gear(sc: Object) -> Array:
+	var d := _P._data()
+	var out: Array = []
+	var by_slot := {}
+	for id in (d["items"] as Dictionary):
+		var e: Dictionary = d["items"][id]
+		if e.get("rarity", "") != "C" or not GEAR_SLOTS.has(e.get("slot", "")):
+			continue
+		var it: Dictionary = main._gear._item(str(id))
+		if it.is_empty():
+			continue
+		var n: int = by_slot.get(e["slot"], 0)
+		if n < 2:
+			by_slot[e["slot"]] = n + 1
+			out.append(it.duplicate(true))
+	return out
+
+func _buy_gear(it: Dictionary) -> void:
+	var sc: Object = _screen()
+	var key := str(it["id"])
+	var price: int = _P.buy_price(key)
+	if int(main.inventory.get("gp2", 0)) < price:
+		return
+	if sc.stored.size() >= sc.inventory_slots():
+		_msg.text = "No free inventory slots."
+		return
+	main.inventory["gp2"] -= price
+	var mine: Dictionary = it.duplicate(true)
+	sc.store(mine)
+	_msg.text = "Bought %s for %d GP2. It is in your bag." % [it["name"], price]
+	_refresh()
+
+func _sell_gear(it: Dictionary) -> void:
+	var sc: Object = _screen()
+	var price: int = _P.sell_price(str(it["id"]))
+	sc.take_out(it)
+	main.inventory["gp2"] = int(main.inventory.get("gp2", 0)) + price
+	_msg.text = "Sold %s for %d GP2." % [it["name"], price]
+	_refresh()
+
+func _buy_gun(g: String) -> void:
+	var gu: Object = main._guns
+	var slot := "side" if gu.GUNS[g]["side"] else "long"
+	var price: int = _P.buy_price(g)
+	if int(main.inventory.get("gp2", 0)) < price:
+		return
+	if str(gu.carried[slot]) != "":
+		_msg.text = "You already carry a %s gun. Sell it first." % ("side" if slot == "side" else "long")
+		return
+	main.inventory["gp2"] -= price
+	gu.take(g)
+	_msg.text = "Bought the %s for %d GP2." % [gu.GUNS[g]["name"], price]
+	_refresh()
+
+func _sell_gun(slot: String) -> void:
+	var gu: Object = main._guns
+	var g := str(gu.carried[slot])
+	if g == "":
+		return
+	var price: int = _P.sell_price(g)
+	if gu.cur == g:
+		gu.put_away()
+	gu.carried[slot] = ""
+	main.inventory["gp2"] = int(main.inventory.get("gp2", 0)) + price
+	_msg.text = "Sold the %s for %d GP2." % [gu.GUNS[g]["name"], price]
+	_refresh()

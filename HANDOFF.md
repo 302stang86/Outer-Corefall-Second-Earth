@@ -738,3 +738,7 @@ In-game jumps (E at the Patrol) still bring Shela along; an MC-alone in-game jum
 - data/item_prices.json: a standard (base) price for all 19 supplies, 40 weapons and 627 clothing and gear items, generated from slot and rarity (Common x1, Uncommon x2.5, Rare x6, Legendary x15). rates.sell 0.4 (merchant pays) and rates.buy 1.25 (merchant charges) are PLACEHOLDERS: Mitchell's earlier planned selling adjustments were not found in the repo or uploads; edit the file when known. scripts/item_prices.gd reads it.
 - scripts/tw_vendor.gd: shop screen. Hollis sells Common supplies (ration, cloth, parts, meat, rounds) and buys supplies, creature drops and ammunition. Selling or buying clothing, gear and weapons is not wired yet. Opens from Hollis's dialogue once the shop quest is done (OPEN_VENDOR:hollis).
 - NOT run in Godot.
+
+## 2026-12-29 - Claude: Hollis's shop trades clothing, gear and guns; creature drop rule
+- tw_vendor.gd: Hollis now sells two Common pieces for each of eight slots (pants, shirt, footwear, gloves, head, belt, eyewear, wrist) plus four Common guns (holdout pistol, double barrel, salvage rifle, lever rifle), and buys clothing and gear stored in the bag, carried guns, supplies and creature drops. Worn pieces must come off first. A gun can only be bought into an empty gun slot (side or long). Prices come from data/item_prices.json. Columns scroll. NOT run in Godot.
+- Design rule (Mitchell, Dec 29): creatures never drop GP2. They drop equipment, items and quest-specific items only. GP2 comes from containers, caches and quest rewards.
