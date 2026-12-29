@@ -12,6 +12,20 @@
   ],
   "topics": [
     {
+      "id": "chat_clinic",
+      "prompt": "How are people holding up?",
+      "conditions": {},
+      "response": "Tired. Hungry. Jumpy at night. I do what I can with the bandages we've got.",
+      "once": true
+    },
+    {
+      "id": "chat_raid",
+      "prompt": "Did you see the raid?",
+      "conditions": {},
+      "response": "I treated the burns. Two of ours got hurt, one bad. The raiders came from the east and they didn't care who was in the way.",
+      "once": true
+    },
+    {
       "id": "bye",
       "prompt": "Take care.",
       "conditions": {},

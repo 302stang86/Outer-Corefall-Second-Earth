@@ -12,6 +12,46 @@
   ],
   "topics": [
     {
+      "id": "chat_farm",
+      "prompt": "How's the farm?",
+      "conditions": {},
+      "response": "Dry. The seeds are thin and the soil's tired. Shela's got more patience than I do.",
+      "once": true
+    },
+    {
+      "id": "chat_raid",
+      "prompt": "What do you remember about the raid?",
+      "conditions": {},
+      "response": "Dogs barking first. Then the lights from the east road. We hid in the pump shed. They didn't look twice at the farm, they wanted the shop. They never got through that door.",
+      "once": true
+    },
+    {
+      "id": "shop_ask",
+      "prompt": "What's the deal with the repair shop?",
+      "conditions": {
+        "shop_quest": false
+      },
+      "response": "Old Harlan's place. I know that shop. I can run it, but the door's chained and the hinge is seized. Find me three piles of scrap around the building, enough to cut the chain and free the hinge, and I'll get it open and running.",
+      "action": "SET_FLAG:shop_quest=asked"
+    },
+    {
+      "id": "shop_wait",
+      "prompt": "About the shop door.",
+      "conditions": {
+        "shop_quest": "asked"
+      },
+      "response": "Three piles of scrap, around the building. Then try the door."
+    },
+    {
+      "id": "shop_open",
+      "prompt": "How's the shop?",
+      "conditions": {
+        "shop_quest": "open"
+      },
+      "response": "Open. I only stock the common stuff, but I'll buy anything you bring me. Selling and buying comes next.",
+      "action": "SHOP_OPENED_TALK"
+    },
+    {
       "id": "bye",
       "prompt": "Take care.",
       "conditions": {},

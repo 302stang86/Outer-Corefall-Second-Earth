@@ -36,7 +36,7 @@ const SUPPLY := {
 const BOOL_KEYS := ["bat", "crowbar", "knife"]
 const WEAPON_KEYS := ["bat", "crowbar", "knife"]
 const HOTKEYABLE := ["ration", "kit"]      # hotkeys 3 and 4; hotkeys 1 and 2 are Weapon A and Weapon B
-const KEY_ITEMS := [["badge", "Badge"], ["device", "Device (damaged)"], ["radio", "Radio"], ["plank", "Plank"], ["vise", "Vise"], ["bolts", "Bolts"], ["jacket", "Jacket"]]
+const KEY_ITEMS := [["badge", "Badge"], ["device", "Device (damaged)"], ["radio", "Radio"], ["plank", "Plank"], ["vise", "Vise"], ["bolts", "Bolts"], ["jacket", "Jacket"], ["photo", "Family photo"], ["package", "Package for Rook"]]
 
 var main: Node = null
 var _left_cont := false              # true: the left pane shows the open container; false: it shows the character

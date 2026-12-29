@@ -12,6 +12,55 @@
   ],
   "topics": [
     {
+      "id": "chat_pond",
+      "prompt": "How are things out here?",
+      "conditions": {},
+      "response": "Pond's down and the pump's a bastard. We get by. Barely.",
+      "once": true
+    },
+    {
+      "id": "chat_raid",
+      "prompt": "What happened in the raid?",
+      "conditions": {},
+      "response": "Came at night. Took food, took tools, took the radio mast. Nobody died here, but some of us left what we owned in them houses east of the road. Burned most of it.",
+      "once": true
+    },
+    {
+      "id": "photo_ask",
+      "prompt": "Anything I can help with?",
+      "conditions": {
+        "photo_quest": false
+      },
+      "response": "...Yeah. There's a burned house in the east ruins, the one with the open door. Bedroom dresser. There's a photo in there of my family. I couldn't make myself go back in. Bring it to me?",
+      "action": "SET_FLAG:photo_quest=asked"
+    },
+    {
+      "id": "photo_wait",
+      "prompt": "About that photo.",
+      "conditions": {
+        "photo_quest": "asked"
+      },
+      "response": "The burned house, east ruins. Bedroom dresser. Take your time. Watch your step in there."
+    },
+    {
+      "id": "photo_turn",
+      "prompt": "I found your photo.",
+      "conditions": {
+        "photo_quest": "found"
+      },
+      "response": "...That's them. God. Thank you. Here, take these. It's not much.",
+      "action": "PHOTO_DONE",
+      "once": true
+    },
+    {
+      "id": "photo_after",
+      "prompt": "How's the photo?",
+      "conditions": {
+        "photo_quest": "done"
+      },
+      "response": "On the shelf where I can see it. I owe you."
+    },
+    {
       "id": "bye",
       "prompt": "Take care.",
       "conditions": {},

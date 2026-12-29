@@ -12,6 +12,46 @@
   ],
   "topics": [
     {
+      "id": "chat_work",
+      "prompt": "How's the building going?",
+      "conditions": {},
+      "response": "Roofs leak, walls lean. Everything's held together with scrap and spite. We'll live.",
+      "once": true
+    },
+    {
+      "id": "chat_raid",
+      "prompt": "Tell me about the raid.",
+      "conditions": {},
+      "response": "They hit the east road first. Smashed gates, took what they could carry, and lit a house on the way out. I rebuilt the fence. I didn't rebuild that house.",
+      "once": true
+    },
+    {
+      "id": "package_ask",
+      "prompt": "Need anything delivered?",
+      "conditions": {
+        "package_quest": false,
+        "rook_keeper": true
+      },
+      "response": "Actually, yeah. Rook keeps the graveyard now. I've got a bundle of cloth and wire he asked for. Can you run it over?",
+      "action": "PACKAGE_GIVE"
+    },
+    {
+      "id": "package_wait",
+      "prompt": "The package.",
+      "conditions": {
+        "package_quest": "carrying"
+      },
+      "response": "Cemetery, south gate. Rook's usually walking the path."
+    },
+    {
+      "id": "package_done",
+      "prompt": "Rook got the package.",
+      "conditions": {
+        "package_quest": "done"
+      },
+      "response": "Good. He's a pain, but he works hard. Thanks."
+    },
+    {
       "id": "bye",
       "prompt": "Take care.",
       "conditions": {},

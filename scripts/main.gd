@@ -30,7 +30,7 @@ var xp := 0                        # experience toward the next level
 var day := WorldData.START_DAY
 var stage := Stage.INTRO
 var found: Dictionary = {}
-var inventory := {"bat": false, "crowbar": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "cloth": 0, "rounds": 0, "parts": 0, "meat": 0, "repair_kit": 0, "claw": 0, "tooth": 0, "stinger": 0, "wing_plate": 0}
+var inventory := {"bat": false, "crowbar": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "photo": false, "package": false, "cloth": 0, "rounds": 0, "parts": 0, "meat": 0, "repair_kit": 0, "claw": 0, "tooth": 0, "stinger": 0, "wing_plate": 0}
 var selected_slot := 0
 # Real game quick slots (Mitchell, Dec 28): 1 and 2 are Weapon A and Weapon B (set on the inventory screen), 3 and 4 are consumables
 # dragged there on the inventory screen. The Test World keeps the older fixed slots.
@@ -277,6 +277,8 @@ var _gear = null
 var _guns = null
 const _Ship = preload("res://scripts/tw_ship.gd")
 const _WreckGraves = preload("res://scripts/tw_wreck_graves.gd")
+const _Side = preload("res://scripts/tw_side_quests.gd")
+var _side = null
 var _ship = null                 # Test World only: the crater transfer ship (Aurelian Patrol) at the repair shop
 func _add_gear(saved := {}) -> void:
 	if _gear != null:
@@ -325,6 +327,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_gear = _Gear.spawn(self, crater, player)         # test chests near Shela's house and the backpack in the shed
 		_guns = _Guns.spawn(self, crater, player)         # aiming, firing, ammunition and reloading, with a bench and practice targets
 		_WreckGraves.build(crater)                         # Test World only: fresh crew graves at the wreck (no headstones) instead of covered bodies
+		_side = _Side.spawn(self, crater, player, _ruin_homes, _gear)   # Test World only: Rook as keeper, the burned house, Tobias, Brenna and Hollis quests
 		_ship = _Ship.spawn(self, crater, player)         # the Patrol at the repair shop: E opens the world map, then the arrival scene
 	else:
 		player.global_position = test_world.spawn_point
@@ -1232,7 +1235,8 @@ func _sync_flags() -> void:
 
 func _set_flag_action(arg: String) -> void:
 	var bits := arg.split("=", true, 1)
-	GameState.set_flag(bits[0], (bits[1] if bits.size() > 1 else "true") == "true")
+	var v: String = bits[1] if bits.size() > 1 else "true"
+	GameState.set_flag(bits[0], true if v == "true" else (false if v == "false" else v))      # SET_FLAG:name=text also works (text flags like photo_quest=asked)
 
 func _rook_leaves() -> void:
 	rook_resolved = true

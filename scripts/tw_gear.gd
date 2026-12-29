@@ -225,6 +225,36 @@ func _build_toolbox() -> void:
 	add_child(spot)
 	spot.global_position = at + Vector3(0, 0.25, 0)
 
+# A searchable container added from outside (the burned house, side quests). ids are equipment ids; the container only holds what exists
+# in the catalogue for the current character. model_name may be "" when the furniture is already in a building model. on_open (optional)
+# is called each time just before the screen opens, with the Player.
+func add_world_chest(cname: String, ids: Array, cap: int, model_name: String, at: Vector3, yaw: float, prompt: String, on_open := Callable()) -> Node3D:
+	var list: Array = []
+	for id in ids:
+		var it := _item(String(id))
+		if not it.is_empty():
+			list.append(it)
+	screen._chests.append({"name": cname, "list": list, "cap": cap})
+	var index: int = screen._chests.size() - 1
+	var holder := Node3D.new()
+	add_child(holder)
+	holder.global_position = at
+	holder.rotation.y = yaw
+	if model_name != "":
+		var model := ModelUtil.spawn(model_name)
+		if model != null:
+			holder.add_child(model)
+	var spot := Interactable.new()
+	spot.prompt = prompt
+	spot.one_shot = false
+	spot.position = Vector3(0, 0.6, 0)
+	spot.on_interact = func(p):
+		if on_open.is_valid():
+			on_open.call(p)
+		_open(p, index)
+	holder.add_child(spot)
+	return holder
+
 # Shela has offered the clothes: the wardrobe can be opened now.
 func enable_wardrobe(on := true) -> void:
 	wardrobe_on = on

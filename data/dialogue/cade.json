@@ -28,6 +28,20 @@
       "response": "Not the first time. Lit, then dark, then gone. It never comes down. Not yet."
     },
     {
+      "id": "chat_watch",
+      "prompt": "What do you see from the rim?",
+      "conditions": {},
+      "response": "Mostly dark. Sometimes a light moving far off. I don't like it.",
+      "once": true
+    },
+    {
+      "id": "chat_raid",
+      "prompt": "You were watching the night of the raid, right?",
+      "conditions": {},
+      "response": "I saw them. Six, maybe eight. They came in low and quiet. By the time I yelled, they were already through the east gate. I'll never forgive myself for that.",
+      "once": true
+    },
+    {
       "id": "bye",
       "prompt": "Take care.",
       "conditions": {},
