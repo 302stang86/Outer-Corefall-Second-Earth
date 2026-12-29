@@ -713,3 +713,4 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 ## 2026-12-29 (Claude) - Wrecked quad replaces the roadside tractor
 - landmarks.gd: the burned tractor at (-68, 560) ft is now a wrecked quad (assets/models/tw_quad_wreck.glb, built from tw_quad_bike.glb with a script: flipped onto its side, burned colours, front-right wheel torn off and lying nearby). One solid box for collision. Examine text changed. tw_tractor.glb is no longer used.
 - Not seen in Godot.
+- 2026-12-29: RULE (Mitchell): no object is placed in the real game until it has been stylized and approved. New or changed props go into the Test World first. Open items still plain: planted crop sprouts (quest2.gd _make_sprout), night passing ship (free_play.gd _start_ship), shed floor patch (main.gd _shed_floor_patch). Handoff for these three written for ChatGPT.
