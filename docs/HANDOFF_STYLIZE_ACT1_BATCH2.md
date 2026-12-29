@@ -42,5 +42,15 @@ Three plain dirt mounds with no headstones (tw_grave_mound_a/b/c_v1.glb, Claude 
 ## 6. Rook at the cemetery
 No new model. If ChatGPT wants, a small groundskeeper look for Rook: a work apron or old canvas jacket using existing CB-human clothing is Claude's job, so ChatGPT only needs to say so in the handoff.
 
+## 7. Needs no art
+The Hollis shop screen (buy and sell menus) and the quest logic for Tobias (photo), Brenna (package), Hollis (shop restoration) and Rook (cemetery keeper) are menus and code only. Claude handles them. They depend on items 1 to 5 above.
+
+## Suggested order
+1. Burned house materials and decals (unlocks the photo, ring and gloves quest).
+2. Three containers.
+3. Family photo and package icons.
+4. Fresh graves soil.
+5. Shop door, chain and scrap piles.
+
 ## Delivery
 One zip, a handoff entry (what changed, which file replaces which), and an updated file list. Claude will test everything in the Test World before Mitchell decides what moves to the real game.
