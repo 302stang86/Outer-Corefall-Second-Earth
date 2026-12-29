@@ -62,6 +62,8 @@ func _ready() -> void:
 	await get_tree().create_timer(1.5).timeout        # the ground and buildings must exist in the physics world before animals are placed
 	for key in SPECIES:
 		var sp: Dictionary = SPECIES[key]
+		if key == "wolf" and not GameState.test_play:
+			continue            # Mitchell: a crater has wolves or foxes, never both. The first crater keeps its foxes (the Test World keeps both)
 		for i in int(sp["n"]):
 			_make(key, i % (sp["zones"] as Array).size(), true)
 
@@ -399,6 +401,16 @@ class Animal extends CharacterBody3D:
 			_t = 3.0
 			_prey = null
 			return 0.0
+		if _prey == player and spec.has("aggro"):
+			# Mitchell: a chase ends once the hunter is 150 ft past the edge of its own wander zone; it walks back and rests a while
+			var zn: Array = (spec["zones"] as Array)[zone]
+			var out := Vector2(global_position.x, global_position.z).distance_to((zn[0] as Vector2) * FT) - float(zn[1]) * FT
+			if out > 150.0 * FT:
+				_state = "idle"
+				_t = 3.0
+				_prey = null
+				_cool_until = float(Time.get_ticks_msec()) + 30000.0
+				return 0.0
 		_dir = _steer(to.normalized()) if d > 0.01 else _dir
 		if d < 1.5:
 			if an != null:

@@ -15,7 +15,7 @@ const WEAPONS := {
 	"astral_judgment": "L", "bat": "C", "crowbar": "C", "knife": "C",
 }
 const SUPPLIES := {
-	"kit": "U", "ration": "C", "cloth": "C", "rounds": "C", "parts": "C", "meat": "C", "repair_kit": "U", "light": "C",
+	"kit": "U", "ration": "C", "cloth": "C", "rounds": "C", "parts": "C", "meat": "C", "repair_kit": "U", "light": "C", "claw": "U", "tooth": "U", "stinger": "C", "wing_plate": "C",
 	"rifle": "C", "shell": "C", "rivet": "C", "spike": "U", "heavy": "R", "cell": "R", "slug": "R",
 }
 const ITEMS := {

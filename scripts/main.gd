@@ -28,7 +28,7 @@ var hour := WorldData.START_HOUR
 var day := WorldData.START_DAY
 var stage := Stage.INTRO
 var found: Dictionary = {}
-var inventory := {"bat": false, "crowbar": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "cloth": 0, "rounds": 0, "parts": 0, "meat": 0, "repair_kit": 0}
+var inventory := {"bat": false, "crowbar": false, "knife": false, "kit": 0, "ration": 0, "badge": false, "device": false, "radio": false, "seed": 0, "feed": 0, "plank": false, "vise": false, "bolts": false, "jacket": false, "cloth": 0, "rounds": 0, "parts": 0, "meat": 0, "repair_kit": 0, "claw": 0, "tooth": 0, "stinger": 0, "wing_plate": 0}
 var selected_slot := 0
 # Real game quick slots (Mitchell, Dec 28): 1 and 2 are Weapon A and Weapon B (set on the inventory screen), 3 and 4 are consumables
 # dragged there on the inventory screen. The Test World keeps the older fixed slots.
@@ -233,6 +233,7 @@ const _RuinHomes = preload("res://scripts/tw_ruin_homes.gd")
 const _Cemetery = preload("res://scripts/tw_cemetery.gd")
 # By file path, not by name: a new script's name is unknown until the Godot editor has scanned it.
 const _Natives = preload("res://scripts/tw_natives.gd")
+const _Monsters = preload("res://scripts/tw_monsters.gd")
 const _Gear = preload("res://scripts/tw_gear.gd")
 const _Guns = preload("res://scripts/tw_guns.gd")
 var _painted = null   # painted-look preview (Test World only); L swaps it on and off
@@ -252,7 +253,8 @@ func _add_gear(saved := {}) -> void:
 	# the crowbar is in the toolbox in the shed now (tw_gear.gd)
 	# Guns, the practice bench and the firing range are Test World only (Mitchell, Dec 28): not built in the real game.
 	# A save made while they existed still loads; its "guns" entry is simply not used.
-	_Natives.spawn(self, crater, player, true)
+	# Act 1 monsters (Dromak, Minsect) with attacks and drops. Vaelith and the Alegsa are Act 2 and are not in the real game for now.
+	_Monsters.spawn(self, crater, player)
 
 func _on_start_test_world(g: String, full: bool = false) -> void:
 	GameState.gender = g
@@ -841,7 +843,7 @@ func _slot4_text() -> String:
 		bits.append("Seeds x%d" % int(inventory["seed"]))
 	if int(inventory.get("feed", 0)) > 0:
 		bits.append("Goat feed")
-	for k in [["parts", "Parts"], ["cloth", "Cloth"], ["rounds", "Rounds"], ["meat", "Raw meat"]]:
+	for k in [["parts", "Parts"], ["cloth", "Cloth"], ["rounds", "Rounds"], ["meat", "Raw meat"], ["claw", "Claws"], ["tooth", "Teeth"], ["stinger", "Stingers"], ["wing_plate", "Wing plates"]]:
 		if int(inventory.get(k[0], 0)) > 0:
 			bits.append("%s x%d" % [k[1], int(inventory[k[0]])])
 	return ", ".join(bits)
@@ -1494,7 +1496,7 @@ func _apply_save(d: Dictionary) -> void:
 	var inv: Dictionary = d.get("inventory", {})
 	for k in inventory.keys():
 		if inv.has(k):
-			inventory[k] = int(inv[k]) if (k in ["kit", "ration", "seed", "feed", "cloth", "rounds", "parts", "meat", "repair_kit"]) else bool(inv[k])
+			inventory[k] = int(inv[k]) if (k in ["kit", "ration", "seed", "feed", "cloth", "rounds", "parts", "meat", "repair_kit", "claw", "tooth", "stinger", "wing_plate"]) else bool(inv[k])
 	rook_resolved = bool(d.get("rook_resolved", false))
 	rook_path = String(d.get("rook_path", ""))
 	hour = float(d.get("hour", hour))

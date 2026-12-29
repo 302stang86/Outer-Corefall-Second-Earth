@@ -22,6 +22,10 @@ const SUPPLY := {
 	"parts": ["Spare parts", 0.25, 10, Color("7b8a73")],
 	"meat": ["Raw meat", 1.0, 5, Color("b04a4a")],
 	"repair_kit": ["Small repair kit", 2.0, 1, Color("4f9db3")],
+	"claw": ["Claw (sell)", 0.3, 10, Color("c9c2a6")],
+	"tooth": ["Tooth (sell)", 0.2, 10, Color("e6e0cf")],
+	"stinger": ["Stinger (sell)", 0.1, 10, Color("8bb36a")],
+	"wing_plate": ["Wing plate (sell)", 0.2, 10, Color("6aa6c7")],
 }
 const BOOL_KEYS := ["bat", "crowbar", "knife"]
 const WEAPON_KEYS := ["bat", "crowbar", "knife"]

@@ -1,0 +1,505 @@
+extends Node3D
+# Act 1 monsters in the real game: Dromak and Minsect (Outer_Corefall_Creature_Stats_v1.xlsx, Mitchell's edits and answers, Dec 28).
+# Vaelith and the three Alegsa are Act 2 and are not here. Models: assets/models/<key>.glb (PC only). A missing model is skipped.
+#
+# The rules, all from the sheet:
+#  - watch ring: it turns to follow the player. Warn ring: a threat display (and a step back for the Dromak). Defend ring: it attacks.
+#  - any hit (bat, knife, quad, gun) makes it attack at once; one Minsect hit makes the whole swarm attack.
+#  - it never retreats from a fight. It stops chasing once it is 150 ft past the edge of its own wander zone, walks back and heals.
+#  - it never attacks the player on or near the story places (TwWildlife.story_safe), the same rule as the wolf.
+#  - everything dies and respawns. The body stays 3 real minutes unless harvested. Drops are things to sell, no crafting.
+#  - damage: the sheet's health, armour (percent of damage ignored), attack damage and seconds between attacks.
+# No experience points yet (the game has no level system); the value is kept in XP below for when it does.
+# Not done yet: attacks on NPCs (they stay unhurt), day and night activity, Minsect flight.
+
+const FT := 0.3048
+const KEEP_BODY := 180.0
+const ACTIVE_RADIUS := 150.0           # metres: farther than this a monster is frozen and hidden
+const SHOW_RADIUS := 80.0              # metres: farther than this it is not drawn
+const CHASE_PAST := 150.0              # feet past the edge of its wander zone
+const WANDER_SPEED := 1.3              # metres a second while it wanders
+const LOOPS := ["Idle", "Walk", "Run", "Stalk", "Walk back", "Turn left", "Turn right", "Crouch_ still"]
+const LIFT := {"dromak": Color(1.42, 1.50, 1.52), "minsect": Color(1.75, 1.95, 2.10)}
+
+# n = how many, zones = [centre in feet, radius in feet], walk and run in feet a second, rings in feet, dmg = [attack 1, attack 2],
+# gap = seconds between attacks, reach = metres at which it starts an attack, hit_at = seconds into the attack clip when it lands.
+const KINDS := {
+	"dromak": {"n": 2, "hp": 70.0, "armor": 0.30, "walk": 14.0, "run": 22.0, "watch": 90.0, "warn": 60.0, "defend": 30.0,
+		"dmg": [12.0, 8.0], "gap": 1.6, "reach": 4.6, "hit_at": 0.35, "lunge": 7.0, "knock": 0.4, "respawn": 900.0, "xp": 40,
+		"size": Vector3(1.0, 1.2, 1.9), "swarm": false,
+		"zones": [[Vector2(-640, 120), 260.0], [Vector2(690, -330), 240.0]],
+		"warn_clip": "Threat", "attack_clip": "Bite lunge", "attack2_clip": "Bite", "hit_clips": ["Hit"], "die_clip": "Collapse",
+		"face": {"Threat": "Face · Full roar", "Bite lunge": "Face · Attack sequence", "Hit": "Face · Injured", "Collapse": "Face · Asleep", "Stalk": "Face · Suspicious"},
+		"drops": [["claw", 1, 2], ["tooth", 1, 2]], "label": "Dromak"},
+	"minsect": {"n": 6, "hp": 25.0, "armor": 0.10, "walk": 16.0, "run": 18.0, "watch": 80.0, "warn": 40.0, "defend": 20.0,
+		"dmg": [4.0, 4.0], "gap": 1.0, "reach": 1.6, "hit_at": 0.25, "lunge": 0.0, "knock": 0.0, "respawn": 300.0, "xp": 6,
+		"size": Vector3(0.45, 0.9, 0.45), "swarm": true,
+		"zones": [[Vector2(520, 420), 300.0]],
+		"warn_clip": "Fists up", "attack_clip": "Jab", "attack2_clip": "Jab", "hit_clips": ["Hit_ head", "Hit"], "die_clip": "Collapse",
+		"face": {"Fists up": "Wings · Open", "Jab": "Wings · Flutter", "Hit_ head": "Wings · Flutter"}, "rest": "Wings · Fold",
+		"drops": [["stinger", 1, 1], ["wing_plate", 1, 1]], "label": "Minsect"},
+}
+const DROP_NAMES := {"claw": "claw", "tooth": "tooth", "stinger": "stinger", "wing_plate": "wing plate"}
+
+var main: Node
+var crater: Crater
+var player: Player
+var _respawn: Array = []               # [seconds left, kind, zone index]
+var _rng := RandomNumberGenerator.new()
+
+static func spawn(m: Node, c: Crater, p: Player) -> Node3D:
+	var n = new()
+	n.main = m
+	n.crater = c
+	n.player = p
+	m.add_child(n)
+	return n
+
+func _ready() -> void:
+	_rng.randomize()
+	await get_tree().create_timer(1.9).timeout        # the ground and buildings must be in the physics world first
+	for key in KINDS:
+		var k: Dictionary = KINDS[key]
+		for i in int(k["n"]):
+			_make(key, i % (k["zones"] as Array).size(), true)
+
+func _process(delta: float) -> void:
+	for r in _respawn.duplicate():
+		r[0] -= delta
+		if r[0] <= 0.0:
+			if _make(r[1], r[2], false):
+				_respawn.erase(r)
+			else:
+				r[0] = 10.0
+
+func gone(m) -> void:
+	_respawn.append([float(m.spec["respawn"]), m.key, m.zone])
+
+func _make(key: String, zi: int, first: bool) -> bool:
+	var spot := _free_spot(key, zi, 40.0 if first else 90.0)
+	if spot == Vector3.INF:
+		return false
+	var body := ModelUtil.spawn(key, true)
+	if body == null:
+		push_warning("TwMonsters: assets/models/%s.glb is missing" % key)
+		return true            # nothing to show: do not try again
+	var m := Monster.new()
+	m.key = key
+	m.zone = zi
+	m.spec = KINDS[key]
+	m.host = self
+	m.player = player
+	m.model = body
+	m.position = spot + Vector3(0, 0.1, 0)
+	add_child(m)
+	return true
+
+# A dry, open, ground-level spot inside a zone, away from the story places and at least min_player metres from the player.
+func _free_spot(key: String, zi: int, min_player: float) -> Vector3:
+	var z: Array = ((KINDS[key] as Dictionary)["zones"] as Array)[zi]
+	var space := (crater.get_world_3d() as World3D).direct_space_state
+	for _t in 30:
+		var a := _rng.randf() * TAU
+		var r := sqrt(_rng.randf()) * float(z[1])
+		var pf: Vector2 = (z[0] as Vector2) + Vector2.from_angle(a) * r
+		if not TwWildlife.walkable(pf):
+			continue
+		var p := Vector3(pf.x * FT, 0.0, pf.y * FT)
+		if TwWildlife.story_safe(p):
+			continue
+		p.y = crater.terrain.height_at(p.x, p.z)
+		if player != null and p.distance_to(player.global_position) < min_player:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 40, 0), p - Vector3(0, 6, 0))
+		q.collision_mask = 1
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			continue
+		var col: Object = hit["collider"]
+		if not (col is Node and (col as Node).is_in_group("terrain")):
+			continue
+		p.y = (hit["position"] as Vector3).y
+		return p
+	return Vector3.INF
+
+func harvested(m) -> void:
+	var said: Array = []
+	for d in m.spec["drops"]:
+		var n: int = _rng.randi_range(int(d[1]), int(d[2]))
+		if n <= 0:
+			continue
+		var k: String = d[0]
+		main.inventory[k] = int(main.inventory.get(k, 0)) + n
+		said.append("%s x%d" % [DROP_NAMES.get(k, k), n])
+	if not said.is_empty():
+		main._say("Collected: " + ", ".join(said), 3.5)
+		main._refresh_slots()
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+class Monster extends CharacterBody3D:
+	var key := ""
+	var zone := 0
+	var spec: Dictionary = {}
+	var host                                   # the TwMonsters node (untyped: calls its own functions)
+	var player: Player
+	var model: Node3D
+	var alive := true
+	var hp := 10.0
+	var angry := false                         # hit, or the player stayed in the defend ring: it attacks until it gives up
+	var _state := "idle"                       # idle, walk, watch, warn, backoff, chase, attack, return
+	var _t := 2.0
+	var _target := Vector3.ZERO
+	var _warn_t := 0.0
+	var _cool := 0.0                           # no new threat display until this runs out
+	var _atk_t := 0.0                          # seconds since the attack began; negative while waiting for the next one
+	var _atk_hit := false
+	var _atk_num := 0
+	var _hurt_t := 0.0
+	var _check := 0.0
+	var _active := true
+	var _body_t := 0.0
+	var _body: AnimationPlayer
+	var _face: AnimationPlayer
+	var _harvest: Interactable
+	var _lean := Basis()
+
+	func _ready() -> void:
+		add_to_group("wildlife")
+		add_to_group(key)
+		collision_layer = 4          # the player never collides with monsters; they still stand on and are stopped by layer 1
+		collision_mask = 1
+		floor_snap_length = 0.7
+		floor_max_angle = deg_to_rad(50.0)
+		hp = float(spec["hp"])
+		var sz: Vector3 = spec["size"]
+		var cap := CapsuleShape3D.new()
+		cap.radius = minf(sz.x, sz.z) * 0.5
+		cap.height = maxf(sz.y, cap.radius * 2.0 + 0.05)
+		var cs := CollisionShape3D.new()
+		cs.shape = cap
+		cs.position.y = cap.height * 0.5
+		add_child(cs)
+		add_child(model)
+		# The crater's light is much more contrasty than Creature Studio's, so the painted colours are lifted to match the approved art.
+		var lift: Color = LIFT[key]
+		for mi in model.find_children("*", "MeshInstance3D", true, false):
+			if String(mi.name).begins_with("Fur"):
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for s in mi.mesh.get_surface_count():
+				var mat = mi.get_active_material(s)
+				if mat is BaseMaterial3D:
+					mat = mat.duplicate()
+					mat.albedo_color = Color(lift.r, lift.g, lift.b, mat.albedo_color.a)
+					mi.set_surface_override_material(s, mat)
+		_body = ModelUtil.find_player(model)
+		if _body != null:
+			for clip in _body.get_animation_list():
+				_body.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if String(clip) in LOOPS else Animation.LOOP_NONE
+			# Expressions (and the Minsect's wings) run on a second player on top of whatever the body does.
+			_face = AnimationPlayer.new()
+			_body.get_parent().add_child(_face)
+			_face.root_node = _face.get_path_to(_body.get_node(_body.root_node))
+			for lib in _body.get_animation_library_list():
+				_face.add_animation_library(lib, _body.get_animation_library(lib))
+			_look(String(spec.get("rest", "Face · Neutral")))
+		rotation.y = randf() * TAU
+		_t = randf_range(0.5, 3.0)
+		_play("Idle")
+
+	# ------------------------------------------------------------------ pictures
+	func _play(clip: String, fade := 0.3) -> void:
+		if _body != null and _body.has_animation(clip) and _body.current_animation != clip:
+			_body.play(clip, fade)
+
+	func _play_once(clip: String, fade := 0.08) -> float:
+		if _body == null or not _body.has_animation(clip):
+			return 0.0
+		_body.stop(true)
+		_body.play(clip, fade)
+		var f: Dictionary = spec["face"]
+		if f.has(clip):
+			_look(f[clip])
+		return _body.get_animation(clip).length
+
+	func _look(clip: String) -> void:
+		if _face != null and _face.has_animation(clip):
+			_face.play(clip, 0.2)
+
+	func _flat(v: Vector3) -> Vector3:
+		return Vector3(v.x, 0.0, v.z)
+
+	# ------------------------------------------------------------------ zone and ground
+	func _zone_centre() -> Vector3:
+		var z: Array = (spec["zones"] as Array)[zone]
+		var c: Vector2 = z[0]
+		return Vector3(c.x * FT, 0.0, c.y * FT)
+
+	func _zone_radius() -> float:
+		return float(((spec["zones"] as Array)[zone] as Array)[1]) * FT
+
+	func _bad(p: Vector3) -> bool:
+		return not TwWildlife.walkable(Vector2(p.x, p.z) / TwWildlife.FT)
+
+	func _steer(want: Vector3) -> Vector3:
+		var d := want
+		for i in 8:
+			if not _bad(global_position + d * 1.6):
+				return d
+			d = want.rotated(Vector3.UP, (1 if i % 2 == 0 else -1) * (0.5 + 0.35 * (i / 2)))
+		return -want
+
+	func _pick_target() -> void:
+		var z: Array = (spec["zones"] as Array)[zone]
+		for _i in 12:
+			var pf: Vector2 = (z[0] as Vector2) + Vector2.from_angle(randf() * TAU) * sqrt(randf()) * float(z[1])
+			var p := Vector3(pf.x * FT, 0.0, pf.y * FT)
+			if TwWildlife.walkable(pf) and not TwWildlife.story_safe(p):
+				_target = p
+				return
+		_target = _zone_centre()
+
+	# ------------------------------------------------------------------ being hit
+	func take_hit(amount: float, from: Vector3) -> void:
+		if not alive:
+			return
+		hp -= amount * (1.0 - float(spec["armor"]))
+		if hp <= 0.0:
+			_die()
+			return
+		angry = true
+		if bool(spec["swarm"]):
+			for o in get_tree().get_nodes_in_group(key):
+				var mo := o as Monster
+				if mo != null and mo.alive and mo.global_position.distance_to(global_position) < 60.0:
+					mo.angry = true
+		if _state != "attack":
+			_hurt_t = 0.35
+			for c in spec["hit_clips"]:
+				if _body != null and _body.has_animation(c):
+					_play_once(c)
+					break
+		if _state != "attack":
+			_state = "chase"
+
+	func shove(v: Vector3) -> void:
+		if alive:
+			move_and_collide(v)
+
+	func _die() -> void:
+		alive = false
+		angry = false
+		remove_from_group("wildlife")
+		remove_from_group(key)
+		add_to_group("wildlife_dead")
+		collision_layer = 0
+		velocity = Vector3.ZERO
+		_body_t = KEEP_BODY
+		var clip_len := _play_once(String(spec["die_clip"]), 0.1)
+		if clip_len <= 0.0:
+			model.rotation.z = PI * 0.5
+		_harvest = Interactable.new()
+		_harvest.prompt = "Collect from " + String(spec["label"]).to_lower()
+		_harvest.position = Vector3(0, 0.5, 0)
+		_harvest.on_interact = _harvested
+		add_child(_harvest)
+
+	func _harvested(_p: Player) -> void:
+		host.harvested(self)
+		_remove()
+
+	func _remove() -> void:
+		host.gone(self)
+		queue_free()
+
+	# ------------------------------------------------------------------ the brain
+	func _can_threat() -> bool:
+		return player != null and not player.dead and not TwWildlife.story_safe(player.global_position)
+
+	func _move(dir: Vector3, speed: float, delta: float, face_dir := Vector3.ZERO) -> void:
+		var d := _flat(dir)
+		if d.length() > 0.01 and speed > 0.0:
+			d = _steer(d.normalized())
+		var h := d * speed
+		velocity.x = h.x
+		velocity.z = h.z
+		velocity.y = velocity.y - 14.0 * delta if not is_on_floor() else -1.0
+		move_and_slide()
+		var fd := _flat(face_dir) if face_dir != Vector3.ZERO else d
+		if fd.length() > 0.01:
+			rotation.y = lerp_angle(rotation.y, atan2(fd.x, fd.z), minf(8.0 * delta, 1.0))
+
+	func _face_player(delta: float) -> void:
+		var to := _flat(player.global_position - global_position)
+		if to.length() > 0.01:
+			rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), minf(4.0 * delta, 1.0))
+
+	func _physics_process(delta: float) -> void:
+		if not alive:
+			_body_t -= delta
+			_ground(delta)
+			if _body_t <= 0.0:
+				_remove()
+			return
+		_check -= delta
+		if _check <= 0.0:
+			_check = 0.5
+			var far := player != null and global_position.distance_to(player.global_position) > ACTIVE_RADIUS
+			if far == _active:
+				_active = not far
+				visible = _active
+				if _body != null:
+					_body.active = _active
+				if _face != null:
+					_face.active = _active
+			if _active and player != null:
+				visible = global_position.distance_to(player.global_position) < SHOW_RADIUS
+		if not _active:
+			return
+		_cool = maxf(_cool - delta, 0.0)
+		_hurt_t = maxf(_hurt_t - delta, 0.0)
+		var ft := FT
+		var to_p := Vector3.ZERO
+		var dist := 1e9
+		if player != null:
+			to_p = _flat(player.global_position - global_position)
+			dist = to_p.length()
+		var threat := _can_threat()
+		var zone_gap := _flat(global_position - _zone_centre()).length() - _zone_radius()
+		var run := float(spec["run"]) * ft
+		# the player left, died or reached a safe place: it calms down and goes home
+		if angry and not threat:
+			angry = false
+			_state = "return"
+		# too far from home: it gives up the chase
+		if angry and zone_gap > CHASE_PAST * ft:
+			angry = false
+			_state = "return"
+		if not threat and (_state == "watch" or _state == "warn"):
+			_state = "idle"
+			_t = 1.0
+		# stepping into the defend ring is the same as hitting it
+		if threat and not angry and dist <= float(spec["defend"]) * ft and _state != "return":
+			angry = true
+		if angry and _state != "attack" and _state != "chase":
+			_state = "chase"
+		if not angry and threat and _state != "return" and _state != "backoff" and _state != "attack":
+			if dist <= float(spec["warn"]) * ft and _cool <= 0.0:
+				if _state != "warn":
+					_state = "warn"
+					_warn_t = 0.0
+					_play_once(String(spec["warn_clip"]), 0.15)
+			elif dist <= float(spec["watch"]) * ft and _state != "warn":
+				_state = "watch"
+			elif _state == "watch":
+				_state = "idle"
+				_t = 1.0
+			elif _state == "warn" and dist > float(spec["warn"]) * ft * 1.2:
+				_state = "idle"
+				_t = 1.0
+		var hurt_k := 0.3 if _hurt_t > 0.0 else 1.0
+		match _state:
+			"idle":
+				_move(Vector3.ZERO, 0.0, delta)
+				_play("Idle")
+				_t -= delta
+				if _t <= 0.0:
+					_pick_target()
+					_state = "walk"
+			"walk":
+				var tt := _flat(_target - global_position)
+				if tt.length() < 1.5:
+					_state = "idle"
+					_t = randf_range(2.0, 6.0)
+					_move(Vector3.ZERO, 0.0, delta)
+				else:
+					_move(tt, WANDER_SPEED, delta)
+					_play("Walk")
+			"watch":
+				_move(Vector3.ZERO, 0.0, delta)
+				_face_player(delta)
+				_play("Idle")
+			"warn":
+				_move(Vector3.ZERO, 0.0, delta)
+				_face_player(delta)
+				_warn_t += delta
+				if _warn_t > 4.0:
+					# the display is over: it steps away from the player for a few seconds, then goes back to what it was doing
+					_state = "backoff"
+					_warn_t = 0.0
+					_cool = 12.0
+			"backoff":
+				_warn_t += delta
+				_move(-to_p, WANDER_SPEED * 1.5, delta, to_p)
+				_play("Walk")
+				if _warn_t > 3.0:
+					_state = "idle"
+					_t = 2.0
+			"return":
+				var back := _flat(_zone_centre() - global_position)
+				if back.length() <= _zone_radius() * 0.8:
+					_state = "idle"
+					_t = 2.0
+					hp = float(spec["hp"])          # home again: it has healed
+					_look(String(spec.get("rest", "Face · Neutral")))
+				else:
+					_move(back, float(spec["walk"]) * ft * 0.5, delta)
+					_play("Walk")
+			"chase":
+				if dist <= float(spec["reach"]):
+					_begin_attack()
+				else:
+					_move(to_p, run * hurt_k, delta)
+					_play("Run")
+			"attack":
+				_attack_step(delta, to_p, dist)
+		_ground(delta)
+
+	func _begin_attack() -> void:
+		_state = "attack"
+		_atk_t = 0.0
+		_atk_hit = false
+		_atk_num += 1
+		var close := player != null and global_position.distance_to(player.global_position) < 1.8
+		var clip := String(spec["attack2_clip"]) if close else String(spec["attack_clip"])
+		if _body != null and not _body.has_animation(clip):
+			clip = String(spec["attack_clip"])
+		if _play_once(clip) <= 0.0 and _body != null:
+			_play("Idle")
+
+	func _attack_step(delta: float, to_p: Vector3, dist: float) -> void:
+		_atk_t += delta
+		var hit_at := float(spec["hit_at"])
+		var lunge := float(spec["lunge"])
+		if _atk_t < hit_at and lunge > 0.0 and dist > 1.4:
+			_move(to_p, lunge, delta)           # the lunge carries it onto the player
+		else:
+			_move(Vector3.ZERO, 0.0, delta, to_p)
+		if not _atk_hit and _atk_t >= hit_at:
+			_atk_hit = true
+			if player != null and not player.dead and dist <= float(spec["reach"]) * 0.8 + 0.8:
+				var close := dist < 1.8
+				var dmg := float((spec["dmg"] as Array)[1 if close else 0])
+				player.take_damage(dmg, global_position)
+				if key == "dromak":
+					TwSfx.play(self, "wolf_bite", global_position, 0.0, 0.7, 0.5)
+				if not player.dead and randf() < float(spec["knock"]) and not close:
+					TwSfx.play(self, "wolf_knockdown", player.global_position, 0.0, 0.7, 1.0)
+					TwRagdoll.knock_from(player, global_position, 3.5, 2.5)
+		if _atk_t >= float(spec["gap"]):
+			_state = "chase"
+			_play("Idle", 0.15)
+
+	# Stands on the ground and leans with the slope.
+	func _ground(delta: float) -> void:
+		if model == null:
+			return
+		var p := global_position
+		var t = host.crater.terrain
+		var f := global_transform.basis.z.normalized()
+		var r := global_transform.basis.x.normalized()
+		var d := 0.75
+		var fy: float = t.height_at(p.x + f.x * d, p.z + f.z * d) - t.height_at(p.x - f.x * d, p.z - f.z * d)
+		var ry: float = t.height_at(p.x + r.x * d, p.z + r.z * d) - t.height_at(p.x - r.x * d, p.z - r.z * d)
+		var want := Basis.from_euler(Vector3(-atan2(fy, d * 2.0), 0.0, atan2(ry, d * 2.0)))
+		_lean = _lean.slerp(want, clampf(delta * 3.0, 0.0, 1.0)).orthonormalized()
+		model.transform.basis = _lean.scaled(model.transform.basis.get_scale())
