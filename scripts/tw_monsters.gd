@@ -81,35 +81,48 @@ func _process(delta: float) -> void:
 func gone(m) -> void:
 	_respawn.append([float(m.spec["respawn"]), m.key, m.zone, m.night_only, m.spec])
 
-# Test World: eight Minsects that graze, wander and hop-fly around a spot about 250 ft from where the player starts.
-# Always about, day and night, so there is something to walk up to.
+# Test World: eight Minsects that graze, wander and hop-fly in the open ground east or west of the quiet middle strip.
+# (Monsters never turn on the player inside the story-safe places, which include a wide strip down the middle, so the
+# horde sits clear of it: walk out past about 200 ft east or west of the shed to reach it.) Always about, day and night.
 func _make_horde() -> void:
-	var base := Vector2(player.global_position.x, player.global_position.z) / FT
-	var centre := Vector2.INF
-	for _t in 60:
-		var c := base + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(200.0, 320.0)
-		if TwWildlife.walkable(c) and not TwWildlife.story_safe(Vector3(c.x * FT, 0.0, c.y * FT)):
-			centre = c
-			break
-	if centre == Vector2.INF:
-		centre = base + Vector2(250.0, 0.0)
 	var spec: Dictionary = (KINDS["minsect"] as Dictionary).duplicate()
-	spec["zones"] = [[centre, 110.0]]
 	spec["horde"] = true
 	spec["n"] = 8
+	var best: Array = []
+	var best_c := Vector2.ZERO
+	for _t in 80:
+		var c := Vector2(_rng.randf_range(340.0, 520.0) * (1.0 if _rng.randf() < 0.5 else -1.0), _rng.randf_range(-700.0, 600.0))
+		if not TwWildlife.walkable(c) or TwWildlife.story_safe(Vector3(c.x * FT, 0.0, c.y * FT)):
+			continue
+		spec["zones"] = [[c, 100.0]]
+		var spots: Array = []
+		for _k in 8:
+			var sp := _free_spot("minsect", 0, 0.0, spec)
+			if sp != Vector3.INF:
+				spots.append(sp)
+		if spots.size() > best.size():
+			best = spots
+			best_c = c
+		if spots.size() >= 8:
+			break
+	if best.is_empty():
+		main._say("Test World: no room found for the Minsect horde.", 6.0)
+		return
+	spec["zones"] = [[best_c, 100.0]]
 	_horde_spec = spec
-	main._say("Test World: a Minsect horde is about 250 ft from here, around (%d, %d) ft." % [int(centre.x), int(centre.y)], 8.0)
-	for i in 8:
-		_make("minsect", 0, true, false, spec)
+	var side := "east" if best_c.x > 0.0 else "west"
+	main._say("Test World: %d Minsects graze about %d ft %s of the middle, around (%d, %d) ft." % [best.size(), int(absf(best_c.x - 40.0)), side, int(best_c.x), int(best_c.y)], 12.0)
+	for sp in best:
+		_make("minsect", 0, true, false, spec, sp)
 var _horde_spec: Dictionary = {}
 
 func is_day() -> bool:
 	var h: float = main.hour
 	return h >= WorldData.SUNRISE_HOUR and h < WorldData.SUNSET_HOUR
 
-func _make(key: String, zi: int, first: bool, night_only := false, use_spec := {}) -> bool:
+func _make(key: String, zi: int, first: bool, night_only := false, use_spec := {}, at := Vector3.INF) -> bool:
 	var kind: Dictionary = use_spec if not use_spec.is_empty() else KINDS[key]
-	var spot := _free_spot(key, zi, 40.0 if first else 90.0, kind)
+	var spot := at if at != Vector3.INF else _free_spot(key, zi, 40.0 if first else 90.0, kind)
 	if spot == Vector3.INF:
 		return false
 	var body := ModelUtil.spawn(key, true)

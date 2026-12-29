@@ -697,3 +697,4 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 
 ## 2026-12-28 (Claude, later) - Test World Minsect horde
 - Test World start (full crater) now spawns 8 Minsects about 200 to 320 ft from the player start (a message shows the spot). They graze (Crouch_ still clip where the model has it, else Idle), wander, and sometimes take a short hop-flight to a new spot; the rings, chase, flight and attacks are the same as the real game. Always about, day and night. Real game unchanged. tw_monsters.gd: spawn(..., test_horde), _make_horde, state "hop". Not run in Godot.
+- Fix: the Test World horde was placed inside the story-safe middle strip (|x-40| < 170 ft), where monsters ignore the player and few spots were free. It is now placed 340 to 520 ft east or west of the strip, with 8 validated spots, and a message says where it is.
