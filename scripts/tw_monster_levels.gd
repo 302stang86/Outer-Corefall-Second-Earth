@@ -11,8 +11,8 @@ const FALLBACK := [1, 3]
 const BASE_LEVEL := {"dromak": 4, "minsect": 1, "fox": 1, "wolf": 3}
 const ANIMAL_MAX := 20          # Mitchell, Dec 29: wolves and foxes top out at level 20 (deer, rabbits, dogs and cats have no level)
 const ANIMALS := ["fox", "wolf"]
-const HEALTH_STEP := 0.12        # more health per level above the base level
-const DAMAGE_STEP := 0.06        # more attack damage per level above the base level
+const HEALTH_STEP := 0.25        # more health per level above the base level
+const DAMAGE_STEP := 0.10        # more attack damage per level above the base level
 const XP_STEP := 0.15            # more experience per level above the base level
 const LEVEL_FLOOR := 0.5         # a stat never drops below half of the sheet value
 
