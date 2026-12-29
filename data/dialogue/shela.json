@@ -302,7 +302,11 @@
    },
    {
     "s": "Shela",
-    "t": "Of course. You're welcome here. I'll help however I can. Just watch your back out there.",
+    "t": "Of course. You're welcome here. I'll help however I can. Just watch your back out there."
+   },
+   {
+    "s": "Shela",
+    "t": "There's a crowbar in the shed that might help you.",
     "action": "GIVE_BAT",
     "end": true
    }
@@ -355,7 +359,11 @@
    },
    {
     "s": "Shela",
-    "t": "Of course. You're welcome here. I'll help however I can. Just watch your back out there.",
+    "t": "Of course. You're welcome here. I'll help however I can. Just watch your back out there."
+   },
+   {
+    "s": "Shela",
+    "t": "There's a crowbar in the shed that might help you.",
     "action": "GIVE_BAT",
     "end": true
    }

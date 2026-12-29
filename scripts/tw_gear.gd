@@ -183,7 +183,7 @@ func _build_wardrobe() -> void:
 			list.append(it)
 	screen._chests.append({"name": "Wardrobe", "list": list, "cap": 6})
 	_wardrobe_spot = Interactable.new()
-	_wardrobe_spot.prompt = "Open the wardrobe"
+	_wardrobe_spot.prompt = "Open the dresser"
 	_wardrobe_spot.one_shot = false
 	_wardrobe_spot.on_interact = _open.bind(screen._chests.size() - 1)
 	add_child(_wardrobe_spot)

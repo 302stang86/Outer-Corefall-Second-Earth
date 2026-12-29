@@ -381,7 +381,7 @@ func _build_cont() -> void:
 	var c: Dictionary = _chests[_open]
 	var list: Array = c["list"]
 	var cap := int(c.get("cap", 9))
-	_c_title.text = "CONTAINER: " + str(c["name"]).to_upper()
+	_c_title.text = "CONTAINER: " + str(c["name"]).replace("Wardrobe", "Dresser").to_upper()
 	_c_sub.text = "CAPACITY  %d / %d SLOTS USED" % [list.size(), cap]
 	for ch in _c_grid.get_children():
 		_c_grid.remove_child(ch)
@@ -826,7 +826,7 @@ func _update_hint() -> void:
 		if _cont().is_empty():
 			_hint_text.text = "Now press Tab to show your character, then click each piece in your backpack to put it on. You still need " + ", ".join(need) + "."
 		else:
-			_hint_text.text = "Shela's spare clothes are in the wardrobe. Click a piece to take it into your backpack. You still need " + ", ".join(need) + "."
+			_hint_text.text = "Shela's spare clothes are in the dresser. Click a piece to take it into your backpack. You still need " + ", ".join(need) + "."
 	else:
-		_hint_text.text = "Click each piece in your backpack to put it on. You still need " + ", ".join(need) + ". Tab goes back to the wardrobe."
+		_hint_text.text = "Click each piece in your backpack to put it on. You still need " + ", ".join(need) + ". Tab goes back to the dresser."
 	_hint.reset_size()

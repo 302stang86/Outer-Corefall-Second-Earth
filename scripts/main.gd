@@ -1194,7 +1194,7 @@ func _give_bat() -> void:
 
 func _clothes_offered() -> void:
 	_gear.enable_wardrobe(true)
-	_say("Shela is lending you clothes. The wardrobe is in the bedroom.", 5.0)
+	_say("Shela is lending you clothes. The dresser is in the spare room.", 5.0)
 	_update_objective()
 
 func _intro_done() -> void:
@@ -1317,7 +1317,7 @@ func _update_objective() -> void:
 	match stage:
 		Stage.INTRO:
 			if _gear != null and not GameState.test_play and not _gear.tutorial_done() and _gear.wardrobe_on and not _gear.is_dressed():
-				t = "Get dressed.\nShela is lending you clothes. Open the wardrobe in the bedroom (E), click a shirt, pants and shoes to take them, then press Tab and click each piece to put it on."
+				t = "Get dressed.\nShela is lending you clothes. Open the dresser in the spare room (E), click a shirt, pants and shoes to take them, then press Tab and click each piece to put it on."
 			else:
 				t = "Talk to Shela."
 		Stage.TO_WRECK, Stage.SEARCH:

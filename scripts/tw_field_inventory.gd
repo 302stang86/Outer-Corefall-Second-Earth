@@ -64,9 +64,9 @@ func _show_yard() -> void:
 func open_chest(i: int) -> void:
 	visible = true
 	_sleep(false)
-	_title.text = str(_chests[i]["name"]).to_upper()
+	_title.text = str(_chests[i]["name"]).replace("Wardrobe", "Dresser").to_upper()
 	super(i)
-	_empty.text = ("This " + str(_chests[i]["name"]).to_lower() + " is empty.") if i > 0 else "Nothing here."
+	_empty.text = ("This " + str(_chests[i]["name"]).replace("Wardrobe", "Dresser").to_lower() + " is empty.") if i > 0 else "Nothing here."
 	_update_hint()
 
 func _refresh() -> void:
@@ -92,7 +92,7 @@ func _update_hint() -> void:
 	if need.is_empty():
 		_hint_text.text = "You're dressed. Right click a worn item to look it over, or a slot to take it off. Esc closes this screen. From now on the I key opens your inventory any time."
 	else:
-		_hint_text.text = "Shela's spare clothes are in the wardrobe. Left click a piece to put it on. You still need " + ", ".join(need) + "."
+		_hint_text.text = "Shela's spare clothes are in the dresser. Left click a piece to put it on. You still need " + ", ".join(need) + "."
 	_hint.reset_size()
 
 func find(id: String) -> Dictionary:
