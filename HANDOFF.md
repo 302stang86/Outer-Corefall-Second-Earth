@@ -709,3 +709,7 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Flight height is at most 6 ft (fly_h 1.83 m); each Minsect hovers at its own 3 to 6 ft. Air travel is 20 to 30 ft at a time (fly_min / fly_max), then it lands and runs for 2.5 s before it can take off again; wander hops are capped the same.
 - Attack order: fly in, swarm the target (state "swarm": circle close for 1 to 2 s, then every 6 s at most), then land low and strike with the piercing arms (the Jab clip). Not run in Godot.
 - Arms straight out (recording 23:14): the Minsect showed a T-pose with wings open while flying. Cause suspected: the "Wings ·" and "Face ·" clips run on a second player over the body motion; if they hold keys for the arms (a whole-rig sample) they pull the body to the rest T-pose. tw_pose.gd strip_body_tracks() removes arm, hand, finger, leg, back and tentacle tracks from every "Face" and "Wings" clip at load (Minsect, Alegsa, Dromak, Vaelith). Idle arm tweak lowered to 1.1. Not run in Godot, and the GLB copy I have here lacks the Wings clips, so this is unverified.
+
+## 2026-12-29 (Claude) - Wrecked quad replaces the roadside tractor
+- landmarks.gd: the burned tractor at (-68, 560) ft is now a wrecked quad (assets/models/tw_quad_wreck.glb, built from tw_quad_bike.glb with a script: flipped onto its side, burned colours, front-right wheel torn off and lying nearby). One solid box for collision. Examine text changed. tw_tractor.glb is no longer used.
+- Not seen in Godot.

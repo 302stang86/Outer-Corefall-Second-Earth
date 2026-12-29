@@ -95,16 +95,11 @@ static func _roadside(c: Crater) -> void:
 	var rust := Color(0.38, 0.22, 0.14)
 	# Welcome sign near the house
 	_sign(c, Vector2(-150.0, 880.0), 0.3, "VESPERA BASIN\nWATER AT THE POND\nASK BEFORE YOU DRAW")
-	# Burned tractor
+	# Wrecked quad, flipped onto its side and burned out (replaces the old tractor). The detached front-right wheel lies off to one side.
 	var t := _grp(c, Vector2(-68.0, 560.0), 0.7)
-	TwProps.tag(t, "tw_tractor")
-	_b(t, Vector3(0, 0.7, 0), Vector3(1.5, 0.9, 2.6), burnt, true)
-	_b(t, Vector3(0, 1.45, -0.5), Vector3(1.3, 0.8, 1.2), burnt, true)
-	_b(t, Vector3(0, 2.0, -0.5), Vector3(1.5, 0.06, 1.4), burnt, false)
-	for s in [-1.0, 1.0]:
-		_cyl(t, Vector3(s * 0.85, 0.7, -0.8), 0.7, 0.35, Color(0.06, 0.06, 0.06), true, Vector3(0, 0, PI * 0.5))
-		_cyl(t, Vector3(s * 0.8, 0.45, 0.9), 0.45, 0.28, Color(0.06, 0.06, 0.06), true, Vector3(0, 0, PI * 0.5))
-	_note(c, t, Vector3(0, 1.0, 1.7), "Examine", "A tractor, burned down to the frame. The tires melted into the ground long before your ship came down.")
+	TwProps.tag(t, "tw_quad_wreck")
+	_b(t, Vector3(0.0, 0.62, 0.02), Vector3(1.5, 1.2, 2.2), burnt, true)
+	_note(c, t, Vector3(0, 1.0, 1.7), "Examine", "A quad bike, flipped and burned out. The frame is bent and one wheel is torn off. It went over a long time before your ship came down.")
 	# Handcart
 	var h := _grp(c, Vector2(-104.0, 470.0), -0.4)
 	TwProps.tag(h, "tw_handcart")
