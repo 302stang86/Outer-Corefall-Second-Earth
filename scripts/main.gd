@@ -1129,12 +1129,28 @@ func _talk_to(n: Npc) -> void:
 			hud.start_conversation(player, n, "shela", "intro")
 		elif not _gear.is_dressed():
 			_freeze(false)
-			hud.bark("Shela", "The wardrobe is in the bedroom. A shirt, pants and shoes, then we'll talk.", 5.0)
+			hud.bark("Shela", _repeat_line(), 5.0)
 		else:
 			hud.dialogue_finished.connect(_intro_done, CONNECT_ONE_SHOT)
 			hud.start_conversation(player, n, "shela", "intro_dressed")
 		return
 	hud.start_conversation(player, n, n.npc_name.to_lower())
+
+# Shela while the player is not dressed yet: one of the lines in shela.json "repeat_undressed", picked by weight (w).
+func _repeat_line() -> String:
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/shela.json"))
+	var list: Array = d.get("repeat_undressed", []) if d is Dictionary else []
+	if list.is_empty():
+		return "Go get changed. We can talk afterward."
+	var total := 0.0
+	for e in list:
+		total += float(e.get("w", 1))
+	var r := randf() * total
+	for e in list:
+		r -= float(e.get("w", 1))
+		if r <= 0.0:
+			return str(e["t"])
+	return str(list[0]["t"])
 
 func _freeze(v: bool) -> void:
 	player.frozen = v

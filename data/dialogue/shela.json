@@ -1,388 +1,386 @@
 {
-  "npc_id": "shela",
-  "name": "Shela",
-  "greetings": [
-    {
-      "text": "You made it back. Let me see what you found.",
-      "conditions": {
-        "black_box": "return"
-      }
-    },
-    {
-      "text": "Seeds first. Come talk to me about the farm.",
-      "conditions": {
-        "q2": "start"
-      }
-    },
-    {
-      "text": "Soil's good, the goat's loose, and the bench still needs fixing. One thing at a time.",
-      "conditions": {
-        "q2": "active"
-      }
-    },
-    {
-      "text": "Farm's alive, goat's furious, bench works. Talk to me.",
-      "conditions": {
-        "q2": "ready"
-      }
-    },
-    {
-      "text": "Lead the way. I'll keep up.",
-      "conditions": {
-        "q2": "done"
-      }
-    },
-    {
-      "text": "Get some rest. Tomorrow we start making this farm work again.",
-      "conditions": {
-        "black_box": "done"
-      }
-    },
-    {
-      "text": "The wreck is north along the road, past the old fence. Be careful, and watch the air near the ship.",
-      "conditions": {}
-    }
-  ],
-  "barks": [],
-  "topics": [
-    {
-      "id": "q2_seeds",
-      "prompt": "What do we do about the farm?",
-      "conditions": {
-        "q2": "start"
-      },
-      "scene": "seeds",
-      "ends_dialogue": true
-    },
-    {
-      "id": "q2_parts",
-      "prompt": "Where do I find parts for the bench?",
-      "conditions": {
-        "q2": "active"
-      },
-      "response": "There's a sturdy plank near the old fence by the house. Bolts, try the ruined houses to the east. The vise is in the wreck's rear hold, if it survived."
-    },
-    {
-      "id": "q2_goat",
-      "prompt": "What about the goat?",
-      "conditions": {
-        "q2": "active"
-      },
-      "response": "Get her in the pen south of the house. Bring food, or follow her around until she gets bored. She'll go in when she's decided it was her idea. The feed is in your pack."
-    },
-    {
-      "id": "q2_done",
-      "prompt": "The farm is sorted.",
-      "conditions": {
-        "q2": "ready"
-      },
-      "scene": "companion",
-      "ends_dialogue": true
-    },
-    {
-      "id": "turn_in",
-      "prompt": "I found what was in the wreck.",
-      "conditions": {
-        "black_box": "return"
-      },
-      "scene": "return",
-      "ends_dialogue": true
-    },
-    {
-      "id": "wreck",
-      "prompt": "Where is the wreck again?",
-      "conditions": {
-        "black_box": [
-          "to_wreck",
-          "search"
-        ]
-      },
-      "response": "North along the road, past the old fence. The air gets thin around the wreck, so don't linger."
-    },
-    {
-      "id": "bye",
-      "prompt": "I need to get going.",
-      "conditions": {},
-      "ends_dialogue": true,
-      "response": "Be careful."
-    }
-  ],
-  "scenes": {
-    "intro": [
-      {
-        "s": "Unknown",
-        "t": "Careful. You've been out cold for two days. Your transport came down hard north of here.",
-        "haze": 0.25,
-        "choices": [
-          {
-            "t": "What happened? I remember alarms, then nothing.",
-            "goto": 1
-          },
-          {
-            "t": "Where is my team?",
-            "goto": 1
-          }
-        ]
-      },
-      {
-        "s": "Unknown",
-        "t": "I'm sorry. You're the only one who made it out. I went back for the others, but the fire was too hot.",
-        "haze": 0.3
-      },
-      {
-        "s": "Unknown",
-        "t": "I think the Dustborn shot you down. You flew right over their territory. Who was flying that thing?",
-        "choices": [
-          {
-            "t": "I only operate equipment. We were landing for research and were told we were cleared.",
-            "goto": 3
-          },
-          {
-            "t": "We came from E1 for research… We were cleared to land.",
-            "goto": 3
-          }
-        ]
-      },
-      {
-        "s": "Shela",
-        "t": "Cleared? By who? Nobody has come from E1 in over a month. Ever since the… Never mind. You're in Vespera Basin. This is my farm. My name is Shela.",
-        "action": "REVEAL_NAME"
-      },
-      {
-        "s": "You",
-        "t": "Thank you for rescuing me."
-      },
-      {
-        "s": "You",
-        "t": "My name is [player name]."
-      },
-      {
-        "s": "Shela",
-        "t": "[player name]. Good name for someone who just walked out of a crash. Take it easy."
-      },
-      {
-        "s": "Shela",
-        "t": "You can't go out there like that. Your clothes didn't survive the crash, but I kept some spare things. There's a wardrobe in the bedroom. Borrow a shirt, pants and shoes, then come find me.",
-        "end": true
-      }
-    ],
-    "return": [
-      {
-        "s": "Shela",
-        "t": "That's what you were looking for. It's ugly. I like it."
-      },
-      {
-        "s": "You",
-        "t": "(You point to the cracked white plates around the barrels.)"
-      },
-      {
-        "s": "Shela",
-        "t": "Scuffs from the crash. Those plates are tough. The leaking tube worries me more."
-      },
-      {
-        "s": "You",
-        "t": "What is it?",
-        "choices": [
-          {
-            "t": "It's a mining device. That's all.",
-            "goto": 4
-          },
-          {
-            "t": "It cuts rock. Even Astrinium, given enough time. It was built on E1 and I was sent to test it.",
-            "goto": 5
-          },
-          {
-            "t": "It can also cut people. That's the part I'm supposed to say it won't.",
-            "goto": 6
-          }
-        ]
-      },
-      {
-        "s": "Shela",
-        "t": "Short and not very helpful. I'll take it.",
-        "goto": 7
-      },
-      {
-        "s": "Shela",
-        "t": "Astrinium. Slowly, but it still cuts it. Hurley would have wanted to take that apart.",
-        "goto": 7
-      },
-      {
-        "s": "Shela",
-        "t": "(Shela is very quiet for a moment.)"
-      },
-      {
-        "s": "Shela",
-        "t": "(She walks to the door and looks outside before she speaks.)"
-      },
-      {
-        "s": "Shela",
-        "t": "Listen to me. If someone shot your ship down, you've got something they want, or I'm wrong and they just hate flying objects. Either way, don't tell anyone you have it. Not even in a joke."
-      },
-      {
-        "s": "You",
-        "t": "Agreed?",
-        "choices": [
-          {
-            "t": "I don't like hiding it. But fine.",
-            "goto": 10
-          },
-          {
-            "t": "Agreed. It stays between us.",
-            "goto": 10
-          },
-          {
-            "t": "(Nod.)",
-            "goto": 10
-          }
-        ]
-      },
-      {
-        "s": "Shela",
-        "t": "Good. Now I have a question, and I don't mean it as an accusation. Do you think that's why they shot you down? The device? Or was it just them, and the people who took mine?"
-      },
-      {
-        "s": "You",
-        "t": "...",
-        "choices": [
-          {
-            "t": "I don't know.",
-            "goto": 12
-          }
-        ]
-      },
-      {
-        "s": "Shela",
-        "t": "No. Neither do I. Let's leave it for now."
-      },
-      {
-        "s": "Shela",
-        "t": "Right. If you want this thing fixed, or anything else, we start with this bench.",
-        "action": "FINISH_QUEST",
-        "end": true
-      }
-    ],
-    "seeds": [
-      {
-        "s": "Shela",
-        "t": "Soil's good. It's always good. Everything grows here. Weeds, mold, regret. Here are the seeds.",
-        "action": "GIVE_SEEDS"
-      },
-      {
-        "s": "Shela",
-        "t": "Plant them in the field, east of the house. Crops grow quickly in this soil. Come back later to harvest."
-      },
-      {
-        "s": "Shela",
-        "t": "And there's a goat. She's not mine. She just keeps showing up. I think she's applying for residency."
-      },
-      {
-        "s": "You",
-        "t": "...",
-        "choices": [
-          {
-            "t": "What do I do with her?",
-            "goto": 4
-          }
-        ]
-      },
-      {
-        "s": "Shela",
-        "t": "Get her in the pen, south of the house. Bring food, or follow her around until she gets bored. She'll go in when she's decided it was her idea. Take this feed."
-      },
-      {
-        "s": "Shela",
-        "t": "Last thing. Hurley built that bench out of a door and spite. It needs a leg, a vise, and about nine bolts that I don't have. Look around the land and the wreck.",
-        "end": true
-      }
-    ],
-    "companion": [
-      {
-        "s": "Shela",
-        "t": "Farm's alive, goat's furious, bench works. I'm done watching you wander around alone with a weapon-shaped object. I'm coming with you.",
-        "action": "SHELA_FOLLOWS"
-      },
-      {
-        "s": "Shela",
-        "t": "The others will keep the farm and the goat going while we're gone. Let's see what else this crater has.",
-        "action": "FINISH_Q2",
-        "end": true
-      }
-    ],
-    "intro_dressed": [
-      {
-        "s": "Shela",
-        "t": "Better. Those fit well enough, [player name]. Now, the wreck is north, past the old fence line. Whatever survived is still out there. Take this bat. Scavengers pick that site over.",
-        "action": "GIVE_BAT"
-      },
-      {
-        "s": "Shela",
-        "t": "Follow the road north. The air gets thin around the wreck, so don't linger. There's a crowbar in the toolbox on the workbench in the shed, if you want something heavier. It helps with searching the wreckage, but it's up to you. I'll stay and keep the farm. Come back when you have what you need.",
-        "end": true
-      }
-    ],
-    "intro_full": [
-      {
-        "s": "Unknown",
-        "t": "Careful. You've been out cold for two days. Your transport came down hard north of here.",
-        "haze": 0.25,
-        "choices": [
-          {
-            "t": "What happened? I remember alarms, then nothing.",
-            "goto": 1
-          },
-          {
-            "t": "Where is my team?",
-            "goto": 1
-          }
-        ]
-      },
-      {
-        "s": "Unknown",
-        "t": "I'm sorry. You're the only one who made it out. I went back for the others, but the fire was too hot.",
-        "haze": 0.3
-      },
-      {
-        "s": "Unknown",
-        "t": "I think the Dustborn shot you down. You flew right over their territory. Who was flying that thing?",
-        "choices": [
-          {
-            "t": "I only operate equipment. We were landing for research and were told we were cleared.",
-            "goto": 3
-          },
-          {
-            "t": "We came from E1 for research… We were cleared to land.",
-            "goto": 3
-          }
-        ]
-      },
-      {
-        "s": "Shela",
-        "t": "Cleared? By who? Nobody has come from E1 in over a month. Ever since the… Never mind. You're in Vespera Basin. This is my farm. My name is Shela.",
-        "action": "REVEAL_NAME"
-      },
-      {
-        "s": "You",
-        "t": "Thank you for rescuing me."
-      },
-      {
-        "s": "You",
-        "t": "My name is [player name]."
-      },
-      {
-        "s": "Shela",
-        "t": "[player name]. Good name for someone who just walked out of a crash. Take it easy."
-      },
-      {
-        "s": "Shela",
-        "t": "The wreck is north, past the old fence line, [player name]. Whatever survived is still out there. Take this bat. Scavengers pick that site over.",
-        "action": "GIVE_BAT"
-      },
-      {
-        "s": "Shela",
-        "t": "Follow the road north. The air gets thin around the wreck, so don't linger. I'll stay and keep the farm. Come back when you have what you need.",
-        "end": true
-      }
-    ]
+ "npc_id": "shela",
+ "name": "Shela",
+ "greetings": [
+  {
+   "text": "You made it back. Let me see what you found.",
+   "conditions": {
+    "black_box": "return"
+   }
+  },
+  {
+   "text": "Seeds first. Come talk to me about the farm.",
+   "conditions": {
+    "q2": "start"
+   }
+  },
+  {
+   "text": "Soil's good, the goat's loose, and the bench still needs fixing. One thing at a time.",
+   "conditions": {
+    "q2": "active"
+   }
+  },
+  {
+   "text": "Farm's alive, goat's furious, bench works. Talk to me.",
+   "conditions": {
+    "q2": "ready"
+   }
+  },
+  {
+   "text": "Lead the way. I'll keep up.",
+   "conditions": {
+    "q2": "done"
+   }
+  },
+  {
+   "text": "Get some rest. Tomorrow we start making this farm work again.",
+   "conditions": {
+    "black_box": "done"
+   }
+  },
+  {
+   "text": "The wreck is north along the road, past the old fence. Be careful, and watch the air near the ship.",
+   "conditions": {}
   }
+ ],
+ "barks": [],
+ "topics": [
+  {
+   "id": "q2_seeds",
+   "prompt": "What do we do about the farm?",
+   "conditions": {
+    "q2": "start"
+   },
+   "scene": "seeds",
+   "ends_dialogue": true
+  },
+  {
+   "id": "q2_parts",
+   "prompt": "Where do I find parts for the bench?",
+   "conditions": {
+    "q2": "active"
+   },
+   "response": "There's a sturdy plank near the old fence by the house. Bolts, try the ruined houses to the east. The vise is in the wreck's rear hold, if it survived."
+  },
+  {
+   "id": "q2_goat",
+   "prompt": "What about the goat?",
+   "conditions": {
+    "q2": "active"
+   },
+   "response": "Get her in the pen south of the house. Bring food, or follow her around until she gets bored. She'll go in when she's decided it was her idea. The feed is in your pack."
+  },
+  {
+   "id": "q2_done",
+   "prompt": "The farm is sorted.",
+   "conditions": {
+    "q2": "ready"
+   },
+   "scene": "companion",
+   "ends_dialogue": true
+  },
+  {
+   "id": "turn_in",
+   "prompt": "I found what was in the wreck.",
+   "conditions": {
+    "black_box": "return"
+   },
+   "scene": "return",
+   "ends_dialogue": true
+  },
+  {
+   "id": "wreck",
+   "prompt": "Where is the wreck again?",
+   "conditions": {
+    "black_box": [
+     "to_wreck",
+     "search"
+    ]
+   },
+   "response": "North along the road, past the old fence. The air gets thin around the wreck, so don't linger."
+  },
+  {
+   "id": "bye",
+   "prompt": "I need to get going.",
+   "conditions": {},
+   "ends_dialogue": true,
+   "response": "Be careful."
+  }
+ ],
+ "scenes": {
+  "intro": [
+   {
+    "s": "Shela",
+    "t": "Oh, good. You're awake. Sorry about your clothes, but you can borrow some from the spare room. Check the dresser, get dressed, and come back. I'll answer whatever questions I can.",
+    "end": true
+   }
+  ],
+  "return": [
+   {
+    "s": "Shela",
+    "t": "That's what you were looking for. It's ugly. I like it."
+   },
+   {
+    "s": "You",
+    "t": "(You point to the cracked white plates around the barrels.)"
+   },
+   {
+    "s": "Shela",
+    "t": "Scuffs from the crash. Those plates are tough. The leaking tube worries me more."
+   },
+   {
+    "s": "You",
+    "t": "What is it?",
+    "choices": [
+     {
+      "t": "It's a mining device. That's all.",
+      "goto": 4
+     },
+     {
+      "t": "It cuts rock. Even Astrinium, given enough time. It was built on E1 and I was sent to test it.",
+      "goto": 5
+     },
+     {
+      "t": "It can also cut people. That's the part I'm supposed to say it won't.",
+      "goto": 6
+     }
+    ]
+   },
+   {
+    "s": "Shela",
+    "t": "Short and not very helpful. I'll take it.",
+    "goto": 7
+   },
+   {
+    "s": "Shela",
+    "t": "Astrinium. Slowly, but it still cuts it. Hurley would have wanted to take that apart.",
+    "goto": 7
+   },
+   {
+    "s": "Shela",
+    "t": "(Shela is very quiet for a moment.)"
+   },
+   {
+    "s": "Shela",
+    "t": "(She walks to the door and looks outside before she speaks.)"
+   },
+   {
+    "s": "Shela",
+    "t": "Listen to me. If someone shot your ship down, you've got something they want, or I'm wrong and they just hate flying objects. Either way, don't tell anyone you have it. Not even in a joke."
+   },
+   {
+    "s": "You",
+    "t": "Agreed?",
+    "choices": [
+     {
+      "t": "I don't like hiding it. But fine.",
+      "goto": 10
+     },
+     {
+      "t": "Agreed. It stays between us.",
+      "goto": 10
+     },
+     {
+      "t": "(Nod.)",
+      "goto": 10
+     }
+    ]
+   },
+   {
+    "s": "Shela",
+    "t": "Good. Now I have a question, and I don't mean it as an accusation. Do you think that's why they shot you down? The device? Or was it just them, and the people who took mine?"
+   },
+   {
+    "s": "You",
+    "t": "...",
+    "choices": [
+     {
+      "t": "I don't know.",
+      "goto": 12
+     }
+    ]
+   },
+   {
+    "s": "Shela",
+    "t": "No. Neither do I. Let's leave it for now."
+   },
+   {
+    "s": "Shela",
+    "t": "Right. If you want this thing fixed, or anything else, we start with this bench.",
+    "action": "FINISH_QUEST",
+    "end": true
+   }
+  ],
+  "seeds": [
+   {
+    "s": "Shela",
+    "t": "Soil's good. It's always good. Everything grows here. Weeds, mold, regret. Here are the seeds.",
+    "action": "GIVE_SEEDS"
+   },
+   {
+    "s": "Shela",
+    "t": "Plant them in the field, east of the house. Crops grow quickly in this soil. Come back later to harvest."
+   },
+   {
+    "s": "Shela",
+    "t": "And there's a goat. She's not mine. She just keeps showing up. I think she's applying for residency."
+   },
+   {
+    "s": "You",
+    "t": "...",
+    "choices": [
+     {
+      "t": "What do I do with her?",
+      "goto": 4
+     }
+    ]
+   },
+   {
+    "s": "Shela",
+    "t": "Get her in the pen, south of the house. Bring food, or follow her around until she gets bored. She'll go in when she's decided it was her idea. Take this feed."
+   },
+   {
+    "s": "Shela",
+    "t": "Last thing. Hurley built that bench out of a door and spite. It needs a leg, a vise, and about nine bolts that I don't have. Look around the land and the wreck.",
+    "end": true
+   }
+  ],
+  "companion": [
+   {
+    "s": "Shela",
+    "t": "Farm's alive, goat's furious, bench works. I'm done watching you wander around alone with a weapon-shaped object. I'm coming with you.",
+    "action": "SHELA_FOLLOWS"
+   },
+   {
+    "s": "Shela",
+    "t": "The others will keep the farm and the goat going while we're gone. Let's see what else this crater has.",
+    "action": "FINISH_Q2",
+    "end": true
+   }
+  ],
+  "intro_dressed": [
+   {
+    "s": "You",
+    "t": "Where am I? Who are you? What happened to my ship?"
+   },
+   {
+    "s": "Shela",
+    "t": "My name is Shela. I heard your ship come down about a mile north of here. By the time I reached it, the wreckage was engulfed in flames. I managed to pull you out.",
+    "action": "REVEAL_NAME"
+   },
+   {
+    "s": "You",
+    "t": "Wait... I remember now. We were shot down. What about the rest of my crew?"
+   },
+   {
+    "s": "Shela",
+    "t": "I'm sorry. The fire was spreading too quickly. You were the only one I could save."
+   },
+   {
+    "s": "You",
+    "t": "(You pause, visibly shaken.)"
+   },
+   {
+    "s": "You",
+    "t": "Oh, fuck... I need to get back to the ship. We were carrying important research cargo, and I need to establish contact with E1."
+   },
+   {
+    "s": "Shela",
+    "t": "E1? Is that where you're from? We've been trying to reach them for over a month. Between the raids and the corruption, things have gotten pretty bad around here. We were hoping someone would send help."
+   },
+   {
+    "s": "You",
+    "t": "We weren't told about any of that. We were a research team, and as far as we knew, we'd been cleared for arrival. If the ship's black box survived, maybe I can find out what happened."
+   },
+   {
+    "s": "Shela",
+    "t": "Then I'd be careful. If someone cleared you for arrival and you were shot down anyway, you might be walking into something bigger than you realize."
+   },
+   {
+    "s": "You",
+    "t": "I need to see what's left of the ship. Is it alright if I come back here afterward?"
+   },
+   {
+    "s": "Shela",
+    "t": "Of course. You're welcome here. I'll help however I can. Just watch your back out there.",
+    "action": "GIVE_BAT",
+    "end": true
+   }
+  ],
+  "intro_full": [
+   {
+    "s": "Shela",
+    "t": "Oh, good. You're awake. Sorry about your clothes, but you can borrow some from the spare room. Check the dresser, get dressed, and come back. I'll answer whatever questions I can."
+   },
+   {
+    "s": "You",
+    "t": "Where am I? Who are you? What happened to my ship?"
+   },
+   {
+    "s": "Shela",
+    "t": "My name is Shela. I heard your ship come down about a mile north of here. By the time I reached it, the wreckage was engulfed in flames. I managed to pull you out.",
+    "action": "REVEAL_NAME"
+   },
+   {
+    "s": "You",
+    "t": "Wait... I remember now. We were shot down. What about the rest of my crew?"
+   },
+   {
+    "s": "Shela",
+    "t": "I'm sorry. The fire was spreading too quickly. You were the only one I could save."
+   },
+   {
+    "s": "You",
+    "t": "(You pause, visibly shaken.)"
+   },
+   {
+    "s": "You",
+    "t": "Oh, fuck... I need to get back to the ship. We were carrying important research cargo, and I need to establish contact with E1."
+   },
+   {
+    "s": "Shela",
+    "t": "E1? Is that where you're from? We've been trying to reach them for over a month. Between the raids and the corruption, things have gotten pretty bad around here. We were hoping someone would send help."
+   },
+   {
+    "s": "You",
+    "t": "We weren't told about any of that. We were a research team, and as far as we knew, we'd been cleared for arrival. If the ship's black box survived, maybe I can find out what happened."
+   },
+   {
+    "s": "Shela",
+    "t": "Then I'd be careful. If someone cleared you for arrival and you were shot down anyway, you might be walking into something bigger than you realize."
+   },
+   {
+    "s": "You",
+    "t": "I need to see what's left of the ship. Is it alright if I come back here afterward?"
+   },
+   {
+    "s": "Shela",
+    "t": "Of course. You're welcome here. I'll help however I can. Just watch your back out there.",
+    "action": "GIVE_BAT",
+    "end": true
+   }
+  ]
+ },
+ "repeat_undressed": [
+  {
+   "t": "Go get changed. We can talk afterward.",
+   "w": 24
+  },
+  {
+   "t": "The clothes are in the spare bedroom dresser.",
+   "w": 24
+  },
+  {
+   "t": "I hope you're not expecting me to dress you.",
+   "w": 24
+  },
+  {
+   "t": "How hard did you hit your head? Go get dressed.",
+   "w": 24
+  },
+  {
+   "t": "Is it getting hot in here, or is it just you?",
+   "w": 4
+  }
+ ]
 }
