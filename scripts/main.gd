@@ -26,6 +26,7 @@ var _last_q2 := ""
 const _CraterWallScript = preload("res://scripts/crater_wall.gd")
 var hour := WorldData.START_HOUR
 var crater_id := "vespera"         # which crater is loaded (monster levels depend on it)
+var quest_log = null                # the open quest log (J), or null
 var level := 1                     # experience level (tw_levels.gd)
 var xp := 0                        # experience toward the next level
 var day := WorldData.START_DAY
@@ -268,6 +269,8 @@ const _Cemetery = preload("res://scripts/tw_cemetery.gd")
 const _Natives = preload("res://scripts/tw_natives.gd")
 const _Monsters = preload("res://scripts/tw_monsters.gd")
 const _Levels = preload("res://scripts/tw_levels.gd")
+const _QuestLog = preload("res://scripts/tw_quest_log.gd")
+const QUEST_XP := {"black_box": 150, "making_do": 250, "photo": 60, "package": 60, "package_fight": 30, "shop": 120}      # experience for finishing a quest (placeholders)
 const _Gear = preload("res://scripts/tw_gear.gd")
 const _Guns = preload("res://scripts/tw_guns.gd")
 var _painted = null   # painted-look preview (Test World only); L swaps it on and off
@@ -371,7 +374,8 @@ func apply_level(heal: bool) -> void:
 	player.max_health = _Levels.max_health(level)
 	player.max_stamina = _Levels.max_stamina(level)
 	player.attack_mult = _Levels.attack_mult(level)
-	player.defense = _Levels.defense(level)
+	var gd := _Levels.gear_defense(_gear.screen.worn) if _gear != null and _gear.screen != null else 0.0
+	player.defense = minf(_Levels.defense(level) + gd, _Levels.TOTAL_DEFENSE_CAP)
 	if heal:
 		player.health = player.max_health
 		player.stamina = player.max_stamina
@@ -775,6 +779,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if menu != null or inventory_test != null:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_J and quest_log == null and (_game_started or GameState.test_play) and player != null and not player.dead and not player.frozen:
+			_QuestLog.open(self, player)
+			return
 		if event.keycode == KEY_L and _painted != null:
 			_painted.set_on(not _painted.painted_on)
 			_painted_env(_painted.painted_on)
@@ -1348,6 +1355,7 @@ func _send_shela_to_shed() -> void:
 func _finish_quest() -> void:
 	stage = Stage.DONE
 	_say("Quest complete: Black Box", 6.0)
+	add_xp(QUEST_XP["black_box"])
 	stage = Stage.MAKING_DO
 	quest2.begin()
 	_update_objective()
@@ -1372,6 +1380,7 @@ func _finish_q2() -> void:
 	quest2.finish()
 	stage = Stage.Q2_DONE
 	_say("Quest complete: Making Do", 6.0)
+	add_xp(QUEST_XP["making_do"])
 	_update_objective()
 
 # ---------------------------------------------------------------- test shortcuts

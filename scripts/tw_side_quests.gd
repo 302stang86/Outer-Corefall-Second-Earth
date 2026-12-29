@@ -52,6 +52,7 @@ func _photo_done() -> void:
 	main._refresh_slots()
 	main._say("Tobias gave you two rations.", 4.0)
 	main.add_gp2(15, "Tobias paid you")
+	main.add_xp(main.QUEST_XP["photo"])
 
 # ------------------------------------------------------------------ Brenna: the package for Rook
 func _package_give() -> void:
@@ -67,11 +68,13 @@ func _package_deliver() -> void:
 		main.inventory["ration"] += 1
 		main._say("Rook took the package and tossed you a ration. That's all you get.", 5.0)
 		main.add_gp2(5, "Rook flicked you")
+		main.add_xp(main.QUEST_XP["package_fight"])
 	else:
 		main.inventory["ration"] += 3
 		main.inventory["kit"] += 1
 		main._say("Rook thanked you for the package: three rations and a first aid kit.", 5.0)
 		main.add_gp2(20, "Rook paid you")
+		main.add_xp(main.QUEST_XP["package"])
 	main._sync_flags()
 	main._refresh_slots()
 
@@ -124,6 +127,7 @@ func _open_shop() -> void:
 	GameState.set_flag("shop_quest", "open")
 	fp.unlock_shop()
 	main._say("The door is free. Hollis can take it from here.", 5.0)
+	main.add_xp(main.QUEST_XP["shop"])
 	var hollis: Npc = null
 	for s in crater.survivors:
 		if (s as Npc).npc_name == "Hollis":

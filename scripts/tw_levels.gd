@@ -10,6 +10,11 @@ const HEALTH_PER := 5.0              # maximum health more each level
 const STAMINA_PER := 5.0             # maximum stamina more each level
 const ATTACK_PER := 0.03             # 3 percent more melee damage each level
 const DEFENSE_PER := 0.02            # 2 percent less damage taken each level
+# Worn gear adds defense by rarity (Mitchell, Dec 29: rarity sets the numbers). All numbers are my placeholders.
+const GEAR_DEFENSE := {"C": 0.005, "U": 0.01, "R": 0.02, "L": 0.03}      # fraction of damage ignored, per worn piece
+const GEAR_SLOT_MULT := {"torso_armor": 2.0, "arm_armor": 2.0, "leg_armor": 2.0, "full_body": 2.0, "back": 0.0}      # armor counts double; backpacks and capes give none
+const GEAR_CAP := 0.40               # worn gear never gives more than this
+const TOTAL_DEFENSE_CAP := 0.75      # level and gear together never ignore more than this
 const DEFENSE_CAP := 0.5             # never more than half of the damage ignored
 
 # Experience to go from this level to the next.
@@ -30,6 +35,21 @@ static func attack_mult(level: int) -> float:
 
 static func defense(level: int) -> float:
 	return minf(DEFENSE_PER * float(level - 1), DEFENSE_CAP)
+
+# Defense from what is worn: worn is slot -> item dictionary (tw_field_inventory.gd).
+static func gear_defense(worn: Dictionary) -> float:
+	var rar: Dictionary = preload("res://scripts/item_rarity.gd").ITEMS
+	var total := 0.0
+	for slot in worn:
+		var it: Dictionary = worn[slot]
+		var r: String = str(rar.get(str(it.get("id", "")), ""))
+		if GEAR_DEFENSE.has(r):
+			total += float(GEAR_DEFENSE[r]) * float(GEAR_SLOT_MULT.get(str(it.get("slot", slot)), 1.0))
+	return minf(total, GEAR_CAP)
+
+static func piece_defense(it: Dictionary) -> float:
+	var r: String = str(preload("res://scripts/item_rarity.gd").ITEMS.get(str(it.get("id", "")), ""))
+	return float(GEAR_DEFENSE.get(r, 0.0)) * float(GEAR_SLOT_MULT.get(str(it.get("slot", "")), 1.0))
 
 static func hud_text(level: int, xp: int) -> String:
 	if level >= MAX_LEVEL:

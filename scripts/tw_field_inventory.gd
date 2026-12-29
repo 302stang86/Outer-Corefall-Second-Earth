@@ -193,7 +193,9 @@ func _tile(it: Dictionary) -> Button:
 func _show_tip(it: Dictionary, b: Control) -> void:
 	super(it, b)
 	if rarity.has(it["id"]):
-		_tip_text.text = _tip_text.text.replace("\nWeight:", "\nRarity: %s\nWeight:" % RARITY[rarity[it["id"]]][0])
+		var dfn: float = preload("res://scripts/tw_levels.gd").piece_defense(it)
+		var extra := "\nDefense: +%s%% when worn" % ("%.1f" % (dfn * 100.0)).trim_suffix(".0") if dfn > 0.0 else ""
+		_tip_text.text = _tip_text.text.replace("\nWeight:", "\nRarity: %s%s\nWeight:" % [RARITY[rarity[it["id"]]][0], extra])
 		_tip.reset_size()
 
 # Frees every loaded model that is not being worn, so trying on a lot of gear does not fill the graphics memory.

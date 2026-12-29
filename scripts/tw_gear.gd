@@ -386,6 +386,7 @@ func _closed() -> void:
 	get_viewport().disable_3d = false
 	_swing(int(screen.get_meta("chest", 0)), false)
 	dress()
+	main.apply_level(false)                  # worn gear adds defense
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	player.frozen = false
 	(func(): main.inventory_test = null).call_deferred()
