@@ -245,6 +245,8 @@ var _painted = null   # painted-look preview (Test World only); L swaps it on an
 # a new game or a save made before this existed.
 var _gear = null
 var _guns = null
+const _Ship = preload("res://scripts/tw_ship.gd")
+var _ship = null                 # Test World only: the crater transfer ship (Aurelian Patrol) at the repair shop
 func _add_gear(saved := {}) -> void:
 	if _gear != null:
 		return
@@ -291,6 +293,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_Monsters.spawn(self, crater, player, true)   # a small Minsect horde to walk up to, Test World start only
 		_gear = _Gear.spawn(self, crater, player)         # test chests near Shela's house and the backpack in the shed
 		_guns = _Guns.spawn(self, crater, player)         # aiming, firing, ammunition and reloading, with a bench and practice targets
+		_ship = _Ship.spawn(self, crater, player)         # the Patrol at the repair shop: E opens the world map, then the arrival scene
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO
@@ -300,7 +303,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		if _painted != null and not _painted.missing.is_empty():
 			hud.toast("Painted pictures not found (%d). Close and reopen the Godot project so it imports them. L swaps looks." % _painted.missing.size(), 12.0)
 		else:
-			hud.toast("Test world: the real crater in the Painted Frontier look. L swaps painted / realistic, T changes the time of day, K tries shadow looks, F3 numbers, F4 speed test, Esc menu.", 9.0)
+			hud.toast("Test world: the real crater in the Painted Frontier look. L swaps painted / realistic, T changes the time of day, K tries shadow looks, F3 numbers, F4 speed test, F8 goes to the Patrol (E to fly), Esc menu.", 9.0)
 		return
 	hud.toast("Test pad: houses A, B, C, a shed and the repair shop on flat ground. F3 numbers, F4 speed test, Esc menu.", 8.0)
 
@@ -752,6 +755,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_H and GameState.test_play and _painted != null:
 			_painted.set_shutters(not _painted.shutters_on)
 			hud.toast("Window shutters: " + ("on" if _painted.shutters_on else "off (old boards)") + "  (H switches)", 3.0)
+		elif event.keycode == KEY_F8 and GameState.test_play and _ship != null and not hud.dialogue_open and not _ship.busy:
+			_teleport(_ship._ship.global_position + Basis(Vector3.UP, _ship._ship.rotation.y) * Vector3(3.4, 0.0, 0.6))
+			hud.toast("At the Patrol. Press E beside the cockpit.", 4.0)
 		elif event.keycode == KEY_F6:
 			_on_test_jump("wreck")
 		elif event.keycode == KEY_F7:
