@@ -667,3 +667,7 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - tw_gear.gd: wardrobe holds 6 slots (three clothes); new Toolbox container (9 slots) on the shed workbench, stand-in model tw_ammo_box (no toolbox model in CB-assetslow), holding crowbar, 2 spare parts, cloth, a ration and a small repair kit. Saves chests as ids, or "s:key:count" for supplies. Tab also opens the screen. The wardrobe tutorial is now: click the pieces to take them, press Tab, click each to wear it.
 - data/dialogue/shela.json: the crowbar line now says toolbox.
 - Not run in Godot (no binary here): syntax checked with gdparse only. Check on the PC: dresser flow, Tab toggle, drag and drop, weapon slots with keys 1 and 2, toolbox, save and load.
+
+## Dec 28: every item and weapon has a rarity
+- `scripts/item_rarity.gd` holds all of them: 627 clothing and gear items (item catalog v4), 40 weapons (weapon list v5) and 15 supplies and ammunition kinds. Mitchell asked Claude to set the blank ones by judgment. Legendary stays with his six named weapons and his catalog picks. Fists and key items have none.
+- Shown in the Test World only (gear screen strips and tips, weapon chest cards). The real game shows none until Mitchell says so; `rg_inventory.gd` can use the same file.

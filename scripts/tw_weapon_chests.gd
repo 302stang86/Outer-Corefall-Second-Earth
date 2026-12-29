@@ -13,6 +13,7 @@ const CHESTS := [
 	["Sci-fi weapons", ["pulse_pistol", "scifi_pistol", "scifi_revolver", "scifi_rifle", "scifi_sniper", "arc_carbine"]],
 	["Legendary weapons", ["last_verdict", "undertaker", "paradox", "titanbreaker", "desperation", "astral_judgment"]],
 ]
+const _Rarity = preload("res://scripts/item_rarity.gd")
 const PAGE := Vector2(1920, 1080)
 
 var guns                              # scripts/tw_guns.gd
@@ -291,6 +292,16 @@ func _fill(i: int) -> void:
 			t.size = Vector2(337, 170)
 			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			b.add_child(t)
+		var tier: Array = _Rarity.TIER[_Rarity.WEAPONS.get(id, "C")]
+		var strip := ColorRect.new()
+		strip.color = tier[1]
+		strip.position = Vector2(4, 308)
+		strip.size = Vector2(357, 8)
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(strip)
+		var word := _text(tier[0], Vector2(200, 10), 20, tier[1], b)
+		word.size.x = 149
+		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		var state := _text("", Vector2(16, 10), 20, CyberDraw.GOLD, b)
 		state.name = "State"
 		_text(title(id), Vector2(16, 228), 25, CyberDraw.TEXT, b)

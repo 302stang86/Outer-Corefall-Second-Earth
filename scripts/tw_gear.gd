@@ -56,6 +56,8 @@ func _ready() -> void:
 	screen.gender = GameState.gender
 	if not GameState.test_play:
 		screen.main = main
+	if GameState.test_play:
+		screen.rarity = preload("res://scripts/item_rarity.gd").ITEMS.duplicate()      # the real game shows no rarity yet
 	add_child(screen)
 	screen.closed.connect(_closed)
 	_fresh = _saved.is_empty()
@@ -130,8 +132,6 @@ func _build_chests() -> void:
 		return
 	for d in CHESTS:
 		var list: Array = []
-		for e in d[3]:
-			screen.rarity[e[0]] = e[1]
 		var left: Dictionary = _saved.get("chests", {})
 		for id in (left[d[0]] if left.has(d[0]) else d[3].map(func(e): return e[0])):
 			var it := _item(String(id))

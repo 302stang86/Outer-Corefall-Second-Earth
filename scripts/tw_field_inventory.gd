@@ -3,8 +3,8 @@ extends "res://scripts/test_inventory.gd"
 # The Test Inventory screen used inside the Test World. Items are real things here: each one is in a chest, worn, or in an
 # inventory slot. Chest 0 is "no chest": the I key opens the screen anywhere with only what the player carries.
 
-const RARITY := {"U": ["Uncommon", Color("70ad47")], "R": ["Rare", Color("5b9bd5")], "L": ["Legendary", Color("ffc000")]}
-var rarity := {}              # item id -> U, R or L, for the test chests only
+const RARITY := preload("res://scripts/item_rarity.gd").TIER
+var rarity := {}              # item id -> C, U, R or L. Filled in the Test World only (tw_gear.gd)
 var _up := false
 var _title: Label
 var tutorial := false         # real game, first time at Shela's wardrobe: step hints on the screen
@@ -193,7 +193,7 @@ func _tile(it: Dictionary) -> Button:
 func _show_tip(it: Dictionary, b: Control) -> void:
 	super(it, b)
 	if rarity.has(it["id"]):
-		_tip_text.text = _tip_text.text.replace("\nWeight:", "\nRarity: %s (test)\nWeight:" % RARITY[rarity[it["id"]]][0])
+		_tip_text.text = _tip_text.text.replace("\nWeight:", "\nRarity: %s\nWeight:" % RARITY[rarity[it["id"]]][0])
 		_tip.reset_size()
 
 # Frees every loaded model that is not being worn, so trying on a lot of gear does not fill the graphics memory.
