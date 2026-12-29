@@ -25,6 +25,8 @@ var _last_q2 := ""
 
 const _CraterWallScript = preload("res://scripts/crater_wall.gd")
 var hour := WorldData.START_HOUR
+var level := 1                     # experience level (tw_levels.gd)
+var xp := 0                        # experience toward the next level
 var day := WorldData.START_DAY
 var stage := Stage.INTRO
 var found: Dictionary = {}
@@ -234,6 +236,7 @@ const _Cemetery = preload("res://scripts/tw_cemetery.gd")
 # By file path, not by name: a new script's name is unknown until the Godot editor has scanned it.
 const _Natives = preload("res://scripts/tw_natives.gd")
 const _Monsters = preload("res://scripts/tw_monsters.gd")
+const _Levels = preload("res://scripts/tw_levels.gd")
 const _Gear = preload("res://scripts/tw_gear.gd")
 const _Guns = preload("res://scripts/tw_guns.gd")
 var _painted = null   # painted-look preview (Test World only); L swaps it on and off
@@ -304,9 +307,40 @@ var _upgraded := false
 var _ragdoll: TwRagdoll = null
 var _ruin_homes: Array = []      # Test World only: the five boarded homes in the east ruins
 
+# Experience from kills (animals and monsters). A level raises carry weight, health, stamina, attack and defense (tw_levels.gd).
+func add_xp(n: int) -> void:
+	if n <= 0 or level >= _Levels.MAX_LEVEL:
+		return
+	xp += n
+	var leveled := false
+	while level < _Levels.MAX_LEVEL and xp >= _Levels.need(level):
+		xp -= _Levels.need(level)
+		level += 1
+		leveled = true
+	if leveled:
+		apply_level(true)
+		hud.toast(_Levels.level_up_text(level), 6.0)
+	else:
+		apply_level(false)
+		hud.toast("+%d XP" % n, 2.0)
+
+func apply_level(heal: bool) -> void:
+	if player == null:
+		return
+	player.max_health = _Levels.max_health(level)
+	player.max_stamina = _Levels.max_stamina(level)
+	player.attack_mult = _Levels.attack_mult(level)
+	player.defense = _Levels.defense(level)
+	if heal:
+		player.health = player.max_health
+		player.stamina = player.max_stamina
+	if hud != null:
+		hud.level_text = _Levels.hud_text(level, xp)
+
 # Everything the field tests proved out, now part of the real game too: painted look, painted-style props, the quad, wildlife,
 # survivor routines, soft shadows. Built once, right after the crater and its quests exist.
 func _apply_world_upgrades() -> void:
+	apply_level(false)
 	if _upgraded:
 		return
 	_upgraded = true
@@ -1454,7 +1488,7 @@ func _snapshot() -> Dictionary:
 		"flags": GameState.flags,
 		"stage": int(stage), "found": found, "inventory": inventory,
 		"rook_resolved": rook_resolved, "rook_path": rook_path,
-		"hour": hour, "day": day, "selected_slot": maxi(selected_slot, 0),
+		"hour": hour, "day": day, "level": level, "xp": xp, "selected_slot": maxi(selected_slot, 0),
 		"weapon_slots": weapon_slots, "weapon_seen": _weapon_seen, "hotkeys": hotkeys,
 		"q2": quest2.save_state(),
 		"fp": free_play.save_state(),
@@ -1497,6 +1531,9 @@ func _apply_save(d: Dictionary) -> void:
 	for k in inventory.keys():
 		if inv.has(k):
 			inventory[k] = int(inv[k]) if (k in ["kit", "ration", "seed", "feed", "cloth", "rounds", "parts", "meat", "repair_kit", "claw", "tooth", "stinger", "wing_plate"]) else bool(inv[k])
+	level = clampi(int(d.get("level", 1)), 1, _Levels.MAX_LEVEL)
+	xp = maxi(int(d.get("xp", 0)), 0)
+	apply_level(false)
 	rook_resolved = bool(d.get("rook_resolved", false))
 	rook_path = String(d.get("rook_path", ""))
 	hour = float(d.get("hour", hour))

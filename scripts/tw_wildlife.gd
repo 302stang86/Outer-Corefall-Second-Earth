@@ -10,6 +10,8 @@ extends Node
 
 const _Sfx = preload("res://scripts/tw_sfx.gd")
 const FT := 0.3048
+# Experience for a kill the player caused (Mitchell: more for harder animals, none for the harmless ones).
+const XP := {"rabbit": 0, "deer": 4, "dog": 0, "cat": 0, "fox": 3, "wolf": 20}
 const RESPAWN := 300.0               # real seconds
 const KEEP_BODY := 180.0             # a kill stays visible this long if nobody harvests it
 const ACTIVE_RADIUS := 150.0         # metres: farther than this an animal is frozen and hidden
@@ -289,6 +291,8 @@ class Animal extends CharacterBody3D:
 
 	func _die() -> void:
 		alive = false
+		if player != null and player.credit and int(XP.get(key, 0)) > 0:
+			wild.main.add_xp(int(XP[key]))
 		remove_from_group("wildlife")
 		add_to_group("wildlife_dead")
 		collision_layer = 0
@@ -421,13 +425,21 @@ class Animal extends CharacterBody3D:
 				_prey = null
 				return 0.0
 			if pn != null:
-				# a person is knocked down, never hurt: the wolf has made its point and backs off
-				_Sfx.play(self, "wolf_knockdown", pn.global_position, 0.0, 0.85, 1.0)
-				TwRagdoll.knock_npc(pn, _flat(pn.global_position - global_position).normalized() * 3.5 + Vector3(0, 2.5, 0))
-				_cool_until = float(Time.get_ticks_msec()) + 60000.0
-				_state = "idle"
-				_t = 6.0
-				_prey = null
+				# a person can be bitten and killed (they come back home after 10 real minutes); some bites knock them down
+				_bite_t -= delta
+				if _bite_t <= 0.0:
+					_bite_t = 1.2
+					pn.creature_hit(float(spec.get("bite", 8.0)), global_position)
+					_Sfx.play(self, "wolf_bite", pn.global_position, 0.0, 0.9, 0.5)
+					if not pn.gone and randf() < 0.4:
+						TwRagdoll.knock_npc(pn, _flat(pn.global_position - global_position).normalized() * 3.5 + Vector3(0, 2.5, 0))
+					_bites += 1
+					if pn.gone or _bites >= 8:
+						_cool_until = float(Time.get_ticks_msec()) + (300000.0 if pn.gone else 90000.0)
+						_bites = 0
+						_state = "idle"
+						_t = 6.0
+						_prey = null
 				return 0.0
 			_bite_t -= delta
 			if _bite_t <= 0.0:

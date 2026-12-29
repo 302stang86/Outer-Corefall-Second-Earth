@@ -10,7 +10,8 @@ extends Node3D
 #  - everything dies and respawns. The body stays 3 real minutes unless harvested. Drops are things to sell, no crafting.
 #  - damage: the sheet's health, armour (percent of damage ignored), attack damage and seconds between attacks.
 # No experience points yet (the game has no level system); the value is kept in XP below for when it does.
-# Not done yet: attacks on NPCs (they stay unhurt), day and night activity, Minsect flight.
+# NPCs: a monster attacks any person who comes inside its defend ring, and people can die (Npc.creature_hit; they come back home after 10 real minutes).
+# Minsects: a few (DAY_N) are about in daylight, the whole swarm at night (sunset to sunrise). Not done yet: Minsect flight (phase 2), a sell screen (phase 3).
 
 const FT := 0.3048
 const KEEP_BODY := 180.0
@@ -26,14 +27,14 @@ const LIFT := {"dromak": Color(1.42, 1.50, 1.52), "minsect": Color(1.75, 1.95, 2
 const KINDS := {
 	"dromak": {"n": 2, "hp": 70.0, "armor": 0.30, "walk": 14.0, "run": 22.0, "watch": 90.0, "warn": 60.0, "defend": 30.0,
 		"dmg": [12.0, 8.0], "gap": 1.6, "reach": 4.6, "hit_at": 0.35, "lunge": 7.0, "knock": 0.4, "respawn": 900.0, "xp": 40,
-		"size": Vector3(1.0, 1.2, 1.9), "swarm": false,
+		"size": Vector3(1.0, 1.2, 1.9), "swarm": false, "fights": true,
 		"zones": [[Vector2(-640, 120), 260.0], [Vector2(690, -330), 240.0]],
 		"warn_clip": "Threat", "attack_clip": "Bite lunge", "attack2_clip": "Bite", "hit_clips": ["Hit"], "die_clip": "Collapse",
 		"face": {"Threat": "Face · Full roar", "Bite lunge": "Face · Attack sequence", "Hit": "Face · Injured", "Collapse": "Face · Asleep", "Stalk": "Face · Suspicious"},
 		"drops": [["claw", 1, 2], ["tooth", 1, 2]], "label": "Dromak"},
-	"minsect": {"n": 6, "hp": 25.0, "armor": 0.10, "walk": 16.0, "run": 18.0, "watch": 80.0, "warn": 40.0, "defend": 20.0,
-		"dmg": [4.0, 4.0], "gap": 1.0, "reach": 1.6, "hit_at": 0.25, "lunge": 0.0, "knock": 0.0, "respawn": 300.0, "xp": 6,
-		"size": Vector3(0.45, 0.9, 0.45), "swarm": true,
+	"minsect": {"n": 12, "hp": 25.0, "armor": 0.10, "walk": 16.0, "run": 18.0, "watch": 80.0, "warn": 40.0, "defend": 20.0,
+		"dmg": [4.0, 4.0], "gap": 1.0, "reach": 1.6, "hit_at": 0.25, "lunge": 0.0, "knock": 0.0, "respawn": 300.0, "xp": 6, "day_n": 2,
+		"size": Vector3(0.45, 0.9, 0.45), "swarm": true, "fights": true,
 		"zones": [[Vector2(520, 420), 300.0]],
 		"warn_clip": "Fists up", "attack_clip": "Jab", "attack2_clip": "Jab", "hit_clips": ["Hit_ head", "Hit"], "die_clip": "Collapse",
 		"face": {"Fists up": "Wings · Open", "Jab": "Wings · Flutter", "Hit_ head": "Wings · Flutter"}, "rest": "Wings · Fold",
@@ -61,21 +62,25 @@ func _ready() -> void:
 	for key in KINDS:
 		var k: Dictionary = KINDS[key]
 		for i in int(k["n"]):
-			_make(key, i % (k["zones"] as Array).size(), true)
+			_make(key, i % (k["zones"] as Array).size(), true, i >= int(k.get("day_n", k["n"])))
 
 func _process(delta: float) -> void:
 	for r in _respawn.duplicate():
 		r[0] -= delta
 		if r[0] <= 0.0:
-			if _make(r[1], r[2], false):
+			if _make(r[1], r[2], false, bool(r[3])):
 				_respawn.erase(r)
 			else:
 				r[0] = 10.0
 
 func gone(m) -> void:
-	_respawn.append([float(m.spec["respawn"]), m.key, m.zone])
+	_respawn.append([float(m.spec["respawn"]), m.key, m.zone, m.night_only])
 
-func _make(key: String, zi: int, first: bool) -> bool:
+func is_day() -> bool:
+	var h: float = main.hour
+	return h >= WorldData.SUNRISE_HOUR and h < WorldData.SUNSET_HOUR
+
+func _make(key: String, zi: int, first: bool, night_only := false) -> bool:
 	var spot := _free_spot(key, zi, 40.0 if first else 90.0)
 	if spot == Vector3.INF:
 		return false
@@ -86,6 +91,7 @@ func _make(key: String, zi: int, first: bool) -> bool:
 	var m := Monster.new()
 	m.key = key
 	m.zone = zi
+	m.night_only = night_only
 	m.spec = KINDS[key]
 	m.host = self
 	m.player = player
@@ -144,6 +150,11 @@ class Monster extends CharacterBody3D:
 	var player: Player
 	var model: Node3D
 	var alive := true
+	var night_only := false                    # a Minsect that is only about at night
+	var _dormant := false
+	var _wake_t := 0.0
+	var _npc                                   # a person it is attacking (Npc), or null
+	var _scan_t := 0.0
 	var hp := 10.0
 	var angry := false                         # hit, or the player stayed in the defend ring: it attacks until it gives up
 	var _state := "idle"                       # idle, walk, watch, warn, backoff, chase, attack, return
@@ -166,6 +177,7 @@ class Monster extends CharacterBody3D:
 	func _ready() -> void:
 		add_to_group("wildlife")
 		add_to_group(key)
+		add_to_group("predator")     # people run home from it (tw_npc_life.gd)
 		collision_layer = 4          # the player never collides with monsters; they still stand on and are stopped by layer 1
 		collision_mask = 1
 		floor_snap_length = 0.7
@@ -288,6 +300,8 @@ class Monster extends CharacterBody3D:
 	func _die() -> void:
 		alive = false
 		angry = false
+		if player != null and player.credit:
+			host.main.add_xp(int(spec["xp"]))
 		remove_from_group("wildlife")
 		remove_from_group(key)
 		add_to_group("wildlife_dead")
@@ -333,6 +347,43 @@ class Monster extends CharacterBody3D:
 		if to.length() > 0.01:
 			rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), minf(4.0 * delta, 1.0))
 
+	# Night Minsects are gone in daylight: hidden, not hittable, not attacking. They come back at sunset on a fresh spot.
+	func _sleep() -> void:
+		_dormant = true
+		visible = false
+		collision_layer = 0
+		remove_from_group("wildlife")
+		angry = false
+		_npc = null
+		_state = "idle"
+		velocity = Vector3.ZERO
+		if _body != null:
+			_body.active = false
+		if _face != null:
+			_face.active = false
+
+	func _wake(delta: float) -> void:
+		_wake_t -= delta
+		if _wake_t > 0.0:
+			return
+		_wake_t = 3.0
+		var spot: Vector3 = host._free_spot(key, zone, 45.0)
+		if spot == Vector3.INF:
+			return
+		global_position = spot + Vector3(0, 0.1, 0)
+		velocity = Vector3.ZERO
+		hp = float(spec["hp"])
+		_dormant = false
+		_active = true
+		collision_layer = 4
+		add_to_group("wildlife")
+		visible = true
+		_t = randf_range(0.5, 2.0)
+		if _body != null:
+			_body.active = true
+		if _face != null:
+			_face.active = true
+
 	func _physics_process(delta: float) -> void:
 		if not alive:
 			_body_t -= delta
@@ -340,6 +391,14 @@ class Monster extends CharacterBody3D:
 			if _body_t <= 0.0:
 				_remove()
 			return
+		if night_only:
+			var day: bool = host.is_day()
+			if day and not _dormant and (player == null or global_position.distance_to(player.global_position) > 45.0):
+				_sleep()
+			elif not day and _dormant:
+				_wake(delta)
+			if _dormant:
+				return
 		_check -= delta
 		if _check <= 0.0:
 			_check = 0.5
@@ -366,13 +425,47 @@ class Monster extends CharacterBody3D:
 		var threat := _can_threat()
 		var zone_gap := _flat(global_position - _zone_centre()).length() - _zone_radius()
 		var run := float(spec["run"]) * ft
+		# a person who comes inside the defend ring is attacked too (people can die: Npc.creature_hit)
+		_scan_t -= delta
+		if _scan_t <= 0.0:
+			_scan_t = 0.5
+			if _npc != null and (not is_instance_valid(_npc) or _npc.gone or _npc.in_talk or _npc.riding != null):
+				_npc = null
+				if not angry and _state == "chase":
+					_state = "idle"
+					_t = 2.0
+			if _npc == null and not angry and (_state == "idle" or _state == "walk" or _state == "watch" or _state == "warn" or _state == "backoff"):
+				var best := float(spec["defend"]) * ft
+				for o in get_tree().get_nodes_in_group("npc"):
+					var pn := o as Npc
+					if pn == null or pn.gone or pn.in_talk or pn.riding != null:
+						continue
+					var dn := _flat(pn.global_position - global_position).length()
+					if dn <= best:
+						best = dn
+						_npc = pn
+				if _npc != null:
+					_state = "chase"
+					if bool(spec["swarm"]):
+						for o in get_tree().get_nodes_in_group(key):
+							var mo := o as Monster
+							if mo != null and mo.alive and mo._npc == null and mo.global_position.distance_to(global_position) < 60.0:
+								mo._npc = _npc
+		if angry:
+			_npc = null                         # the player comes first
+		var foe_to := to_p
+		var foe_d := dist
+		if _npc != null:
+			foe_to = _flat(_npc.global_position - global_position)
+			foe_d = foe_to.length()
 		# the player left, died or reached a safe place: it calms down and goes home
 		if angry and not threat:
 			angry = false
 			_state = "return"
 		# too far from home: it gives up the chase
-		if angry and zone_gap > CHASE_PAST * ft:
+		if (angry or _npc != null) and zone_gap > CHASE_PAST * ft:
 			angry = false
+			_npc = null
 			_state = "return"
 		if not threat and (_state == "watch" or _state == "warn"):
 			_state = "idle"
@@ -382,7 +475,7 @@ class Monster extends CharacterBody3D:
 			angry = true
 		if angry and _state != "attack" and _state != "chase":
 			_state = "chase"
-		if not angry and threat and _state != "return" and _state != "backoff" and _state != "attack":
+		if not angry and threat and _npc == null and _state != "return" and _state != "backoff" and _state != "attack" and _state != "chase":
 			if dist <= float(spec["warn"]) * ft and _cool <= 0.0:
 				if _state != "warn":
 					_state = "warn"
@@ -445,21 +538,23 @@ class Monster extends CharacterBody3D:
 					_move(back, float(spec["walk"]) * ft * 0.5, delta)
 					_play("Walk")
 			"chase":
-				if dist <= float(spec["reach"]):
-					_begin_attack()
+				if not angry and _npc == null:
+					_state = "return"
+				elif foe_d <= float(spec["reach"]):
+					_begin_attack(foe_d)
 				else:
-					_move(to_p, run * hurt_k, delta)
+					_move(foe_to, run * hurt_k, delta)
 					_play("Run")
 			"attack":
-				_attack_step(delta, to_p, dist)
+				_attack_step(delta, foe_to, foe_d)
 		_ground(delta)
 
-	func _begin_attack() -> void:
+	func _begin_attack(foe_d: float) -> void:
 		_state = "attack"
 		_atk_t = 0.0
 		_atk_hit = false
 		_atk_num += 1
-		var close := player != null and global_position.distance_to(player.global_position) < 1.8
+		var close := foe_d < 1.8
 		var clip := String(spec["attack2_clip"]) if close else String(spec["attack_clip"])
 		if _body != null and not _body.has_animation(clip):
 			clip = String(spec["attack_clip"])
@@ -476,16 +571,24 @@ class Monster extends CharacterBody3D:
 			_move(Vector3.ZERO, 0.0, delta, to_p)
 		if not _atk_hit and _atk_t >= hit_at:
 			_atk_hit = true
-			if player != null and not player.dead and dist <= float(spec["reach"]) * 0.8 + 0.8:
-				var close := dist < 1.8
-				var dmg := float((spec["dmg"] as Array)[1 if close else 0])
+			var close := dist < 1.8
+			var dmg := float((spec["dmg"] as Array)[1 if close else 0])
+			if _npc != null and is_instance_valid(_npc) and not _npc.gone and dist <= float(spec["reach"]) * 0.8 + 0.8:
+				_npc.creature_hit(dmg, global_position)
+				if key == "dromak":
+					TwSfx.play(self, "wolf_bite", global_position, 0.0, 0.7, 0.5)
+				if _npc.gone:
+					_npc = null
+					_state = "idle"
+					_t = 3.0
+			elif _npc == null and player != null and not player.dead and dist <= float(spec["reach"]) * 0.8 + 0.8:
 				player.take_damage(dmg, global_position)
 				if key == "dromak":
 					TwSfx.play(self, "wolf_bite", global_position, 0.0, 0.7, 0.5)
 				if not player.dead and randf() < float(spec["knock"]) and not close:
 					TwSfx.play(self, "wolf_knockdown", player.global_position, 0.0, 0.7, 1.0)
 					TwRagdoll.knock_from(player, global_position, 3.5, 2.5)
-		if _atk_t >= float(spec["gap"]):
+		if _atk_t >= float(spec["gap"]) and _state == "attack":
 			_state = "chase"
 			_play("Idle", 0.15)
 

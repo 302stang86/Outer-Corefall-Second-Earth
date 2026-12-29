@@ -27,6 +27,8 @@ var key_label: Label
 var objective_panel: CyberPanel
 var objective_label: Label
 var clock_label: Label
+var level_label: Label
+var level_text := ""                  # set by main (level and experience)
 var toast_panel: CyberPanel
 var toast_label: Label
 var bark_panel: CyberPanel
@@ -77,6 +79,9 @@ func _ready() -> void:
 	clock_label = Label.new()
 	clock_label.add_theme_color_override("font_color", CyberDraw.DIM)
 	box.add_child(clock_label)
+	level_label = Label.new()
+	level_label.add_theme_color_override("font_color", CyberDraw.DIM)
+	box.add_child(level_label)
 
 	# Objective, top right
 	objective_panel = CyberPanel.new(10)
@@ -343,6 +348,7 @@ func update_stats(p: Player, hour: float, day: int) -> void:
 	var hh := int(hour)
 	var mm := int((hour - hh) * 60.0)
 	clock_label.text = "Day %d   %02d:%02d" % [day, hh, mm]
+	level_label.text = level_text
 	var dt := get_process_delta_time()
 	if _toast_time > 0.0:
 		_toast_time -= dt

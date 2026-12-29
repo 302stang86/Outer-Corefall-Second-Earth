@@ -33,6 +33,9 @@ var frozen := false                    # true during dialogue and cutscenes
 var dead := false
 var weapon_name := "Fists"
 var weapon_damage := 8.0
+var attack_mult := 1.0                 # raised by levels (tw_levels.gd)
+var defense := 0.0                     # fraction of damage ignored, raised by levels
+var credit := false                    # true while the player's own hit is being delivered: a kill then gives experience
 var attack_cooldown := 0.0
 
 var yaw := 0.0
@@ -158,7 +161,7 @@ func take_damage(amount: float, from: Vector3) -> void:
 	else:
 		ModelUtil.play(model, "Hit")
 		_lock = 0.35
-	health = max(health - amount, 0.0)
+	health = max(health - amount * (1.0 - defense), 0.0)
 	attacked.emit(amount, from)
 	if health <= 0.0:
 		dead = true
@@ -426,9 +429,11 @@ func try_attack(targets: Array) -> void:
 	_lock = 0.5
 	if not has_clip:
 		_swing_t = 0.4
+	credit = true
 	for t in targets:
 		var to: Vector3 = t.global_position - global_position
 		to.y = 0.0
 		if to.length() < 3.4 and to.normalized().dot(fwd) > 0.2:
-			t.take_hit(weapon_damage, global_position)
+			t.take_hit(weapon_damage * attack_mult, global_position)
+	credit = false
 

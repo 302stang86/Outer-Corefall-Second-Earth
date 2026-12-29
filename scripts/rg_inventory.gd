@@ -11,6 +11,12 @@ extends "res://scripts/tw_field_inventory.gd"
 # The Test World keeps the older screen (tw_field_inventory.gd).
 
 # key: [name, weight in lb each, stack size, colour]. Weights are estimates.
+const _Levels = preload("res://scripts/tw_levels.gd")
+
+# The carry allowance rises with the player's level (tw_levels.gd).
+func _limit() -> float:
+	return _Levels.weight_limit(int(main.get("level"))) if main != null and main.get("level") != null else WEIGHT_LIMIT
+
 const SUPPLY := {
 	"bat": ["Bat", 2.5, 1, Color("b8864b")],
 	"crowbar": ["Crowbar", 4.0, 1, Color("8a97a6")],
@@ -329,8 +335,8 @@ func _refresh() -> void:
 		if not weapons[l].is_empty():
 			total += float(weapons[l]["weight_lb"])
 	if _weight != null:
-		_weight.text = "%s / %d lb" % [str(snappedf(total, 0.1)), int(WEIGHT_LIMIT)]
-		_weight.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35) if total > WEIGHT_LIMIT else CyberDraw.TEXT)
+		_weight.text = "%s / %d lb" % [str(snappedf(total, 0.1)), int(_limit())]
+		_weight.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35) if total > _limit() else CyberDraw.TEXT)
 
 func _fill_bag() -> void:
 	_build_bag()

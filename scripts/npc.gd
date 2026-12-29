@@ -22,6 +22,11 @@ var max_health := 40.0
 var attack_damage := 10.0
 var fleeing := false
 var gone := false
+var creature_dead := false          # killed by an animal or monster: the body stays a while, then the person is back home (respawn rule)
+var _body_t := 0.0
+var _respawn_t := 0.0
+const BODY_SECONDS := 25.0
+const RESPAWN_SECONDS := 600.0       # 10 real minutes (Mitchell, Dec 28)
 var target: Player
 var _attack_timer := 0.0
 var _flee_timer := 0.0
@@ -171,6 +176,52 @@ func take_hit(amount: float, from: Vector3) -> void:
 		remove_from_group("hostile")
 		remove_from_group("npc")
 
+# A bite or claw from an animal or monster. People can die from it; they come back at home after RESPAWN_SECONDS.
+func creature_hit(amount: float, _from: Vector3) -> void:
+	if gone or creature_dead:
+		return
+	health -= amount
+	ModelUtil.play(model, "Hit")
+	_hit_face = 0.9
+	_swing_lock = 0.4
+	if health > 0.0:
+		return
+	creature_dead = true
+	gone = true
+	in_talk = false
+	velocity = Vector3.ZERO
+	remove_from_group("hostile")
+	remove_from_group("npc")
+	ModelUtil.play(model, "Defeated")
+	_label.visible = false
+	_body_t = BODY_SECONDS
+	_respawn_t = RESPAWN_SECONDS
+
+func _dead_tick(delta: float) -> void:
+	if not creature_dead:
+		return
+	_body_t -= delta
+	if _body_t <= 0.0 and visible:
+		visible = false
+	_respawn_t -= delta
+	if _respawn_t > 0.0:
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and cam.global_position.distance_to(_wander_origin) < 20.0:
+		_respawn_t = 5.0                   # the player is standing at the spot: wait a little
+		return
+	creature_dead = false
+	gone = false
+	health = max_health
+	global_position = _wander_origin
+	velocity = Vector3.ZERO
+	visible = true
+	_label.visible = true
+	add_to_group("npc")
+	if life_on:
+		life_goal = global_position
+	ModelUtil.play(model, "Idle")
+
 # True when something solid (not just rising ground) is in the way along dir.
 func _blocked(from: Vector3, dir: Vector3, length: float) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(from, from + dir * length, 1, [get_rid()])
@@ -308,6 +359,7 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if gone:
+		_dead_tick(delta)
 		return
 	if riding != null:
 		return

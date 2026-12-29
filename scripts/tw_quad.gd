@@ -915,7 +915,11 @@ func _strike_people(delta: float, lin: Vector3) -> void:
 		var closing2 := maxf(vh.dot(away2), 0.0)
 		if closing2 < IMPACT_MINOR:
 			continue
+		if player != null:
+			player.credit = true      # a kill with the quad gives experience
 		a.take_hit(closing2 * 4.0, global_position)
+		if player != null:
+			player.credit = false
 		if a.has_method("shove") and a.get("alive") == true:
 			a.shove(away2 * 0.8)
 		apply_central_impulse(-vh * mass * 0.05)
