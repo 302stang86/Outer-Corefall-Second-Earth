@@ -41,6 +41,8 @@ const KINDS := {
 		"drops": [["stinger", 1, 1], ["wing_plate", 1, 1]], "label": "Minsect"},
 }
 const _Pose = preload("res://scripts/tw_pose.gd")
+const _Lv = preload("res://scripts/tw_monster_levels.gd")
+const _Prices = preload("res://scripts/item_prices.gd")
 const DROP_NAMES := {"claw": "claw", "tooth": "tooth", "stinger": "stinger", "wing_plate": "wing plate"}
 
 var main: Node
@@ -135,6 +137,7 @@ func _make(key: String, zi: int, first: bool, night_only := false, use_spec := {
 	m.zone = zi
 	m.night_only = night_only
 	m.spec = kind
+	m.lvl = _Lv.roll(str(main.crater_id), key, _rng)
 	m.host = self
 	m.player = player
 	m.model = body
@@ -173,6 +176,9 @@ func _free_spot(key: String, zi: int, min_player: float, kind := {}) -> Vector3:
 
 func harvested(m) -> void:
 	var said: Array = []
+	var gear := _gear_drop(m.lvl)
+	if gear != "":
+		said.append(gear)
 	for d in m.spec["drops"]:
 		var n: int = _rng.randi_range(int(d[1]), int(d[2]))
 		if n <= 0:
@@ -184,11 +190,35 @@ func harvested(m) -> void:
 		main._say("Collected: " + ", ".join(said), 3.5)
 		main._refresh_slots()
 
+# Higher level monsters sometimes carry a piece of gear of a better rarity (never GP2). It goes into the bag (Test World inventory).
+func _gear_drop(lvl: int) -> String:
+	var sc: Object = main._gear.screen if main._gear != null else null
+	if sc == null or _rng.randf() > _Lv.gear_chance(lvl):
+		return ""
+	var rar: String = _Lv.rarity_pick(lvl, _rng)
+	var pool: Array = []
+	var d: Dictionary = _Prices._data()["items"]
+	for id in d:
+		if str(d[id].get("rarity", "")) == rar and ["pants", "shirt", "footwear", "gloves", "head", "belt", "eyewear", "wrist"].has(str(d[id].get("slot", ""))) and not main._gear._item(str(id)).is_empty():
+			pool.append(str(id))
+	if pool.is_empty():
+		return ""
+	pool.sort()
+	var it: Dictionary = main._gear._item(pool[_rng.randi() % pool.size()]).duplicate(true)
+	if sc.stored.size() >= sc.inventory_slots():
+		return "(bag full, left a %s behind)" % it["name"]
+	sc.store(it)
+	return str(it["name"])
+
 # ---------------------------------------------------------------------------------------------------------------------------------
 class Monster extends CharacterBody3D:
 	var key := ""
 	var zone := 0
 	var spec: Dictionary = {}
+	var lvl := 1                               # monster level (tw_monster_levels.gd)
+	var max_hp := 10.0
+	var _tag: Label3D
+	var _tag_t := 0.0
 	var host                                   # the TwMonsters node (untyped: calls its own functions)
 	var player: Player
 	var model: Node3D
@@ -236,8 +266,10 @@ class Monster extends CharacterBody3D:
 		collision_mask = 1
 		floor_snap_length = 0.7
 		floor_max_angle = deg_to_rad(50.0)
-		hp = float(spec["hp"])
+		max_hp = float(spec["hp"]) * _Lv.health_mult(key, lvl)
+		hp = max_hp
 		var sz: Vector3 = spec["size"]
+		_make_tag(sz.y)
 		var cap := CapsuleShape3D.new()
 		cap.radius = minf(sz.x, sz.z) * 0.5
 		cap.height = maxf(sz.y, cap.radius * 2.0 + 0.05)
@@ -353,6 +385,27 @@ class Monster extends CharacterBody3D:
 		if _state != "attack":
 			_state = "chase"
 
+	func _make_tag(height: float) -> void:
+		_tag = Label3D.new()
+		_tag.text = "%s  Lv %d" % [spec["label"], lvl]
+		_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_tag.pixel_size = 0.004
+		_tag.font_size = 40
+		_tag.outline_size = 10
+		_tag.no_depth_test = false
+		_tag.position = Vector3(0, maxf(height, 0.8) + 0.8 + (float(spec.get("fly_h", 0.0)) * 0.5), 0)
+		_tag.modulate = _Lv.tag_color(lvl, int(host.main.level))
+		add_child(_tag)
+
+	func _process(delta: float) -> void:
+		if _tag == null:
+			return
+		_tag_t -= delta
+		if _tag_t <= 0.0:
+			_tag_t = 0.5
+			_tag.modulate = _Lv.tag_color(lvl, int(host.main.level))
+			_tag.visible = alive and global_position.distance_to(player.global_position) < 40.0
+
 	func shove(v: Vector3) -> void:
 		if alive:
 			move_and_collide(v)
@@ -365,7 +418,7 @@ class Monster extends CharacterBody3D:
 		if model != null:
 			model.position.y = 0.0
 		if player != null and player.credit:
-			host.main.add_xp(int(spec["xp"]))
+			host.main.add_xp(roundi(float(spec["xp"]) * _Lv.xp_mult(key, lvl)))
 		remove_from_group("wildlife")
 		remove_from_group(key)
 		add_to_group("wildlife_dead")
@@ -464,7 +517,7 @@ class Monster extends CharacterBody3D:
 			return
 		global_position = spot + Vector3(0, 0.1, 0)
 		velocity = Vector3.ZERO
-		hp = float(spec["hp"])
+		hp = max_hp
 		_dormant = false
 		_active = true
 		collision_layer = 4
@@ -652,7 +705,7 @@ class Monster extends CharacterBody3D:
 				if back.length() <= _zone_radius() * 0.8:
 					_state = "idle"
 					_t = 2.0
-					hp = float(spec["hp"])          # home again: it has healed
+					hp = max_hp                     # home again: it has healed
 					_look(String(spec.get("rest", "Face · Neutral")))
 				else:
 					_move(back, float(spec["walk"]) * ft * 0.5, delta)
@@ -741,7 +794,7 @@ class Monster extends CharacterBody3D:
 		if not _atk_hit and _atk_t >= hit_at:
 			_atk_hit = true
 			var close := dist < 1.8
-			var dmg := float((spec["dmg"] as Array)[1 if close else 0])
+			var dmg := float((spec["dmg"] as Array)[1 if close else 0]) * _Lv.damage_mult(key, lvl)
 			if _npc != null and is_instance_valid(_npc) and not _npc.gone and dist <= float(spec["reach"]) * 0.8 + 0.8:
 				_npc.creature_hit(dmg, global_position)
 				if key == "dromak":

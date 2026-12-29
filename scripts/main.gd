@@ -25,6 +25,7 @@ var _last_q2 := ""
 
 const _CraterWallScript = preload("res://scripts/crater_wall.gd")
 var hour := WorldData.START_HOUR
+var crater_id := "vespera"         # which crater is loaded (monster levels depend on it)
 var level := 1                     # experience level (tw_levels.gd)
 var xp := 0                        # experience toward the next level
 var day := WorldData.START_DAY
@@ -421,6 +422,7 @@ func _apply_world_upgrades() -> void:
 	_shadow_step(true)
 
 func load_crater(id: String) -> void:
+	crater_id = id
 	# Only one crater is ever loaded. A ship jump calls this after unloading the old one.
 	if crater != null:
 		crater.unload()

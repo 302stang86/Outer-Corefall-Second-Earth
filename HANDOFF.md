@@ -745,3 +745,9 @@ In-game jumps (E at the Patrol) still bring Shela along; an MC-alone in-game jum
 - Design rule (Mitchell, Dec 29): creatures never drop GP2. They drop equipment, items and quest-specific items only. GP2 comes from containers, caches and quest rewards.
 - Shop tiers by player level (Mitchell, Dec 29): gear and guns stocked by Hollis unlock by level (TIER_LEVEL in tw_vendor.gd: Common always, Uncommon level 4, Rare level 8, Legendary never). Levels are placeholders. Supplies stay Common only. Guns: four per day.
 - Max player level is now 50 (Mitchell, Dec 29; tw_levels.gd MAX_LEVEL). Experience to next level is still 100 x level. Defense hits its 50 percent cap at level 26, so levels 27-50 add no more defense unless the cap or per-level rate changes.
+
+## 2026-12-29 - Claude: monster levels
+- New scripts/tw_monster_levels.gd. Every monster rolls a level when it spawns (tw_monsters.gd), from a range per crater and kind: Vespera Dromak 4-6, Minsect 1-3; Orrery (not built) Dromak 14-18, Minsect 10-13. Same kinds come back in later craters at higher levels. main.crater_id (set in load_crater) picks the range. Numbers are my placeholders.
+- A level changes health (+12 percent per level above the sheet's base level: Dromak 4, Minsect 1), attack damage (+6 percent) and experience (+15 percent); never below half of the sheet value. Name tag over the monster shows "Dromak  Lv 5" (green well below the player's level, yellow near, red 5 or more above), visible within 40 m.
+- Loot: higher level monsters sometimes carry a piece of gear (chance 10 percent + 2 percent per level, max 60), rarity weighted by level (Uncommon from level 4, Rare from 13, Legendary from 31). It goes into the bag when collecting (Test World inventory only). Never GP2. Quest-specific drops are not built yet.
+- Animals (deer, fox, wolf) are not levelled yet. NOT run in Godot.
