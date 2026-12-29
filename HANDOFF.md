@@ -694,3 +694,6 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 
 ## 2026-12-28 (Claude, later) - Phase 2: Minsect flight
 - tw_monsters.gd: Minsects lift off while chasing (hover 1.2 m, about 4 ft), fly at 24 ft/s (they run at 18), drop to about 1.7 ft to bite, settle when calm; wings flutter while up. Only the picture rises, the body stays on the ground so hits, steering and the chase limit behave as before. Spec keys "fly" and "fly_h". Not run in Godot.
+
+## 2026-12-28 (Claude, later) - Test World Minsect horde
+- Test World start (full crater) now spawns 8 Minsects about 200 to 320 ft from the player start (a message shows the spot). They graze (Crouch_ still clip where the model has it, else Idle), wander, and sometimes take a short hop-flight to a new spot; the rings, chase, flight and attacks are the same as the real game. Always about, day and night. Real game unchanged. tw_monsters.gd: spawn(..., test_horde), _make_horde, state "hop". Not run in Godot.

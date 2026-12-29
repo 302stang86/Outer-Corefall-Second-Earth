@@ -45,11 +45,13 @@ const DROP_NAMES := {"claw": "claw", "tooth": "tooth", "stinger": "stinger", "wi
 var main: Node
 var crater: Crater
 var player: Player
+var test_horde := false               # Test World: one small Minsect horde near the start instead of the real placement
 var _respawn: Array = []               # [seconds left, kind, zone index]
 var _rng := RandomNumberGenerator.new()
 
-static func spawn(m: Node, c: Crater, p: Player) -> Node3D:
+static func spawn(m: Node, c: Crater, p: Player, test_horde := false) -> Node3D:
 	var n = new()
+	n.test_horde = test_horde
 	n.main = m
 	n.crater = c
 	n.player = p
@@ -59,6 +61,9 @@ static func spawn(m: Node, c: Crater, p: Player) -> Node3D:
 func _ready() -> void:
 	_rng.randomize()
 	await get_tree().create_timer(1.9).timeout        # the ground and buildings must be in the physics world first
+	if test_horde:
+		_make_horde()
+		return
 	for key in KINDS:
 		var k: Dictionary = KINDS[key]
 		for i in int(k["n"]):
@@ -68,20 +73,43 @@ func _process(delta: float) -> void:
 	for r in _respawn.duplicate():
 		r[0] -= delta
 		if r[0] <= 0.0:
-			if _make(r[1], r[2], false, bool(r[3])):
+			if _make(r[1], r[2], false, bool(r[3]), r[4]):
 				_respawn.erase(r)
 			else:
 				r[0] = 10.0
 
 func gone(m) -> void:
-	_respawn.append([float(m.spec["respawn"]), m.key, m.zone, m.night_only])
+	_respawn.append([float(m.spec["respawn"]), m.key, m.zone, m.night_only, m.spec])
+
+# Test World: eight Minsects that graze, wander and hop-fly around a spot about 250 ft from where the player starts.
+# Always about, day and night, so there is something to walk up to.
+func _make_horde() -> void:
+	var base := Vector2(player.global_position.x, player.global_position.z) / FT
+	var centre := Vector2.INF
+	for _t in 60:
+		var c := base + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(200.0, 320.0)
+		if TwWildlife.walkable(c) and not TwWildlife.story_safe(Vector3(c.x * FT, 0.0, c.y * FT)):
+			centre = c
+			break
+	if centre == Vector2.INF:
+		centre = base + Vector2(250.0, 0.0)
+	var spec: Dictionary = (KINDS["minsect"] as Dictionary).duplicate()
+	spec["zones"] = [[centre, 110.0]]
+	spec["horde"] = true
+	spec["n"] = 8
+	_horde_spec = spec
+	main._say("Test World: a Minsect horde is about 250 ft from here, around (%d, %d) ft." % [int(centre.x), int(centre.y)], 8.0)
+	for i in 8:
+		_make("minsect", 0, true, false, spec)
+var _horde_spec: Dictionary = {}
 
 func is_day() -> bool:
 	var h: float = main.hour
 	return h >= WorldData.SUNRISE_HOUR and h < WorldData.SUNSET_HOUR
 
-func _make(key: String, zi: int, first: bool, night_only := false) -> bool:
-	var spot := _free_spot(key, zi, 40.0 if first else 90.0)
+func _make(key: String, zi: int, first: bool, night_only := false, use_spec := {}) -> bool:
+	var kind: Dictionary = use_spec if not use_spec.is_empty() else KINDS[key]
+	var spot := _free_spot(key, zi, 40.0 if first else 90.0, kind)
 	if spot == Vector3.INF:
 		return false
 	var body := ModelUtil.spawn(key, true)
@@ -92,7 +120,7 @@ func _make(key: String, zi: int, first: bool, night_only := false) -> bool:
 	m.key = key
 	m.zone = zi
 	m.night_only = night_only
-	m.spec = KINDS[key]
+	m.spec = kind
 	m.host = self
 	m.player = player
 	m.model = body
@@ -101,8 +129,9 @@ func _make(key: String, zi: int, first: bool, night_only := false) -> bool:
 	return true
 
 # A dry, open, ground-level spot inside a zone, away from the story places and at least min_player metres from the player.
-func _free_spot(key: String, zi: int, min_player: float) -> Vector3:
-	var z: Array = ((KINDS[key] as Dictionary)["zones"] as Array)[zi]
+func _free_spot(key: String, zi: int, min_player: float, kind := {}) -> Vector3:
+	var k: Dictionary = kind if not kind.is_empty() else KINDS[key]
+	var z: Array = (k["zones"] as Array)[zi]
 	var space := (crater.get_world_3d() as World3D).direct_space_state
 	for _t in 30:
 		var a := _rng.randf() * TAU
@@ -175,6 +204,8 @@ class Monster extends CharacterBody3D:
 	var _lean := Basis()
 	var _air := 0.0                            # how high it hovers (metres), 0 = on the ground
 	var _flying := false
+	var _graze := false
+	var _hop_t := 0.0
 
 	func _ready() -> void:
 		add_to_group("wildlife")
@@ -377,7 +408,7 @@ class Monster extends CharacterBody3D:
 		if _wake_t > 0.0:
 			return
 		_wake_t = 3.0
-		var spot: Vector3 = host._free_spot(key, zone, 45.0)
+		var spot: Vector3 = host._free_spot(key, zone, 45.0, spec)
 		if spot == Vector3.INF:
 			return
 		global_position = spot + Vector3(0, 0.1, 0)
@@ -505,11 +536,29 @@ class Monster extends CharacterBody3D:
 		match _state:
 			"idle":
 				_move(Vector3.ZERO, 0.0, delta)
-				_play("Idle")
+				# a horde grazes: head down, still, for a while
+				_play("Crouch_ still" if spec.has("horde") and _graze and _body != null and _body.has_animation("Crouch_ still") else "Idle")
 				_t -= delta
 				if _t <= 0.0:
 					_pick_target()
 					_state = "walk"
+					if spec.has("horde"):
+						_graze = randf() < 0.55
+						if randf() < 0.3:
+							_state = "hop"
+							_hop_t = 0.0
+			"hop":
+				# a short flight to a new feeding spot: lifts off, glides over, settles
+				var th := _flat(_target - global_position)
+				if th.length() < 2.0 or _hop_t > 7.0:
+					_state = "idle"
+					_t = randf_range(3.0, 8.0)
+					_hop_t = 0.0
+					_move(Vector3.ZERO, 0.0, delta)
+				else:
+					_hop_t += delta
+					_move(th, float(spec["fly"]) * ft * 0.55, delta)
+					_play("Run")
 			"walk":
 				var tt := _flat(_target - global_position)
 				if tt.length() < 1.5:
@@ -568,7 +617,7 @@ class Monster extends CharacterBody3D:
 		if not spec.has("fly") or model == null:
 			return
 		var want := 0.0
-		if _state == "chase":
+		if _state == "chase" or _state == "hop":
 			want = float(spec["fly_h"])
 		elif _state == "attack":
 			want = float(spec["fly_h"]) * 0.45
