@@ -124,7 +124,7 @@ func state() -> Dictionary:
 
 # ------------------------------------------------------------------ chests
 func _build_chests() -> void:
-	var proto := screen._load_glb("chest.glb.gz")
+	var proto: Node3D = screen._load_glb("chest.glb.gz")
 	if proto == null:
 		push_warning("TwGear: the chest model is missing")
 		return
@@ -281,12 +281,12 @@ func _swing(i: int, open: bool) -> void:
 
 # ------------------------------------------------------------------ the backpack in the shed
 func _build_pack() -> void:
-	var it := screen.find(SHED_PACK)
+	var it: Dictionary = screen.find(SHED_PACK)
 	if it.is_empty() or not it["files"].has(screen.gender):
 		push_warning("TwGear: the shed backpack is missing")
 		return
 	_pack = Node3D.new()
-	var model := screen._load_glb(it["files"][screen.gender])
+	var model: Node3D = screen._load_glb(it["files"][screen.gender])
 	var box := AABB()
 	var first := true
 	for m in model.find_children("*", "MeshInstance3D", true, false):
@@ -311,7 +311,7 @@ func _build_pack() -> void:
 	_pack_spot.global_position = at + Vector3(0, 0.3, 0)
 
 func _take_pack(_p: Player) -> void:
-	var it := screen.find(SHED_PACK)
+	var it: Dictionary = screen.find(SHED_PACK)
 	if screen.worn.has("back") and screen._chests.size() < 2:
 		main.hud.toast("You already have a backpack on. Leave this one here.", 5.0)
 		return
