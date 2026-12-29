@@ -14,6 +14,7 @@ const NAMES := {"ration": "Ration", "cloth": "Cloth", "parts": "Spare parts", "m
 const GEAR_SLOTS := ["pants", "shirt", "footwear", "gloves", "head", "belt", "eyewear", "wrist"]     # Hollis stocks two Common pieces of each
 const COMMON_GUNS := ["holdout_pistol", "double_barrel", "salvage_rifle", "lever_rifle"]
 var _gear_stock: Array = []
+var _stock_day := -1                                     # the game day the stock was picked for; it changes every day
 
 signal closed
 
@@ -189,7 +190,8 @@ func _gear_and_guns() -> void:
 	var sc: Object = _screen()
 	var gp := int(main.inventory.get("gp2", 0))
 	if sc != null:
-		if _gear_stock.is_empty():
+		if _stock_day != main.day:
+			_stock_day = main.day
 			_gear_stock = _pick_gear(sc)
 		for it in _gear_stock:
 			var key := str(it["id"])
@@ -197,7 +199,8 @@ func _gear_and_guns() -> void:
 			_row(_buy_box, "%s   %d GP2" % [it["name"], price], _buy_gear.bind(it), gp < price)
 	var gu: Object = main._guns
 	if gu != null:
-		for g in COMMON_GUNS:
+		for i in 3:                                          # three of the four Common guns each day
+			var g: String = COMMON_GUNS[(main.day + i) % COMMON_GUNS.size()]
 			if not gu.GUNS.has(g):
 				continue
 			var price: int = _P.buy_price(g)
@@ -207,18 +210,22 @@ func _gear_and_guns() -> void:
 func _pick_gear(sc: Object) -> Array:
 	var d := _P._data()
 	var out: Array = []
-	var by_slot := {}
+	var pool := {}                                       # slot -> Common ids, in a fixed order so the day decides the pick
 	for id in (d["items"] as Dictionary):
 		var e: Dictionary = d["items"][id]
 		if e.get("rarity", "") != "C" or not GEAR_SLOTS.has(e.get("slot", "")):
 			continue
-		var it: Dictionary = main._gear._item(str(id))
-		if it.is_empty():
+		if main._gear._item(str(id)).is_empty():
 			continue
-		var n: int = by_slot.get(e["slot"], 0)
-		if n < 2:
-			by_slot[e["slot"]] = n + 1
-			out.append(it.duplicate(true))
+		if not pool.has(e["slot"]):
+			pool[e["slot"]] = []
+		pool[e["slot"]].append(str(id))
+	for slot in pool:
+		var ids: Array = pool[slot]
+		ids.sort()
+		for i in mini(2, ids.size()):
+			var pick: String = ids[(main.day * 2 + i + str(slot).hash() % 7) % ids.size()]
+			out.append(main._gear._item(pick).duplicate(true))
 	return out
 
 func _buy_gear(it: Dictionary) -> void:

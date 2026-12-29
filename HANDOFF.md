@@ -741,4 +741,5 @@ In-game jumps (E at the Patrol) still bring Shela along; an MC-alone in-game jum
 
 ## 2026-12-29 - Claude: Hollis's shop trades clothing, gear and guns; creature drop rule
 - tw_vendor.gd: Hollis now sells two Common pieces for each of eight slots (pants, shirt, footwear, gloves, head, belt, eyewear, wrist) plus four Common guns (holdout pistol, double barrel, salvage rifle, lever rifle), and buys clothing and gear stored in the bag, carried guns, supplies and creature drops. Worn pieces must come off first. A gun can only be bought into an empty gun slot (side or long). Prices come from data/item_prices.json. Columns scroll. NOT run in Godot.
+- Stock changes every game day (main.day picks which two Common pieces per slot and which three of the four guns). Mitchell chose this on Dec 29.
 - Design rule (Mitchell, Dec 29): creatures never drop GP2. They drop equipment, items and quest-specific items only. GP2 comes from containers, caches and quest rewards.
