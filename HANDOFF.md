@@ -744,3 +744,4 @@ In-game jumps (E at the Patrol) still bring Shela along; an MC-alone in-game jum
 - Stock changes every game day (main.day picks which two Common pieces per slot and which three of the four guns). Mitchell chose this on Dec 29.
 - Design rule (Mitchell, Dec 29): creatures never drop GP2. They drop equipment, items and quest-specific items only. GP2 comes from containers, caches and quest rewards.
 - Shop tiers by player level (Mitchell, Dec 29): gear and guns stocked by Hollis unlock by level (TIER_LEVEL in tw_vendor.gd: Common always, Uncommon level 4, Rare level 8, Legendary never). Levels are placeholders. Supplies stay Common only. Guns: four per day.
+- Max player level is now 50 (Mitchell, Dec 29; tw_levels.gd MAX_LEVEL). Experience to next level is still 100 x level. Defense hits its 50 percent cap at level 26, so levels 27-50 add no more defense unless the cap or per-level rate changes.

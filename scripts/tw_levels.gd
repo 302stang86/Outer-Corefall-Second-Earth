@@ -3,7 +3,7 @@ extends RefCounted
 # The numbers below are my suggestions; he adjusts them here. Experience comes from kills only so far (animals and monsters, see XP in
 # tw_wildlife.gd and "xp" in tw_monsters.gd). Quests do not give experience yet.
 
-const MAX_LEVEL := 30
+const MAX_LEVEL := 50                  # Mitchell, Dec 29: max player level is 50
 const BASE_WEIGHT_LB := 100.0        # the carry allowance at level 1 (matches the inventory screen)
 const WEIGHT_PER := 10.0             # pounds more each level
 const HEALTH_PER := 5.0              # maximum health more each level
