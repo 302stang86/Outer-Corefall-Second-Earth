@@ -704,3 +704,7 @@ Mitchell approved the painted style. All 21 footwear items rebuilt with it (chuk
 - Death: the Minsect had no "Collapse" clip, so it never played one. Minsect now uses "Fall down" (Hit_ chest added to its hit clips); any monster with no death clip falls back to "Fall down", then tips over smoothly. Test World natives show "Fall down" too.
 - Bodies no longer get in the way: dead monsters disable their collision shape and mask; bullets skip anything not alive; monsters now use a body-sized hit box (follows the picture up in flight) instead of a box measured once from the model with its wings out; swarm members push apart (no more piling onto one spot).
 - Not run in Godot. Could not see a corpse block shots in the code beyond the above, so if it still happens, send a clip.
+
+## 2026-12-28 (Claude, late) - Minsect swarm flight rules (Mitchell)
+- Flight height is at most 6 ft (fly_h 1.83 m); each Minsect hovers at its own 3 to 6 ft. Air travel is 20 to 30 ft at a time (fly_min / fly_max), then it lands and runs for 2.5 s before it can take off again; wander hops are capped the same.
+- Attack order: fly in, swarm the target (state "swarm": circle close for 1 to 2 s, then every 6 s at most), then land low and strike with the piercing arms (the Jab clip). Not run in Godot.

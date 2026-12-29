@@ -34,7 +34,7 @@ const KINDS := {
 		"drops": [["claw", 1, 2], ["tooth", 1, 2]], "label": "Dromak"},
 	"minsect": {"n": 12, "hp": 25.0, "armor": 0.10, "walk": 16.0, "run": 18.0, "watch": 80.0, "warn": 40.0, "defend": 20.0,
 		"dmg": [4.0, 4.0], "gap": 1.0, "reach": 1.6, "hit_at": 0.25, "lunge": 0.0, "knock": 0.0, "respawn": 300.0, "xp": 6, "day_n": 2,
-		"size": Vector3(0.45, 0.9, 0.45), "swarm": true, "fights": true, "fly": 24.0, "fly_h": 1.2,
+		"size": Vector3(0.45, 0.9, 0.45), "swarm": true, "fights": true, "fly": 24.0, "fly_h": 1.83, "fly_min": 20.0, "fly_max": 30.0,   # up to 6 ft up, 20 to 30 ft of air at a time
 		"zones": [[Vector2(520, 420), 300.0]],
 		"warn_clip": "Fists up", "attack_clip": "Jab", "attack2_clip": "Jab", "hit_clips": ["Hit_ head", "Hit_ chest", "Hit"], "die_clip": "Fall down", "relax_arms": 1.2,
 		"face": {"Fists up": "Wings · Open", "Jab": "Wings · Flutter", "Hit_ head": "Wings · Flutter", "Fall down": "Wings · Fold"}, "rest": "Wings · Fold",
@@ -219,6 +219,12 @@ class Monster extends CharacterBody3D:
 	var _air := 0.0                            # how high it hovers (metres), 0 = on the ground
 	var _flying := false
 	var _topple := false
+	var _hscale := 1.0                         # each one hovers at its own height, 3 to 6 ft
+	var _fly_left := 0.0                       # metres of air left before it has to land and run
+	var _ground_t := 0.0                       # time it must stay on the ground after running out of air
+	var _swarm_t := 0.0
+	var _swarm_cd := 0.0
+	var _swarm_dir := 1.0
 	var _graze := false
 	var _hop_t := 0.0
 
@@ -266,6 +272,9 @@ class Monster extends CharacterBody3D:
 			_look(String(spec.get("rest", "Face · Neutral")))
 		rotation.y = randf() * TAU
 		_t = randf_range(0.5, 3.0)
+		if spec.has("fly"):
+			_hscale = randf_range(0.5, 1.0)
+			_fly_left = randf_range(float(spec["fly_min"]), float(spec["fly_max"])) * FT
 		_play("Idle")
 
 	# ------------------------------------------------------------------ pictures
@@ -509,8 +518,10 @@ class Monster extends CharacterBody3D:
 		var threat := _can_threat()
 		var zone_gap := _flat(global_position - _zone_centre()).length() - _zone_radius()
 		var run := float(spec["run"]) * ft
-		if spec.has("fly") and (_state == "chase" or _state == "attack"):
-			run = float(spec["fly"]) * ft          # Minsects take off to chase: faster than they run
+		_ground_t = maxf(_ground_t - delta, 0.0)
+		_swarm_cd = maxf(_swarm_cd - delta, 0.0)
+		if spec.has("fly") and _air > 0.3 and (_state == "chase" or _state == "attack" or _state == "swarm"):
+			run = float(spec["fly"]) * ft          # in the air they are faster than they run
 		# a person who comes inside the defend ring is attacked too (people can die: Npc.creature_hit)
 		_scan_t -= delta
 		if _scan_t <= 0.0:
@@ -559,7 +570,7 @@ class Monster extends CharacterBody3D:
 		# stepping into the defend ring is the same as hitting it
 		if threat and not angry and dist <= float(spec["defend"]) * ft and _state != "return":
 			angry = true
-		if angry and _state != "attack" and _state != "chase":
+		if angry and _state != "attack" and _state != "chase" and _state != "swarm":
 			_state = "chase"
 		if not angry and threat and _npc == null and _state != "return" and _state != "backoff" and _state != "attack" and _state != "chase":
 			if dist <= float(spec["warn"]) * ft and _cool <= 0.0:
@@ -590,6 +601,10 @@ class Monster extends CharacterBody3D:
 						if randf() < 0.3:
 							_state = "hop"
 							_hop_t = 0.0
+							var hd := _flat(_target - global_position)
+							var hmax := randf_range(float(spec["fly_min"]), float(spec["fly_max"])) * FT
+							if hd.length() > hmax:
+								_target = global_position + hd.normalized() * hmax          # a flight is never more than 20 to 30 ft
 			"hop":
 				# a short flight to a new feeding spot: lifts off, glides over, settles
 				var th := _flat(_target - global_position)
@@ -646,9 +661,30 @@ class Monster extends CharacterBody3D:
 					_state = "return"
 				elif foe_d <= float(spec["reach"]):
 					_begin_attack(foe_d)
+				elif spec.has("fly") and _air > 0.3 and foe_d <= 3.2 and _swarm_cd <= 0.0:
+					# it swarms the target in the air first: circles close for a moment before it strikes
+					_state = "swarm"
+					_swarm_t = randf_range(1.0, 2.0)
+					_swarm_cd = 6.0
+					_swarm_dir = 1.0 if randf() < 0.5 else -1.0
 				else:
 					_move(foe_to, run * hurt_k, delta)
 					_play("Run")
+					if spec.has("fly") and _air > 0.3 and foe_d > 3.2:
+						_fly_left -= run * hurt_k * delta
+						if _fly_left <= 0.0:
+							_ground_t = 2.5                 # out of air: it lands and runs
+			"swarm":
+				if not angry and _npc == null:
+					_state = "return"
+				else:
+					_swarm_t -= delta
+					var around := foe_to.rotated(Vector3.UP, PI * 0.5 * _swarm_dir).normalized()
+					var inward := foe_to.normalized() * clampf((foe_d - 1.5) * 0.8, -1.0, 1.0)
+					_move(around + inward, float(spec["fly"]) * ft * 0.6, delta, foe_to)
+					_play("Run")
+					if _swarm_t <= 0.0:
+						_state = "chase"
 			"attack":
 				_attack_step(delta, foe_to, foe_d)
 		_ground(delta)
@@ -660,10 +696,16 @@ class Monster extends CharacterBody3D:
 		if not spec.has("fly") or model == null:
 			return
 		var want := 0.0
-		if _state == "chase" or _state == "hop":
-			want = float(spec["fly_h"])
+		var h := float(spec["fly_h"]) * _hscale
+		if _state == "hop" or _state == "swarm":
+			want = h
+		elif _state == "chase":
+			if _ground_t <= 0.0:
+				if _fly_left <= 0.0:
+					_fly_left = randf_range(float(spec["fly_min"]), float(spec["fly_max"])) * FT
+				want = h
 		elif _state == "attack":
-			want = float(spec["fly_h"]) * 0.45
+			want = h * 0.45
 		var rate := 3.0 if want > _air else 1.5
 		_air = move_toward(_air, want, rate * delta)
 		var up := _air > 0.05
