@@ -303,6 +303,13 @@ func _make_sprout(id: int, grown: bool) -> void:
 	var s := Node3D.new()
 	add_child(s)
 	s.position = _slot_pos(id % 1000, int(id / 1000) - 100)
+	# Test World only for now: the painted crop plant (grows by scaling, base at the origin). The real game keeps the old shape until approved.
+	var plant: Node3D = ModelUtil.spawn("tw_crop_plant_v1") if GameState.test_play else null
+	if plant != null:
+		s.add_child(plant)
+		s.scale = Vector3.ONE if grown else Vector3.ONE * 0.12
+		_sprouts.append({"node": s, "grow": 1.0 if grown else 0.0})
+		return
 	var stem := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = 0.02

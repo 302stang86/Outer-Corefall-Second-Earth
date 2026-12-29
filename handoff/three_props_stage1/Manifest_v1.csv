@@ -1,0 +1,6 @@
+file,version,bytes,sha256,format,size_feet,proposed_install_path,notes
+models/tw_crop_plant_v1.glb,v1,32224,e47aa7fc9822b7f9056d7f03e47d3b70318802af1b4afd98d4f36e4e62add636,GLB 2.0,1.68 × 2.95 × 1.68 ft (W×H×D),assets/models/tw_crop_plant_v1.glb,1002 triangles; origin at stem base; glTF +Y up; vertex colors; no external textures
+models/tw_shed_floor_v1.glb,v1,1982656,2c8c0db29f5d956216f662989100e12e85293e3303aff8932610a93981ba6ef6,GLB 2.0,15.29 × 1.64 × 17.26 ft (W×H×D),assets/models/tw_shed_floor_v1.glb,12 triangles; top center origin; embedded original painted concrete texture
+previews/Night_Ship_Marking_Options_v1.png,v1,2059674,0e3bee7b81b7045d31d6bf6f8761eb05d109af60822bdbfa216d7a5317fb36af,PNG,N/A; concept only,None — review only,"A Rimway Freight RW-217, B Dustline Cargo DL-084, C Meridian Haul MH-392"
+previews/crop_comparison_dead_left_healthy_right.png,v1,266334,347d72df89ff12ff86b114cc67b830f04cfea3178466915638f76beefd2d15a2,PNG,N/A preview,None — review only,Actual GLB render
+previews/shed_floor_glb_render.png,v1,339873,67dded24737cc4349bb24676f1c09f08da75550264f5b70f07a0a08f57a86fb3,PNG,N/A preview,None — review only,Actual GLB render

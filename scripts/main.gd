@@ -502,6 +502,13 @@ func _shed_floor_patch() -> void:
 	bs.size = size
 	cs.shape = bs
 	body.add_child(cs)
+	var floor_m: Node3D = ModelUtil.spawn("tw_shed_floor_v1") if GameState.test_play else null
+	if floor_m != null:
+		# Painted concrete slab, origin at the top centre; the body centre is half the thickness below the top.
+		floor_m.position = Vector3(0.0, size.y * 0.5, 0.0)
+		body.add_child(floor_m)
+		crater.add_child(body)
+		return
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
