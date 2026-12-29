@@ -34,3 +34,31 @@ static func _track(a: Animation, bone: String) -> int:
 		if a.track_get_type(i) == Animation.TYPE_ROTATION_3D and String(a.track_get_path(i)).ends_with(":" + bone):
 			return i
 	return -1
+
+# The expression and wing clips ("Face · ...", "Wings · ...") run on a second player on top of the body motion. If one of them
+# also holds keys for the arms, legs or back (a clip sampled from the whole rig), it pulls the body into the rest pose, which is
+# a T-pose with the arms straight out. This removes those body tracks from such clips, once per loaded model.
+const BODY_BONES := ["Hips", "Spine", "Chest", "Clavicle", "UpperArm", "ForeArm", "Hand", "Index", "Middle", "Ring", "Pinky", "Thumb",
+	"Thigh", "Shin", "Foot", "Toe", "Tentacle"]
+
+static func strip_body_tracks(body: AnimationPlayer) -> void:
+	if body == null:
+		return
+	for clip in body.get_animation_list():
+		var cs := String(clip)
+		if not (cs.begins_with("Face") or cs.begins_with("Wings")):
+			continue
+		var a: Animation = body.get_animation(clip)
+		if a.has_meta("body_tracks_stripped"):
+			continue
+		a.set_meta("body_tracks_stripped", true)
+		for i in range(a.get_track_count() - 1, -1, -1):
+			var t := a.track_get_type(i)
+			if t != Animation.TYPE_ROTATION_3D and t != Animation.TYPE_POSITION_3D and t != Animation.TYPE_SCALE_3D:
+				continue
+			var path := String(a.track_get_path(i))
+			var bone := path.get_slice(":", path.get_slice_count(":") - 1)
+			for b in BODY_BONES:
+				if bone.begins_with(b):
+					a.remove_track(i)
+					break

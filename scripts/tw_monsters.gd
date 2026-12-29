@@ -36,7 +36,7 @@ const KINDS := {
 		"dmg": [4.0, 4.0], "gap": 1.0, "reach": 1.6, "hit_at": 0.25, "lunge": 0.0, "knock": 0.0, "respawn": 300.0, "xp": 6, "day_n": 2,
 		"size": Vector3(0.45, 0.9, 0.45), "swarm": true, "fights": true, "fly": 24.0, "fly_h": 1.83, "fly_min": 20.0, "fly_max": 30.0,   # up to 6 ft up, 20 to 30 ft of air at a time
 		"zones": [[Vector2(520, 420), 300.0]],
-		"warn_clip": "Fists up", "attack_clip": "Jab", "attack2_clip": "Jab", "hit_clips": ["Hit_ head", "Hit_ chest", "Hit"], "die_clip": "Fall down", "relax_arms": 1.2,
+		"warn_clip": "Fists up", "attack_clip": "Jab", "attack2_clip": "Jab", "hit_clips": ["Hit_ head", "Hit_ chest", "Hit"], "die_clip": "Fall down", "relax_arms": 1.1,
 		"face": {"Fists up": "Wings · Open", "Jab": "Wings · Flutter", "Hit_ head": "Wings · Flutter", "Fall down": "Wings · Fold"}, "rest": "Wings · Fold",
 		"drops": [["stinger", 1, 1], ["wing_plate", 1, 1]], "label": "Minsect"},
 }
@@ -261,6 +261,7 @@ class Monster extends CharacterBody3D:
 		if _body != null:
 			for clip in _body.get_animation_list():
 				_body.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if String(clip) in LOOPS else Animation.LOOP_NONE
+			_Pose.strip_body_tracks(_body)
 			if float(spec.get("relax_arms", 0.0)) > 0.0:
 				_Pose.relax_idle(_body, float(spec["relax_arms"]))
 			# Expressions (and the Minsect's wings) run on a second player on top of whatever the body does.

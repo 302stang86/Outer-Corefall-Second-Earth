@@ -142,8 +142,9 @@ class Visitor extends AnimatableBody3D:
 			return
 		for clip in _body.get_animation_list():
 			_body.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if String(clip) in LOOPS else Animation.LOOP_NONE
+		_Pose.strip_body_tracks(_body)
 		if key.ends_with("alegsa") or key == "minsect":
-			_Pose.relax_idle(_body, 1.2)
+			_Pose.relax_idle(_body, 1.1)
 		# Expressions run on a second player, on top of whatever the body does.
 		_face = AnimationPlayer.new()
 		_body.get_parent().add_child(_face)
