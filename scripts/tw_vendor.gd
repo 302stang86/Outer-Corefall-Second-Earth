@@ -2,7 +2,7 @@ extends CanvasLayer
 # Test World only: the merchant screen (Hollis in the restored repair shop). Prices are GP2 from data/item_prices.json (scripts/item_prices.gd).
 # Buy side: the shop sells Common supplies only. Sell side: it buys anything that has a price and is counted in main.inventory
 # (supplies, creature drops, ammunition), clothing and gear in the bag (worn pieces must come off first), and carried guns.
-# Common clothing, gear and guns are for sale too. Creatures never drop GP2 (they drop items and quest items only).
+# Clothing, gear and guns for sale depend on the day and the player level (Uncommon from level 4, Rare from 8, never Legendary). Creatures never drop GP2.
 # Esc or Close leaves.
 
 const _P = preload("res://scripts/item_prices.gd")
@@ -11,9 +11,10 @@ const SELLABLE := ["ration", "cloth", "parts", "meat", "rounds", "kit", "repair_
 const NAMES := {"ration": "Ration", "cloth": "Cloth", "parts": "Spare parts", "meat": "Raw meat", "rounds": "Rounds", "kit": "First aid kit",
 	"repair_kit": "Small repair kit", "claw": "Claw", "tooth": "Tooth", "stinger": "Stinger", "wing_plate": "Wing plate"}
 
-const GEAR_SLOTS := ["pants", "shirt", "footwear", "gloves", "head", "belt", "eyewear", "wrist"]     # Hollis stocks two Common pieces of each
-const COMMON_GUNS := ["holdout_pistol", "double_barrel", "salvage_rifle", "lever_rifle"]
+const GEAR_SLOTS := ["pants", "shirt", "footwear", "gloves", "head", "belt", "eyewear", "wrist"]     # Hollis stocks two pieces of each
+const TIER_LEVEL := {"C": 1, "U": 4, "R": 8}           # player level that unlocks each rarity in the shop (placeholders); Legendary is never sold
 var _gear_stock: Array = []
+var _stock_level := -1
 var _stock_day := -1                                     # the game day the stock was picked for; it changes every day
 
 signal closed
@@ -63,7 +64,7 @@ func _build(who: String) -> void:
 	cols.add_theme_constant_override("separation", 20)
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(cols)
-	_buy_box = _column(cols, "BUY (Common goods)")
+	_buy_box = _column(cols, "BUY")
 	_sell_box = _column(cols, "SELL (Hollis buys anything with a price)")
 	_msg = Label.new()
 	_msg.add_theme_font_size_override("font_size", 14)
@@ -190,8 +191,9 @@ func _gear_and_guns() -> void:
 	var sc: Object = _screen()
 	var gp := int(main.inventory.get("gp2", 0))
 	if sc != null:
-		if _stock_day != main.day:
+		if _stock_day != main.day or _stock_level != main.level:
 			_stock_day = main.day
+			_stock_level = main.level
 			_gear_stock = _pick_gear(sc)
 		for it in _gear_stock:
 			var key := str(it["id"])
@@ -199,21 +201,27 @@ func _gear_and_guns() -> void:
 			_row(_buy_box, "%s   %d GP2" % [it["name"], price], _buy_gear.bind(it), gp < price)
 	var gu: Object = main._guns
 	if gu != null:
-		for i in 3:                                          # three of the four Common guns each day
-			var g: String = COMMON_GUNS[(main.day + i) % COMMON_GUNS.size()]
-			if not gu.GUNS.has(g):
-				continue
+		var guns: Array = []
+		for g in gu.GUNS:
+			if _tier_ok(_P.rarity(str(g))) and _P.known(str(g)):
+				guns.append(str(g))
+		guns.sort()
+		for i in mini(4, guns.size()):                       # four guns each day from the tiers the player's level allows
+			var g: String = guns[(main.day * 4 + i) % guns.size()]
 			var price: int = _P.buy_price(g)
 			_row(_buy_box, "%s (gun)   %d GP2" % [gu.GUNS[g]["name"], price], _buy_gun.bind(g), gp < price)
 
-# Two Common pieces of each slot that exist for the current character (a fixed pick, so the shop looks the same each visit).
+func _tier_ok(r: String) -> bool:
+	return TIER_LEVEL.has(r) and main.level >= int(TIER_LEVEL[r])
+
+# Two pieces of each slot that exist for the current character, from the rarities the player's level allows (the day picks which).
 func _pick_gear(sc: Object) -> Array:
 	var d := _P._data()
 	var out: Array = []
 	var pool := {}                                       # slot -> Common ids, in a fixed order so the day decides the pick
 	for id in (d["items"] as Dictionary):
 		var e: Dictionary = d["items"][id]
-		if e.get("rarity", "") != "C" or not GEAR_SLOTS.has(e.get("slot", "")):
+		if not _tier_ok(str(e.get("rarity", ""))) or not GEAR_SLOTS.has(e.get("slot", "")):
 			continue
 		if main._gear._item(str(id)).is_empty():
 			continue
