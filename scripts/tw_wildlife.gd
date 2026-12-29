@@ -19,6 +19,7 @@ const ACTIVE_RADIUS := 150.0         # metres: farther than this an animal is fr
 # model, how many, zone centres (feet) with radius (feet), size, walk and run speed, how close the player gets before it runs (metres),
 # hit points, raw meat from a harvest, running clip
 const _CemPlan = preload("res://scripts/tw_cemetery_plan.gd")
+const _Lv = preload("res://scripts/tw_monster_levels.gd")
 const SPECIES := {
 	"rabbit": {"n": 10, "scale": 0.6, "walk": 0.9, "run": 6.5, "flee": 11.0, "hp": 6.0, "meat": 1, "clip": "Hop", "run_clip": "Hop", "cap": [0.16, 0.4],
 		"zones": [[Vector2(-600, 300), 420.0], [Vector2(450, 0), 420.0], [Vector2(-300, -350), 380.0], [Vector2(200, 500), 300.0]]},
@@ -124,6 +125,8 @@ func _make(key: String, zi: int, first: bool, at: Vector3 = Vector3.INF) -> void
 	a.key = key
 	a.zone = zi
 	a.spec = SPECIES[key]
+	if _Lv.ANIMALS.has(key):
+		a.lvl = _Lv.roll(str(main.crater_id), key, _rng)
 	a.wild = self
 	a.player = player
 	a.position = p + Vector3(0, 0.1, 0)
@@ -152,6 +155,10 @@ class Animal extends CharacterBody3D:
 	var player: Player
 	var alive := true
 	var hp := 10.0
+	var lvl := 0                            # fox and wolf level (tw_monster_levels.gd); 0 = this animal has no level
+	var max_hp := 10.0
+	var _tag: Label3D
+	var _tag_t := 0.0
 	var model: Node3D
 	var _state := "idle"                    # idle, walk, flee
 	var _t := 1.0
@@ -184,7 +191,8 @@ class Animal extends CharacterBody3D:
 		collision_mask = 1
 		floor_snap_length = 0.7
 		floor_max_angle = deg_to_rad(50.0)
-		hp = float(spec["hp"])
+		max_hp = float(spec["hp"]) * (_Lv.health_mult(key, lvl) if lvl > 0 else 1.0)
+		hp = max_hp
 		var cap := CapsuleShape3D.new()
 		cap.radius = float((spec["cap"] as Array)[0])
 		cap.height = float((spec["cap"] as Array)[1])
@@ -197,6 +205,8 @@ class Animal extends CharacterBody3D:
 			model = ModelUtil.placeholder(Color(0.6, 0.55, 0.45))
 		model.scale = Vector3.ONE * float(spec["scale"])
 		add_child(model)
+		if lvl > 0:
+			_make_tag()
 		if GameState.test_world_active and (key == "fox" or key == "wolf"):
 			_paint_coat(model)      # Test World: painted palette for the fox and wolf (ChatGPT painted fur spec)
 		var ap := ModelUtil.find_player(model) as AnimationPlayer
@@ -261,6 +271,29 @@ class Animal extends CharacterBody3D:
 				model.position.y = 0.18 * sc * k
 				model.position.x = _react_side * -0.1 * sc * k
 
+	func _bite_dmg() -> float:
+		return float(spec.get("bite", 8.0)) * (_Lv.damage_mult(key, lvl) if lvl > 0 else 1.0)
+
+	func _make_tag() -> void:
+		_tag = Label3D.new()
+		_tag.text = "%s  Lv %d" % [key.capitalize(), lvl]
+		_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_tag.pixel_size = 0.004
+		_tag.font_size = 40
+		_tag.outline_size = 10
+		_tag.position = Vector3(0, float((spec["cap"] as Array)[1]) + 0.5, 0)
+		_tag.modulate = _Lv.tag_color(lvl, int(wild.main.level))
+		add_child(_tag)
+
+	func _process(delta: float) -> void:
+		if _tag == null:
+			return
+		_tag_t -= delta
+		if _tag_t <= 0.0:
+			_tag_t = 0.5
+			_tag.modulate = _Lv.tag_color(lvl, int(wild.main.level))
+			_tag.visible = alive and global_position.distance_to(player.global_position) < 40.0
+
 	func take_hit(amount: float, from: Vector3) -> void:
 		if not alive:
 			return
@@ -269,7 +302,7 @@ class Animal extends CharacterBody3D:
 			_Sfx.play(self, "fox_hit_yelp", global_position, -2.0, 1.15, 0.6)
 		_dir = _flat(global_position - from).normalized()
 		if hp > 0.0 and GameState.test_world_active and _react < 3:
-			var ratio := amount / maxf(float(spec["hp"]), 1.0)
+			var ratio := amount / maxf(max_hp, 1.0)
 			_react = 3 if ratio >= 0.5 else (2 if ratio >= 0.2 else 1)
 			_react_dur = [0.0, 0.35, 0.8, 2.4][_react]
 			_react_t = _react_dur
@@ -292,7 +325,7 @@ class Animal extends CharacterBody3D:
 	func _die() -> void:
 		alive = false
 		if player != null and player.credit and int(XP.get(key, 0)) > 0:
-			wild.main.add_xp(int(XP[key]))
+			wild.main.add_xp(roundi(float(XP[key]) * (_Lv.xp_mult(key, lvl) if lvl > 0 else 1.0)))
 		remove_from_group("wildlife")
 		add_to_group("wildlife_dead")
 		collision_layer = 0
@@ -429,7 +462,7 @@ class Animal extends CharacterBody3D:
 				_bite_t -= delta
 				if _bite_t <= 0.0:
 					_bite_t = 1.2
-					pn.creature_hit(float(spec.get("bite", 8.0)), global_position)
+					pn.creature_hit(_bite_dmg(), global_position)
 					_Sfx.play(self, "wolf_bite", pn.global_position, 0.0, 0.9, 0.5)
 					if not pn.gone and randf() < 0.4:
 						TwRagdoll.knock_npc(pn, _flat(pn.global_position - global_position).normalized() * 3.5 + Vector3(0, 2.5, 0))
@@ -444,7 +477,7 @@ class Animal extends CharacterBody3D:
 			_bite_t -= delta
 			if _bite_t <= 0.0:
 				_bite_t = 1.2
-				player.take_damage(float(spec.get("bite", 8.0)), global_position)
+				player.take_damage(_bite_dmg(), global_position)
 				_Sfx.play(self, "wolf_bite", global_position, 0.0, 0.9, 0.5)
 				if not player.dead and randf() < 0.4:
 					_Sfx.play(self, "wolf_knockdown", player.global_position, 0.0, 0.85, 1.0)

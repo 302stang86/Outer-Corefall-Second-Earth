@@ -4,11 +4,13 @@ extends RefCounted
 # A kind's sheet stats (health, attack, experience) are its stats at BASE_LEVEL. Each level above or below changes them by the steps below.
 
 const RANGES := {      # crater id -> kind -> [lowest level, highest level]
-	"vespera": {"dromak": [4, 6], "minsect": [1, 3]},
-	"orrery": {"dromak": [14, 18], "minsect": [10, 13]},
+	"vespera": {"dromak": [4, 6], "minsect": [1, 3], "fox": [1, 3], "wolf": [3, 6]},
+	"orrery": {"dromak": [14, 18], "minsect": [10, 13], "fox": [8, 12], "wolf": [12, 16]},
 }
 const FALLBACK := [1, 3]
-const BASE_LEVEL := {"dromak": 4, "minsect": 1}
+const BASE_LEVEL := {"dromak": 4, "minsect": 1, "fox": 1, "wolf": 3}
+const ANIMAL_MAX := 20          # Mitchell, Dec 29: wolves and foxes top out at level 20 (deer, rabbits, dogs and cats have no level)
+const ANIMALS := ["fox", "wolf"]
 const HEALTH_STEP := 0.12        # more health per level above the base level
 const DAMAGE_STEP := 0.06        # more attack damage per level above the base level
 const XP_STEP := 0.15            # more experience per level above the base level
@@ -16,7 +18,8 @@ const LEVEL_FLOOR := 0.5         # a stat never drops below half of the sheet va
 
 static func roll(crater_id: String, kind: String, rng: RandomNumberGenerator) -> int:
 	var r: Array = RANGES.get(crater_id, {}).get(kind, FALLBACK)
-	return rng.randi_range(int(r[0]), int(r[1]))
+	var v := rng.randi_range(int(r[0]), int(r[1]))
+	return mini(v, ANIMAL_MAX) if ANIMALS.has(kind) else v
 
 static func _f(kind: String, lvl: int, step: float) -> float:
 	return maxf(LEVEL_FLOOR, 1.0 + step * float(lvl - int(BASE_LEVEL.get(kind, 1))))
