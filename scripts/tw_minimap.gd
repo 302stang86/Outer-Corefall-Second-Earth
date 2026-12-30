@@ -8,6 +8,7 @@ const GREEN := Color(0.3, 1.0, 0.45)
 const _Pit = preload("res://scripts/tw_orrery_pit.gd")
 const _Dat = preload("res://scripts/tw_orrery_arch_data.gd")
 const _Ext = preload("res://scripts/tw_orrery_arch_data_extra.gd")
+const _Interior = preload("res://scripts/tw_orrery_interior.gd")
 
 var main: Node
 var player: Player
@@ -30,36 +31,64 @@ class MapView extends Control:
 	var spots: Array = []      # [label, ft]
 	var hover := Vector2.ZERO
 	var hover_ok := false
+	var zoom := 1.0                 # 1 = the whole crater; the mouse wheel zooms about the cursor (up to 8x)
+	var view_c := Vector2.ZERO      # crater point (ft) at the middle of the view
+	var _mouse_px := Vector2(-999, -999)
+	var _panning := false
 
 	func _scale() -> float:
-		return minf(size.x, size.y) * 0.5 / (rim + 80.0)
+		return minf(size.x, size.y) * 0.5 / (rim + 80.0) * zoom
 
 	func _to_px(ft: Vector2) -> Vector2:
-		return size * 0.5 + ft * _scale()
+		return size * 0.5 + (ft - view_c) * _scale()
 
 	func _to_ft(px: Vector2) -> Vector2:
-		return (px - size * 0.5) / _scale()
+		return (px - size * 0.5) / _scale() + view_c
+
+	func reset_view() -> void:
+		zoom = 1.0
+		view_c = Vector2.ZERO
+		queue_redraw()
+
+	func _zoom_at(px: Vector2, f: float) -> void:
+		var before := _to_ft(px)
+		zoom = clampf(zoom * f, 1.0, 8.0)
+		view_c += before - _to_ft(px)
+		if zoom <= 1.001:
+			view_c = Vector2.ZERO
+		queue_redraw()
 
 	func _gui_input(e: InputEvent) -> void:
 		if e is InputEventMouseMotion:
+			_mouse_px = e.position
+			if _panning:
+				view_c -= e.relative / _scale()
 			hover = _to_ft(e.position)
 			hover_ok = hover.length() <= rim - 4.0
 			queue_redraw()
-		elif e is InputEventMouseButton and e.pressed:
-			var f := _to_ft(e.position)
-			if e.button_index == MOUSE_BUTTON_LEFT and f.length() <= rim - 4.0:
-				marked.emit(f)
-			elif e.button_index == MOUSE_BUTTON_RIGHT:
-				cleared.emit()
+		elif e is InputEventMouseButton:
+			if e.button_index == MOUSE_BUTTON_MIDDLE:
+				_panning = e.pressed
+			elif e.pressed and e.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_zoom_at(e.position, 1.25)
+			elif e.pressed and e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_zoom_at(e.position, 0.8)
+			elif e.pressed:
+				var f := _to_ft(e.position)
+				if e.button_index == MOUSE_BUTTON_LEFT and f.length() <= rim - 4.0:
+					marked.emit(f)
+				elif e.button_index == MOUSE_BUTTON_RIGHT:
+					cleared.emit()
 
 	func _draw() -> void:
 		var sc := _scale()
 		var c := size * 0.5
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.01, 0.04, 0.07, 0.96))
-		draw_circle(c, rim * sc, Color(0.12, 0.10, 0.08))
-		draw_circle(c, floor_r * sc, Color(0.20, 0.16, 0.12))
-		draw_arc(c, oxy * sc, 0.0, TAU, 96, Color(0.9, 0.6, 0.2, 0.55), 1.5, true)
-		draw_arc(c, rim * sc, 0.0, TAU, 96, CyberDraw.ACCENT, 2.5, true)
+		var cc := _to_px(Vector2.ZERO)
+		draw_circle(cc, rim * sc, Color(0.12, 0.10, 0.08))
+		draw_circle(cc, floor_r * sc, Color(0.20, 0.16, 0.12))
+		draw_arc(cc, oxy * sc, 0.0, TAU, 128, Color(0.9, 0.6, 0.2, 0.55), 1.5, true)
+		draw_arc(cc, rim * sc, 0.0, TAU, 128, CyberDraw.ACCENT, 2.5, true)
 		for ln in lines:
 			var pts: PackedVector2Array = ln[0]
 			var px := PackedVector2Array()
@@ -72,10 +101,24 @@ class MapView extends Control:
 			var rs: Vector2 = r[1]
 			draw_rect(Rect2(_to_px(rc - rs * 0.5), rs * sc), r[2])
 		var font := get_theme_default_font()
-		for s in spots:
-			var p := _to_px(s[1])
-			draw_circle(p, 3.5, CyberDraw.TEXT)
-			draw_string(font, p + Vector2(6, -5), str(s[0]), HORIZONTAL_ALIGNMENT_LEFT, 220, 13, CyberDraw.TEXT)
+		var near_i := -1
+		var near_d := 14.0
+		for i in spots.size():
+			var p := _to_px(spots[i][1])
+			draw_circle(p, 4.0, CyberDraw.TEXT)
+			var dd := p.distance_to(_mouse_px)
+			if dd < near_d:
+				near_d = dd
+				near_i = i
+		if near_i >= 0:                                    # a name shows only while the mouse is over its marker
+			var hp := _to_px(spots[near_i][1])
+			var nm := str(spots[near_i][0])
+			var tw := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+			var bx := Rect2(hp + Vector2(10, -26), Vector2(tw + 12, 22))
+			draw_rect(bx, Color(0.02, 0.06, 0.1, 0.95))
+			draw_rect(bx, CyberDraw.ACCENT, false, 1.0)
+			draw_string(font, bx.position + Vector2(6, 16), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, CyberDraw.TEXT)
+			draw_arc(hp, 8.0, 0.0, TAU, 20, CyberDraw.ACCENT, 1.5, true)
 		draw_string(font, Vector2(12, 24), title, HORIZONTAL_ALIGNMENT_LEFT, 400, 20, CyberDraw.ACCENT)
 		draw_string(font, Vector2(size.x - 40, 24), "N", HORIZONTAL_ALIGNMENT_CENTER, 30, 20, CyberDraw.TEXT)
 		if mark_on:
@@ -127,7 +170,7 @@ func _build() -> void:
 	_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	v.add_child(_view)
 	_info = Label.new()
-	_info.text = "Click the map to mark a destination. Right click clears it."
+	_info.text = "Click to mark a destination, right click clears. Wheel zooms, middle button drags. Hover a dot for its name."
 	v.add_child(_info)
 	var row := HBoxContainer.new()
 	v.add_child(row)
@@ -136,6 +179,11 @@ func _build() -> void:
 	clr.focus_mode = Control.FOCUS_NONE
 	clr.pressed.connect(_clear)
 	row.add_child(clr)
+	var rst := Button.new()
+	rst.text = "Reset view"
+	rst.focus_mode = Control.FOCUS_NONE
+	rst.pressed.connect(func(): (_view as MapView).reset_view())
+	row.add_child(rst)
 	var close := Button.new()
 	close.text = "Close (M)"
 	close.focus_mode = Control.FOCUS_NONE
@@ -163,15 +211,14 @@ func _fill() -> void:
 			for p in r[1]:
 				pts.append(p)
 			var kind := String(r[2])
-			mv.lines.append([pts, float(r[0]) * 1.4, Color(0.5, 0.5, 0.55) if kind == "street" else Color(0.42, 0.36, 0.28)])
-		for k in _Pit.ARCH_POS:
+			if kind == "walk":
+				continue                                            # streets and alleys only
+			mv.lines.append([pts, float(r[0]) * 1.4, Color(0.5, 0.5, 0.55) if kind == "street" else Color(0.4, 0.4, 0.45)])
+		for k in _Interior.ENTER:                                  # only buildings with a person inside
 			var ap: Vector2 = _Pit.ARCH_POS[k]
 			var b: Dictionary = _Dat.BLD[k] if _Dat.BLD.has(k) else _Ext.BLD[k]
 			var sz := Vector2(float(b["w"]), float(b["d"]))
-			mv.rects.append([ap + sz * 0.5, sz * 1.5, Color(0.65, 0.5, 0.35)])
-		for h in _Pit.HOUSES:
-			var hs := Vector2(float(h[2]), float(h[3]))
-			mv.rects.append([Vector2(float(h[0]), float(h[1])) + hs * 0.5, hs * 1.5, Color(0.5, 0.4, 0.3)])
+			mv.rects.append([ap + sz * 0.5, sz * 1.5, Color(0.85, 0.63, 0.35)])
 		mv.spots = main.map_spots()
 		var cp := PackedVector2Array()
 		for i in 49:
