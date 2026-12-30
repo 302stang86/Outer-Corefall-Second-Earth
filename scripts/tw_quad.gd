@@ -12,6 +12,7 @@ extends RigidBody3D
 # (tag quad-kinematic-v1, commit 7e2919c).
 
 const _Sfx = preload("res://scripts/tw_sfx.gd")
+const _QAudio = preload("res://scripts/tw_quad_audio.gd")      # layered engine, tire and impact sound (Test World only until Mitchell approves it)
 const RANGE := 45.0                 # metres: Shela only answers the call from this close (about 150 ft)
 const MAX_FWD := 16.2               # full speed (Shift / the run action held): about 35 mph once drag is counted
 const CRUISE := 9.4                 # normal driving speed cap: about 20 mph once drag is counted, without Shift
@@ -114,6 +115,7 @@ var _lift_prev := 0
 var _launch_t := 0.0
 var _launch_ready := true
 var _dirt: Array[CPUParticles3D] = []
+var _audio: Node3D = null
 
 # Hurley's quad (Act 1 decision): in the real game it stays parked and cannot be ridden until Act 1 is finished (flag "act1_done").
 # The Test World start (GameState.test_play) always lets you ride it.
@@ -202,6 +204,10 @@ func _ready() -> void:
 	_prompt.position = Vector3(0, 0.9, 0)
 	_prompt.on_interact = func(_p): board()
 	add_child(_prompt)
+	if GameState.test_play:
+		_audio = _QAudio.new()
+		add_child(_audio)
+		_audio.setup(self)
 
 # One headlight (night only, driver aboard), two tail lenses that brighten under braking, and a faint exhaust wisp.
 func _glow(n: Node, color: Color, energy: float) -> StandardMaterial3D:
@@ -619,6 +625,8 @@ func _physics_process(delta: float) -> void:
 	var bite := 1.0 - _launch_t / LAUNCH_TIME           # 0 at the start of the spin, 1 when the tyres grip
 	# wheels and tyre forces
 	var lifted := 0
+	var a_crate := 0.0          # sound only: hardest suspension squeeze and sideways slip this frame
+	var a_slip := 0.0
 	if _wheels_on:
 		_cast_wheels(xf, up, fwd)
 		var com_w: Vector3 = xf * center_of_mass
@@ -639,6 +647,7 @@ func _physics_process(delta: float) -> void:
 			if _wcomp[i] > -50.0:
 				crate = clampf((comp - _wcomp[i]) / maxf(delta, 0.0001), -6.0, 6.0)
 			_wcomp[i] = comp
+			a_crate = maxf(a_crate, crate)
 			var acc := SPRING_K * comp
 			if comp > BUMP_FROM:
 				acc += BUMP_K * (comp - BUMP_FROM)
@@ -676,6 +685,7 @@ func _physics_process(delta: float) -> void:
 				lat_lim *= 0.7 + 0.3 * bite
 			var stiff := CORNER * (1.25 if i >= 2 else 1.0)
 			var slip := vl / maxf(absf(vf), 2.0)
+			a_slip = maxf(a_slip, absf(slip))
 			var gmag := minf(absf(slip) * stiff, 1.0) * (1.0 - SLIDE_DROP * clampf((absf(slip) - 0.15) / 0.45, 0.0, 1.0))
 			var fs_lat := -signf(slip) * gmag * lat_lim
 			apply_force(f * fx + l * fs_lat, cp - xf.origin)
@@ -703,12 +713,16 @@ func _physics_process(delta: float) -> void:
 		_bar.rotation.y = -_steer
 	for k in 2:
 		_dirt[k].emitting = _launch_t > 0.0 and _wg[2 + k]
+	if _audio != null:
+		_audio.tick(delta, driver != null, throttle, lng, gspeed, 4 - lifted, a_slip, brake_amt > 0.3, _launch_t > 0.0, a_crate, lin.y, fwd.y)
 	# solid hits (read in _integrate_forces)
 	if _impact > 1.5 and _hit_cd <= 0.0:
 		_hit_cd = 0.35
 		if OS.is_debug_build():
 			print("TwQuad impact %.1f m/s (%.0f%% of full speed)%s  against %s" % [_impact, _impact / MAX_FWD * 100.0, "  SEVERE" if _impact >= IMPACT_SEVERE else "", _impact_what])
-		if _impact < IMPACT_SEVERE:
+		if _audio != null:
+			_audio.impact(_impact, _impact_what)
+		elif _impact < IMPACT_SEVERE:
 			_Sfx.play(self, "quad_minor_bump", global_position, -6.0 + minf(_impact, 6.0), 1.0, 0.4)
 		else:
 			_Sfx.play(self, "quad_severe_impact", global_position, 2.0, 1.0, 0.6)
@@ -797,7 +811,11 @@ func _check_rollover(delta: float) -> void:
 			_roll_t = 0.0
 			if OS.is_debug_build():
 				print("TwQuad rollover at %.1f m/s" % linear_velocity.length())
-			_Sfx.play(self, "quad_roll_contact", global_position, 0.0, 1.0, 0.8)
+			if _audio != null:
+				_audio.impact(8.0, "rollover", true)
+				_Sfx.play(self, "quad_roll_contact", global_position, -8.0, 1.0, 0.8)      # the old scrape only, quieter, under the new thump
+			else:
+				_Sfx.play(self, "quad_roll_contact", global_position, 0.0, 1.0, 0.8)
 			_eject(true, linear_velocity)
 	else:
 		_roll_t = maxf(_roll_t - 2.0 * delta, 0.0)
