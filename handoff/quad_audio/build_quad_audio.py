@@ -38,7 +38,7 @@ def mix(*parts):
     for x,o,g in parts: y[int(o*SR):int(o*SR)+len(x)]+=x*g
     return y
 # ---------------- engine
-save('engine_start', peak_norm(fade(hp(dc(seg('eng',0.0,2.3)),40),0.002,0.12),-3))
+save('engine_start', peak_norm(fade(hp(dc(seg('eng',0.0,1.7)),40),0.002,0.3),-3))
 save('engine_idle', rms_norm(loopify(hp(dc(seg('eng',4.0,11.0)),35),0.35),-20))
 save('engine_low_rpm', rms_norm(loopify(hp(dc(seg('drive',14.0,18.5)),35),0.3),-20))
 save('engine_mid_rpm', rms_norm(loopify(hp(dc(seg('drive',90.0,96.0)),35),0.3),-20))
@@ -50,18 +50,24 @@ save('tire_dirt_loop', rms_norm(loopify(lp(dc(seg('tire',5.0,9.0)),1500),0.4),-2
 save('tire_grass_loop', rms_norm(loopify(bp(dc(seg('tire',12.0,16.0)),600,6000),0.4),-30))
 save('skid_loop', rms_norm(loopify(dc(seg('tire',28.0,30.3)),0.25),-22))
 save('brake_friction', peak_norm(fade(dc(seg('tire',17.6,20.8)),0.01,0.4),-6))
-# ---------------- impacts (thud 0.12-0.65; smash 0-1.4; crash 0.1-2.6 softened because it has glass)
-thud=dc(seg('thud',0.12,0.66)); smash=dc(seg('smash',0.0,1.4)); crash=lp(dc(seg('crash',0.15,2.8)),4500)
+# ---------------- impacts: a crash is a low thump + crumpling crunch + debris, not a ringing metal clang
+thud=dc(seg('thud',0.12,0.66)); smash=dc(seg('smash',0.0,0.35)); crashraw=dc(seg('crash',0.12,3.0))
 def thud_v(r,g=1.0): return fade(pitch(thud,r),0.001,0.05)*g
-for i,r in enumerate([1.0,1.12,0.9,1.25],1):
-    save('impact_minor_%02d'%i, peak_norm(lp(thud_v(r),[3500,5000,2500,4200][i-1]),-9-i%2*2))
-for i,(r,o,sr_) in enumerate([(0.9,0.0,1.0),(0.8,0.05,0.9),(1.0,0.02,1.1),(0.85,0.0,0.95)],1):
-    s=fade(lp(pitch(smash[:int(1.0*SR)],sr_),7000),0.001,0.25)
-    save('impact_moderate_%02d'%i, peak_norm(mix((thud_v(r),0,1.0),(s,o,0.45)),-4))
-for i,(r,cr,so) in enumerate([(0.75,1.0,0.0),(0.7,0.9,0.04),(0.8,1.1,0.02),(0.65,1.0,0.06)],1):
-    s=fade(lp(pitch(smash,cr),8000),0.001,0.3)
-    c=fade(pitch(crash,cr*0.95),0.002,0.5)
-    save('impact_severe_%02d'%i, peak_norm(mix((thud_v(r),0,1.0),(s,so,0.6),(c,0.03+so,0.5)),-2))
+def crash_v(a,b,cut,r=1.0): 
+    c=lp(crashraw[int(a*SR):int(b*SR)],cut); return fade(pitch(c,r),0.002,0.25)
+for i,(r,cr,cut) in enumerate([(1.0,1.0,2200),(1.15,0.95,2600),(0.9,1.05,2000),(1.25,0.9,2400)],1):
+    c=crash_v(0.13,0.45,cut,cr)
+    save('impact_minor_%02d'%i, peak_norm(mix((lp(thud_v(r),2500),0,1.0),(c,0.01,0.5)),-8))
+for i,(r,cr,off) in enumerate([(0.85,0.9,0.0),(0.8,0.85,0.03),(0.95,0.95,0.02),(0.75,0.9,0.05)],1):
+    c=crash_v(0.1+0.03*i,1.5+0.1*i,5000,cr)
+    sm=fade(lp(smash,5000),0.001,0.1)
+    save('impact_moderate_%02d'%i, peak_norm(mix((thud_v(r),0,1.0),(c,0.0+off,0.9),(sm,off,0.12)),-3))
+for i,(r,cr,off) in enumerate([(0.7,0.85,0.0),(0.65,0.8,0.04),(0.75,0.9,0.02),(0.6,0.82,0.06)],1):
+    c1=crash_v(0.1,2.9,5500,cr)
+    c2=crash_v(0.1+0.02*i,1.6,3500,cr*0.8)         # a heavier, lower copy underneath for mass
+    sm=fade(lp(smash,4500),0.001,0.1)
+    t2=thud_v(r*0.9)
+    save('impact_severe_%02d'%i, peak_norm(mix((thud_v(r),0,1.0),(c2,0.02+off,0.7),(c1,0.04+off,0.8),(sm,off,0.1),(t2,0.28+off,0.45)),-1.5))
 save('landing_heavy', peak_norm(lp(thud_v(0.7),2500),-5))
 save('suspension_bump_a', peak_norm(lp(thud_v(1.3),900),-14))
 save('suspension_bump_b', peak_norm(lp(thud_v(1.15),1200),-13))

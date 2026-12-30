@@ -108,7 +108,7 @@ func _pick(prefix: String, n: int) -> String:
 # ---- engine on / off
 func _start() -> void:
 	_on = true
-	_starting = 1.5
+	_starting = 0.6
 	_one.stream = _load("engine_start", false)
 	_one.volume_db = ENGINE_DB
 	_one.play()
@@ -139,7 +139,7 @@ func tick(delta: float, on: bool, throttle: float, lng: float, gspeed: float, gr
 	if _starting > 0.0:
 		_starting -= delta
 	var live := _on and _starting <= 0.0
-	_master = move_toward(_master, 1.0 if live else 0.0, delta * (2.0 if live else 1.1))
+	_master = move_toward(_master, 1.0 if live else 0.0, delta * (3.5 if live else 1.1))
 	if not _on and _master <= 0.001:
 		_silence()
 		_air_events(delta, grounded, crate, vy, gspeed)
@@ -261,5 +261,3 @@ func impact(closing: float, what: String, rollover := false) -> void:
 	elif cls == "severe":
 		db = 2.0
 	_shot(_pick("impact_" + cls, 4), db, 1.0, cutoff)
-	if cls == "severe":
-		_shot("landing_heavy", -4.0, 0.8, cutoff)      # extra low-end weight under a head-on hit
