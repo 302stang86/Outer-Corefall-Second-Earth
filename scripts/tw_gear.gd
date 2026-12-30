@@ -409,6 +409,19 @@ func dress() -> void:
 	if sks.is_empty() or screen._body == null:
 		return
 	var sk := sks[0] as Skeleton3D
+	# The body and the clothes must be the same build: female 53 bones, male 49. A piece with more bones than the body is bound to bones
+	# that do not exist, which spams the log and can crash the graphics card ("Couldn't submit to Vulkan queue"). Line them up first.
+	var want_bones := 53 if GameState.gender == "female" else 49
+	if not GameState.test_play and screen.gender != GameState.gender:
+		print("dress: gear was set for %s but the chosen character is %s; realigning the gear" % [screen.gender, GameState.gender])
+		screen.set_gender(GameState.gender)
+	if not GameState.test_play and sk.get_bone_count() != want_bones:
+		print("dress: body has %d bones but %s needs %d; rebuilding the player body" % [sk.get_bone_count(), GameState.gender, want_bones])
+		player.set_gender(GameState.gender)
+		sks = player.model.find_children("*", "Skeleton3D", true, false)
+		if sks.is_empty():
+			return
+		sk = sks[0] as Skeleton3D
 	for c in sk.get_children():
 		if c.has_meta("gear"):
 			sk.remove_child(c)
@@ -422,6 +435,14 @@ func dress() -> void:
 		for m in n.find_children("*", "MeshInstance3D", true, false):
 			if not m.visible or m.mesh == null or m.mesh.get_surface_count() == 0:
 				continue
+			if m.skin != null:
+				var too_big := m.skin.get_bind_count() > sk.get_bone_count()
+				for bi in m.skin.get_bind_count():
+					if m.skin.get_bind_bone(bi) >= sk.get_bone_count():
+						too_big = true
+				if too_big:
+					print("dress: skipped %s, its skin has %d binds but the body has %d bones" % [m.name, m.skin.get_bind_count(), sk.get_bone_count()])
+					continue
 			var c := MeshInstance3D.new()
 			c.set_meta("gear", true)
 			c.name = m.name
