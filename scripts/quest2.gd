@@ -304,7 +304,7 @@ func _make_sprout(id: int, grown: bool) -> void:
 	add_child(s)
 	s.position = _slot_pos(id % 1000, int(id / 1000) - 100)
 	# Test World only for now: the painted crop plant (grows by scaling, base at the origin). The real game keeps the old shape until approved.
-	var plant: Node3D = ModelUtil.spawn("tw_crop_plant_v1") if GameState.test_play else null
+	var plant: Node3D = ModelUtil.spawn("tw_crop_plant_v1")      # painted plant (approved: stylized props go in the real game, Mitchell Dec 29)
 	if plant != null:
 		s.add_child(plant)
 		s.scale = Vector3.ONE if grown else Vector3.ONE * 0.12

@@ -194,8 +194,7 @@ func _build_repair_shop() -> void:
 	var leaf := ModelUtil.spawn("bld_shop_door")
 	if leaf != null:
 		_shop_hinge.add_child(leaf)
-		if GameState.test_play:      # ChatGPT's painted door (locked state; unlock_shop swaps in the repaired one)
-			_BurnPaint.paint(leaf, SHOP_DOOR_LOCKED)
+		_BurnPaint.paint(leaf, SHOP_DOOR_LOCKED)      # ChatGPT's painted door (locked state; unlock_shop swaps in the repaired one)
 	else:
 		_blk(_shop_hinge, Vector3(SHOP_DOOR_W * 0.5, 1.1, 0.0), Vector3(SHOP_DOOR_W, 2.15, 0.05), Color(0.3, 0.32, 0.34), false)
 	_shop_door_body = StaticBody3D.new()
@@ -228,7 +227,7 @@ func unlock_shop() -> void:
 	if shop_unlocked:
 		return
 	shop_unlocked = true
-	if GameState.test_play and _shop_hinge != null and _shop_hinge.get_child_count() > 0:
+	if _shop_hinge != null and _shop_hinge.get_child_count() > 0:
 		_BurnPaint.paint(_shop_hinge.get_child(0), SHOP_DOOR_REPAIRED)
 	for l in _shop_lights:
 		if is_instance_valid(l):

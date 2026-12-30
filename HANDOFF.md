@@ -781,3 +781,10 @@ In-game jumps (E at the Patrol) still bring Shela along; an MC-alone in-game jum
 - Shop door (free_play.gd): locked texture at build, repaired texture in unlock_shop(). The model has no chain/padlock mesh, so none was painted. Scrap piles (tw_side_quests.gd): rust texture, triplanar; the mesh is wood-shaped, may need a metal pile.
 - Not installed: family photo / Rook package icons (the Test World inventory screen has no key item display) and the photo world texture (the photo is a key item, no world pickup). Files are in the texture folder.
 - NOT run in Godot. Mitchell has not approved the look yet: nothing goes to the real game.
+
+## 2026-12-29 - Claude: stylized Act 1 content promoted to the REAL game (Mitchell: "if it was stylized, then it goes into the real game")
+- Rollback branch: before-act1-promote (state just before this; has ChatGPT's props in the Test World only).
+- The real game already has the painted world (the added content runs in both), so only the Act 1 spawns were missing. main.gd `_add_act1_extras()` (called at the end of `_add_gear()`, real game only): fresh crew graves (tw_wreck_graves.gd) and tw_side_quests.gd (burned house, Tobias photo, Brenna package, Hollis shop and vendor, Rook as keeper, scrap piles).
+- Ungated for the real game: tw_crop_plant_v1 (quest2.gd), tw_shed_floor_v1 (main.gd), painted shop door (free_play.gd). Key item icons (photo, Rook package) now show beside the key items line of the real inventory (rg_inventory.gd `_key_icons`).
+- Still Test World only: guns and bench, test chests, natives, Minsect horde, the Patrol ship and world map, debug keys. Night passing ship still has no final model.
+- NOT run in Godot. Risk spots: add_world_chest on the real two-pane screen (burned dresser/footlocker/case), real-game save of those chests, shop on the real inventory (no guns: vendor skips them).

@@ -352,6 +352,7 @@ func _fill() -> void:
 	_build_hotkeys()
 	_build_weapons()
 	_keys_text.text = _key_items_text()
+	_key_icons()
 	_update_hint()
 	_bar()
 
@@ -431,6 +432,36 @@ func _weapon_click(l: String) -> void:
 	_msg = ""
 	_unequip_weapon(l, "cont" if _left_cont else "bag")
 	_fill()
+
+# ChatGPT's painted icons for the two quest key items, in a small row beside the key items line.
+const _KEY_ICON := {"photo": ["act1_painted_family_photo_icon_v1.webp", "Family photo"], "package": ["act1_painted_rook_package_icon_v1.webp", "Package for Rook"]}
+var _icon_row: HBoxContainer
+
+func _key_icons() -> void:
+	if main == null:
+		return
+	if _icon_row == null:
+		_icon_row = HBoxContainer.new()
+		_icon_row.position = Vector2(1530, 770)
+		_icon_row.add_theme_constant_override("separation", 4)
+		_page.add_child(_icon_row)
+		_keys_text.size = Vector2(590, 52)
+	for c in _icon_row.get_children():
+		_icon_row.remove_child(c)
+		c.queue_free()
+	for k in _KEY_ICON:
+		if not bool(main.inventory.get(k, false)):
+			continue
+		var p := "res://assets/textures/test_world/act1_burned/" + String(_KEY_ICON[k][0])
+		if not ResourceLoader.exists(p):
+			continue
+		var tr := TextureRect.new()
+		tr.texture = load(p) as Texture2D
+		tr.custom_minimum_size = Vector2(32, 32)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.tooltip_text = String(_KEY_ICON[k][1])
+		_icon_row.add_child(tr)
 
 func _key_items_text() -> String:
 	if main == null:
@@ -810,6 +841,8 @@ func _update_hint() -> void:
 	_hint.visible = tutorial and here
 	_keys_title.visible = not _hint.visible
 	_keys_text.visible = not _hint.visible
+	if _icon_row != null:
+		_icon_row.visible = _keys_text.visible
 	if not _hint.visible:
 		return
 	var need: Array = []

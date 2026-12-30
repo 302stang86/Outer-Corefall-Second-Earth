@@ -293,11 +293,20 @@ func _add_gear(saved := {}) -> void:
 		# a loaded save made before gear was saved: the borrowed clothes on, no wardrobe tutorial
 		g = {"worn": {"shirt": _Gear.START[0], "pants": _Gear.START[1], "footwear": _Gear.START[2]}, "tutorial_done": true}
 	_gear = _Gear.spawn(self, crater, player, g)
+	_add_act1_extras()
 	# the crowbar is in the toolbox in the shed now (tw_gear.gd)
 	# Guns, the practice bench and the firing range are Test World only (Mitchell, Dec 28): not built in the real game.
 	# A save made while they existed still loads; its "guns" entry is simply not used.
 	# Act 1 monsters (Dromak, Minsect) with attacks and drops. Vaelith and the Alegsa are Act 2 and are not in the real game for now.
 	_Monsters.spawn(self, crater, player)
+
+# Stylized Act 1 content now in the real game too (Mitchell, Dec 29: stylized props go in the real game; rollback branch before-act1-promote):
+# fresh crew graves at the wreck, the burned house, Tobias's photo, Brenna's package, Hollis's shop and Rook as keeper.
+func _add_act1_extras() -> void:
+	if _side != null or GameState.test_play:
+		return
+	_WreckGraves.build(crater)
+	_side = _Side.spawn(self, crater, player, _ruin_homes, _gear)
 
 func _on_start_test_world(g: String, full: bool = false) -> void:
 	GameState.gender = g
@@ -547,7 +556,7 @@ func _shed_floor_patch() -> void:
 	bs.size = size
 	cs.shape = bs
 	body.add_child(cs)
-	var floor_m: Node3D = ModelUtil.spawn("tw_shed_floor_v1") if GameState.test_play else null
+	var floor_m: Node3D = ModelUtil.spawn("tw_shed_floor_v1")
 	if floor_m != null:
 		# Painted concrete slab, origin at the top centre; the body centre is half the thickness below the top.
 		floor_m.position = Vector3(0.0, size.y * 0.5, 0.0)
