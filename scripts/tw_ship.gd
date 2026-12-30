@@ -134,6 +134,7 @@ func home() -> void:
 
 # Sets up the crater the Patrol is landing in: the Orrery Pit is built on first use; the player's centre and limits follow it.
 func _enter(id: String) -> void:
+	main.clear_dest_mark()          # the map mark belongs to the crater it was set in
 	if id == "orrery":
 		if _pit == null:
 			_pit = load("res://scripts/tw_orrery_pit.gd").new()

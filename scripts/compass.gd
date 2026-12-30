@@ -5,6 +5,8 @@ extends Control
 
 var player: Player
 var markers: Array = []
+var dest_on := false                 # map mark (green diamond), set from the mini map
+var dest := Vector3.ZERO
 const SPAN_DEG := 180.0
 
 func _init() -> void:
@@ -61,3 +63,19 @@ func _draw() -> void:
 		var line := pts.duplicate()
 		line.append(pts[0])
 		draw_polyline(line, col, 2.0, true)
+	if dest_on:
+		var dd := dest - player.global_position
+		if Vector2(dd.x, dd.z).length() >= 2.0:
+			var b2 := rad_to_deg(atan2(dd.x, -dd.z))
+			var rel2 := wrapf(b2 - heading, -180.0, 180.0)
+			var cl2: float = clamp(rel2, -SPAN_DEG * 0.5, SPAN_DEG * 0.5)
+			var gc := Color(0.3, 1.0, 0.45)
+			if cl2 != rel2:
+				gc.a = 0.45
+			var gx := cx + cl2 * px
+			var gs := 8.0
+			var gp := PackedVector2Array([Vector2(gx, cy - gs), Vector2(gx + gs, cy), Vector2(gx, cy + gs), Vector2(gx - gs, cy)])
+			draw_colored_polygon(gp, Color(gc, 0.35))
+			var gl := gp.duplicate()
+			gl.append(gp[0])
+			draw_polyline(gl, gc, 2.0, true)

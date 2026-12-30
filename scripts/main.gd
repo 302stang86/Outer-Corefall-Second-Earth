@@ -26,6 +26,9 @@ var _last_q2 := ""
 const _CraterWallScript = preload("res://scripts/crater_wall.gd")
 var hour := WorldData.START_HOUR
 var crater_id := "vespera"         # which crater is loaded (monster levels depend on it)
+var minimap = null                  # the open mini map (M), or null
+var dest_on := false                # the player's map mark for the current crater (green diamond on the compass)
+var dest_ft := Vector2.ZERO         # crater-relative feet
 var quest_log = null                # the open quest log (J), or null
 var level := 1                     # experience level (tw_levels.gd)
 var xp := 0                        # experience toward the next level
@@ -270,6 +273,8 @@ const _Natives = preload("res://scripts/tw_natives.gd")
 const _Monsters = preload("res://scripts/tw_monsters.gd")
 const _Levels = preload("res://scripts/tw_levels.gd")
 const _QuestLog = preload("res://scripts/tw_quest_log.gd")
+const _MiniMap = preload("res://scripts/tw_minimap.gd")
+const _ArchData = preload("res://scripts/tw_orrery_arch_data.gd")
 const QUEST_XP := {"black_box": 150, "making_do": 250, "photo": 60, "package": 60, "package_fight": 30, "shop": 120}      # experience for finishing a quest (placeholders)
 const _Gear = preload("res://scripts/tw_gear.gd")
 const _Guns = preload("res://scripts/tw_guns.gd")
@@ -790,6 +795,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_J and quest_log == null and (_game_started or GameState.test_play) and player != null and not player.dead and not player.frozen:
 			_QuestLog.open(self, player)
+			return
+		if event.keycode == KEY_M and minimap == null and quest_log == null and (_game_started or GameState.test_play) and player != null and not player.dead and not player.frozen:
+			_MiniMap.open(self, player)
 			return
 		if event.keycode == KEY_L and _painted != null:
 			_painted.set_on(not _painted.painted_on)
@@ -1371,6 +1379,37 @@ func _update_objective() -> void:
 		for mp in quest2.markers():
 			marks.append({"pos": mp, "kind": "main"})
 	hud.compass.markers = marks
+
+# ---- map mark: one destination per crater, shown on the compass as a green diamond; leaving the crater clears it
+func set_dest_mark(ft: Vector2) -> void:
+	dest_on = true
+	dest_ft = ft
+	hud.compass.dest_on = true
+	hud.compass.dest = Vector3(player.origin_m.x + ft.x * WorldData.FT, 0.0, player.origin_m.z + ft.y * WorldData.FT)
+	hud.toast("Destination marked. Follow the green diamond on the compass.", 3.5)
+
+func clear_dest_mark() -> void:
+	dest_on = false
+	hud.compass.dest_on = false
+
+# Labelled places for the mini map, in crater-relative feet.
+func map_spots() -> Array:
+	var out: Array = []
+	if player.origin_m.x > 1000.0:
+		if _ship != null and _ship._pit != null:
+			out.append(["Landing pad", _ship._pit.ship_spot_ft()])
+			for k in ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "13", "14"]:
+				var ap: Vector2 = _ship._pit.ARCH_POS[k]
+				var b: Dictionary = _ArchData.BLD[k]
+				out.append([String(b["name"]), ap + Vector2(float(b["w"]), float(b["d"])) * 0.5])
+	else:
+		out.append(["Shela's house", WorldData.SHELA_HOUSE_FT])
+		out.append(["Survivors", WorldData.SURVIVORS_FT])
+		out.append(["Wreck", WorldData.WRECK_FT])
+		out.append(["Pond", WorldData.POND_FT])
+		if crater != null:
+			out.append(["Shed", Vector2(crater.shed_center.x, crater.shed_center.z) / WorldData.FT])
+	return out
 
 func _send_shela_to_shed() -> void:
 	if _shela_at_shed:
