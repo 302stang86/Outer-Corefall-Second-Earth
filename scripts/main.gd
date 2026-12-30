@@ -1408,7 +1408,9 @@ func map_spots() -> Array:
 				out.append([String(b["name"]), ap + Vector2(float(b["w"]), float(b["d"])) * 0.5])
 	else:
 		out.append(["Shela's house", WorldData.SHELA_HOUSE_FT])
-		out.append(["Survivors", WorldData.SURVIVORS_FT])
+		if free_play != null and free_play.shop_center != Vector3.ZERO:
+			out.append(["Hollis's repair shop", Vector2(free_play.shop_center.x, free_play.shop_center.z) / WorldData.FT])
+		out.append(["Survivors' camp", WorldData.SURVIVORS_FT])
 		out.append(["Wreck", WorldData.WRECK_FT])
 		out.append(["Pond", WorldData.POND_FT])
 		if crater != null:

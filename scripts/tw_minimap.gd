@@ -228,6 +228,10 @@ func _fill() -> void:
 		mv.lines.append([cp, 8.0, Color(0.75, 0.75, 0.8)])
 	else:
 		mv.spots = main.map_spots()
+		for sp in mv.spots:                                         # buildings with a person inside: Shela's house and Hollis's shop
+			var nm := String(sp[0])
+			if nm == "Shela's house" or nm == "Hollis's repair shop":
+				mv.rects.append([sp[1], Vector2(60.0, 48.0), Color(0.85, 0.63, 0.35)])
 		var road := PackedVector2Array()
 		for p in WorldData.MAIN_ROAD_FT:
 			road.append(p)
