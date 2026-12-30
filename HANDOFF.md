@@ -797,3 +797,14 @@ In-game jumps (E at the Patrol) still bring Shela along; an MC-alone in-game jum
 ## 2026-12-29 - Claude: quad audio fixes
 - Sound node was never created (quad is built before test_play is set): now made on first physics frame in the Test World. Test World quad is never locked (is_locked false when test_play).
 - Mitchell: start too long, hits sound like a metal pole. engine_start cut to 1.7 s, idle fades in after 0.6 s. All 12 impacts rebuilt: crash recording (lowpassed 2-5.5 kHz) is now the main body, the metal smash only a short transient, severe adds a heavier slowed copy and a second thump. Not auditioned (cannot listen).
+
+## 2026-12-30 - Claude: electric bike (Test World only) and ChatGPT handoff
+- Session goal: a rideable electric bike, faster than running and slower than the quad's normal speed, black with accent colours, one speed, motor hum that rises with acceleration.
+- Files created or changed: scripts/tw_ebike.gd (new), scripts/main.gd (2 lines: preload and spawn in the Test World start), assets/models/tw_ebike.glb (new, about 1.9 MB GLB, made by Claude, original design), docs/HANDOFF_EBIKE_STYLIZE_SOUND.md, handoff/ebike/ (pictures and temporary hum preview). Model source: CB-assetslow tools/ebike_kit.py; six colour copies in CB-assetslow library/ebike/.
+- Files the user must save, and where: none. Pull first-slice.
+- Finished and checked (Godot 4.7 on Linux): six bikes spawn beside the quad; top speed 7.0 m/s reached in about 2 s; steering, lean, camera follow, braking, slow reverse, dismount; hum starts on boarding and stops on dismount; seated pose checked with a Character Studio export.
+- Finished but NOT checked: on Mitchell's PC with the real main-male model and its SitIdle clip; the sound by ear in game; hills, building doorways and hitting people or animals.
+- Unfinished or blocked: stylizing and final sounds wait for ChatGPT. Not in the real game (rule: stylized first).
+- Decisions made and why: speed 7.0 m/s (run 5.0, quad cruise about 9.4); one rider; cannot tip over; hum is made in code until real audio arrives.
+- Questions the user still needs to answer: none.
+- Anything the next AI must not change: the material name "Accent" (the game tints it) and the node names steer_pivot, wheel_front, wheel_rear, kickstand, Seat_Driver, grip_l/r, peg_l/r, Headlight.

@@ -286,6 +286,7 @@ var _painted = null   # painted-look preview (Test World only); L swaps it on an
 var _gear = null
 var _guns = null
 const _Ship = preload("res://scripts/tw_ship.gd")
+const _Ebike = preload("res://scripts/tw_ebike.gd")
 const _WreckGraves = preload("res://scripts/tw_wreck_graves.gd")
 const _Side = preload("res://scripts/tw_side_quests.gd")
 const _Vendor = preload("res://scripts/tw_vendor.gd")
@@ -349,6 +350,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_WreckGraves.build(crater)                         # Test World only: fresh crew graves at the wreck (no headstones) instead of covered bodies
 		_side = _Side.spawn(self, crater, player, _ruin_homes, _gear)   # Test World only: Rook as keeper, the burned house, Tobias, Brenna and Hollis quests
 		_ship = _Ship.spawn(self, crater, player)         # the Patrol at the repair shop: E opens the world map, then the arrival scene
+		_Ebike.spawn_row(self, crater, player)            # Test World only until stylized: six e-bikes near the quad
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO
