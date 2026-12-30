@@ -324,6 +324,22 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 					px2 += 3.0
 			"front pilaster", "entry trim lintel", "sign bracket":
 				_sb(bufs, accent if typ == "front pilaster" else frame, side, hw, hd, x0, x0 + w, base, base + hh, -pr, 0.1)
+			"steps":
+				# three low steps (visual) over one smooth ramp collider so walking up never snags
+				for k in 3:
+					var fr := float(3 - k) / 3.0
+					_sb(bufs, "wall_precast_blocks", side, hw, hd, x0, x0 + w, 0.0, hh * fr, -pr * fr, 0.0)
+				var rp := PackedVector3Array()
+				for uu in [x0, x0 + w]:
+					rp.append(_sb_pos(side, hw, hd, uu, hh, 0.0) * FT)
+					rp.append(_sb_pos(side, hw, hd, uu, 0.0, 0.0) * FT)
+					rp.append(_sb_pos(side, hw, hd, uu, 0.0, -pr) * FT)
+					rp.append(_sb_pos(side, hw, hd, uu, hh, T_WALL * -1.0 + 0.1) * FT)
+				var rsh := ConvexPolygonShape3D.new()
+				rsh.points = rp
+				var rcs := CollisionShape3D.new()
+				rcs.shape = rsh
+				body.add_child(rcs)
 			"bollards":
 				_sb(bufs, frame, side, hw, hd, x0, x0 + w, base, base + hh, -pr, -pr + w)
 	# --- commit meshes

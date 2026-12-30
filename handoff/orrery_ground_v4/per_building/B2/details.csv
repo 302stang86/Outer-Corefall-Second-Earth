@@ -1,0 +1,5 @@
+type,x_left_ft,width_ft,bottom_or_underside_ft,height_ft,projection_ft,material
+awning_or_canopy,3,39,8.5,0.4,3,canvas_sand
+sign,18.5,8,9.8,2,0.12,orrery_bakery_sign_v1.webp
+plinth,0,45,0,0.6,0.08,wall_precast_blocks
+gutter_or_fascia,0,45,11.65,0.35,0.2,painted_dark_steel

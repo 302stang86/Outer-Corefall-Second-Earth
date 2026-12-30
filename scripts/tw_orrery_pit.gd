@@ -803,7 +803,7 @@ func _build_station() -> void:
 		dm.rotation.x = -PI * 0.5
 		dm.position = Vector3(-w * 0.25, 0.04, 0.0)
 		pad.add_child(dm)
-	_label(pad, "SHIP & SHUTTLE STATION", Vector3(0.0, 3.4, -d * 0.5 + 0.5), 1.0, 0.0)    # Test World stand-in until the painted sign exists
+	_post_sign(pad, "ship_shuttle_station", "SHIP & SHUTTLE STATION", Vector3(0.0, 0.0, -d * 0.5 + 0.6), 5.2, 0.0)
 	# terminal office on the north edge of the pad (2 stories max)
 	_Arch.build(self, "11", 445.0, 735.0)
 	# shuttle stop shelter
@@ -840,11 +840,11 @@ func _build_farm() -> void:
 		for s in steps:
 			var pt := p.lerp(q, float(s) / float(steps))
 			_box(farm, local_ground(pt) + Vector3(0.0, 0.5, 0.0), Vector3(0.1, 1.0, 0.1), "timber_planks")
-	_label(farm, "FARM", local_ground((a + b) * 0.5) + Vector3(0.0, 3.0, 0.0), 1.4)
+	_post_sign(farm, "farm", "FARM", local_ground(Vector2((a.x + b.x) * 0.5, b.y + 6.0)), 3.6, 0.0)
 	# irrigation pump at the east edge
 	var pp := _f(430.0, 246.0)
 	_box(farm, local_ground(pp) + Vector3(0.0, 0.7, 0.0), Vector3(1.2, 1.4, 1.2), "painted_dark_steel")
-	_label(farm, "PUMP", local_ground(pp) + Vector3(0.0, 2.1, 0.0), 0.5)
+	_sign(farm, "pump", local_ground(pp) + Vector3(0.0, 1.9, 0.0), 1.3, 0.0)
 	# farm store: where the quad is parked. The quad is for sale here (buying it comes in the next stage).
 	var store: Node3D = _Arch.build(self, "13", -650.0, -385.0)
 	var qp := Vector2(-525.0, -361.0)
@@ -857,13 +857,27 @@ func _build_farm() -> void:
 	var quad := ModelUtil.spawn("tw_quad_bike")
 	if quad != null:
 		holder.add_child(quad)
-	_label(store, "QUAD FOR SALE", Vector3(0.0, 2.2, (45.0 * 0.5 * FT) + 1.6), 0.6)
+	_post_sign(self, "quad_for_sale", "QUAD FOR SALE", local_ground(qp + Vector2(0.0, 30.0)), 3.0, 0.0)
 	quad_spot = Interactable.new()
 	quad_spot.prompt = "Look at the quad"
 	quad_spot.one_shot = false
 	quad_spot.position = Vector3(0.0, 1.0, 0.0)
 	quad_spot.on_interact = Callable(self, "_look_quad")
 	holder.add_child(quad_spot)
+
+# A painted sign on two steel posts (so it never floats). Falls back to a Test World text label if the sign picture is missing.
+func _post_sign(parent: Node3D, id: String, text: String, base: Vector3, width_m: float, yaw: float) -> void:
+	var holder := Node3D.new()
+	holder.position = base
+	holder.rotation.y = yaw
+	parent.add_child(holder)
+	var h := 2.2 + width_m * 0.25
+	for sx in [-width_m * 0.45, width_m * 0.45]:
+		_box(holder, Vector3(sx, h * 0.5, 0.0), Vector3(0.12, h, 0.12), "painted_dark_steel")
+	if ResourceLoader.exists("res://assets/textures/orrery/signs/orrery_%s_sign_v1.webp" % id):
+		_sign(holder, id, Vector3(0.0, h - width_m * 0.125, 0.09), width_m, 0.0)
+	else:
+		_label(holder, text, Vector3(0.0, h - 0.3, 0.09), 1.0, 0.0)
 
 func _look_quad(_p: Player) -> void:
 	if main != null and main.get("hud") != null:
@@ -1133,19 +1147,17 @@ func _build_streetlights(parent: Node3D) -> void:
 	if spots.is_empty():
 		return
 	var steel := _tmat("painted_dark_steel")
-	var glow := _mat(Color(1.0, 0.86, 0.5), 0.4, 1.4)
-	var pole := CylinderMesh.new()
-	pole.top_radius = 0.06
-	pole.bottom_radius = 0.1
-	pole.height = 4.8
-	pole.material = steel
-	var arm := BoxMesh.new()
-	arm.size = Vector3(1.1, 0.07, 0.07)
-	arm.material = steel
-	var head := BoxMesh.new()
-	head.size = Vector3(0.5, 0.14, 0.3)
-	head.material = glow
-	var parts := [[pole, Vector3(0.0, 2.4, 0.0)], [arm, Vector3(0.55, 4.76, 0.0)], [head, Vector3(1.0, 4.66, 0.0)]]
+	var glow := _mat(Color(0.945, 0.847, 0.627), 0.4, 1.6)
+	var shade := CylinderMesh.new()
+	shade.top_radius = 0.07
+	shade.bottom_radius = 0.22
+	shade.height = 0.16
+	shade.material = steel
+	var lamp := SphereMesh.new()
+	lamp.radius = 0.12
+	lamp.height = 0.2
+	lamp.material = glow
+	var parts := [[_light_pole_mesh(_tmat("painted_dark_steel", true)), Vector3.ZERO], [shade, Vector3(1.0, 3.98, 0.0)], [lamp, Vector3(1.0, 3.86, 0.0)]]
 	for pr in parts:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -1159,6 +1171,52 @@ func _build_streetlights(parent: Node3D) -> void:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		parent.add_child(mmi)
+
+# One street light pole: a tapered tube (about 13 ft) that bends into a curved arm reaching about 3 ft over the road (+x).
+func _light_pole_mesh(mat: Material) -> ArrayMesh:
+	var path: Array = []
+	var radii: Array = []
+	for i in 9:
+		var y := 3.4 * float(i) / 8.0
+		path.append(Vector3(0.0, y, 0.0))
+		radii.append(lerpf(0.075, 0.045, float(i) / 8.0))
+	for i in range(1, 9):
+		var a := PI - (PI * 0.5) * float(i) / 8.0
+		path.append(Vector3(0.55 + 0.55 * cos(a), 3.4 + 0.55 * sin(a), 0.0))
+		radii.append(0.04)
+	for i in range(1, 3):
+		path.append(Vector3(0.55 + 0.45 * float(i) / 2.0, 3.95, 0.0))
+		radii.append(0.04)
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var idx := PackedInt32Array()
+	var sides := 8
+	for i in path.size():
+		var p: Vector3 = path[i]
+		var tan_v: Vector3 = ((path[mini(i + 1, path.size() - 1)] as Vector3) - (path[maxi(i - 1, 0)] as Vector3)).normalized()
+		var side_v := tan_v.cross(Vector3(0.0, 0.0, 1.0)).normalized()
+		var z_v := Vector3(0.0, 0.0, 1.0)
+		for k in sides:
+			var ang := TAU * float(k) / float(sides)
+			var nv := (side_v * cos(ang) + z_v * sin(ang)).normalized()
+			verts.append(p + nv * float(radii[i]))
+			norms.append(nv)
+	for i in path.size() - 1:
+		for k in sides:
+			var a0 := i * sides + k
+			var a1 := i * sides + (k + 1) % sides
+			var b0 := (i + 1) * sides + k
+			var b1 := (i + 1) * sides + (k + 1) % sides
+			idx.append_array(PackedInt32Array([a0, b0, a1, a1, b0, b1]))
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	mesh.surface_set_material(0, mat)
+	return mesh
 
 # ------------------------------------------------------------------ crater wall (the same painted wall as Vespera) and the finished ground
 func _build_wall() -> void:
@@ -1186,9 +1244,10 @@ func _build_wall() -> void:
 
 func _ground_tex(ids: Array) -> Texture2D:
 	for id in ids:
-		var t := _tex("res://assets/textures/orrery/orrery_painted_%s_basecolor_v1.webp" % String(id))
-		if t != null:
-			return t
+		for ver in ["v2", "v1"]:
+			var t := _tex("res://assets/textures/orrery/orrery_painted_%s_basecolor_%s.webp" % [String(id), ver])
+			if t != null:
+				return t
 	return null
 
 func _finish_ground() -> void:
@@ -1204,6 +1263,8 @@ func _finish_ground() -> void:
 		"t_soil": ["crater_floor_soil"], "t_asph": ["city_asphalt"], "t_walk": ["sidewalk_paving", "landing_pad_concrete"],
 		"t_gravel": ["gravel_path"], "t_pad": ["landing_pad_concrete"], "t_dirt": ["dirt_track"], "t_till": ["tilled_crops"],
 		"t_cem": ["cemetery_grass_stone"], "t_lawn": ["lawn_wellkept", "cemetery_grass_stone"]}
+	sm.set_shader_parameter("tile_a", Vector4(2.4384, 3.048, 1.8288, 1.8288))
+	sm.set_shader_parameter("tile_lawn", 2.4384)
 	for k in map:
 		var t := _ground_tex(map[k])
 		if t != null:

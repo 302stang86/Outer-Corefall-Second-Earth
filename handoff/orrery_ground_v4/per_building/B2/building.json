@@ -1,0 +1,22 @@
+{
+  "building_id": "B2",
+  "name": "Bakery",
+  "width_ft": 45,
+  "depth_ft": 38,
+  "stories": 1,
+  "front": "N",
+  "nw_corner_ft": {
+    "x": -380,
+    "z": -236
+  },
+  "eave_or_wall_height_ft": 12,
+  "highest_roof_ft": 17,
+  "roof_type": "gable",
+  "ridge_axis_or_shed_direction": "Z",
+  "wall_material": "wall_cream_stucco",
+  "accent_material": "canvas_sand",
+  "roof_material": "roof_charcoal_standing_seam",
+  "frame_material": "painted_dark_steel",
+  "glazing_material": "glass_smoke_blue",
+  "status": "proposed front openings only; other elevations and gameplay unchanged"
+}

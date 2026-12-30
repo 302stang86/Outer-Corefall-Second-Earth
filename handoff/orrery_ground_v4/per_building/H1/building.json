@@ -1,0 +1,22 @@
+{
+  "building_id": "H1",
+  "name": "Hardware store",
+  "width_ft": 70,
+  "depth_ft": 50,
+  "stories": 1,
+  "front": "S",
+  "nw_corner_ft": {
+    "x": 735,
+    "z": -343
+  },
+  "eave_or_wall_height_ft": 13,
+  "highest_roof_ft": 19,
+  "roof_type": "gable",
+  "ridge_axis_or_shed_direction": "X",
+  "wall_material": "wall_slate_siding",
+  "accent_material": "timber_planks",
+  "roof_material": "roof_charcoal_standing_seam",
+  "frame_material": "painted_dark_steel",
+  "glazing_material": "glass_smoke_blue",
+  "status": "proposed front openings only; other elevations and gameplay unchanged"
+}

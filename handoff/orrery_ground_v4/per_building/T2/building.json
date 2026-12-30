@@ -1,0 +1,22 @@
+{
+  "building_id": "T2",
+  "name": "Post office",
+  "width_ft": 60,
+  "depth_ft": 45,
+  "stories": 1,
+  "front": "S",
+  "nw_corner_ft": {
+    "x": 480,
+    "z": -338
+  },
+  "eave_or_wall_height_ft": 12,
+  "highest_roof_ft": 18,
+  "roof_type": "gable",
+  "ridge_axis_or_shed_direction": "Z",
+  "wall_material": "wall_russet_brick",
+  "accent_material": "painted_dark_steel",
+  "roof_material": "roof_charcoal_standing_seam",
+  "frame_material": "painted_dark_steel",
+  "glazing_material": "glass_smoke_blue",
+  "status": "proposed front openings only; other elevations and gameplay unchanged"
+}

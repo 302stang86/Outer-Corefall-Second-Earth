@@ -1,0 +1,22 @@
+{
+  "building_id": "T1",
+  "name": "Town hall",
+  "width_ft": 80,
+  "depth_ft": 56,
+  "stories": 2,
+  "front": "S",
+  "nw_corner_ft": {
+    "x": 625,
+    "z": -350
+  },
+  "eave_or_wall_height_ft": 22,
+  "highest_roof_ft": 32,
+  "roof_type": "hip",
+  "ridge_axis_or_shed_direction": "X",
+  "wall_material": "wall_cream_stucco",
+  "accent_material": "wall_precast_blocks",
+  "roof_material": "roof_charcoal_standing_seam",
+  "frame_material": "painted_dark_steel",
+  "glazing_material": "glass_smoke_blue",
+  "status": "proposed front openings only; other elevations and gameplay unchanged"
+}

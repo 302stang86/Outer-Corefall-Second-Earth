@@ -1,0 +1,11 @@
+building_id,side,opening_id,type,left_corner,x_left_ft,sill_ft,width_ft,height_ft,implementation
+T1,S,S1,double_door,SW,36,0,8,8,actual wall cutout; reuse existing operational state
+T1,S,S2,window,SW,7,3,6,5,actual wall cutout; reuse existing operational state
+T1,S,S3,window,SW,20,3,6,5,actual wall cutout; reuse existing operational state
+T1,S,S4,window,SW,54,3,6,5,actual wall cutout; reuse existing operational state
+T1,S,S5,window,SW,67,3,6,5,actual wall cutout; reuse existing operational state
+T1,S,S6,window,SW,7,14,6,5,actual wall cutout; reuse existing operational state
+T1,S,S7,window,SW,20,14,6,5,actual wall cutout; reuse existing operational state
+T1,S,S8,window,SW,37,14,6,5,actual wall cutout; reuse existing operational state
+T1,S,S9,window,SW,54,14,6,5,actual wall cutout; reuse existing operational state
+T1,S,S10,window,SW,67,14,6,5,actual wall cutout; reuse existing operational state

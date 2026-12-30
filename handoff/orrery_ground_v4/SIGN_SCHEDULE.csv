@@ -1,0 +1,12 @@
+id,text,status,file,dimensions
+vehicle_rental,VEHICLE RENTAL,required,signs/orrery_vehicle_rental_sign_v1.webp,1024x256
+town_hall,TOWN HALL,required,signs/orrery_town_hall_sign_v1.webp,1024x256
+post_office,POST OFFICE,required,signs/orrery_post_office_sign_v1.webp,1024x256
+hardware_store,HARDWARE,required,signs/orrery_hardware_store_sign_v1.webp,1024x256
+bar,THE ORRERY BAR,required,signs/orrery_bar_sign_v1.webp,1024x256
+bakery,BAKERY,required,signs/orrery_bakery_sign_v1.webp,1024x256
+diner_two,EAST SIDE DINER,required,signs/orrery_diner_two_sign_v1.webp,1024x256
+ship_shuttle_station,SHIP & SHUTTLE STATION,optional,signs/orrery_ship_shuttle_station_sign_v1.webp,1024x256
+farm,FARM,optional,signs/orrery_farm_sign_v1.webp,1024x256
+pump,PUMP,optional,signs/orrery_pump_sign_v1.webp,1024x256
+quad_for_sale,QUAD FOR SALE,optional,signs/orrery_quad_for_sale_sign_v1.webp,1024x256

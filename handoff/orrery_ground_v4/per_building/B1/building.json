@@ -1,0 +1,22 @@
+{
+  "building_id": "B1",
+  "name": "Bar",
+  "width_ft": 55,
+  "depth_ft": 45,
+  "stories": 1,
+  "front": "S",
+  "nw_corner_ft": {
+    "x": 830,
+    "z": -338
+  },
+  "eave_or_wall_height_ft": 12,
+  "highest_roof_ft": 14,
+  "roof_type": "flat parapet",
+  "ridge_axis_or_shed_direction": "none",
+  "wall_material": "wall_russet_brick",
+  "accent_material": "painted_dark_steel",
+  "roof_material": "roof_charcoal_standing_seam",
+  "frame_material": "painted_dark_steel",
+  "glazing_material": "glass_smoke_blue",
+  "status": "proposed front openings only; other elevations and gameplay unchanged"
+}

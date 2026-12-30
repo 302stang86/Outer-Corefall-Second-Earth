@@ -1,0 +1,5 @@
+type,x_left_ft,width_ft,bottom_or_underside_ft,height_ft,projection_ft,material
+awning_or_canopy,46,11,9,0.4,4,painted_dark_steel
+sign,19.2,8.8,9.6,2.2,0.12,orrery_diner_two_sign_v1.webp
+plinth,0,60,0,0.6,0.08,wall_precast_blocks
+gutter_or_fascia,0,60,11.65,0.35,0.2,painted_dark_steel

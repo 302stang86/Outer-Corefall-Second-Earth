@@ -1,0 +1,22 @@
+{
+  "building_id": "V1",
+  "name": "Vehicle rental",
+  "width_ft": 100,
+  "depth_ft": 48,
+  "stories": 1,
+  "front": "S",
+  "nw_corner_ft": {
+    "x": 600,
+    "z": 733
+  },
+  "eave_or_wall_height_ft": 14,
+  "highest_roof_ft": 20,
+  "roof_type": "gable",
+  "ridge_axis_or_shed_direction": "X",
+  "wall_material": "wall_slate_siding",
+  "accent_material": "painted_dark_steel",
+  "roof_material": "roof_charcoal_standing_seam",
+  "frame_material": "painted_dark_steel",
+  "glazing_material": "glass_smoke_blue",
+  "status": "proposed front openings only; other elevations and gameplay unchanged"
+}
