@@ -20,6 +20,16 @@ const CITY_C := Vector2(532.0, 355.0)
 const CITY_A := 225.0
 const CITY_B := 215.0
 const STORY := 11.0          # ft per story
+# painted material repeat (feet) and roughness, from the ChatGPT handoff (MATERIALS.csv); anything missing uses 6 ft and 0.9
+const REP := {
+	"crater_floor_soil": [8.0, 0.98], "city_asphalt": [10.0, 0.93], "gravel_path": [6.0, 0.98], "dirt_track": [6.0, 0.98],
+	"tilled_crops": [5.0, 0.98], "cemetery_grass_stone": [8.0, 0.98], "wall_cream_stucco": [8.0, 0.87], "wall_slate_siding": [6.0, 0.78],
+	"wall_russet_brick": [8.0, 0.88], "wall_precast_blocks": [8.0, 0.91], "wall_verdant_sage": [8.0, 0.82], "wall_rust_corrugated": [6.0, 0.78],
+	"roof_charcoal_standing_seam": [6.0, 0.72], "roof_bronze_corrugated": [6.0, 0.75], "city_wall_stone_steel": [10.0, 0.9],
+	"timber_planks": [5.0, 0.92], "painted_dark_steel": [5.0, 0.8], "canvas_sand": [5.0, 0.98], "glass_smoke_blue": [4.0, 0.24],
+	"gravestone_limestone": [4.0, 0.91], "mine_rock": [8.0, 0.98], "orrery_tarnished_steel": [6.0, 0.72], "landing_pad_concrete": [10.0, 0.93],
+	"machinery_orange_metal": [5.0, 0.8],
+}
 
 var main: Node
 var heights := PackedFloat32Array()
@@ -120,8 +130,8 @@ func _build_terrain() -> void:
 			var r_ft := Vector2(x, z).length() / FT
 			var wall_k := smoothstep(FLOOR_R - 60.0, FLOOR_R + 160.0, r_ft)
 			var tint := _noise.get_noise_2d(x * 3.1, z * 3.1) * 0.05
-			var soil := Color(0.60 + tint, 0.50 + tint, 0.37 + tint)
-			var metal := Color(0.42, 0.44, 0.47).lerp(Color(0.55, 0.57, 0.60), clampf(1.0 - n.y, 0.0, 1.0) * 2.0)
+			var soil := Color(0.95 + tint, 0.93 + tint, 0.9 + tint)
+			var metal := Color(0.62, 0.64, 0.68).lerp(Color(0.8, 0.82, 0.86), clampf(1.0 - n.y, 0.0, 1.0) * 2.0)
 			cols[i] = soil.lerp(metal, wall_k)
 	for gz in GRID - 1:
 		for gx in GRID - 1:
@@ -138,9 +148,8 @@ func _build_terrain() -> void:
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var mat := StandardMaterial3D.new()
+	var mat: StandardMaterial3D = _tmat("crater_floor_soil").duplicate() as StandardMaterial3D
 	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 1.0
 	mesh.surface_set_material(0, mat)
 	var mi := MeshInstance3D.new()
 	mi.name = "Ground"
@@ -172,15 +181,77 @@ func _mat(col: Color, rough := 0.9, glow := 0.0) -> StandardMaterial3D:
 		m.emission_energy_multiplier = glow
 	_mats[key] = m
 	return m
+func _tex(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null
 
-func _box(parent: Node3D, pos: Vector3, size: Vector3, col: Color, yaw := 0.0, rough := 0.9, glow := 0.0) -> MeshInstance3D:
+# Painted material by id (assets/textures/orrery/). World-space triplanar so any mesh gets the pattern without UVs.
+func _tmat(id: String, two_sided := false) -> StandardMaterial3D:
+	var key := "t_" + id + ("_2" if two_sided else "")
+	if _mats.has(key):
+		return _mats[key] as StandardMaterial3D
+	var m := StandardMaterial3D.new()
+	var tex := _tex("res://assets/textures/orrery/orrery_painted_%s_basecolor_v1.webp" % id)
+	if tex != null:
+		m.albedo_texture = tex
+	else:
+		m.albedo_color = Color(0.55, 0.5, 0.45)
+	var info: Array = REP.get(id, [6.0, 0.9])
+	m.roughness = float(info[1])
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	var sc := 1.0 / (float(info[0]) * FT)
+	m.uv1_scale = Vector3(sc, sc, sc)
+	if two_sided:
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_mats[key] = m
+	return m
+
+# A flat sign plate (1024 x 256 painted lettering) on a quad that faces +z (yaw turns it).
+func _sign(parent: Node3D, id: String, pos: Vector3, width_m := 3.2, yaw := 0.0) -> void:
+	var tex := _tex("res://assets/textures/orrery/signs/orrery_%s_sign_v1.webp" % id)
+	if tex == null:
+		return
+	var mi := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(width_m, width_m * 0.25)
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.roughness = 0.85
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	qm.material = m
+	mi.mesh = qm
+	mi.position = pos
+	mi.rotation.y = yaw
+	parent.add_child(mi)
+
+func _box(parent: Node3D, pos: Vector3, size: Vector3, col: Variant, yaw := 0.0, rough := 0.9, glow := 0.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
-	bm.material = _mat(col, rough, glow)
+	if col is String:
+		bm.material = _tmat(String(col))
+	else:
+		bm.material = _mat(col as Color, rough, glow)
 	mi.mesh = bm
 	mi.position = pos
 	mi.rotation.y = yaw
+	parent.add_child(mi)
+	return mi
+
+func _cyl(parent: Node3D, pos: Vector3, r: float, h: float, col: Variant) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = h
+	if col is String:
+		cm.material = _tmat(String(col))
+	else:
+		cm.material = _mat(col as Color)
+	mi.mesh = cm
+	mi.position = pos
 	parent.add_child(mi)
 	return mi
 
@@ -209,7 +280,7 @@ func _label(parent: Node3D, text: String, pos: Vector3, size := 0.9, yaw := 0.0)
 	parent.add_child(l)
 
 # A flat ribbon laid on the ground along a line of sketch points.
-func _ribbon(pts: Array, width_ft: float, col: Color, lift: float, parent: Node3D = null) -> void:
+func _ribbon(pts: Array, width_ft: float, mat_id: String, lift: float, parent: Node3D = null) -> void:
 	var verts := PackedVector3Array()
 	var idx := PackedInt32Array()
 	var hw := width_ft * 0.5 * FT
@@ -249,19 +320,15 @@ func _ribbon(pts: Array, width_ft: float, col: Color, lift: float, parent: Node3
 	arrays[Mesh.ARRAY_NORMAL] = nrm
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = col
-	m.roughness = 1.0
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mesh.surface_set_material(0, m)
+	mesh.surface_set_material(0, _tmat(mat_id, true))
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	(parent if parent != null else self).add_child(mi)
 
 # ------------------------------------------------------------------ roads (sketch pixels)
-const PAVED := Color(0.30, 0.30, 0.32)
-const GRAVEL := Color(0.58, 0.55, 0.50)
-const DIRT := Color(0.45, 0.33, 0.21)
+const PAVED := "city_asphalt"
+const GRAVEL := "gravel_path"
+const DIRT := "dirt_track"
 
 func _build_roads() -> void:
 	var roads := Node3D.new()
@@ -303,7 +370,7 @@ func _build_roads() -> void:
 	cyl.top_radius = 17.0 * S * FT
 	cyl.bottom_radius = cyl.top_radius
 	cyl.height = 0.2
-	cyl.material = _mat(Color(0.5, 0.5, 0.52), 0.95)
+	cyl.material = _tmat("landing_pad_concrete")
 	sq.mesh = cyl
 	var sp := _f(583.0, 311.0)
 	sq.position = Vector3(sp.x * FT, height_at(sp.x * FT, sp.y * FT) + 0.04, sp.y * FT)
@@ -317,8 +384,8 @@ func _build_city_wall() -> void:
 	holder.name = "CityWall"
 	add_child(holder)
 	var lines: Array = []
-	lines.append([Vector2(310, 296), Vector2(310, 140), Vector2(532, 140)])
-	for a in [[270.0, 356.0], [4.0, 84.0], [96.0, 185.0]]:
+	lines.append([Vector2(310, 306), Vector2(310, 140), Vector2(532, 140)])
+	for a in [[270.0, 357.6], [0.8, 87.2], [91.3, 189.4]]:
 		var arc: Array = []
 		for i in 61:
 			var t := deg_to_rad(float(a[0]) + (float(a[1]) - float(a[0])) * float(i) / 60.0)
@@ -346,7 +413,7 @@ func _build_city_wall() -> void:
 	arrays[Mesh.ARRAY_NORMAL] = norms
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, _mat(Color(0.52, 0.47, 0.40), 0.95))
+	mesh.surface_set_material(0, _tmat("city_wall_stone_steel"))
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	holder.add_child(mi)
@@ -359,10 +426,34 @@ func _build_city_wall() -> void:
 	cs.shape = tri
 	body.add_child(cs)
 	holder.add_child(body)
-	# gate signs
-	for g in [["WEST GATE", Vector2(300, 329), PI * 0.5], ["EAST GATE", Vector2(750, 367), -PI * 0.5], ["SOUTH GATE", Vector2(509, 551), 0.0]]:
-		var gp := _f((g[1] as Vector2).x, (g[1] as Vector2).y)
-		_label(holder, String(g[0]), local_ground(gp) + Vector3(0.0, 5.2, 0.0), 1.1, float(g[2]))
+	_build_gates(holder)
+
+func _build_gates(holder: Node3D) -> void:
+	# opening edges (sketch px), the way the opening runs, and which way is outward (yaw of the sign)
+	var gates := [
+		["west_gate", Vector2(310, 306), Vector2(310, 320), -PI * 0.5],
+		["east_gate", Vector2(757, 346), Vector2(757, 358), PI * 0.5],
+		["south_gate", Vector2(527, 569), Vector2(543, 569), 0.0],
+	]
+	for g in gates:
+		var pa := _f((g[1] as Vector2).x, (g[1] as Vector2).y)
+		var pb := _f((g[2] as Vector2).x, (g[2] as Vector2).y)
+		var yaw: float = g[3]
+		var span := pa.distance_to(pb)
+		var mid := (pa + pb) * 0.5
+		var base := local_ground(mid)
+		var along := (pb - pa).normalized()
+		var ang := atan2(along.x, along.y)
+		for pt in [pa, pb]:
+			var q: Vector2 = pt
+			var lg := local_ground(q)
+			_box(holder, lg + Vector3(0.0, 4.2, 0.0), Vector3(2.6, 8.4, 2.6), "city_wall_stone_steel", ang, 0.9)
+			_solid(holder, lg + Vector3(0.0, 4.2, 0.0), Vector3(2.6, 8.4, 2.6), ang)
+		# steel lintel high enough for the Patrol's quad and any rider; no collision under it
+		var top := base.y + 5.6
+		_box(holder, Vector3(base.x, top, base.z), Vector3(0.8, 0.9, span * FT), "painted_dark_steel", PI * 0.5 if absf(sin(yaw)) < 0.5 else 0.0)
+		var out := Vector3(sin(yaw), 0.0, cos(yaw))
+		_sign(holder, String(g[0]), Vector3(base.x, top, base.z) + out * 0.5, 3.4, yaw)
 
 func _wall_piece(a: Vector2, b: Vector2, hw: float, hgt: float, verts: PackedVector3Array, norms: PackedVector3Array, faces: PackedVector3Array) -> void:
 	var d := (b - a)
@@ -409,7 +500,7 @@ func _wall_piece(a: Vector2, b: Vector2, hw: float, hgt: float, verts: PackedVec
 
 # ------------------------------------------------------------------ buildings
 # facing: which side the door is on: "N" (-z), "S" (+z), "E" (+x), "W" (-x)
-func _building(label: String, x0: float, y0: float, x1: float, y1: float, stories: int, wall: Color, roof: Color, facing: String, sign_text := "") -> Node3D:
+func _building(label: String, x0: float, y0: float, x1: float, y1: float, stories: int, wall: String, roof: String, facing: String, sign_id := "") -> Node3D:
 	stories = clampi(stories, 1, 2)
 	var a := _f(x0, y0)
 	var b := _f(x1, y1)
@@ -422,15 +513,14 @@ func _building(label: String, x0: float, y0: float, x1: float, y1: float, storie
 	add_child(holder)
 	var hgt := float(stories) * STORY * FT
 	var sz := Vector3(w * FT, hgt, d * FT)
-	_box(holder, Vector3(0.0, hgt * 0.5 - 0.2, 0.0), sz + Vector3(0.0, 0.4, 0.0), wall, 0.0, 0.95)
+	_box(holder, Vector3(0.0, hgt * 0.5 - 0.2, 0.0), sz + Vector3(0.0, 0.4, 0.0), wall)
 	_solid(holder, Vector3(0.0, hgt * 0.5, 0.0), sz)
 	# roof slab with a small overhang and a parapet lip
-	_box(holder, Vector3(0.0, hgt + 0.12, 0.0), Vector3(sz.x + 0.5, 0.25, sz.z + 0.5), roof, 0.0, 0.8)
-	_box(holder, Vector3(0.0, hgt + 0.45, sz.z * 0.5 + 0.1), Vector3(sz.x + 0.5, 0.45, 0.18), roof.darkened(0.15))
-	_box(holder, Vector3(0.0, hgt + 0.45, -sz.z * 0.5 - 0.1), Vector3(sz.x + 0.5, 0.45, 0.18), roof.darkened(0.15))
+	_box(holder, Vector3(0.0, hgt + 0.12, 0.0), Vector3(sz.x + 0.5, 0.25, sz.z + 0.5), roof)
+	_box(holder, Vector3(0.0, hgt + 0.45, sz.z * 0.5 + 0.1), Vector3(sz.x + 0.5, 0.45, 0.18), roof)
+	_box(holder, Vector3(0.0, hgt + 0.45, -sz.z * 0.5 - 0.1), Vector3(sz.x + 0.5, 0.45, 0.18), roof)
 	# footing band
-	_box(holder, Vector3(0.0, 0.2, 0.0), sz + Vector3(0.25, 0.4, 0.25), wall.darkened(0.3), 0.0, 1.0)
-	# door and windows on the front, windows on the other faces
+	_box(holder, Vector3(0.0, 0.2, 0.0), sz + Vector3(0.25, 0.4, 0.25), "painted_dark_steel")
 	var face_len: float = sz.x if (facing == "N" or facing == "S") else sz.z
 	var yaw := 0.0
 	var depth: float = sz.z if (facing == "N" or facing == "S") else sz.x
@@ -443,8 +533,8 @@ func _building(label: String, x0: float, y0: float, x1: float, y1: float, storie
 	front.rotation.y = yaw
 	holder.add_child(front)
 	var fz := depth * 0.5 + 0.03
-	_box(front, Vector3(0.0, 1.1, fz), Vector3(1.4, 2.2, 0.12), Color(0.24, 0.17, 0.11), 0.0, 0.9)
-	_box(front, Vector3(0.0, 2.35, fz), Vector3(1.8, 0.2, 0.16), roof.darkened(0.25))
+	_box(front, Vector3(0.0, 1.1, fz), Vector3(1.4, 2.2, 0.12), "timber_planks")
+	_box(front, Vector3(0.0, 2.35, fz), Vector3(1.8, 0.2, 0.16), "painted_dark_steel")
 	var n_win := maxi(int(face_len / 3.2), 1)
 	for st in stories:
 		for i in n_win:
@@ -452,10 +542,11 @@ func _building(label: String, x0: float, y0: float, x1: float, y1: float, storie
 			if st == 0 and absf(wx) < 1.6:
 				continue
 			var wy := float(st) * STORY * FT + 1.7
-			_box(front, Vector3(wx, wy, fz), Vector3(1.1, 1.0, 0.1), Color(0.95, 0.82, 0.5), 0.0, 0.3, 0.35)
-			_box(front, Vector3(wx, wy, fz + 0.02), Vector3(1.3, 0.12, 0.12), wall.darkened(0.35))
-	if sign_text != "":
-		_label(front, sign_text, Vector3(0.0, 3.1 if stories == 1 else 3.3, fz + 0.2), 0.75)
+			_box(front, Vector3(wx, wy, fz), Vector3(1.1, 1.0, 0.1), "glass_smoke_blue")
+			_box(front, Vector3(wx, wy - 0.55, fz + 0.04), Vector3(1.3, 0.1, 0.16), "painted_dark_steel")
+	if sign_id != "":
+		var sw := clampf(face_len * 0.6, 2.4, 5.0)
+		_sign(front, sign_id, Vector3(0.0, 3.0 if stories == 1 else 3.3, fz + 0.14), sw)
 	return holder
 
 func _house(kind: String, p_ft: Vector2, yaw: float) -> void:
@@ -469,27 +560,22 @@ func _house(kind: String, p_ft: Vector2, yaw: float) -> void:
 	_solid(self, g + Vector3(0.0, 1.8, 0.0), Vector3(12.0 if kind != "b" else 11.6, 3.6, 8.8), yaw)
 
 func _build_city() -> void:
-	var sand := Color(0.74, 0.62, 0.46)
-	var clay := Color(0.68, 0.45, 0.32)
-	var grey := Color(0.55, 0.55, 0.56)
-	var sage := Color(0.52, 0.58, 0.46)
-	var rust := Color(0.45, 0.26, 0.20)
-	var slate := Color(0.30, 0.32, 0.36)
-	# name, x0, y0, x1, y1, stories, wall, roof, facing, sign
+	# name, x0, y0, x1, y1, stories, wall, roof, facing, sign id
+	var cs := "roof_charcoal_standing_seam"
 	var shops := [
-		["Farm gate house", 318, 150, 360, 183, 1, clay, rust, "S", "GATE HOUSE"],
-		["Clinic", 455, 178, 520, 220, 2, Color(0.82, 0.82, 0.8), slate, "S", "CLINIC"],
-		["Verdant office", 531, 181, 626, 219, 2, grey, slate, "S", "VERDANT COMPACT"],
-		["Market", 592, 238, 694, 302, 1, sand, rust, "W", "MARKET"],
-		["Weapons shop", 540, 318, 624, 344, 1, Color(0.42, 0.40, 0.38), slate, "N", "WEAPONS"],
-		["Pawn shop", 631, 318, 719, 344, 1, clay, rust, "N", "PAWN"],
-		["Inn", 453, 320, 528, 395, 2, sand, rust, "E", "INN"],
-		["Diner", 540, 365, 616, 398, 1, sage, rust, "N", "DINER"],
-		["Jakes repairs", 632, 364, 684, 400, 1, Color(0.5, 0.45, 0.4), slate, "N", "JAKE'S REPAIRS"],
-		["Refinery", 541, 411, 613, 481, 2, Color(0.4, 0.42, 0.44), slate, "N", "REFINERY"],
+		["Farm gate house", 318, 150, 360, 183, 1, "wall_precast_blocks", cs, "S", "farm_gate_house"],
+		["Clinic", 455, 178, 520, 220, 2, "wall_cream_stucco", cs, "S", "clinic"],
+		["Verdant office", 531, 181, 626, 219, 2, "wall_verdant_sage", cs, "S", "verdant_office"],
+		["Market", 592, 238, 694, 302, 1, "wall_cream_stucco", cs, "W", "market"],
+		["Weapons shop", 540, 318, 624, 344, 1, "wall_slate_siding", cs, "N", "weapons_shop"],
+		["Pawn shop", 631, 318, 719, 344, 1, "wall_russet_brick", cs, "N", "pawn_shop"],
+		["Inn", 453, 320, 528, 395, 2, "wall_russet_brick", cs, "E", "inn"],
+		["Diner", 540, 365, 616, 398, 1, "wall_cream_stucco", cs, "N", "diner"],
+		["Jakes repairs", 632, 364, 684, 400, 1, "wall_rust_corrugated", cs, "N", "jakes_repairs"],
+		["Refinery", 541, 411, 613, 481, 2, "wall_rust_corrugated", "roof_bronze_corrugated", "N", "refinery"],
 	]
 	for s in shops:
-		_building(String(s[0]), float(s[1]), float(s[2]), float(s[3]), float(s[4]), int(s[5]), s[6], s[7], String(s[8]), String(s[9]))
+		_building(String(s[0]), float(s[1]), float(s[2]), float(s[3]), float(s[4]), int(s[5]), String(s[6]), String(s[7]), String(s[8]), String(s[9]))
 	# houses in the four house blocks (the real house models, one story)
 	var kinds := ["a", "b", "c"]
 	var n := 0
@@ -521,21 +607,35 @@ func _build_station() -> void:
 	add_child(pad)
 	var w := absf(b.x - a.x) * FT
 	var d := absf(b.y - a.y) * FT
-	_box(pad, Vector3(0.0, 0.05, 0.0), Vector3(w, 0.2, d), Color(0.52, 0.52, 0.55), 0.0, 0.95)
+	_box(pad, Vector3(0.0, 0.05, 0.0), Vector3(w, 0.2, d), "landing_pad_concrete")
 	# landing pad markings: the Patrol parks in the west half, the shuttle stops in the east half
-	_box(pad, Vector3(-w * 0.25, 0.17, 0.0), Vector3(w * 0.42, 0.02, d * 0.8), Color(0.62, 0.62, 0.3), 0.0, 1.0)
-	_box(pad, Vector3(w * 0.25, 0.17, 0.0), Vector3(w * 0.42, 0.02, d * 0.8), Color(0.38, 0.38, 0.42), 0.0, 1.0)
+	var decal := _tex("res://assets/textures/orrery/orrery_landing_pad_markings_v1.webp")
+	if decal != null:
+		var dm := MeshInstance3D.new()
+		var qd := QuadMesh.new()
+		qd.size = Vector2(minf(w * 0.5, d) * 0.9, minf(w * 0.5, d) * 0.9)
+		var dmat := StandardMaterial3D.new()
+		dmat.albedo_texture = decal
+		dmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		dmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		dmat.roughness = 1.0
+		qd.material = dmat
+		dm.mesh = qd
+		dm.rotation.x = -PI * 0.5
+		dm.position = Vector3(-w * 0.25, 0.17, 0.0)
+		pad.add_child(dm)
 	_label(pad, "SHIP & SHUTTLE STATION", Vector3(0.0, 4.6, -d * 0.5 - 1.0), 1.5, PI)
 	# terminal office on the north edge of the pad (2 stories max)
-	_building("Station office", 556.0, 489.0, 614.0, 503.0, 1, Color(0.6, 0.6, 0.62), Color(0.3, 0.32, 0.36), "S", "TERMINAL")
+	_building("Station office", 556.0, 489.0, 614.0, 503.0, 1, "wall_slate_siding", "roof_charcoal_standing_seam", "S", "station_terminal")
 	# shuttle stop shelter
 	var sh := Node3D.new()
 	sh.position = Vector3(w * 0.38, 0.0, d * 0.22)
 	pad.add_child(sh)
 	for sx in [-1.6, 1.6]:
-		_box(sh, Vector3(sx, 1.4, 0.0), Vector3(0.14, 2.8, 0.14), Color(0.3, 0.3, 0.33))
-	_box(sh, Vector3(0.0, 2.9, 0.0), Vector3(3.8, 0.14, 1.6), Color(0.3, 0.32, 0.36))
-	_label(sh, "SHUTTLE", Vector3(0.0, 3.4, 0.0), 0.7)
+		_box(sh, Vector3(sx, 1.4, 0.0), Vector3(0.14, 2.8, 0.14), "painted_dark_steel")
+	_box(sh, Vector3(0.0, 2.9, 0.0), Vector3(3.8, 0.14, 1.6), "canvas_sand")
+	_box(sh, Vector3(0.0, 0.5, -0.5), Vector3(3.0, 0.1, 0.45), "timber_planks")
+	_sign(sh, "shuttle_stop", Vector3(0.0, 3.35, 0.82), 2.6)
 
 func ship_spot_ft() -> Vector2:
 	var a := _f(543.0, 503.0)
@@ -554,8 +654,7 @@ func _build_farm() -> void:
 	var z := a.y + 14.0
 	while z < b.y - 10.0:
 		var row: Array = [Vector2(a.x + 12.0, z), Vector2(b.x - 12.0, z)]
-		_ribbon(row, 5.0, Color(0.30, 0.22, 0.14), 0.05, farm)
-		_ribbon([Vector2(a.x + 12.0, z + 8.0), Vector2(b.x - 12.0, z + 8.0)], 2.5, Color(0.36, 0.5, 0.24), 0.07, farm)
+		_ribbon(row, 15.0, "tilled_crops", 0.05, farm)
 		z += 16.0
 	# fence around the plot (posts and rails from the existing fence pieces would come with the stylize pass)
 	var corners := [Vector2(a.x, a.y), Vector2(b.x, a.y), Vector2(b.x, b.y), Vector2(a.x, b.y), Vector2(a.x, a.y)]
@@ -565,14 +664,14 @@ func _build_farm() -> void:
 		var steps := int(p.distance_to(q) / 12.0)
 		for s in steps:
 			var pt := p.lerp(q, float(s) / float(steps))
-			_box(farm, local_ground(pt) + Vector3(0.0, 0.5, 0.0), Vector3(0.1, 1.0, 0.1), Color(0.35, 0.26, 0.17))
+			_box(farm, local_ground(pt) + Vector3(0.0, 0.5, 0.0), Vector3(0.1, 1.0, 0.1), "timber_planks")
 	_label(farm, "FARM", local_ground((a + b) * 0.5) + Vector3(0.0, 3.0, 0.0), 1.4)
 	# irrigation pump at the east edge
 	var pp := _f(430.0, 246.0)
-	_box(farm, local_ground(pp) + Vector3(0.0, 0.7, 0.0), Vector3(1.2, 1.4, 1.2), Color(0.25, 0.42, 0.55), 0.0, 0.5)
+	_box(farm, local_ground(pp) + Vector3(0.0, 0.7, 0.0), Vector3(1.2, 1.4, 1.2), "painted_dark_steel")
 	_label(farm, "PUMP", local_ground(pp) + Vector3(0.0, 2.1, 0.0), 0.5)
 	# farm store: where the quad is parked. The quad is for sale here (buying it comes in the next stage).
-	var store := _building("Farm store", 342.0, 282.0, 384.0, 304.0, 1, Color(0.62, 0.45, 0.30), Color(0.38, 0.22, 0.16), "S", "FARM STORE")
+	var store := _building("Farm store", 342.0, 282.0, 384.0, 304.0, 1, "wall_cream_stucco", "roof_bronze_corrugated", "S", "farm_store")
 	var qp := _f(364.0, 311.0)
 	var holder := Node3D.new()
 	holder.name = "QuadForSale"
@@ -582,7 +681,7 @@ func _build_farm() -> void:
 	var quad := ModelUtil.spawn("tw_quad_bike")
 	if quad != null:
 		holder.add_child(quad)
-	_box(holder, Vector3(0.0, 0.06, 0.0), Vector3(3.2, 0.12, 2.2), Color(0.45, 0.42, 0.4), 0.0, 1.0)
+	_box(holder, Vector3(0.0, 0.06, 0.0), Vector3(3.2, 0.12, 2.2), "landing_pad_concrete")
 	_label(store, "QUAD FOR SALE", Vector3(0.0, 2.2, (22.0 * S * 0.5 * FT) + 1.6), 0.6)
 	quad_spot = Interactable.new()
 	quad_spot.prompt = "Look at the quad"
@@ -594,6 +693,19 @@ func _build_farm() -> void:
 func _look_quad(_p: Player) -> void:
 	if main != null and main.get("hud") != null:
 		main.hud.toast("A quad for sale. Buying it is not built yet.", 4.0)
+
+func _gravestone(parent: Node3D, g: Vector3, style: int, yaw: float) -> void:
+	match style:
+		0:   # rounded upright
+			_box(parent, g + Vector3(0.0, 0.4, 0.0), Vector3(0.55, 0.8, 0.14), "gravestone_limestone", yaw)
+			var cap := _cyl(parent, g + Vector3(0.0, 0.8, 0.0), 0.275, 0.14, "gravestone_limestone")
+			cap.rotation = Vector3(PI * 0.5, yaw, 0.0)
+		1:   # rectangular upright
+			_box(parent, g + Vector3(0.0, 0.5, 0.0), Vector3(0.5, 1.0, 0.16), "gravestone_limestone", yaw)
+		_:   # low angled plaque
+			var pl := _box(parent, g + Vector3(0.0, 0.2, 0.0), Vector3(0.6, 0.12, 0.45), "gravestone_limestone", yaw)
+			pl.rotation.x = -0.35
+			_box(parent, g + Vector3(0.0, 0.07, 0.0), Vector3(0.7, 0.14, 0.55), "wall_precast_blocks", yaw)
 
 func _build_cemetery() -> void:
 	var a := _f(348.0, 340.0)
@@ -609,10 +721,10 @@ func _build_cemetery() -> void:
 		while gy < 434.0:
 			if absf(gx - 392.0) > 9.0 and absf(gy - 400.0) > 8.0 and not (gx < 373.0 and gy > 389.0 and gy < 423.0):
 				var p := _f(gx, gy)
-				_box(cem, local_ground(p) + Vector3(0.0, 0.45, 0.0), Vector3(0.6, 0.9, 0.16), Color(0.55, 0.56, 0.6), _rng.randf_range(-0.1, 0.1), 0.9)
+				_gravestone(cem, local_ground(p), int(gx / 12.0 + gy / 14.0) % 3, _rng.randf_range(-0.12, 0.12))
 			gy += 14.0
 		gx += 12.0
-	_building("Chapel", 353.0, 391.0, 371.0, 421.0, 1, Color(0.8, 0.77, 0.7), Color(0.3, 0.3, 0.34), "E", "CHAPEL")
+	_building("Chapel", 353.0, 391.0, 371.0, 421.0, 1, "wall_cream_stucco", "roof_charcoal_standing_seam", "E", "")
 	# low stone border so the plot reads as a cemetery
 	var corners := [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y), a]
 	for i in 4:
@@ -621,8 +733,8 @@ func _build_cemetery() -> void:
 		var steps := int(p.distance_to(q) / 6.0)
 		for s in steps:
 			var pt := p.lerp(q, float(s) / float(steps))
-			_box(cem, local_ground(pt) + Vector3(0.0, 0.2, 0.0), Vector3(0.5, 0.4, 0.5), Color(0.5, 0.5, 0.52))
-	_label(cem, "CEMETERY", local_ground(Vector2((a.x + b.x) * 0.5, a.y)) + Vector3(0.0, 2.2, 0.0), 1.0)
+			_box(cem, local_ground(pt) + Vector3(0.0, 0.2, 0.0), Vector3(0.5, 0.4, 0.5), "wall_precast_blocks")
+	_sign(cem, "cemetery", local_ground(Vector2((a.x + b.x) * 0.5, a.y)) + Vector3(0.0, 2.2, 0.0), 3.0)
 
 # ------------------------------------------------------------------ abandoned mine
 func _build_mine() -> void:
@@ -637,7 +749,7 @@ func _build_mine() -> void:
 	cyl.top_radius = rr
 	cyl.bottom_radius = rr
 	cyl.height = 0.12
-	cyl.material = _mat(Color(0.25, 0.2, 0.17), 1.0)
+	cyl.material = _tmat("mine_rock")
 	disc.mesh = cyl
 	disc.position = Vector3(0.0, 0.05, 0.0)
 	mine.add_child(disc)
@@ -651,13 +763,29 @@ func _build_mine() -> void:
 			rock.rotation.y = t * 3.0
 			rock.scale = Vector3.ONE * (2.2 + float(i % 3) * 0.6)
 			mine.add_child(rock)
-	_box(mine, Vector3(0.0, 1.6, -rr * 0.5), Vector3(4.2, 3.2, 0.4), Color(0.05, 0.04, 0.04), 0.0, 1.0)
+	# rock mound behind the mouth, dark opening, timber portal, two rails and a broken cart
+	var mound := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = rr * 0.8
+	sm.height = rr * 1.6
+	sm.material = _tmat("mine_rock")
+	mound.mesh = sm
+	mound.scale = Vector3(1.0, 0.45, 0.8)
+	mound.position = Vector3(0.0, 0.2, -rr * 0.55)
+	mine.add_child(mound)
+	_box(mine, Vector3(0.0, 1.6, -rr * 0.5 + 1.2), Vector3(4.2, 3.2, 0.4), Color(0.04, 0.03, 0.03), 0.0, 1.0)
 	for sx in [-2.3, 2.3]:
-		_box(mine, Vector3(sx, 1.8, -rr * 0.5 + 0.1), Vector3(0.35, 3.6, 0.45), Color(0.32, 0.22, 0.13))
-	_box(mine, Vector3(0.0, 3.7, -rr * 0.5 + 0.1), Vector3(5.2, 0.4, 0.5), Color(0.32, 0.22, 0.13))
-	_label(mine, "ABANDONED MINE", Vector3(0.0, 4.6, -rr * 0.5 + 0.3), 1.0, PI)
+		_box(mine, Vector3(sx, 1.8, -rr * 0.5 + 1.4), Vector3(0.35, 3.6, 0.45), "timber_planks")
+	_box(mine, Vector3(0.0, 3.7, -rr * 0.5 + 1.4), Vector3(5.2, 0.4, 0.5), "timber_planks")
+	for rx in [-0.6, 0.6]:
+		_box(mine, Vector3(rx, 0.1, -rr * 0.5 + 6.0), Vector3(0.1, 0.1, 10.0), "painted_dark_steel")
+	for k in 9:
+		_box(mine, Vector3(0.0, 0.06, -rr * 0.5 + 1.8 + float(k) * 1.1), Vector3(1.6, 0.08, 0.18), "timber_planks")
+	var cart := _box(mine, Vector3(0.9, 0.55, -rr * 0.5 + 7.5), Vector3(1.3, 0.8, 1.9), "wall_rust_corrugated", 0.35)
+	cart.rotation.z = 0.25
+	_sign(mine, "abandoned_mine", Vector3(0.0, 4.7, -rr * 0.5 + 1.7), 3.6, 0.0)
+	_sign(mine, "abandoned_mine", Vector3(0.0, 4.7, -rr * 0.5 + 1.1), 3.6, PI)
 
-# ------------------------------------------------------------------ houses and landmarks outside the city
 func _build_outside() -> void:
 	var groups := {
 		"North-east homesteads": [Vector2(665, 98), Vector2(702, 126), Vector2(727, 152)],
@@ -694,12 +822,13 @@ func _build_outside() -> void:
 			n += 1
 	# research plot (north-west, outside the wall) and sample fields (south-east)
 	var rp := (_f(172.0, 198.0) + _f(218.0, 232.0)) * 0.5
-	_box(self, local_ground(rp) + Vector3(0.0, 0.08, 0.0), Vector3(46.0 * S * FT, 0.16, 34.0 * S * FT), Color(0.36, 0.5, 0.28), 0.0, 1.0)
-	_label(self, "RESEARCH PLOT", local_ground(rp) + Vector3(0.0, 2.4, 0.0), 1.0)
+	_box(self, local_ground(rp) + Vector3(0.0, 0.08, 0.0), Vector3(46.0 * S * FT, 0.16, 34.0 * S * FT), "tilled_crops")
+	_sign(self, "research_plot_a", local_ground(rp) + Vector3(0.0, 2.0, 0.0), 2.6)
 	var sf := (_f(585.0, 560.0) + _f(695.0, 625.0)) * 0.5
-	_label(self, "SAMPLE FIELDS", local_ground(sf) + Vector3(0.0, 2.4, 0.0), 1.2)
+	_sign(self, "sample_a1", local_ground(sf) + Vector3(0.0, 2.0, 0.0), 2.6)
 	# Verdant patrol post by the east gate
-	_building("Verdant patrol post", 762.0, 322.0, 778.0, 338.0, 1, Color(0.4, 0.46, 0.4), Color(0.25, 0.3, 0.28), "W", "VERDANT PATROL")
+	_building("Verdant patrol post", 762.0, 322.0, 778.0, 338.0, 1, "wall_verdant_sage", "roof_charcoal_standing_seam", "W", "verdant_patrol_post")
+	_build_props()
 
 func _nearest(roads: Array, p: Vector2) -> Vector2:
 	var best := 1e18
@@ -733,11 +862,67 @@ func _build_rings() -> void:
 			tm.outer_radius = r_ft * FT + 0.35
 			tm.rings = 48
 			tm.ring_segments = 8
-			tm.material = _mat(Color(0.82, 0.85, 0.9), 0.35)
+			tm.material = _tmat("orrery_tarnished_steel")
 			var mi := MeshInstance3D.new()
 			mi.mesh = tm
 			mi.position = Vector3(0.0, 0.5 + float(k) * 0.15, 0.0)
 			mi.scale = Vector3(1.0, 0.55, 1.0)
 			ring.add_child(mi)
 			k += 1
-		_box(ring, Vector3(0.0, 0.6, 0.0), Vector3(1.2, 1.2, 1.2), Color(0.75, 0.78, 0.84), 0.0, 0.3)
+		_box(ring, Vector3(0.0, 0.6, 0.0), Vector3(1.2, 2.4, 1.2), "painted_dark_steel")
+
+# ------------------------------------------------------------------ street props (lamps, benches, barrels, crates, stalls, trough, fountain)
+func _build_props() -> void:
+	var props := Node3D.new()
+	props.name = "Props"
+	add_child(props)
+	# lamp posts along Main Street and the north-south street (no light sources: the posts are scenery until the night pass)
+	var lamp_pts: Array = []
+	var x := 460.0
+	while x < 720.0:
+		lamp_pts.append(Vector2(x, 306.0))
+		x += 26.0
+	var y := 185.0
+	while y < 490.0:
+		lamp_pts.append(Vector2(440.0, y))
+		y += 40.0
+	for lp in lamp_pts:
+		var pf := _f((lp as Vector2).x, (lp as Vector2).y)
+		var g := local_ground(pf)
+		_cyl(props, g + Vector3(0.0, 1.7, 0.0), 0.07, 3.4, "painted_dark_steel")
+		_box(props, g + Vector3(0.35, 3.4, 0.0), Vector3(0.8, 0.07, 0.07), "painted_dark_steel")
+		_box(props, g + Vector3(0.7, 3.33, 0.0), Vector3(0.3, 0.2, 0.3), Color(0.9, 0.7, 0.35), 0.0, 0.4, 0.5)
+	# benches around the square and the station
+	for bp in [Vector2(572, 305), Vector2(594, 305), Vector2(572, 318), Vector2(594, 318), Vector2(560, 515), Vector2(610, 515)]:
+		var bf := _f((bp as Vector2).x, (bp as Vector2).y)
+		var bg := local_ground(bf)
+		_box(props, bg + Vector3(0.0, 0.45, 0.0), Vector3(1.6, 0.08, 0.45), "timber_planks")
+		_box(props, bg + Vector3(0.0, 0.8, -0.2), Vector3(1.6, 0.4, 0.07), "timber_planks")
+		for lx in [-0.7, 0.7]:
+			_box(props, bg + Vector3(lx, 0.22, 0.0), Vector3(0.08, 0.44, 0.4), "painted_dark_steel")
+	# barrels and crates beside the market (west wall of the building)
+	for i in 6:
+		var bf2 := _f(586.0, 244.0 + float(i) * 9.0)
+		var bg2 := local_ground(bf2)
+		if i % 2 == 0:
+			_cyl(props, bg2 + Vector3(0.0, 0.45, 0.0), 0.32, 0.9, "painted_dark_steel" if i % 4 == 0 else "machinery_orange_metal")
+		else:
+			_box(props, bg2 + Vector3(0.0, 0.35, 0.0), Vector3(0.8, 0.7, 0.8), "timber_planks", float(i) * 0.4)
+	# market stalls in the square
+	for sp in [Vector2(560, 290), Vector2(606, 290), Vector2(583, 334)]:
+		var sf := _f((sp as Vector2).x, (sp as Vector2).y)
+		var sg := local_ground(sf)
+		for cx in [-1.3, 1.3]:
+			for cz in [-0.9, 0.9]:
+				_box(props, sg + Vector3(cx, 1.2, cz), Vector3(0.1, 2.4, 0.1), "timber_planks")
+		_box(props, sg + Vector3(0.0, 2.45, 0.0), Vector3(3.0, 0.1, 2.2), "canvas_sand")
+		_box(props, sg + Vector3(0.0, 0.8, 0.0), Vector3(2.4, 0.12, 1.1), "timber_planks")
+	# water trough near the pump side of the market
+	var tg := local_ground(_f(590.0, 308.0))
+	_box(props, tg + Vector3(0.0, 0.35, 0.0), Vector3(2.4, 0.7, 0.8), "wall_precast_blocks")
+	_box(props, tg + Vector3(0.0, 0.62, 0.0), Vector3(2.1, 0.12, 0.55), "glass_smoke_blue")
+	# dry civic monument in the central square
+	var fg := local_ground(_f(583.0, 311.0))
+	_cyl(props, fg + Vector3(0.0, 0.3, 0.0), 2.6, 0.6, "wall_precast_blocks")
+	_cyl(props, fg + Vector3(0.0, 1.6, 0.0), 0.55, 2.6, "city_wall_stone_steel")
+	_cyl(props, fg + Vector3(0.0, 3.1, 0.0), 0.85, 0.4, "orrery_tarnished_steel")
