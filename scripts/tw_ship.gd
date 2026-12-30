@@ -147,6 +147,8 @@ func _enter(id: String) -> void:
 			_rental.name = "Rental"
 			_pit.add_child(_rental)
 			_rental.setup(main, _pit)
+			var ic = _pit.get_node_or_null("Interiors")
+			main.hud.toast("Orrery: %d shops with interiors ready" % (ic.specs.size() if ic != null else 0), 6.0)      # field test message
 		player.origin_m = _pit.ORIGIN
 		player.wall_r_ft = _pit.RIM_R
 		player.floor_r_ft = _pit.FLOOR_R

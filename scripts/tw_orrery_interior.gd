@@ -10,6 +10,7 @@ const _X = preload("res://scripts/tw_orrery_arch_data_extra.gd")
 const FT := 0.3048
 const T_WALL := 0.6
 const BUILD_M := 70.0
+const DEBUG_TOAST := true             # field test: a short message each time a shop room is built (set false when it works)
 const FREE_M := 135.0
 
 # who (display name), file (character model), kind, profile (shop stock, "" for talk only), line (what they say when there is nothing to sell), goods palette
@@ -77,6 +78,8 @@ func _process(delta: float) -> void:
 		var dist := Vector2(h.global_position.x - pp.x, h.global_position.z - pp.z).length()
 		if s["room"] == null and dist < BUILD_M:
 			s["room"] = _build_room(s)
+			if DEBUG_TOAST:
+				main.hud.toast("Interior built: %s" % String(ENTER[String(s["id"])]["who"]), 2.5)
 		elif s["room"] != null and dist > FREE_M:
 			(s["room"] as Node).queue_free()
 			s["room"] = null
