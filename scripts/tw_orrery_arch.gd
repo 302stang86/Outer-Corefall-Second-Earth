@@ -6,6 +6,7 @@ extends RefCounted
 
 const _D = preload("res://scripts/tw_orrery_arch_data.gd")
 const _X = preload("res://scripts/tw_orrery_arch_data_extra.gd")
+const _I = preload("res://scripts/tw_orrery_interior.gd")
 const FT := 0.3048
 const T_WALL := 0.6
 const SIGNS := {"01": "market", "02": "weapons_shop", "03": "pawn_shop", "04": "inn", "05": "diner", "06": "jakes_repairs", "07": "refinery",
@@ -141,6 +142,13 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 	holder.add_child(body)
 	var parapet := String(b["roof"]) == "flat parapet"
 	var wall_top := H + (2.0 if parapet else 0.0)
+	# shops with an interior get a real doorway: the first door on the front wall stays open (no panel, no collider)
+	var enter_door: Array = []
+	if _I.ENTER.has(id):
+		for src in [_D.OPENINGS, _X.OPENINGS]:
+			for o in src:
+				if enter_door.is_empty() and o[0] == id and o[1] == String(b["front"]) and (o[2] == "door" or o[2] == "double_door"):
+					enter_door = o
 	# --- walls, cut around the openings
 	for side in ["N", "E", "S", "W"]:
 		var L: float = W if (side == "N" or side == "S") else Dp
@@ -174,8 +182,13 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 				cur = maxf(cur, float(sp[1]))
 			if cur < wall_top:
 				_sb(bufs, wall, side, hw, hd, ua, ub, cur, wall_top, 0.0, T_WALL)
-		# plinth and gutter strip
-		_sb(bufs, accent, side, hw, hd, 0.0, L, -0.5, 0.65, -0.12, T_WALL)
+		# plinth and gutter strip (the plinth stops at an open doorway)
+		if not enter_door.is_empty() and side == String(b["front"]):
+			var dx0: float = float(enter_door[3])
+			_sb(bufs, accent, side, hw, hd, 0.0, dx0, -0.5, 0.65, -0.12, T_WALL)
+			_sb(bufs, accent, side, hw, hd, dx0 + float(enter_door[5]), L, -0.5, 0.65, -0.12, T_WALL)
+		else:
+			_sb(bufs, accent, side, hw, hd, 0.0, L, -0.5, 0.65, -0.12, T_WALL)
 		if not (String(b["roof"]) == "gable" and ((String(b["ridge"]) == "X" and (side == "E" or side == "W")) or (String(b["ridge"]) == "Z" and (side == "N" or side == "S")))):
 			_sb(bufs, frame, side, hw, hd, 0.0, L, wall_top - 0.25, wall_top, -0.25, T_WALL)
 		# openings: frame strips plus a recessed door or glass panel
@@ -190,21 +203,30 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 				pm = "timber_planks"
 			elif typ == "garage" or typ == "louver":
 				pm = frame
-			_sb(bufs, pm, side, hw, hd, x0, x0 + ow, sill, sill + oh, 0.28, 0.4)
+			if not (not enter_door.is_empty() and o == enter_door):
+				_sb(bufs, pm, side, hw, hd, x0, x0 + ow, sill, sill + oh, 0.28, 0.4)
 			var fw := 0.25
 			_sb(bufs, frame, side, hw, hd, x0 - fw, x0, sill - fw, sill + oh + fw, -0.12, 0.3)
 			_sb(bufs, frame, side, hw, hd, x0 + ow, x0 + ow + fw, sill - fw, sill + oh + fw, -0.12, 0.3)
 			_sb(bufs, frame, side, hw, hd, x0, x0 + ow, sill + oh, sill + oh + fw, -0.12, 0.3)
 			if sill > 0.3:
 				_sb(bufs, frame, side, hw, hd, x0 - 0.15, x0 + ow + 0.15, sill - fw - 0.1, sill - fw + 0.1, -0.2, 0.3)
-		# collision: one solid slab per wall (openings are shut)
-		var sl := _wall_slab(side, hw, hd, wall_top)
-		var cs := CollisionShape3D.new()
-		var bs := BoxShape3D.new()
-		bs.size = (sl[1] as Vector3) * FT
-		cs.shape = bs
-		cs.position = (sl[0] as Vector3) * FT
-		body.add_child(cs)
+		# collision: one solid slab per wall (openings are shut); an open doorway splits the front wall
+		if not enter_door.is_empty() and side == String(b["front"]):
+			var ex0: float = float(enter_door[3])
+			var ex1: float = ex0 + float(enter_door[5])
+			var eh: float = float(enter_door[4]) + float(enter_door[6])
+			_slab(body, side, hw, hd, 0.0, ex0, -0.5, wall_top)
+			_slab(body, side, hw, hd, ex1, L, -0.5, wall_top)
+			_slab(body, side, hw, hd, ex0, ex1, eh, wall_top)
+		else:
+			var sl := _wall_slab(side, hw, hd, wall_top)
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			bs.size = (sl[1] as Vector3) * FT
+			cs.shape = bs
+			cs.position = (sl[0] as Vector3) * FT
+			body.add_child(cs)
 	# --- roof
 	var pts: Array = []
 	var rise := top - H
@@ -358,6 +380,8 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
 		holder.add_child(mi)
+	if not enter_door.is_empty():
+		_I.register(pit, id, holder, b, enter_door)
 	return holder
 
 static func _sb_pos(side: String, hw: float, hd: float, um: float, vm: float, dm: float) -> Vector3:
@@ -366,6 +390,19 @@ static func _sb_pos(side: String, hw: float, hd: float, um: float, vm: float, dm
 		"S": return Vector3(-hw + um, vm, hd - dm)
 		"E": return Vector3(hw - dm, vm, hd - um)
 	return Vector3(-hw + dm, vm, -hd + um)
+
+# One wall piece collider: along-wall range ua..ub, height range va..vb (feet).
+static func _slab(body: StaticBody3D, side: String, hw: float, hd: float, ua: float, ub: float, va: float, vb: float) -> void:
+	if ub - ua < 0.05:
+		return
+	var c := _sb_pos(side, hw, hd, (ua + ub) * 0.5, (va + vb) * 0.5, T_WALL * 0.5)
+	var sz := Vector3(ub - ua, vb - va, T_WALL) if (side == "N" or side == "S") else Vector3(T_WALL, vb - va, ub - ua)
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = sz * FT
+	cs.shape = bs
+	cs.position = c * FT
+	body.add_child(cs)
 
 static func _wall_slab(side: String, hw: float, hd: float, wall_top: float) -> Array:
 	var cy := (wall_top - 0.5) * 0.5

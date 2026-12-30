@@ -16,6 +16,20 @@ const TIER_LEVEL := {"C": 1, "U": 4, "R": 8}           # player level that unloc
 var _gear_stock: Array = []
 var _stock_level := -1
 var _stock_day := -1                                     # the game day the stock was picked for; it changes every day
+# Shop profiles (Orrery Pit shops): what each one sells and what it will buy. "buys": all | supplies | guns (supplies and guns).
+const PROFILES := {
+	"default": {"stock": STOCK, "gear": true, "guns": true, "buys": "all"},
+	"market": {"stock": ["ration", "meat", "cloth", "kit"], "gear": false, "guns": false, "buys": "supplies"},
+	"weapons": {"stock": ["rounds"], "gear": false, "guns": true, "buys": "guns"},
+	"pawn": {"stock": [], "gear": true, "guns": true, "buys": "all"},
+	"farm": {"stock": ["ration", "meat", "cloth"], "gear": false, "guns": false, "buys": "supplies"},
+	"hardware": {"stock": ["parts", "repair_kit", "rounds", "cloth"], "gear": false, "guns": false, "buys": "supplies"},
+	"jake": {"stock": ["parts", "repair_kit"], "gear": false, "guns": false, "buys": "supplies"},
+	"diner": {"stock": ["ration", "meat"], "gear": false, "guns": false, "buys": "supplies"},
+	"bakery": {"stock": ["ration"], "gear": false, "guns": false, "buys": "supplies"},
+}
+var profile := ""
+var who_name := ""
 
 signal closed
 
@@ -26,10 +40,12 @@ var _buy_box: VBoxContainer
 var _sell_box: VBoxContainer
 var _msg: Label
 
-static func open(m: Node, p: Player, who: String) -> void:
+static func open(m: Node, p: Player, who: String, prof: String = "") -> void:
 	var v = load("res://scripts/tw_vendor.gd").new()
 	v.main = m
 	v.player = p
+	v.profile = prof
+	v.who_name = who
 	m.add_child(v)
 	v._build(who)
 
@@ -65,7 +81,7 @@ func _build(who: String) -> void:
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(cols)
 	_buy_box = _column(cols, "BUY")
-	_sell_box = _column(cols, "SELL (Hollis buys anything with a price)")
+	_sell_box = _column(cols, "SELL (%s buys what this shop deals in)" % who_name.capitalize())
 	_msg = Label.new()
 	_msg.add_theme_font_size_override("font_size", 14)
 	_msg.add_theme_color_override("font_color", CyberDraw.DIM)
@@ -97,18 +113,21 @@ func _column(parent: Node, title: String) -> VBoxContainer:
 	sc.add_child(c)
 	return c
 
+func _prof() -> Dictionary:
+	return PROFILES.get(profile, PROFILES["default"])
+
 func _refresh() -> void:
 	_gp_label.text = "You have %d GP2" % int(main.inventory.get("gp2", 0))
 	for box in [_buy_box, _sell_box]:
 		for ch in box.get_children():
 			ch.queue_free()
-	for k in STOCK:
-		var price: int = _P.buy_price(k)
+	for k in (_prof()["stock"] as Array):
+		var price: int = _P.buy_price(str(k))
 		var b := Button.new()
 		b.text = "%s   %d GP2" % [NAMES.get(k, k), price]
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = int(main.inventory.get("gp2", 0)) < price
-		b.pressed.connect(_buy.bind(k))
+		b.pressed.connect(_buy.bind(str(k)))
 		_buy_box.add_child(b)
 	_gear_and_guns()
 	var any := false
@@ -123,7 +142,7 @@ func _refresh() -> void:
 		b.pressed.connect(_sell.bind(k))
 		_sell_box.add_child(b)
 	var sc: Object = _screen()
-	if sc != null:
+	if sc != null and str(_prof()["buys"]) == "all":
 		for it in (sc.stored as Array):
 			var key := str(it.get("id", ""))
 			if not _P.known(key):
@@ -131,7 +150,7 @@ func _refresh() -> void:
 			any = true
 			_row(_sell_box, "%s   sell for %d GP2" % [it["name"], _P.sell_price(key)], _sell_gear.bind(it))
 	var gu: Object = main._guns
-	if gu != null:
+	if gu != null and str(_prof()["buys"]) in ["all", "guns"]:
 		for slot in ["side", "long"]:
 			var g := str(gu.carried[slot])
 			if g != "" and _P.known(g):
@@ -190,7 +209,7 @@ func _row(box: Node, text: String, cb: Callable, off := false) -> void:
 func _gear_and_guns() -> void:
 	var sc: Object = _screen()
 	var gp := int(main.inventory.get("gp2", 0))
-	if sc != null:
+	if sc != null and bool(_prof()["gear"]):
 		if _stock_day != main.day or _stock_level != main.level:
 			_stock_day = main.day
 			_stock_level = main.level
@@ -200,7 +219,7 @@ func _gear_and_guns() -> void:
 			var price: int = _P.buy_price(key)
 			_row(_buy_box, "%s   %d GP2" % [it["name"], price], _buy_gear.bind(it), gp < price)
 	var gu: Object = main._guns
-	if gu != null:
+	if gu != null and bool(_prof()["guns"]):
 		var guns: Array = []
 		for g in gu.GUNS:
 			if _tier_ok(_P.rarity(str(g))) and _P.known(str(g)):
