@@ -355,7 +355,6 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_WreckGraves.build(crater)                         # Test World only: fresh crew graves at the wreck (no headstones) instead of covered bodies
 		_side = _Side.spawn(self, crater, player, _ruin_homes, _gear)   # Test World only: Rook as keeper, the burned house, Tobias, Brenna and Hollis quests
 		_ship = _Ship.spawn(self, crater, player)         # the Patrol at the repair shop: E opens the world map, then the arrival scene
-		_Ebike.spawn_row(self, crater, player)            # Test World only until stylized: six e-bikes near the quad
 	else:
 		player.global_position = test_world.spawn_point
 		player.velocity = Vector3.ZERO
@@ -439,6 +438,7 @@ func _apply_world_upgrades() -> void:
 	_painted.fix_hull_overlaps(crater)
 	_ship_engine_colliders()
 	TwQuad.spawn(self, crater, player, crater.shela)   # Test World only: the drivable quad beside the shed
+	_Ebike.spawn_row(self, crater, player)             # six e-bikes near the quad, real game and Test World (stylized Dec 30)
 	TwWildlife.spawn(self, crater, player)             # Test World only: rabbits, deer, stray dogs and cats
 	TwNpcLife.spawn(self, crater, player)              # the survivors have chores, meet to talk, go home at night
 	if _ragdoll == null:

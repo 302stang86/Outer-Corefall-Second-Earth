@@ -1,6 +1,6 @@
 class_name TwEbike
 extends CharacterBody3D
-# Test World only (not stylized yet): a one-rider electric bike in six designs, black with one accent colour.
+# A one-rider electric bike in six designs, black with one accent colour. Painted textures and sounds: ChatGPT ebike_assets_v1.
 # E near it: ride. W goes, S brakes (and walks it slowly backwards once stopped), A/D steer, Jump gets off.
 # One speed: there is no boost. Faster than running (5 m/s), slower than the quad's normal speed. The front of the bike is +Z.
 # It is deliberately simple (not a rigid body like the quad): it follows the ground and only leans for show, so it cannot tip over.
@@ -18,9 +18,14 @@ const WHEEL_R := 0.33
 const MAX_STEER := 0.6          # radians at walking pace; less at speed
 const PARK_LEAN := -0.09        # rests on the kickstand (left side)
 const FORK_AXIS := Vector3(0.0, 0.944, -0.33)
-const HUM_RATE := 24000
+const SND := "res://assets/audio/ebike/ebike_%s.wav"
+const MOTOR_DB := -4.0          # the recordings are quiet (about -29 dB): these keep the hum slight
+const TIRE_DB := -6.0
+const WIND_DB := -12.0
+const SHOT_DB := -4.0
+const STILL := 0.15             # below this the motor is silent: no idle sound
 
-static var _hum: AudioStreamWAV = null
+static var _cache := {}
 
 var color_name := "orange"
 var crater: Crater
@@ -39,7 +44,20 @@ var _stand: Node3D
 var _seat: Node3D
 var _grip: Array[Node3D] = [null, null]
 var _peg: Array[Node3D] = [null, null]
-var _audio: AudioStreamPlayer3D
+var _motor: AudioStreamPlayer3D
+var _wind: AudioStreamPlayer3D
+var _tires := {}                # surface name -> looping player
+var _surf := {"grass": 0.0, "gravel": 0.0, "dirt": 1.0}
+var _ground := "dirt"
+var _ground_t := 0.0
+var _shots: Array[AudioStreamPlayer3D] = []
+var _shot_i := 0
+var _brake_cd := 0.0
+var _hit_cd := 0.0
+var _braking := false
+var _fall := 0.0                # downward speed while airborne, for the landing sound
+var _head_mat: StandardMaterial3D
+var _tail_mat: StandardMaterial3D
 var _hl: SpotLight3D
 var _layers := [2, 1]
 var _boarded_at := 0
@@ -108,13 +126,14 @@ func _ready() -> void:
 		_hl.rotation_degrees = Vector3(-5.0, 180.0, 0.0)    # a spot light shines down -Z; the bike faces +Z
 		_hl.visible = false
 		hm.add_child(_hl)
-	_audio = AudioStreamPlayer3D.new()
-	_audio.stream = hum_stream()
-	_audio.unit_size = 4.0
-	_audio.max_distance = 35.0
-	_audio.volume_db = -60.0
-	_audio.position = Vector3(0.0, 0.4, 0.0)
-	add_child(_audio)
+	_head_mat = _lamp(_model.find_child("headlight_lens", true, false), Color(1.0, 0.95, 0.75))
+	_tail_mat = _lamp(_model.find_child("tail_lens", true, false), Color(1.0, 0.1, 0.08))
+	_motor = _speaker("motor_loop", Vector3(0.0, 0.4, 0.0))
+	_wind = _speaker("wind_loop", Vector3(0.0, 1.5, 0.0))
+	for n in _surf:
+		_tires[n] = _speaker("tire_loop" if n == "dirt" else "tire_%s_loop" % n, Vector3(0.0, 0.1, 0.0))
+	for k in 4:
+		_shots.append(_speaker("", Vector3(0.0, 0.5, 0.0)))
 	_prompt = Interactable.new()
 	_prompt.prompt = "Ride the e-bike (%s)" % color_name
 	_prompt.one_shot = false
@@ -141,26 +160,53 @@ func _paint(n: Node, col: Color) -> void:
 				done[mat] = d
 			mi.set_surface_override_material(i, done[mat])
 
-# Temporary motor hum, made in code until the real recording arrives: one seamless second of a low electric tone.
-# Every tone is a whole number of cycles per second, so the loop has no click.
-static func hum_stream() -> AudioStreamWAV:
-	if _hum != null:
-		return _hum
-	var data := PackedByteArray()
-	data.resize(HUM_RATE * 2)
-	for i in HUM_RATE:
-		var t := TAU * float(i) / float(HUM_RATE)
-		var v := sin(110.0 * t) * 0.50 + sin(220.0 * t) * 0.24 + sin(330.0 * t) * 0.11 + sin(660.0 * t) * 0.05 + sin(1320.0 * t) * 0.025
-		v *= 0.93 + 0.07 * sin(9.0 * t)
-		data.encode_s16(i * 2, int(clampf(v * 0.8, -1.0, 1.0) * 32767.0))
-	_hum = AudioStreamWAV.new()
-	_hum.format = AudioStreamWAV.FORMAT_16_BITS
-	_hum.mix_rate = HUM_RATE
-	_hum.data = data
-	_hum.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	_hum.loop_begin = 0
-	_hum.loop_end = HUM_RATE
-	return _hum
+func _lamp(n: Node, color: Color) -> StandardMaterial3D:
+	var mi := n as MeshInstance3D
+	if mi == null or not (mi.get_active_material(0) is StandardMaterial3D):
+		return null
+	var d := (mi.get_active_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
+	d.emission_enabled = true
+	d.emission = color
+	d.emission_energy_multiplier = 0.15
+	mi.set_surface_override_material(0, d)
+	return d
+
+static func _sound_file(n: String) -> AudioStream:
+	if not _cache.has(n):
+		var st: AudioStreamWAV = null
+		if ResourceLoader.exists(SND % n):
+			st = load(SND % n) as AudioStreamWAV
+		if st != null and n.ends_with("_loop"):
+			var rate := st.mix_rate
+			var frames := int(st.get_length() * float(rate))
+			st = st.duplicate() as AudioStreamWAV
+			st.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			st.loop_begin = 0
+			st.loop_end = frames
+		_cache[n] = st
+	return _cache[n]
+
+func _speaker(n: String, at: Vector3) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	if n != "":
+		p.stream = _sound_file(n)
+	p.unit_size = 4.0
+	p.max_distance = 35.0
+	p.volume_db = -80.0
+	p.position = at
+	add_child(p)
+	return p
+
+func _shot(n: String, db := 0.0) -> void:
+	var st := _sound_file(n)
+	if st == null:
+		return
+	var p := _shots[_shot_i]
+	_shot_i = (_shot_i + 1) % _shots.size()
+	p.stream = st
+	p.volume_db = SHOT_DB + db
+	p.pitch_scale = randf_range(0.96, 1.04)
+	p.play()
 
 func _skeleton(model: Node) -> Skeleton3D:
 	if model == null:
@@ -194,7 +240,12 @@ func board() -> void:
 		rp.foot_l = func(): return _peg[0].global_transform * Vector3(0.0, 0.08, -0.06)
 		rp.foot_r = func(): return _peg[1].global_transform * Vector3(0.0, 0.08, -0.06)
 		sk.add_child(rp)
-	_audio.play()
+	_shot("power_on")
+	_shot("mount", -4.0)
+	_motor.play()
+	_wind.play()
+	for k in _tires:
+		(_tires[k] as AudioStreamPlayer3D).play()
 	_move_rider()
 	var scene := get_tree().current_scene
 	if scene != null and scene.has_method("_say"):
@@ -233,7 +284,12 @@ func dismount() -> void:
 	driver = null
 	speed = 0.0
 	_pull = 0.0
-	_audio.stop()
+	for l in [_motor, _wind] + _tires.values():
+		l.stop()
+		l.volume_db = -80.0
+	_shot("dismount", -4.0)
+	_shot("power_off")
+	_lamps(false, false)
 	if _hl != null:
 		_hl.visible = false
 	if _stand != null:
@@ -254,6 +310,13 @@ func _physics_process(delta: float) -> void:
 			throttle = Input.get_axis("move_back", "move_forward")
 			turn = Input.get_axis("move_left", "move_right")
 	var was := speed
+	_brake_cd = maxf(_brake_cd - delta, 0.0)
+	_hit_cd = maxf(_hit_cd - delta, 0.0)
+	var braking := driver != null and throttle < -0.05 and speed > 0.5
+	if braking and not _braking and speed > 2.0 and is_on_floor() and _brake_cd <= 0.0:
+		_shot("brake")
+		_brake_cd = 1.0
+	_braking = braking
 	if throttle > 0.05:
 		speed = move_toward(speed, SPEED * throttle, (ACCEL if speed >= 0.0 else BRAKE) * delta)
 	elif throttle < -0.05:
@@ -271,16 +334,29 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= 9.81 * delta
 	if driver != null or not is_on_floor() or absf(speed) > 0.01:
+		var grounded := is_on_floor()
+		if not grounded:
+			_fall = maxf(_fall, -velocity.y)
 		move_and_slide()
+		if is_on_floor() and not grounded:
+			if driver != null and _fall > 2.5:
+				_shot("landing_heavy" if _fall > 5.0 else "landing_light")
+			_fall = 0.0
 		if is_on_wall():                                     # ran into something: keep only the part that still goes forward
 			var real := get_real_velocity()
+			var before := speed
 			speed = clampf(real.x * fwd.x + real.z * fwd.z, -BACK, SPEED)
+			var lost := absf(before) - absf(speed)
+			if driver != null and lost > 1.5 and _hit_cd <= 0.0:
+				_shot("impact_medium" if lost > 4.0 else "impact_minor")
+				_hit_cd = 0.6
 	var work := clampf((absf(speed) - absf(was)) / maxf(delta, 0.001) / ACCEL, 0.0, 1.0) if throttle != 0.0 else 0.0
 	_pull = lerpf(_pull, work, 1.0 - exp(-8.0 * delta))
 	_pose(delta, yaw_rate)
 	if driver != null:
 		_move_rider()
 		_sound(delta)
+		_lamps(true, _braking)
 		if _hl != null:
 			_hl.visible = _is_dark()
 	if global_position.y < crater.terrain.height_at(global_position.x, global_position.z) - 3.0:
@@ -317,12 +393,42 @@ func _move_rider() -> void:
 		h.scale = sc
 	player.velocity = Vector3.ZERO
 
-# The hum: low and quiet at a standstill, higher and a little louder the faster it goes, with a push while accelerating.
+# Headlamp and red rear lamp are on while someone is riding; the rear one brightens under braking.
+func _lamps(on: bool, braking: bool) -> void:
+	if _head_mat != null:
+		_head_mat.emission_energy_multiplier = 2.0 if on else 0.15
+	if _tail_mat != null:
+		_tail_mat.emission_energy_multiplier = (3.5 if braking else 1.0) if on else 0.15
+
+# The motor hum rises in pitch and a little in volume with speed (silent at a standstill); tyres change with the ground; wind builds.
 func _sound(delta: float) -> void:
-	var fast := clampf(absf(speed) / SPEED, 0.0, 1.0)
-	_audio.pitch_scale = lerpf(_audio.pitch_scale, 0.75 + 0.85 * fast + 0.15 * _pull, 1.0 - exp(-9.0 * delta))
-	var db := -36.0 + 14.0 * sqrt(fast) + 5.0 * _pull
-	_audio.volume_db = lerpf(_audio.volume_db, db, 1.0 - exp(-9.0 * delta))
+	var v := absf(speed)
+	var fast := clampf(v / SPEED, 0.0, 1.0)
+	var ease := 1.0 - exp(-7.0 * delta)
+	_motor.pitch_scale = lerpf(_motor.pitch_scale, 0.75 + 0.85 * fast + 0.15 * _pull, ease)
+	_level(_motor, MOTOR_DB + 5.0 * sqrt(fast) + 3.0 * _pull, clampf((v - STILL) / 0.8, 0.0, 1.0), ease)
+	_ground_t -= delta
+	if _ground_t <= 0.0:
+		_ground_t = 0.25
+		var x := global_position.x
+		var z := global_position.z
+		if crater.terrain.on_path(Vector2(x, z) / WorldData.FT):
+			_ground = "gravel"
+		else:
+			_ground = "grass" if crater.terrain.grass_ok(x, z) else "dirt"
+	var roll := clampf((v - STILL) / 4.0, 0.0, 1.0) if is_on_floor() else 0.0
+	for n in _tires:
+		_surf[n] = move_toward(float(_surf[n]), 1.0 if n == _ground else 0.0, delta * 4.0)
+		var p: AudioStreamPlayer3D = _tires[n]
+		p.pitch_scale = 0.85 + 0.3 * fast
+		_level(p, TIRE_DB, roll * float(_surf[n]), ease)
+	_level(_wind, WIND_DB, fast * fast, ease)
+
+# Fades a loop toward `db` scaled by `amount` (0 to 1).
+func _level(p: AudioStreamPlayer3D, db: float, amount: float, ease: float) -> void:
+	var cur := db_to_linear(p.volume_db)
+	var want := db_to_linear(db) * amount
+	p.volume_db = linear_to_db(maxf(lerpf(cur, want, ease), 0.0001))
 
 func _is_dark() -> bool:
 	var m := get_tree().current_scene
