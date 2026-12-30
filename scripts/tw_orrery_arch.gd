@@ -8,6 +8,10 @@ const _D = preload("res://scripts/tw_orrery_arch_data.gd")
 const _X = preload("res://scripts/tw_orrery_arch_data_extra.gd")
 const _I = preload("res://scripts/tw_orrery_interior.gd")
 const FT := 0.3048
+# Extra data added at run time (construction sites): building rows, openings and details in the same formats as the data files.
+static var XB := {}
+static var XO: Array = []
+static var XD: Array = []
 const T_WALL := 0.6
 const SIGNS := {"01": "market", "02": "weapons_shop", "03": "pawn_shop", "04": "inn", "05": "diner", "06": "jakes_repairs", "07": "refinery",
 	"08": "clinic", "09": "verdant_office", "10": "farm_gate_house", "11": "station_terminal", "13": "farm_store",
@@ -120,6 +124,8 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 		b = _D.BLD[id]
 	elif _X.BLD.has(id):
 		b = _X.BLD[id]
+	elif XB.has(id):
+		b = XB[id]
 	else:
 		return null
 	var W: float = float(b["w"])
@@ -145,7 +151,7 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 	# shops with an interior get a real doorway: the first door on the front wall stays open (no panel, no collider)
 	var enter_door: Array = []
 	if _I.ENTER.has(id):
-		for src in [_D.OPENINGS, _X.OPENINGS]:
+		for src in [_D.OPENINGS, _X.OPENINGS, XO]:
 			for o in src:
 				if enter_door.is_empty() and o[0] == id and o[1] == String(b["front"]) and (o[2] == "door" or o[2] == "double_door"):
 					enter_door = o
@@ -157,6 +163,9 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 			if o[0] == id and o[1] == side:
 				ops.append(o)
 		for o in _X.OPENINGS:
+			if o[0] == id and o[1] == side:
+				ops.append(o)
+		for o in XO:
 			if o[0] == id and o[1] == side:
 				ops.append(o)
 		var cuts: Array = [0.0, L]
@@ -203,7 +212,7 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 				pm = "timber_planks"
 			elif typ == "garage" or typ == "louver":
 				pm = frame
-			if not (not enter_door.is_empty() and o == enter_door):
+			if not (not enter_door.is_empty() and o == enter_door) and typ != "open":
 				_sb(bufs, pm, side, hw, hd, x0, x0 + ow, sill, sill + oh, 0.28, 0.4)
 			var fw := 0.25
 			_sb(bufs, frame, side, hw, hd, x0 - fw, x0, sill - fw, sill + oh + fw, -0.12, 0.3)
@@ -285,6 +294,8 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 					for sz in [-hd, hd]:
 						_tri(bufs, wall, Vector3(-hw, H, sz), Vector3(hw, H, sz), Vector3(hw, top, sz))
 					pts = [Vector3(hw, top, -hd), Vector3(hw, top, hd), Vector3(-hw, H, -hd), Vector3(-hw, H, hd), Vector3(hw, H, -hd), Vector3(hw, H, hd)]
+		"none":
+			pass                       # open top (construction shell)
 		_:
 			# flat roof deck inside a 2 ft parapet
 			_bx(bufs, rmat, Vector3(0, H + 0.1, 0), Vector3(W - 1.0, 0.3, Dp - 1.0))
@@ -299,7 +310,7 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 		hc.shape = hull
 		body.add_child(hc)
 	# --- details
-	var all_details: Array = _D.DETAILS + _X.DETAILS
+	var all_details: Array = _D.DETAILS + _X.DETAILS + XD
 	for d in all_details:
 		if d[0] != id:
 			continue

@@ -8,6 +8,7 @@ extends Node3D
 
 const FT := 0.3048
 const _Arch = preload("res://scripts/tw_orrery_arch.gd")
+const _Sites = preload("res://scripts/tw_orrery_sites.gd")
 const _Ground = preload("res://scripts/tw_orrery_ground.gd")
 const _Dat = preload("res://scripts/tw_orrery_arch_data.gd")
 const _Ext = preload("res://scripts/tw_orrery_arch_data_extra.gd")
@@ -232,6 +233,7 @@ func build(m: Node) -> void:
 	_build_station()
 	_build_farm()
 	_build_cemetery()
+	_Sites.build_all(self)
 	_build_mine()
 	_build_outside()
 	_build_rings()
