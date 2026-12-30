@@ -146,6 +146,10 @@ static func dress(crater: Crater, homes: Array) -> void:
 		rng.seed = 4417 + idx * 31
 		var wins: Array = d["win"]
 		var partial := rng.randi() % wins.size()
+		# the home whose yard holds the kicked-off door has no door left in its doorway (only boards)
+		var scenes: Array = _Plan.picks()
+		if scenes.size() > 2 and _Plan.inside(h["c"], float(h["yaw"]), scenes[2], -6.0):
+			_remove_doorway_door(h["node"] as Node3D, d)
 		# doors and windows: clean boards
 		boards += _board_door(holder, d, board_mat, rng)
 		for i in wins.size():
@@ -163,6 +167,26 @@ static func dress(crater: Crater, homes: Array) -> void:
 				decals += _soot(holder, d, w, a, 0.9, 1.7, 1.9, false)
 				decals += _ash(holder, d, w, a, 2.0, 1.2, false)
 	print("Ruin homes dressed: %d boards, %d decals" % [boards, decals])
+
+# Deletes the model's own door slab (a thin, door-sized mesh sitting in the front wall at the door position). House-local metres.
+static func _remove_doorway_door(model: Node3D, d: Dictionary) -> void:
+	if model == null or not model.is_inside_tree():
+		return
+	var inv := model.global_transform.affine_inverse()
+	var door_x: float = d["door"]
+	var wz: float = d["wz"]
+	var gone := 0
+	for ch in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := ch as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var bb: AABB = (inv * mi.global_transform) * mi.mesh.get_aabb()
+		var ctr := bb.get_center()
+		if absf(ctr.x - door_x) < 0.35 and absf(ctr.z - (wz - 0.17)) < 0.3 and bb.size.z < 0.25 and bb.size.x > 0.8 and bb.size.x < 1.3 and bb.size.y > 1.8 and bb.size.y < 2.5:
+			mi.get_parent().remove_child(mi)
+			mi.queue_free()
+			gone += 1
+	print("Ruin homes: %d doorway door(s) removed (door lies in the yard)" % gone)
 
 static func _wall_normal(w: String) -> Vector3:
 	match w:
