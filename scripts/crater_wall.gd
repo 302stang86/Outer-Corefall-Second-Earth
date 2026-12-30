@@ -263,14 +263,15 @@ func _rim(node: Node3D, shift: Vector3, th_c: float, half: float, i: int, mat: S
 		var hh: float = big_h[k] if i == 0 else rng.randf_range(70.0, 130.0)
 		var rr: float = big_r[k] if i == 0 else rng.randf_range(14.0, 22.0)
 		var th := th_c + half * u
-		var p := _pt(th, 1707.0 + rng.randf_range(-4.0, 5.0))
+		var p := _pt(th, r_rim - 15.0 + rng.randf_range(-4.0, 5.0))      # measured from this crater's own rim (Vespera: 1707 ft)
 		var inward := Vector3(-cos(th), 0.0, -sin(th))
 		_add_column(verts, idx, Vector3(p.x, _h(p.x, p.y) - 8.0, p.y) - shift, hh * FT, rr * FT, inward * rng.randf_range(2.0, 9.0) * FT, 900 + i * 10 + k)
 	# lower jagged ridge, notches and collapsed gaps along the whole section
-	for k in 26:
-		var u := float(k) / 25.0
+	var n_ridge := maxi(26, roundi(26.0 * r_rim / R_RIM_FT))      # a bigger crater has longer sections: same spacing as Vespera
+	for k in n_ridge:
+		var u := float(k) / float(n_ridge - 1)
 		var th := th_c + lerpf(-half, half, u) + rng.randf_range(-0.006, 0.006)
-		var p := _pt(th, 1706.0 + rng.randf_range(-6.0, 7.0))
+		var p := _pt(th, r_rim - 16.0 + rng.randf_range(-6.0, 7.0))
 		var hh := rng.randf_range(12.0, 44.0) * (0.35 if rng.randf() < 0.2 else 1.0)
 		var inward := Vector3(-cos(th), 0.0, -sin(th))
 		_add_column(verts, idx, Vector3(p.x, _h(p.x, p.y) - 5.0, p.y) - shift, hh * FT, rng.randf_range(4.5, 9.0) * FT, inward * rng.randf_range(0.0, 5.0) * FT, 1000 + i * 100 + k, 10, 20)
@@ -285,17 +286,19 @@ func _foot(node: Node3D, shift: Vector3, th_c: float, half: float, i: int, mat: 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5503 + i * 977
 	var hulls: Array = []
-	for k in 16:
+	# distances are measured from THIS crater's wall foot (Vespera: 1385 ft), so no boulders land out on the floor
+	var grow := maxf(r_foot / R_FOOT_FT, 1.0)
+	for k in maxi(16, roundi(16.0 * grow)):
 		var th := th_c + lerpf(-half, half, rng.randf())
-		var p := _pt(th, rng.randf_range(1392.0, 1446.0))
+		var p := _pt(th, r_foot + rng.randf_range(7.0, 61.0))
 		var s := rng.randf_range(5.0, 21.0) * FT
 		var size := Vector3(s * rng.randf_range(0.9, 1.5), s * rng.randf_range(0.5, 0.9), s * rng.randf_range(0.9, 1.4))
 		var a := verts.size()
 		_add_rock(verts, idx, Vector3(p.x, _h(p.x, p.y) + size.y * 0.15, p.y) - shift, size, 2000 + i * 100 + k)
 		hulls.append(verts.slice(a, verts.size()))
-	for k in 10:
+	for k in maxi(10, roundi(10.0 * grow)):
 		var th := th_c + lerpf(-half, half, rng.randf())
-		var p := _pt(th, rng.randf_range(1395.0, 1440.0))
+		var p := _pt(th, r_foot + rng.randf_range(10.0, 55.0))
 		var tilt := Vector3(rng.randf_range(-1.0, 1.0), 0.0, rng.randf_range(-1.0, 1.0)) * rng.randf_range(0.5, 3.0) * FT
 		var a := verts.size()
 		_add_column(verts, idx, Vector3(p.x, _h(p.x, p.y) - 0.5, p.y) - shift, rng.randf_range(6.0, 17.0) * FT, rng.randf_range(1.4, 3.2) * FT, tilt, 3000 + i * 100 + k, 10, 12)

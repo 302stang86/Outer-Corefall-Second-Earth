@@ -34,6 +34,19 @@ const REP := {
 	"timber_planks": [5.0, 0.92], "painted_dark_steel": [5.0, 0.8], "canvas_sand": [5.0, 0.98], "glass_smoke_blue": [4.0, 0.24],
 	"gravestone_limestone": [4.0, 0.91], "mine_rock": [8.0, 0.98], "orrery_tarnished_steel": [6.0, 0.72], "landing_pad_concrete": [10.0, 0.93],
 	"machinery_orange_metal": [5.0, 0.8],
+	# modern prefab set (generated panels, Test World): smooth satin composite, fibre-cement and precast panels with fine reveal joints
+	"prefab_sand": [8.0, 0.5], "prefab_white": [8.0, 0.45], "prefab_terracotta": [8.0, 0.55], "prefab_slate": [8.0, 0.5],
+	"prefab_concrete": [8.0, 0.7], "prefab_sage": [8.0, 0.5], "prefab_charcoal": [8.0, 0.4, 0.1], "prefab_graphite": [5.0, 0.38, 0.1],
+	"prefab_roof_graphite": [8.0, 0.4, 0.15], "prefab_roof_light": [8.0, 0.45, 0.12], "prefab_oak": [8.0, 0.5],
+	"prefab_floor_grey": [8.0, 0.32], "prefab_floor_warm": [8.0, 0.32], "prefab_ceiling": [8.0, 0.8],
+}
+# The older painted wall, roof and trim tiles (brick, stucco, rust corrugated, planks, bronze roofs) read as old world.
+# Every building asks for them by name, so they are swapped for the modern prefab panels here, in one place.
+const MODERN := {
+	"wall_cream_stucco": "prefab_sand", "wall_russet_brick": "prefab_terracotta", "wall_slate_siding": "prefab_slate",
+	"wall_precast_blocks": "prefab_concrete", "wall_verdant_sage": "prefab_sage", "wall_rust_corrugated": "prefab_charcoal",
+	"roof_charcoal_standing_seam": "prefab_roof_graphite", "roof_bronze_corrugated": "prefab_roof_light",
+	"timber_planks": "prefab_oak", "painted_dark_steel": "prefab_graphite", "city_wall_stone_steel": "prefab_concrete",
 }
 
 var main: Node
@@ -187,8 +200,9 @@ const YARDS := [
 # ------------------------------------------------------------------ ground
 func _h_ft(x: float, z: float) -> float:
 	var r := Vector2(x, z).length()
-	var k := smoothstep(FLOOR_R, RIM_R, r)
-	var rise := k * 300.0 + maxf(r - RIM_R, 0.0) * 0.8
+	# the wall climbs 600 ft to a flat plateau, the same height and profile as Vespera's (Vespera: 600 ft over 337 ft; here over the wider ring)
+	var k := clampf((r - FLOOR_R) / (RIM_R - FLOOR_R), 0.0, 1.0)
+	var rise := (0.5 * k + 0.5 * smoothstep(0.0, 1.0, k)) * 600.0
 	var amp := 1.4 * smoothstep(1500.0, 2100.0, r)      # flat floor: the city, pad and farm sit on level ground
 	return rise + _noise.get_noise_2d(x * 0.9, z * 0.9) * amp
 
@@ -328,7 +342,8 @@ func _tex(path: String) -> Texture2D:
 	return null
 
 # Painted material by id (assets/textures/orrery/). World-space triplanar so any mesh gets the pattern without UVs.
-func _tmat(id: String, two_sided := false) -> StandardMaterial3D:
+func _tmat(req_id: String, two_sided := false) -> StandardMaterial3D:
+	var id: String = String(MODERN.get(req_id, req_id))
 	var key := "t_" + id + ("_2" if two_sided else "")
 	if _mats.has(key):
 		return _mats[key] as StandardMaterial3D
@@ -340,6 +355,9 @@ func _tmat(id: String, two_sided := false) -> StandardMaterial3D:
 		m.albedo_color = Color(0.55, 0.5, 0.45)
 	var info: Array = REP.get(id, [6.0, 0.9])
 	m.roughness = float(info[1])
+	if info.size() > 2:
+		m.metallic = float(info[2])
+		m.metallic_specular = 0.6
 	m.uv1_triplanar = true
 	m.uv1_world_triplanar = true
 	var sc := 1.0 / (float(info[0]) * FT)
