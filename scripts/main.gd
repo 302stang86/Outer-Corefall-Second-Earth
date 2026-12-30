@@ -1521,12 +1521,18 @@ func _f8_to_patrol() -> void:
 	if not (is_finite(target.x) and is_finite(target.y) and is_finite(target.z)):
 		hud.toast("The Patrol has no position yet.", 3.0)
 		return
-	_teleport(target)
-	_f8_dbg("F8: teleported")
+	# Walk the jump in short hops with a pause between them, and write the draw load before each hop.
+	var start: Vector3 = player.global_position
+	var hops := 8
+	for i in range(1, hops + 1):
+		var step: Vector3 = start.lerp(target, float(i) / float(hops))
+		if i < hops:
+			step.y = maxf(start.y, target.y) + 6.0   # let gravity set it down on the real ground
+		_f8_dbg("F8: hop %d of %d to %s | draw calls %d, triangles %d, video mem %d MB" % [i, hops, str(step), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)])
+		_teleport(step)
+		await get_tree().create_timer(0.35).timeout
+	_f8_dbg("F8: arrived at %s" % str(player.global_position))
 	hud.toast("At the Patrol. Press E beside the cockpit.", 4.0)
-	for i in 3:
-		await get_tree().process_frame
-		_f8_dbg("F8: frame %d after the jump ran, player at %s" % [i + 1, str(player.global_position)])
 
 func _teleport(p: Vector3) -> void:
 	player.global_position = p + Vector3(0, 0.6, 0)
