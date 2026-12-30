@@ -31,6 +31,8 @@ class MapView extends Control:
 	var spots: Array = []      # [label, ft]
 	var hover := Vector2.ZERO
 	var hover_ok := false
+	var fog: Node = null            # fog of war (scripts/map_fog.gd)
+	var fog_tex: Texture2D = null
 	var zoom := 1.0                 # 1 = the whole crater; the mouse wheel zooms about the cursor (up to 8x)
 	var view_c := Vector2.ZERO      # crater point (ft) at the middle of the view
 	var _mouse_px := Vector2(-999, -999)
@@ -87,8 +89,7 @@ class MapView extends Control:
 		var cc := _to_px(Vector2.ZERO)
 		draw_circle(cc, rim * sc, Color(0.12, 0.10, 0.08))
 		draw_circle(cc, floor_r * sc, Color(0.20, 0.16, 0.12))
-		draw_arc(cc, oxy * sc, 0.0, TAU, 128, Color(0.9, 0.6, 0.2, 0.55), 1.5, true)
-		draw_arc(cc, rim * sc, 0.0, TAU, 128, CyberDraw.ACCENT, 2.5, true)
+
 		for ln in lines:
 			var pts: PackedVector2Array = ln[0]
 			var px := PackedVector2Array()
@@ -100,10 +101,17 @@ class MapView extends Control:
 			var rc: Vector2 = r[0]
 			var rs: Vector2 = r[1]
 			draw_rect(Rect2(_to_px(rc - rs * 0.5), rs * sc), r[2])
+		if fog_tex != null:                                   # fog: unseen ground (and anything on it) stays dark
+			var ext := rim + 80.0
+			draw_texture_rect(fog_tex, Rect2(_to_px(Vector2(-ext, -ext)), Vector2(2.0 * ext, 2.0 * ext) * sc), false)
+		draw_arc(cc, oxy * sc, 0.0, TAU, 128, Color(0.9, 0.6, 0.2, 0.55), 1.5, true)      # the oxygen line and crater wall are always visible
+		draw_arc(cc, rim * sc, 0.0, TAU, 128, CyberDraw.ACCENT, 2.5, true)
 		var font := get_theme_default_font()
 		var near_i := -1
 		var near_d := 14.0
 		for i in spots.size():
+			if fog != null and not bool(fog.call("spot_known", str(spots[i][0]), spots[i][1])):
+				continue
 			var p := _to_px(spots[i][1])
 			draw_circle(p, 4.0, CyberDraw.TEXT)
 			var dd := p.distance_to(_mouse_px)
@@ -198,6 +206,9 @@ func _origin_ft() -> Vector2:
 
 func _fill() -> void:
 	var mv: MapView = _view
+	mv.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	mv.fog = main.map_fog
+	mv.fog_tex = main.map_fog.fog_texture()
 	mv.rim = player.wall_r_ft
 	mv.floor_r = player.floor_r_ft
 	mv.oxy = player.oxy_r_ft
@@ -248,6 +259,7 @@ func _process(_d: float) -> void:
 	var mv: MapView = _view
 	mv.player_ft = Vector2(player.global_position.x - player.origin_m.x, player.global_position.z - player.origin_m.z) / FT
 	mv.yaw = player.yaw
+	mv.fog_tex = main.map_fog.fog_texture()
 	mv.queue_redraw()
 
 func _on_marked(ft: Vector2) -> void:

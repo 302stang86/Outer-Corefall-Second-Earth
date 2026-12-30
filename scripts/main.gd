@@ -27,6 +27,7 @@ const _CraterWallScript = preload("res://scripts/crater_wall.gd")
 var hour := WorldData.START_HOUR
 var crater_id := "vespera"         # which crater is loaded (monster levels depend on it)
 var minimap = null                  # the open mini map (M), or null
+var map_fog: Node = null            # mini map fog of war (scripts/map_fog.gd)
 var dest_on := false                # the player's map mark for the current crater (green diamond on the compass)
 var dest_ft := Vector2.ZERO         # crater-relative feet
 var quest_log = null                # the open quest log (J), or null
@@ -107,6 +108,10 @@ func _ready() -> void:
 	if crater.door2_note != null:
 		crater.door2_note.on_interact = func(_p): _say("The kitchen door is stuck. Shela wants to talk before you go outside.", 4.0)
 	hud.save_requested.connect(save_to_slot)
+	map_fog = load("res://scripts/map_fog.gd").new()
+	map_fog.main = self
+	map_fog.player = player
+	add_child(map_fog)
 	hud.settings_changed.connect(func(): player.mouse_sensitivity = GameSettings.mouse_sensitivity; player.camera.fov = GameSettings.fov; GameSettings.apply_quality(get_viewport(), sun, env))
 	_apply_world_upgrades()
 	hud.load_requested.connect(_on_load_requested)
@@ -1643,6 +1648,7 @@ func _snapshot() -> Dictionary:
 		"weapon_slots": weapon_slots, "weapon_seen": _weapon_seen, "hotkeys": hotkeys,
 		"q2": quest2.save_state(),
 		"fp": free_play.save_state(),
+		"fog": map_fog.save(),
 		"shela_at_shed": _shela_at_shed, "been_at_wreck": _been_at_wreck, "hint_device": _hint_device,
 		"player": {"pos": [player.global_position.x, player.global_position.y, player.global_position.z],
 			"yaw": player.yaw, "pitch": player.pitch, "health": player.health, "stamina": player.stamina,
@@ -1702,6 +1708,8 @@ func _apply_save(d: Dictionary) -> void:
 	_hint_device = bool(d.get("hint_device", false))
 	if d.has("fp"):
 		free_play.restore(d["fp"])
+		if d.has("fog"):
+			map_fog.restore(d["fog"])
 	if d.has("q2"):
 		quest2.restore(d["q2"])
 		_last_q2 = quest2.state
