@@ -255,7 +255,11 @@ func impact(closing: float, what: String, rollover := false) -> void:
 	for k in ["tree", "trunk", "log", "wood", "fence"]:
 		if low.contains(k):
 			cutoff = 4500.0       # wood is duller than metal or rock
-	var db := {"minor": -5.0 + minf(closing, 3.0), "moderate": -1.0, "severe": 2.0}[cls]
+	var db: float = -5.0 + minf(closing, 3.0)
+	if cls == "moderate":
+		db = -1.0
+	elif cls == "severe":
+		db = 2.0
 	_shot(_pick("impact_" + cls, 4), db, 1.0, cutoff)
 	if cls == "severe":
 		_shot("landing_heavy", -4.0, 0.8, cutoff)      # extra low-end weight under a head-on hit
