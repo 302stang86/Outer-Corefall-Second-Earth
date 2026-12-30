@@ -1,0 +1,13 @@
+name,x_min_ft,z_min_ft,width_ft,depth_ft,kind
+Community park,1000,-610,160,190,park
+Market stalls,815,-505,120,95,market
+Market loading,675,-645,140,100,yard
+Clinic parking,140,-900,75,60,yard
+Office courtyard,650,-900,115,75,yard
+Diner parking,590,20,120,100,yard
+Repair apron,900,150,120,55,yard
+Refinery tank yard,405,295,110,145,yard
+Station pad,610,795,200,150,pad
+Quad display,-570,-385,90,48,yard
+Inn garden,85,-110,110,90,park
+Reserved future use,-230,760,480,175,reserved

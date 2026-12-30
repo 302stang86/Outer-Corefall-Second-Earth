@@ -50,6 +50,92 @@ static func _fp(pts: Array) -> Array:
 		out.append(_f(q.x, q.y))
 	return out
 
+# ---- V10 city plan data (feet, X east, Z south; buildings: min corner, width along X, depth along Z)
+const NEW_BLDGS := [
+	["A1", "Walk-up apartments", 65, -440, 74, 56, 2, "res", "gable", "N"],
+	["A2", "Courtyard apartments", 190, -425, 85, 60, 2, "res", "flat parapet", "N"],
+	["A3", "Apartments", 60, 500, 75, 55, 2, "res", "hip", "N"],
+	["A4", "Worker apartments", 100, 580, 86, 48, 2, "res", "shed", "S"],
+	["A5", "Apartment block", 1030, 375, 75, 48, 2, "res", "flat parapet", "S"],
+	["M1", "Shop + upstairs flats", 490, -210, 70, 48, 2, "retail", "gable", "N"],
+	["M2", "Shop + upstairs flats", 1035, -220, 70, 48, 2, "retail", "flat parapet", "N"],
+	["D1", "Duplex", -90, -432, 70, 42, 1, "res", "gable", "N"],
+	["D2", "Duplex", -90, 590, 70, 42, 1, "res", "hip", "S"],
+	["D3", "Duplex", 190, 585, 70, 42, 1, "res", "gable", "N"],
+	["D4", "Duplex", 1030, 512, 76, 42, 1, "res", "shed", "N"],
+	["C1", "Community centre", -25, -160, 75, 50, 1, "civic", "hip", "N"],
+	["C2", "Cafe", 680, -220, 48, 40, 1, "retail", "shed", "N"],
+	["C3", "Clothing shop", 1150, -220, 56, 44, 1, "retail", "gable", "N"],
+	["C4", "General store", 500, 60, 70, 45, 1, "retail", "gable", "N"],
+	["I1", "Utility workshop", 1040, 125, 65, 45, 1, "industrial", "shed", "W"],
+	["I2", "Storage warehouse", 415, 480, 110, 75, 1, "industrial", "shed", "S"],
+	["C5", "Laundry", -65, 35, 45, 35, 1, "retail", "flat parapet", "S"],
+]
+const HOUSES := [
+	[-100, -625, 50, 39, "S"],
+	[-30, -615, 50, 39, "N"],
+	[50, -635, 39, 50, "S"],
+	[145, -575, 50, 39, "N"],
+	[219, -620, 50, 39, "S"],
+	[385, -625, 50, 39, "N"],
+	[465, -620, 50, 39, "S"],
+	[410, -440, 39, 50, "N"],
+	[-95, 260, 50, 39, "S"],
+	[-5, 278, 39, 50, "N"],
+	[92, 255, 50, 39, "S"],
+	[190, 280, 50, 39, "N"],
+	[-65, 500, 50, 39, "S"],
+	[160, 530, 39, 50, "N"],
+	[900, 305, 50, 39, "S"],
+	[990, 320, 39, 50, "N"],
+	[920, 520, 50, 39, "S"],
+	[1055, 570, 50, 39, "N"],
+]
+const ROADS := [
+	[32, [Vector2(-920, -265),Vector2(1375, -265),Vector2(1375, -50),Vector2(1570, -50)], "street"],
+	[28, [Vector2(-150, -1015),Vector2(-150, 710),Vector2(340, 710)], "street"],
+	[26, [Vector2(-150, -710),Vector2(600, -710),Vector2(600, -265)], "street"],
+	[30, [Vector2(340, -50),Vector2(340, 1150)], "street"],
+	[26, [Vector2(340, -50),Vector2(1375, -50)], "street"],
+	[24, [Vector2(840, -50),Vector2(840, 710),Vector2(340, 710)], "street"],
+	[24, [Vector2(840, 710),Vector2(1175, 710),Vector2(1175, 450),Vector2(1150, 450)], "street"],
+	[16, [Vector2(-150, -500),Vector2(320, -500),Vector2(320, -710)], "street"],
+	[14, [Vector2(320, -500),Vector2(600, -500)], "street"],
+	[16, [Vector2(-150, 440),Vector2(340, 440)], "street"],
+	[14, [Vector2(840, 450),Vector2(1175, 450)], "street"],
+	[16, [Vector2(340, 100),Vector2(-90, 100),Vector2(-150, 100)], "street"],
+	[16, [Vector2(600, -395),Vector2(960, -395),Vector2(960, -265)], "street"],
+	[14, [Vector2(600, -710),Vector2(950, -710),Vector2(950, -680)], "alley"],
+	[14, [Vector2(340, -115),Vector2(1375, -115)], "alley"],
+	[12, [Vector2(340, -265),Vector2(340, -50)], "alley"],
+	[14, [Vector2(340, 150),Vector2(840, 150)], "alley"],
+	[18, [Vector2(340, 600),Vector2(840, 600)], "alley"],
+	[14, [Vector2(-600, -265),Vector2(-600, -310)], "alley"],
+	[8, [Vector2(-475, -120),Vector2(-475, 415)], "walk"],
+	[8, [Vector2(-680, 160),Vector2(-265, 160)], "walk"],
+	[8, [Vector2(-475, -120),Vector2(-475, -265)], "walk"],
+	[8, [Vector2(1000, -395),Vector2(1000, -355),Vector2(960, -355)], "walk"],
+	[8, [Vector2(60, -830),Vector2(60, -710)], "walk"],
+	[8, [Vector2(550, -820),Vector2(550, -710)], "walk"],
+	[8, [Vector2(340, 875),Vector2(505, 875),Vector2(505, 855)], "walk"],
+	[14, [Vector2(340, 845),Vector2(255, 845)], "alley"],
+	[12, [Vector2(-150, -790),Vector2(-265, -790)], "alley"],
+]
+const YARDS := [
+	["Community park", 1000, -610, 160, 190, "park"],
+	["Market stalls", 815, -505, 120, 95, "market"],
+	["Market loading", 675, -645, 140, 100, "yard"],
+	["Clinic parking", 140, -900, 75, 60, "yard"],
+	["Office courtyard", 650, -900, 115, 75, "yard"],
+	["Diner parking", 590, 20, 120, 100, "yard"],
+	["Repair apron", 900, 150, 120, 55, "yard"],
+	["Refinery tank yard", 405, 295, 110, 145, "yard"],
+	["Station pad", 610, 795, 200, 150, "pad"],
+	["Quad display", -570, -385, 90, 48, "yard"],
+	["Inn garden", 85, -110, 110, 90, "park"],
+	["Reserved future use", -230, 760, 480, 175, "reserved"],
+]
+
 # ------------------------------------------------------------------ ground
 func _h_ft(x: float, z: float) -> float:
 	var r := Vector2(x, z).length()
@@ -346,28 +432,17 @@ func _build_roads() -> void:
 	_ribbon(_fp([Vector2(300, 313), Vector2(230, 330), Vector2(168, 352)]), 22.0, GRAVEL, 0.05, roads)                          # west gate road
 	_ribbon(_fp([Vector2(756, 352), Vector2(835, 352), Vector2(870, 350)]), 16.0, DIRT, 0.05, roads)                             # east road
 	_ribbon(_fp([Vector2(535, 572), Vector2(528, 640), Vector2(520, 690)]), 22.0, GRAVEL, 0.05, roads)                          # south road
-	# paved city streets
-	for line in [
-		[Vector2(300, 313), Vector2(445, 313)], [Vector2(445, 175), Vector2(445, 490)],
-		[Vector2(445, 232), Vector2(583, 232), Vector2(583, 312)], [Vector2(535, 352), Vector2(756, 352)],
-		[Vector2(535, 352), Vector2(535, 572)], [Vector2(625, 352), Vector2(625, 420)], [Vector2(445, 490), Vector2(627, 490)],
-		[Vector2(445, 313), Vector2(583, 311), Vector2(724, 311), Vector2(724, 352)]]:
-		_ribbon(_fp(line), 40.0, PAVED, 0.07, roads)
-	# gravel wall lane and alleys inside the wall
-	for a in [[8.0, 82.0], [98.0, 178.0], [-88.0, -8.0]]:
-		var lane: Array = []
-		for i in 21:
-			var t := deg_to_rad(float(a[0]) + (float(a[1]) - float(a[0])) * float(i) / 20.0)
-			lane.append(_f(CITY_C.x + (CITY_A - 9.0) * cos(t), CITY_C.y + (CITY_B - 9.0) * sin(t)))
-		_ribbon(lane, 12.0, GRAVEL, 0.06, roads)
-	_ribbon(_fp([Vector2(319, 150), Vector2(319, 292)]), 12.0, GRAVEL, 0.06, roads)
-	_ribbon(_fp([Vector2(320, 146), Vector2(528, 146)]), 12.0, GRAVEL, 0.06, roads)
-	for line in [[Vector2(534, 200), Vector2(534, 232)], [Vector2(527, 245), Vector2(527, 300)], [Vector2(690, 311), Vector2(690, 232)], [Vector2(536, 410), Vector2(536, 480)]]:
-		_ribbon(_fp(line), 14.0, GRAVEL, 0.06, roads)
+	# city streets from the V10 plan (centrelines in feet)
+	for rd in ROADS:
+		var wd: float = float(rd[0])
+		var line: Array = rd[1]
+		var kind: String = rd[2]
+		var mid := PAVED if kind == "street" else GRAVEL
+		_ribbon(line, wd, mid, 0.07 if kind == "street" else 0.06, roads)
 	# central square
 	var sq := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 17.0 * S * FT
+	cyl.top_radius = 32.0 * FT
 	cyl.bottom_radius = cyl.top_radius
 	cyl.height = 0.2
 	cyl.material = _tmat("landing_pad_concrete")
@@ -375,6 +450,7 @@ func _build_roads() -> void:
 	var sp := _f(583.0, 311.0)
 	sq.position = Vector3(sp.x * FT, height_at(sp.x * FT, sp.y * FT) + 0.04, sp.y * FT)
 	roads.add_child(sq)
+	_build_yards(roads)
 	# mine road gravel + path to the depot
 	_ribbon(_fp([Vector2(240, 555), Vector2(235, 590)]), 22.0, GRAVEL, 0.05, roads)
 
@@ -500,7 +576,7 @@ func _wall_piece(a: Vector2, b: Vector2, hw: float, hgt: float, verts: PackedVec
 
 # ------------------------------------------------------------------ buildings
 # facing: which side the door is on: "N" (-z), "S" (+z), "E" (+x), "W" (-x)
-func _building(label: String, x0: float, y0: float, x1: float, y1: float, stories: int, wall: String, roof: String, facing: String, sign_id := "") -> Node3D:
+func _building(label: String, x0: float, y0: float, x1: float, y1: float, stories: int, wall: String, roof: String, facing: String, sign_id := "", roof_kind := "flat parapet") -> Node3D:
 	stories = clampi(stories, 1, 2)
 	var a := _f(x0, y0)
 	var b := _f(x1, y1)
@@ -515,10 +591,28 @@ func _building(label: String, x0: float, y0: float, x1: float, y1: float, storie
 	var sz := Vector3(w * FT, hgt, d * FT)
 	_box(holder, Vector3(0.0, hgt * 0.5 - 0.2, 0.0), sz + Vector3(0.0, 0.4, 0.0), wall)
 	_solid(holder, Vector3(0.0, hgt * 0.5, 0.0), sz)
-	# roof slab with a small overhang and a parapet lip
-	_box(holder, Vector3(0.0, hgt + 0.12, 0.0), Vector3(sz.x + 0.5, 0.25, sz.z + 0.5), roof)
-	_box(holder, Vector3(0.0, hgt + 0.45, sz.z * 0.5 + 0.1), Vector3(sz.x + 0.5, 0.45, 0.18), roof)
-	_box(holder, Vector3(0.0, hgt + 0.45, -sz.z * 0.5 - 0.1), Vector3(sz.x + 0.5, 0.45, 0.18), roof)
+	# roof: peaks sit above the top floor and never count as a story
+	if roof_kind == "gable" or roof_kind == "hip":
+		var ridge_x := sz.x >= sz.z
+		var span: float = sz.z if ridge_x else sz.x
+		var run: float = sz.x if ridge_x else sz.z
+		var pm := PrismMesh.new()
+		pm.size = Vector3(span + 0.7, minf(span * 0.3, 2.6), run + 0.7)
+		pm.material = _tmat(roof)
+		var pmi := MeshInstance3D.new()
+		pmi.mesh = pm
+		pmi.position = Vector3(0.0, hgt + pm.size.y * 0.5 - 0.02, 0.0)
+		pmi.rotation.y = PI * 0.5 if ridge_x else 0.0
+		holder.add_child(pmi)
+		_box(holder, Vector3(0.0, hgt + 0.05, 0.0), Vector3(sz.x + 0.5, 0.2, sz.z + 0.5), roof)
+	elif roof_kind == "shed":
+		var slab := _box(holder, Vector3(0.0, hgt + 0.35, 0.0), Vector3(sz.x + 0.6, 0.22, sz.z + 0.6), roof)
+		slab.rotation.x = -0.09
+		_box(holder, Vector3(0.0, hgt + 0.1, 0.0), Vector3(sz.x + 0.4, 0.2, sz.z + 0.4), roof)
+	else:
+		_box(holder, Vector3(0.0, hgt + 0.12, 0.0), Vector3(sz.x + 0.5, 0.25, sz.z + 0.5), roof)
+		_box(holder, Vector3(0.0, hgt + 0.45, sz.z * 0.5 + 0.1), Vector3(sz.x + 0.5, 0.45, 0.18), roof)
+		_box(holder, Vector3(0.0, hgt + 0.45, -sz.z * 0.5 - 0.1), Vector3(sz.x + 0.5, 0.45, 0.18), roof)
 	# footing band
 	_box(holder, Vector3(0.0, 0.2, 0.0), sz + Vector3(0.25, 0.4, 0.25), "painted_dark_steel")
 	var face_len: float = sz.x if (facing == "N" or facing == "S") else sz.z
@@ -549,6 +643,9 @@ func _building(label: String, x0: float, y0: float, x1: float, y1: float, storie
 		_sign(front, sign_id, Vector3(0.0, 3.0 if stories == 1 else 3.3, fz + 0.14), sw)
 	return holder
 
+# Same, from a V10 plan row: minimum corner (x, z), width along X, depth along Z, all in feet.
+func _building_ft(label: String, x: float, z: float, w: float, d: float, stories: int, wall: String, roof: String, facing: String, sign_id := "", roof_kind := "flat parapet") -> Node3D:
+	return _building(label, x / S + CX, z / S + CY, (x + w) / S + CX, (z + d) / S + CY, stories, wall, roof, facing, sign_id, roof_kind)
 func _house(kind: String, p_ft: Vector2, yaw: float) -> void:
 	var node := ModelUtil.spawn("bld_house_" + kind)
 	if node == null:
@@ -558,43 +655,85 @@ func _house(kind: String, p_ft: Vector2, yaw: float) -> void:
 	node.rotation.y = yaw
 	add_child(node)
 	_solid(self, g + Vector3(0.0, 1.8, 0.0), Vector3(12.0 if kind != "b" else 11.6, 3.6, 8.8), yaw)
+func _facing_yaw(f: String) -> float:
+	match f:
+		"N": return PI
+		"E": return PI * 0.5
+		"W": return -PI * 0.5
+	return 0.0
 
 func _build_city() -> void:
-	# name, x0, y0, x1, y1, stories, wall, roof, facing, sign id
 	var cs := "roof_charcoal_standing_seam"
-	var shops := [
-		["Farm gate house", 318, 150, 360, 183, 1, "wall_precast_blocks", cs, "S", "farm_gate_house"],
-		["Clinic", 455, 178, 520, 220, 2, "wall_cream_stucco", cs, "S", "clinic"],
-		["Verdant office", 531, 181, 626, 219, 2, "wall_verdant_sage", cs, "S", "verdant_office"],
-		["Market", 592, 238, 694, 302, 1, "wall_cream_stucco", cs, "W", "market"],
-		["Weapons shop", 540, 318, 624, 344, 1, "wall_slate_siding", cs, "N", "weapons_shop"],
-		["Pawn shop", 631, 318, 719, 344, 1, "wall_russet_brick", cs, "N", "pawn_shop"],
-		["Inn", 453, 320, 528, 395, 2, "wall_russet_brick", cs, "E", "inn"],
-		["Diner", 540, 365, 616, 398, 1, "wall_cream_stucco", cs, "N", "diner"],
-		["Jakes repairs", 632, 364, 684, 400, 1, "wall_rust_corrugated", cs, "N", "jakes_repairs"],
-		["Refinery", 541, 411, 613, 481, 2, "wall_rust_corrugated", "roof_bronze_corrugated", "N", "refinery"],
+	var bz := "roof_bronze_corrugated"
+	# the existing named destinations, V10 footprints:  name, x, z, w, d, stories, wall, roof, facing, sign, roof shape
+	var named := [
+		["Market", 680, -500, 120, 80, 1, "wall_cream_stucco", cs, "W", "market", "gable"],
+		["Weapons shop", 420, -220, 55, 45, 1, "wall_slate_siding", cs, "N", "weapons_shop", "shed"],
+		["Pawn shop", 920, -220, 45, 40, 1, "wall_russet_brick", cs, "N", "pawn_shop", "flat parapet"],
+		["Inn", 210, -25, 90, 65, 2, "wall_russet_brick", cs, "E", "inn", "gable"],
+		["Diner", 400, 0, 70, 45, 1, "wall_cream_stucco", cs, "N", "diner", "flat parapet"],
+		["Jakes repairs", 905, 40, 90, 65, 1, "wall_rust_corrugated", cs, "N", "jakes_repairs", "shed"],
+		["Refinery", 580, 330, 150, 100, 2, "wall_rust_corrugated", bz, "N", "refinery", "shed"],
+		["Clinic", 15, -900, 90, 65, 2, "wall_cream_stucco", cs, "S", "clinic", "hip"],
+		["Verdant office", 500, -900, 100, 75, 2, "wall_verdant_sage", cs, "S", "verdant_office", "flat parapet"],
+		["Farm gate house", -840, -1140, 30, 25, 1, "wall_precast_blocks", cs, "S", "farm_gate_house", "gable"],
 	]
-	for s in shops:
-		_building(String(s[0]), float(s[1]), float(s[2]), float(s[3]), float(s[4]), int(s[5]), String(s[6]), String(s[7]), String(s[8]), String(s[9]))
-	# houses in the four house blocks (the real house models, one story)
+	for n in named:
+		_building_ft(String(n[0]), float(n[1]), float(n[2]), float(n[3]), float(n[4]), int(n[5]), String(n[6]), String(n[7]), String(n[8]), String(n[9]), String(n[10]))
+	# the 18 existing houses (existing models, original look)
 	var kinds := ["a", "b", "c"]
-	var n := 0
-	for blk in [[455, 242, 525, 300, 5], [538, 242, 574, 300, 3], [455, 405, 530, 478, 6], [637, 413, 683, 485, 4]]:
-		var a := _f(float(blk[0]), float(blk[1]))
-		var b := _f(float(blk[2]), float(blk[3]))
-		var cols := maxi(int((b.x - a.x) / 62.0), 1)
-		var rows := maxi(int((b.y - a.y) / 50.0), 1)
-		var count := int(blk[4])
-		var k := 0
-		for r in rows:
-			for c in cols:
-				if k >= count:
-					break
-				var px := a.x + (float(c) + 0.5) * (b.x - a.x) / float(cols)
-				var pz := a.y + (float(r) + 0.5) * (b.y - a.y) / float(rows)
-				_house(kinds[n % 3], Vector2(px, pz), 0.0 if (float(blk[1]) < 330.0) else PI)
-				n += 1
-				k += 1
+	var i := 0
+	for h in HOUSES:
+		var hx: float = float(h[0]) + float(h[2]) * 0.5
+		var hz: float = float(h[1]) + float(h[3]) * 0.5
+		_house(kinds[i % 3], Vector2(hx, hz), _facing_yaw(String(h[4])))
+		i += 1
+	# 18 new scenery buildings (decorative only: no people, shops or inventory)
+	var walls := ["wall_cream_stucco", "wall_slate_siding", "wall_russet_brick", "wall_precast_blocks"]
+	var k := 0
+	for nb in NEW_BLDGS:
+		var cat: String = nb[7]
+		var wall: String = walls[k % 4]
+		var roof: String = cs if k % 2 == 0 else bz
+		if cat == "industrial":
+			wall = "wall_rust_corrugated"
+			roof = bz
+		elif cat == "civic":
+			wall = "wall_cream_stucco"
+		_building_ft(String(nb[1]), float(nb[2]), float(nb[3]), float(nb[4]), float(nb[5]), int(nb[6]), wall, roof, String(nb[9]), "", String(nb[8]))
+		k += 1
+
+# Parcel yards from the V10 plan: gravel parking and loading areas, grass parks and gardens.
+func _build_yards(parent: Node3D) -> void:
+	for yd in YARDS:
+		var nm: String = yd[0]
+		var kind: String = yd[5]
+		if kind == "reserved" or kind == "pad" or nm == "Quad display":
+			continue
+		var mid := "cemetery_grass_stone" if kind == "park" else "gravel_path"
+		var x0: float = float(yd[1])
+		var z0: float = float(yd[2])
+		var w: float = float(yd[3])
+		var d: float = float(yd[4])
+		var z := z0 + 6.0
+		while z < z0 + d:
+			_ribbon([Vector2(x0, z), Vector2(x0 + w, z)], 12.0, mid, 0.05, parent)
+			z += 11.0
+		if nm == "Community park":
+			var pc := Vector2(x0 + w * 0.5, z0 + d * 0.5)
+			var pg := local_ground(pc)
+			_ribbon([Vector2(x0 + 8.0, z0 + 8.0), Vector2(x0 + w - 8.0, z0 + 8.0), Vector2(x0 + w - 8.0, z0 + d - 8.0), Vector2(x0 + 8.0, z0 + d - 8.0), Vector2(x0 + 8.0, z0 + 8.0)], 6.0, "gravel_path", 0.07, parent)
+			for q in [Vector2(-24, -20), Vector2(24, -20), Vector2(-24, 20), Vector2(24, 20)]:
+				var tp := local_ground(pc + (q as Vector2))
+				_cyl(parent, tp + Vector3(0.0, 1.0, 0.0), 0.14, 2.0, "timber_planks")
+				var crown := _cyl(parent, tp + Vector3(0.0, 2.9, 0.0), 1.6, 1.8, Color(0.33, 0.45, 0.25))
+				crown.scale = Vector3(1.0, 1.0, 1.0)
+			# pavilion
+			for cx in [-1.8, 1.8]:
+				for cz in [-1.8, 1.8]:
+					_box(parent, pg + Vector3(cx, 1.4, cz), Vector3(0.14, 2.8, 0.14), "timber_planks")
+			_box(parent, pg + Vector3(0.0, 2.9, 0.0), Vector3(4.4, 0.2, 4.4), "roof_bronze_corrugated")
+			_box(parent, pg + Vector3(0.0, 0.1, 0.0), Vector3(4.0, 0.2, 4.0), "wall_precast_blocks")
 
 # ------------------------------------------------------------------ ship and shuttle station
 func _build_station() -> void:
@@ -626,7 +765,7 @@ func _build_station() -> void:
 		pad.add_child(dm)
 	_label(pad, "SHIP & SHUTTLE STATION", Vector3(0.0, 4.6, -d * 0.5 - 1.0), 1.5, PI)
 	# terminal office on the north edge of the pad (2 stories max)
-	_building("Station office", 556.0, 489.0, 614.0, 503.0, 1, "wall_slate_siding", "roof_charcoal_standing_seam", "S", "station_terminal")
+	_building_ft("Station terminal", 445.0, 735.0, 120.0, 46.0, 1, "wall_slate_siding", "roof_charcoal_standing_seam", "S", "station_terminal", "shed")
 	# shuttle stop shelter
 	var sh := Node3D.new()
 	sh.position = Vector3(w * 0.38, 0.0, d * 0.22)
@@ -671,8 +810,9 @@ func _build_farm() -> void:
 	_box(farm, local_ground(pp) + Vector3(0.0, 0.7, 0.0), Vector3(1.2, 1.4, 1.2), "painted_dark_steel")
 	_label(farm, "PUMP", local_ground(pp) + Vector3(0.0, 2.1, 0.0), 0.5)
 	# farm store: where the quad is parked. The quad is for sale here (buying it comes in the next stage).
-	var store := _building("Farm store", 342.0, 282.0, 384.0, 304.0, 1, "wall_cream_stucco", "roof_bronze_corrugated", "S", "farm_store")
-	var qp := _f(364.0, 311.0)
+	var store := _building_ft("Farm store", -650.0, -385.0, 65.0, 45.0, 1, "wall_cream_stucco", "roof_bronze_corrugated", "S", "farm_store", "gable")
+	var qp := Vector2(-525.0, -361.0)
+	_box(self, local_ground(qp) + Vector3(0.0, 0.05, 0.0), Vector3(90.0 * FT, 0.1, 48.0 * FT), "landing_pad_concrete")
 	var holder := Node3D.new()
 	holder.name = "QuadForSale"
 	holder.position = local_ground(qp)
@@ -682,7 +822,7 @@ func _build_farm() -> void:
 	if quad != null:
 		holder.add_child(quad)
 	_box(holder, Vector3(0.0, 0.06, 0.0), Vector3(3.2, 0.12, 2.2), "landing_pad_concrete")
-	_label(store, "QUAD FOR SALE", Vector3(0.0, 2.2, (22.0 * S * 0.5 * FT) + 1.6), 0.6)
+	_label(store, "QUAD FOR SALE", Vector3(0.0, 2.2, (45.0 * 0.5 * FT) + 1.6), 0.6)
 	quad_spot = Interactable.new()
 	quad_spot.prompt = "Look at the quad"
 	quad_spot.one_shot = false
@@ -724,7 +864,7 @@ func _build_cemetery() -> void:
 				_gravestone(cem, local_ground(p), int(gx / 12.0 + gy / 14.0) % 3, _rng.randf_range(-0.12, 0.12))
 			gy += 14.0
 		gx += 12.0
-	_building("Chapel", 353.0, 391.0, 371.0, 421.0, 1, "wall_cream_stucco", "roof_charcoal_standing_seam", "E", "")
+	_building_ft("Chapel", -625.0, 185.0, 40.0, 60.0, 1, "wall_cream_stucco", "roof_charcoal_standing_seam", "E", "", "gable")
 	# low stone border so the plot reads as a cemetery
 	var corners := [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y), a]
 	for i in 4:
@@ -876,49 +1016,46 @@ func _build_props() -> void:
 	var props := Node3D.new()
 	props.name = "Props"
 	add_child(props)
-	# lamp posts along Main Street and the north-south street (no light sources: the posts are scenery until the night pass)
+	# lamp posts along Main Street (north kerb) and the two long north-south streets (scenery; the post heads only glow faintly)
 	var lamp_pts: Array = []
-	var x := 460.0
-	while x < 720.0:
-		lamp_pts.append(Vector2(x, 306.0))
-		x += 26.0
-	var y := 185.0
-	while y < 490.0:
-		lamp_pts.append(Vector2(440.0, y))
-		y += 40.0
+	var x := -820.0
+	while x < 1360.0:
+		lamp_pts.append(Vector2(x, -290.0))
+		x += 140.0
+	var z := -980.0
+	while z < 700.0:
+		lamp_pts.append(Vector2(-172.0, z))
+		lamp_pts.append(Vector2(362.0, z))
+		z += 200.0
 	for lp in lamp_pts:
-		var pf := _f((lp as Vector2).x, (lp as Vector2).y)
-		var g := local_ground(pf)
+		var g := local_ground(lp as Vector2)
 		_cyl(props, g + Vector3(0.0, 1.7, 0.0), 0.07, 3.4, "painted_dark_steel")
 		_box(props, g + Vector3(0.35, 3.4, 0.0), Vector3(0.8, 0.07, 0.07), "painted_dark_steel")
 		_box(props, g + Vector3(0.7, 3.33, 0.0), Vector3(0.3, 0.2, 0.3), Color(0.9, 0.7, 0.35), 0.0, 0.4, 0.5)
-	# benches around the square and the station
-	for bp in [Vector2(572, 305), Vector2(594, 305), Vector2(572, 318), Vector2(594, 318), Vector2(560, 515), Vector2(610, 515)]:
-		var bf := _f((bp as Vector2).x, (bp as Vector2).y)
-		var bg := local_ground(bf)
+	# benches around the central square and the station
+	for bp in [Vector2(560, -300), Vector2(650, -300), Vector2(560, -232), Vector2(650, -232), Vector2(470, 700), Vector2(560, 730)]:
+		var bg := local_ground(bp as Vector2)
 		_box(props, bg + Vector3(0.0, 0.45, 0.0), Vector3(1.6, 0.08, 0.45), "timber_planks")
 		_box(props, bg + Vector3(0.0, 0.8, -0.2), Vector3(1.6, 0.4, 0.07), "timber_planks")
 		for lx in [-0.7, 0.7]:
 			_box(props, bg + Vector3(lx, 0.22, 0.0), Vector3(0.08, 0.44, 0.4), "painted_dark_steel")
-	# barrels and crates beside the market (west wall of the building)
+	# barrels and crates in the market loading yard
 	for i in 6:
-		var bf2 := _f(586.0, 244.0 + float(i) * 9.0)
-		var bg2 := local_ground(bf2)
+		var bg2 := local_ground(Vector2(690.0 + float(i) * 8.0, -620.0))
 		if i % 2 == 0:
 			_cyl(props, bg2 + Vector3(0.0, 0.45, 0.0), 0.32, 0.9, "painted_dark_steel" if i % 4 == 0 else "machinery_orange_metal")
 		else:
 			_box(props, bg2 + Vector3(0.0, 0.35, 0.0), Vector3(0.8, 0.7, 0.8), "timber_planks", float(i) * 0.4)
-	# market stalls in the square
-	for sp in [Vector2(560, 290), Vector2(606, 290), Vector2(583, 334)]:
-		var sf := _f((sp as Vector2).x, (sp as Vector2).y)
-		var sg := local_ground(sf)
+	# market stalls in the stall yard
+	for sp in [Vector2(835, -480), Vector2(875, -450), Vector2(915, -480)]:
+		var sg := local_ground(sp as Vector2)
 		for cx in [-1.3, 1.3]:
 			for cz in [-0.9, 0.9]:
 				_box(props, sg + Vector3(cx, 1.2, cz), Vector3(0.1, 2.4, 0.1), "timber_planks")
 		_box(props, sg + Vector3(0.0, 2.45, 0.0), Vector3(3.0, 0.1, 2.2), "canvas_sand")
 		_box(props, sg + Vector3(0.0, 0.8, 0.0), Vector3(2.4, 0.12, 1.1), "timber_planks")
-	# water trough near the pump side of the market
-	var tg := local_ground(_f(590.0, 308.0))
+	# water trough beside the market
+	var tg := local_ground(Vector2(660.0, -430.0))
 	_box(props, tg + Vector3(0.0, 0.35, 0.0), Vector3(2.4, 0.7, 0.8), "wall_precast_blocks")
 	_box(props, tg + Vector3(0.0, 0.62, 0.0), Vector3(2.1, 0.12, 0.55), "glass_smoke_blue")
 	# dry civic monument in the central square
@@ -926,3 +1063,4 @@ func _build_props() -> void:
 	_cyl(props, fg + Vector3(0.0, 0.3, 0.0), 2.6, 0.6, "wall_precast_blocks")
 	_cyl(props, fg + Vector3(0.0, 1.6, 0.0), 0.55, 2.6, "city_wall_stone_steel")
 	_cyl(props, fg + Vector3(0.0, 3.1, 0.0), 0.85, 0.4, "orrery_tarnished_steel")
+

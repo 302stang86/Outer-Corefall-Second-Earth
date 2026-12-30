@@ -1,0 +1,51 @@
+id,name,x,z,width,depth,stories,category,roof,front,access
+01,Market,680,-500,120,80,1,retail,gable,W,existing
+02,Weapons shop,420,-220,55,45,1,retail,shed,N,existing
+03,Pawn shop,920,-220,45,40,1,retail,flat parapet,N,existing
+04,Inn,210,-25,90,65,2,retail,gable,E,existing
+05,Diner,400,0,70,45,1,retail,flat parapet,N,existing
+06,Jake’s Repairs,905,40,90,65,1,industrial,shed,N,existing
+07,Refinery,580,330,150,100,2,industrial,shed,N,existing
+08,Clinic,15,-900,90,65,2,civic,hip,S,existing
+09,Verdant office,500,-900,100,75,2,civic,flat parapet,S,existing
+10,Farm gate house,-840,-1140,30,25,1,farm,gable,S,existing
+11,Station terminal,445,800,120,50,1,civic,shed,S,existing
+12,Verdant patrol post (outside gate; retain original),1810,-355,35,30,1,civic,shed,W,keep original offsite anchor; schematic only
+13,Farm store,-650,-385,65,45,1,farm,gable,S,existing
+14,Cemetery chapel,-625,185,40,60,1,civic,gable,E,existing
+H01,Existing house,-100,-625,50,39,1,res,hip,S,existing house; preserve identity
+H02,Existing house,-30,-615,50,39,1,res,shed,N,existing house; preserve identity
+H03,Existing house,50,-635,39,50,1,res,gable,S,existing house; preserve identity
+H04,Existing house,145,-575,50,39,1,res,hip,N,existing house; preserve identity
+H05,Existing house,219,-620,50,39,1,res,shed,S,existing house; preserve identity
+H06,Existing house,385,-625,50,39,1,res,gable,N,existing house; preserve identity
+H07,Existing house,465,-620,50,39,1,res,hip,S,existing house; preserve identity
+H08,Existing house,410,-440,39,50,1,res,shed,N,existing house; preserve identity
+H09,Existing house,-95,260,50,39,1,res,gable,S,existing house; preserve identity
+H10,Existing house,-5,278,39,50,1,res,hip,N,existing house; preserve identity
+H11,Existing house,92,255,50,39,1,res,shed,S,existing house; preserve identity
+H12,Existing house,190,280,50,39,1,res,gable,N,existing house; preserve identity
+H13,Existing house,-65,500,50,39,1,res,hip,S,existing house; preserve identity
+H14,Existing house,160,530,39,50,1,res,shed,N,existing house; preserve identity
+H15,Existing house,900,305,50,39,1,res,gable,S,existing house; preserve identity
+H16,Existing house,990,320,39,50,1,res,hip,N,existing house; preserve identity
+H17,Existing house,920,520,50,39,1,res,shed,S,existing house; preserve identity
+H18,Existing house,1055,570,50,39,1,res,gable,N,existing house; preserve identity
+A1,Walk-up apartments,65,-440,74,56,2,res,gable,N,"new proposal; decorative initially, no NPC or vendor assignment"
+A2,Courtyard apartments,190,-425,85,60,2,res,flat parapet,N,"new proposal; decorative initially, no NPC or vendor assignment"
+A3,Apartments,60,500,75,55,2,res,hip,N,"new proposal; decorative initially, no NPC or vendor assignment"
+A4,Worker apartments,100,580,86,48,2,res,shed,S,"new proposal; decorative initially, no NPC or vendor assignment"
+A5,Apartment block,1030,375,75,48,2,res,flat parapet,S,"new proposal; decorative initially, no NPC or vendor assignment"
+M1,Shop + upstairs flats,490,-210,70,48,2,retail,gable,N,"new proposal; decorative initially, no NPC or vendor assignment"
+M2,Shop + upstairs flats,1035,-220,70,48,2,retail,flat parapet,N,"new proposal; decorative initially, no NPC or vendor assignment"
+D1,Duplex,-90,-432,70,42,1,res,gable,N,"new proposal; decorative initially, no NPC or vendor assignment"
+D2,Duplex,-90,590,70,42,1,res,hip,S,"new proposal; decorative initially, no NPC or vendor assignment"
+D3,Duplex,190,585,70,42,1,res,gable,N,"new proposal; decorative initially, no NPC or vendor assignment"
+D4,Duplex,1030,512,76,42,1,res,shed,N,"new proposal; decorative initially, no NPC or vendor assignment"
+C1,Community centre,-25,-160,75,50,1,civic,hip,N,"new proposal; decorative initially, no NPC or vendor assignment"
+C2,Cafe,680,-220,48,40,1,retail,shed,N,"new proposal; decorative initially, no NPC or vendor assignment"
+C3,Clothing shop,1150,-220,56,44,1,retail,gable,N,"new proposal; decorative initially, no NPC or vendor assignment"
+C4,General store,500,60,70,45,1,retail,gable,N,"new proposal; decorative initially, no NPC or vendor assignment"
+I1,Utility workshop,1040,125,65,45,1,industrial,shed,W,"new proposal; decorative initially, no NPC or vendor assignment"
+I2,Storage warehouse,415,480,110,75,1,industrial,shed,S,"new proposal; decorative initially, no NPC or vendor assignment"
+C5,Laundry,-65,35,45,35,1,retail,flat parapet,S,"new proposal; decorative initially, no NPC or vendor assignment"

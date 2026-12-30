@@ -1,0 +1,38 @@
+# Outer Corefall: Second Earth — Orrery Pit layout correction V10
+**Proposed for Mitchell's review. Test World only. No changes to the actual project or repositories have been made.**
+
+## Central correction
+The V9 colored rectangles are land parcels, not single building meshes. The previous V2 building handoff treated them as building footprints, producing extremely large, shallow, repetitive boxes. Preserve the overall city size currently shown (approximately 2,450 ft west-to-east) pending Mitchell's approval; do not scale the whole crater down. Use smaller, human-scaled footprints within the existing parcels. The diagram is a new close-up of the city, not a replacement map of the entire crater. Approximate X/Z coordinates were read from the screenshot and rounded in feet. Claude must reconcile exact positions with authoritative V9 geometry and coordinate conventions before placement. Do not import CSV values blindly.
+
+## Files
+- Orrery_Pit_City_Layout_V10_Proposal.png — city plan at a common coordinate scale, north up. Dashed colored backgrounds represent parcels; solid blocks are proposed individual buildings; diagonal hatching marks two stories.
+- building_schedule.csv — approximate X/Z **minimum corner**, width along X and depth along Z, storeys, proposed roof, door-facing cardinal direction, access status. Row 12 is offsite only; ignore its proposed coordinates and preserve the existing Verdant patrol post. Existing houses retain original IDs/appearance; H01–H18 are planning IDs, not world entity IDs.
+- road_schedule.csv — suggested centerlines and widths (feet); align to actual terrain and V9 gate geometry instead of replacing city walls. Straight-line planning routes can be rounded or offset locally; paths may end in yards and each actual doorway needs a continuous pedestrian route.
+- open_space_schedule.csv — proposed park, loading areas, yards and parking. No new vendor/quest/population or ownership mechanics authorized.
+
+## Keep unchanged
+- Crater floor radius 2,100 ft, thin-air boundary, crater walls, five orrery structures and their exact existing locations.
+- Outer dirt ring, homesteads and access lanes, research plot, sample fields, abandoned mine, first raider encounter, external Verdant patrol post, all existing quest triggers and IDs.
+- Existing city wall geometry (16 ft height), west/east/south gates and clearances. No new gates. Map wall outline is schematic. Keep navigation/connections at all three.
+- Cemetery footprint, grave count, hidden collectible if present, chapel access, farm and irrigation, quad merchant, government offices, Jake/Owen, Mellissa, market merchandise, station/shuttle logic. Do not change scripts or story assignments solely due to the layout.
+- Mine depot area is a reservation only, as in the uncertain V9 label. No actual depot operation is authorized.
+
+## Corrected building scheme
+13 existing destinations inside the wall (patrol post remains outside), 18 existing houses, 18 proposed new decorative buildings = 49 inside the wall: 38 one-storey and 11 two-storey. Existing inner housing blocks remain four distinct neighborhoods. Proposed apartments (5), mixed-use shops with upper flats (2), duplexes (4), community center, cafe, clothing store, general store, laundry, utility workshop, warehouse (7) can be constructed as scenery first. Do not add inhabitants, shops, schedules or inventory until approved. Existing 19 outer homesteads remain untouched.
+
+Keep 11 ft per storey. Roof peaks are not extra storeys. Model distinct gable, hip, shed and parapet silhouettes, porch/awning/balcony where appropriate, gutters/steps/vents only if meaningful. Use distinct wall and roof combinations from Painted Frontier v1 installed assets. Maintain 2-storey max (Inn, Clinic, Refinery, Verdant Office and proposed two-storey residential buildings). Farm gate house and guard facilities should be compact. Place shop entrances toward their existing named streets; ensure windows are real openings and no fake doors block interactions. Suggested widths from prior review are used, rather than massive 561x352 ft market box or 462x143 ft weapons shop box. Market parcel includes shop, stalls, loading area and park; refinery parcel includes building and tank/warehouse area; repair parcel includes garage and parking apron; inn has garden/community space. Preserve existing entrance mechanics and derive exact door/roof plans later.
+
+## Paths and townscape
+- Main street 32 ft, secondary streets 24–28 ft, residential lanes 14–16 ft, alleys 12–18 ft, walkways 8 ft. Widths are proposed. Add 5–7 ft sidewalks where parcel clearance permits and run short footpaths from each entrance to the public network. Use compacted gravel for secondary pedestrian lanes where appropriate. Avoid broad straight grids of identical blocks; use small bends, variable setbacks, irregular green strips, building orientation, fences and yard paths. Render plan centerlines as real roads, not raised slabs overlapping one another. 
+- Park close to market and square: 160x190 ft, potential fountain, walking loop, play area, benches, shade trees and pavilion. Retain original square; proposed new park is separate. No need to move one of the five giant orrery monuments.
+- Do not fill every spare plot with a building; use fenced yards, undeveloped garden space or landscaped areas. No forced dense population. Original cemetery contains real grave geometry; reference dot symbols do not prescribe grave count or locations.
+- Existing exterior farm store receives quad display apron. Maintain access from West Gate. Repair shop apron and refinery yard face real service lanes. Terminal pad remains in the original station area and its original operational size must be retained. Parking dimensions shown are preliminary; exact vehicle fit, approach and turning clearance need test.
+- Add small pedestrian links, setbacks, residential fences and driveways as appropriate, preserve existing gameplay collision and NPC pathing. Alleyways should not become mandatory quest bottlenecks unless approved.
+
+## Validation before building
+1. Get the real layout source and compare against the screenshot. Verify actual wall, gates and quest coordinates. Lock the three gate openings, collision shapes and outer world geometry.
+2. Check the coordinate units, Godot conversion and existing mesh origins. Use each footprint's MIN corner for planning only; compute actual node center and correct rotations from the existing asset convention. Do not use the offsite placeholder. 
+3. Test all building corners, reserved parcels, setbacks, road widths, station and emergency access, landscape slopes, entry and vehicle clearance; resolve differences in scene before implementation. This draft has no intersecting interior building footprints or axis-aligned road envelopes, but it is not a navigation mesh or surveyed geometry.
+4. Phase 1: resize oversized existing buildings, reconnect paths and preserve all interactions. Phase 2: place low-cost decorative shells, park, yards and alleys. Phase 3: if Mitchell approves, build detailed orthographic architecture and interiors. Do not populate or open decorative locations without approval.
+5. Validate both day/night vistas and FPS/frame time/draw calls against baseline, with MC, Shela, quad and existing NPCs. Use the installed hand-painted shared materials, batching, distance culling and simple colliders as appropriate. Don't add unnecessary real-time lights, simulated cloth, active fountain particles or individual per-prop materials.
+6. Return before/after V9 vs V10 plan and screenshots, list any offsets/limitations, and await Mitchell's approval before promotion. Test World only.
