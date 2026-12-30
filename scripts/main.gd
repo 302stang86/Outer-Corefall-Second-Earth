@@ -1521,17 +1521,47 @@ func _f8_to_patrol() -> void:
 	if not (is_finite(target.x) and is_finite(target.y) and is_finite(target.z)):
 		hud.toast("The Patrol has no position yet.", 3.0)
 		return
-	# Walk the jump in short hops with a pause between them, and write the draw load before each hop.
+	# Load screen: fade to black, stop drawing the 3D world, move in short hops, let the area settle, then draw it again and fade back.
+	var layer := CanvasLayer.new()
+	layer.layer = 120
+	var veil := ColorRect.new()
+	veil.color = Color(0.02, 0.03, 0.05, 1.0)
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.modulate.a = 0.0
+	layer.add_child(veil)
+	var lab := Label.new()
+	lab.text = "Traveling to the Patrol..."
+	lab.set_anchors_preset(Control.PRESET_CENTER)
+	lab.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	lab.grow_vertical = Control.GROW_DIRECTION_BOTH
+	lab.add_theme_font_size_override("font_size", 28)
+	veil.add_child(lab)
+	add_child(layer)
+	var tw := create_tween()
+	tw.tween_property(veil, "modulate:a", 1.0, 0.3)
+	await tw.finished
+	_f8_dbg("F8: screen is black")
+	get_viewport().disable_3d = true
+	await get_tree().create_timer(0.3).timeout
 	var start: Vector3 = player.global_position
 	var hops := 8
 	for i in range(1, hops + 1):
 		var step: Vector3 = start.lerp(target, float(i) / float(hops))
 		if i < hops:
 			step.y = maxf(start.y, target.y) + 6.0   # let gravity set it down on the real ground
-		_f8_dbg("F8: hop %d of %d to %s | draw calls %d, triangles %d, video mem %d MB" % [i, hops, str(step), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)])
+		_f8_dbg("F8: hop %d of %d to %s" % [i, hops, str(step)])
 		_teleport(step)
 		await get_tree().create_timer(0.35).timeout
-	_f8_dbg("F8: arrived at %s" % str(player.global_position))
+	_f8_dbg("F8: arrived at %s, settling" % str(player.global_position))
+	await get_tree().create_timer(1.0).timeout
+	_f8_dbg("F8: drawing the 3D world again")
+	get_viewport().disable_3d = false
+	await get_tree().create_timer(1.2).timeout
+	_f8_dbg("F8: first pictures drawn, fading back | draw calls %d, triangles %d, video mem %d MB" % [int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)])
+	var tw2 := create_tween()
+	tw2.tween_property(veil, "modulate:a", 0.0, 0.5)
+	await tw2.finished
+	layer.queue_free()
 	hud.toast("At the Patrol. Press E beside the cockpit.", 4.0)
 
 func _teleport(p: Vector3) -> void:
