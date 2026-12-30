@@ -26,6 +26,18 @@ var _replans := 0
 var _goal := Vector3.ZERO
 var _keeper_spot := Vector3.ZERO
 var _ui: CanvasLayer
+# Shela on a bike: "foot" (follows on foot), "toBike" (walking to the nearest free bike), "riding" (on a bike, following the player).
+# The bike steers itself along the player's trail (tw_ebike.gd _ai); the rental puts her back 30 ft behind the player when she is over 100 ft away.
+const CATCH_M := 30.0                    # 100 ft
+const BEHIND_M := 9.0                    # 30 ft
+var trail := {"pts": [], "first": 0}
+var _tr_have := false
+var _tr_last := Vector3.ZERO
+var _rs := "foot"
+var _sb = null                           # the bike Shela is riding or walking to
+var _rt := 0.0
+var _rpl := 0
+var _last_pb = null
 
 # Lets TwPath ask the Pit for ground height in world metres.
 class _PitGround:
@@ -48,8 +60,10 @@ func setup(m, p) -> void:
 		var yaw := atan2(out.x, out.z)
 		_homes.append(at)
 		_yaws.append(yaw)
-		bikes.append(_Ebike.spawn(main, main.crater, main.player, String(BIKE_COLORS[i]), at, yaw,
-			Callable(self, "_ground_h"), Callable(self, "_surface_at"), Callable(self, "_may_ride")))
+		var bk = _Ebike.spawn(main, main.crater, main.player, String(BIKE_COLORS[i]), at, yaw,
+			Callable(self, "_ground_h"), Callable(self, "_surface_at"), Callable(self, "_may_ride"))
+		bk.ai_trail = trail
+		bikes.append(bk)
 
 func _ground_h(x: float, z: float) -> float:
 	return float(pit.call("height_at", x - float(pit.position.x), z - float(pit.position.z)))
@@ -67,18 +81,38 @@ func reset() -> void:
 	rented = false
 	_state = ""
 	_close()
+	var shela: Npc = main.crater.shela if main != null and main.crater != null else null
+	if shela != null and is_instance_valid(shela):
+		shela.route = []
+		shela.route_speed = 0.0
+		if _rs != "foot" and GameState.get_flag("shela_companion") == true:
+			shela.follow_target = main.player
 	for i in bikes.size():
 		var b = bikes[i]
-		if b == null or not is_instance_valid(b):
-			continue
-		if b.driver != null:
-			b.dismount()
-		var hp: Vector3 = _homes[i]
-		hp.y = _ground_h(hp.x, hp.z) + 0.1
-		b.global_position = hp
-		b.rotation = Vector3(0.0, _yaws[i], 0.0)
-		b.velocity = Vector3.ZERO
-		b.speed = 0.0
+		if b != null and is_instance_valid(b) and b.npc != null:
+			b.dismount_npc()
+	_rs = "foot"
+	_sb = null
+	_last_pb = null
+	var pts: Array = trail["pts"]
+	trail["first"] = int(trail["first"]) + pts.size()
+	pts.clear()
+	_tr_have = false
+	for i in bikes.size():
+		_return_home(i)
+
+func _return_home(i: int) -> void:
+	var b = bikes[i]
+	if b == null or not is_instance_valid(b):
+		return
+	if b.driver != null:
+		b.dismount()
+	var hp: Vector3 = _homes[i]
+	hp.y = _ground_h(hp.x, hp.z) + 0.1
+	b.global_position = hp
+	b.rotation = Vector3(0.0, _yaws[i], 0.0)
+	b.velocity = Vector3.ZERO
+	b.speed = 0.0
 
 # ------------------------------------------------------------------ first visit
 func on_landed() -> void:
@@ -132,7 +166,24 @@ func _plan(shela: Npc) -> void:
 	shela.route_speed = 3.4
 	shela.walk_route(pts, [])
 
+func _physics_process(_delta: float) -> void:
+	if not rented or main == null or main.player == null:
+		return
+	var pp: Vector3 = main.player.global_position
+	if not _tr_have or Vector2(pp.x - _tr_last.x, pp.z - _tr_last.z).length() >= 1.2:
+		_tr_have = true
+		_tr_last = pp
+		var pts: Array = trail["pts"]
+		pts.append(pp)
+		if pts.size() > 90:
+			pts.pop_front()
+			trail["first"] = int(trail["first"]) + 1
+
 func _process(delta: float) -> void:
+	_rt -= delta
+	if _rt <= 0.0:
+		_rt = 0.25
+		_ride_tick()
 	if _state == "":
 		return
 	_tick -= delta
@@ -157,6 +208,141 @@ func _process(delta: float) -> void:
 				shela.global_position = _goal + Vector3(0.0, 0.3, 0.0)         # she is jammed: put her at the counter
 			else:
 				_plan(shela)
+
+# ------------------------------------------------------------------ Shela rides too
+func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+func _ride_tick() -> void:
+	if not rented or main == null or main.player == null or _state != "":
+		return
+	var shela: Npc = main.crater.shela
+	if shela == null or not is_instance_valid(shela) or GameState.get_flag("shela_companion") != true or shela.in_talk:
+		return
+	var pr = main.player.riding
+	var pb = pr if (pr != null and bikes.has(pr)) else null
+	if pb != _last_pb:
+		if pb != null:
+			_tidy(pb)                    # the player took a different bike: the others go back to the shop
+		if _rs == "toBike":
+			_cancel_walk(shela)
+	_last_pb = pb
+	var pp: Vector3 = main.player.global_position
+	match _rs:
+		"foot":
+			if pb == null:
+				return
+			var nb = _nearest_free(shela.global_position, pb)
+			if nb == null:
+				return
+			_sb = nb
+			_rpl = 0
+			if _flat(shela.global_position, pp) > CATCH_M:
+				_place_behind(nb, pb)
+				nb.board_npc(shela)
+				_rs = "riding"
+			else:
+				_walk_to(shela, nb)
+				_rs = "toBike"
+		"toBike":
+			if pb == null or _sb == null or not is_instance_valid(_sb) or _sb.npc != null or _sb.driver != null:
+				_cancel_walk(shela)
+			elif _flat(shela.global_position, pp) > CATCH_M:
+				shela.route = []
+				shela.route_speed = 0.0
+				_place_behind(_sb, pb)
+				_sb.board_npc(shela)
+				_rs = "riding"
+			elif _flat(shela.global_position, _sb.global_position) < 1.9:
+				shela.route = []
+				shela.route_speed = 0.0
+				_sb.board_npc(shela)
+				_rs = "riding"
+			elif shela.route.is_empty():
+				_rpl += 1
+				if _rpl > 2:
+					shela.global_position = _sb.global_position - _sb.global_transform.basis.x * 1.2 + Vector3(0.0, 0.3, 0.0)
+				else:
+					_walk_to(shela, _sb)
+		"riding":
+			if _sb == null or not is_instance_valid(_sb) or _sb.npc != shela:
+				_rs = "foot"
+				shela.follow_target = main.player
+				return
+			var gap := _flat(_sb.global_position, pp)
+			if pb == null:
+				# the player is on foot: she rides up beside them, gets off and follows on foot (the bike stays where it is)
+				if (gap < 4.0 and absf(_sb.speed) < 1.5) or gap > CATCH_M:
+					_sb.dismount_npc()
+					shela.follow_target = main.player
+					_rs = "foot"
+			elif gap > CATCH_M or _sb.ai_stuck:
+				_place_behind(_sb, pb)
+
+func _cancel_walk(shela: Npc) -> void:
+	shela.route = []
+	shela.route_speed = 0.0
+	shela.follow_target = main.player
+	_rs = "foot"
+
+func _nearest_free(from: Vector3, skip):
+	var best = null
+	var bd := INF
+	for b in bikes:
+		if b == skip or not is_instance_valid(b) or b.npc != null or b.driver != null:
+			continue
+		var d := _flat(from, b.global_position)
+		if d < bd:
+			bd = d
+			best = b
+	return best
+
+# Every bike except the one the player is on (and the one Shela is on) goes back to its place at the shop.
+func _tidy(pb) -> void:
+	for i in bikes.size():
+		var b = bikes[i]
+		if b == pb or not is_instance_valid(b) or b.npc != null or b.driver != null:
+			continue
+		_return_home(i)
+
+func _walk_to(shela: Npc, bike) -> void:
+	var left: Vector3 = bike.global_transform.basis.x
+	var side: Vector3 = bike.global_position - left * 1.0
+	var g := _PitGround.new()
+	g.pit = pit
+	var ex: Array[RID] = [shela.get_rid(), bike.get_rid()]
+	var none: Array[Vector3] = []
+	var pf := TwPath.new(shela.get_world_3d().direct_space_state, g, ex, 1, none)
+	var found: PackedVector3Array = pf.find(shela.global_position, side)
+	if found.is_empty():
+		side = bike.global_position + left * 1.0
+		found = pf.find(shela.global_position, side)
+	var pts: Array = []
+	for p in found:
+		pts.append(p)
+	if pts.is_empty():
+		pts.append(side)
+	shela.follow_target = null
+	shela.wander_points = []
+	shela.route_speed = 4.8
+	shela.walk_route(pts, [])
+
+# Shela and her bike appear about 30 ft behind the player, on the player's own trail (so on open ground), facing the way the player's bike faces.
+func _place_behind(sb, pb) -> void:
+	var pp: Vector3 = main.player.global_position
+	var at: Vector3 = pp - pb.global_transform.basis.z * BEHIND_M
+	var pts: Array = trail["pts"]
+	for i in range(pts.size() - 1, -1, -1):
+		var c: Vector3 = pts[i]
+		if _flat(c, pp) >= BEHIND_M:
+			at = c
+			break
+	at.y = _ground_h(at.x, at.z) + 0.1
+	sb.global_position = at
+	sb.rotation = Vector3(0.0, pb.rotation.y, 0.0)
+	sb.velocity = Vector3.ZERO
+	sb.speed = clampf(pb.speed, 0.0, 7.0)
+	sb.ai_reset()
 
 # ------------------------------------------------------------------ Rhett's counter
 func talk(who: String) -> void:

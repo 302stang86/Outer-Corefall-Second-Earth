@@ -63,6 +63,15 @@ var _layers := [2, 1]
 var _boarded_at := 0
 var ground_fn := Callable()     # (x, z in world metres) -> ground height; empty in Vespera (the crater's own terrain)
 var surface_fn := Callable()    # (x, z) -> "gravel" | "grass" | "dirt" for the tyre sound; empty in Vespera
+var npc: Npc                    # Shela riding this bike; it steers itself after the player (see _ai)
+var top := SPEED                # top speed (Shela's bike is a little faster than the player's)
+var ai_trail := {}              # shared with the rental: {"pts": Array of Vector3, "first": int}, where the player has been
+var ai_stuck := false           # set when the AI rider has not moved for a while; the rental then puts her back behind the player
+var lead_v := 0.0               # how fast the player is moving (estimate)
+var _ai_id := -1
+var _ai_stuck_t := 0.0
+var _lead_p := Vector3.ZERO
+var _npc_layers := [2, 1]
 var gate_fn := Callable()       # returns true when this bike may be ridden (Orrery rental); empty = always
 
 static func spawn(parent: Node, c: Crater, p: Player, color: String, at: Vector3, yaw: float, ground := Callable(), surface := Callable(), gate := Callable()) -> TwEbike:
@@ -263,12 +272,7 @@ func board() -> void:
 		rp.foot_l = func(): return _peg[0].global_transform * Vector3(0.0, 0.08, -0.06)
 		rp.foot_r = func(): return _peg[1].global_transform * Vector3(0.0, 0.08, -0.06)
 		sk.add_child(rp)
-	_shot("power_on")
-	_shot("mount", -4.0)
-	_motor.play()
-	_wind.play()
-	for k in _tires:
-		(_tires[k] as AudioStreamPlayer3D).play()
+	_start_audio()
 	_move_rider()
 	var scene := get_tree().current_scene
 	if scene != null and scene.has_method("_say"):
@@ -307,6 +311,18 @@ func dismount() -> void:
 	driver = null
 	speed = 0.0
 	_pull = 0.0
+	_stop_audio()
+	_prompt.add_to_group("interactable")
+
+func _start_audio() -> void:
+	_shot("power_on")
+	_shot("mount", -4.0)
+	_motor.play()
+	_wind.play()
+	for k in _tires:
+		(_tires[k] as AudioStreamPlayer3D).play()
+
+func _stop_audio() -> void:
 	for l in [_motor, _wind] + _tires.values():
 		l.stop()
 		l.volume_db = -80.0
@@ -317,7 +333,134 @@ func dismount() -> void:
 		_hl.visible = false
 	if _stand != null:
 		_stand.visible = true
+
+# ---------------------------------------------------------------- Shela riding (steered by _ai, placed by _move_npc)
+func board_npc(n: Npc) -> void:
+	if driver != null or npc != null or _seat == null or n == null:
+		return
+	npc = n
+	top = SPEED * 1.1                # her bike is a little faster, so she can always catch up
+	n.riding = self
+	_npc_layers = [n.collision_layer, n.collision_mask]
+	n.collision_layer = 0
+	n.collision_mask = 0
+	_prompt.remove_from_group("interactable")
+	if _stand != null:
+		_stand.visible = false
+	ModelUtil.play(n.model, "SitIdle")
+	var sk := _skeleton(n.model)
+	if sk != null and _grip[0] != null and _grip[1] != null and _peg[0] != null and _peg[1] != null:
+		var rp := RidePose.new()
+		rp.name = "RidePose"
+		rp.lean = 0.5
+		rp.knee_out = 0.2
+		rp.hips = func(): return _seat.global_transform * Vector3(0.0, 0.1, 0.02)
+		rp.hand_l = func(): return _grip[0].global_position
+		rp.hand_r = func(): return _grip[1].global_position
+		rp.foot_l = func(): return _peg[0].global_transform * Vector3(0.0, 0.08, -0.06)
+		rp.foot_r = func(): return _peg[1].global_transform * Vector3(0.0, 0.08, -0.06)
+		sk.add_child(rp)
+	_start_audio()
+	ai_reset()
+	_move_npc()
+
+func dismount_npc() -> void:
+	if npc == null:
+		return
+	var n := npc
+	var sk := _skeleton(n.model)
+	if sk != null:
+		for c in sk.get_children():
+			if c is RidePose:
+				c.queue_free()
+	n.riding = null
+	n.collision_layer = _npc_layers[0]
+	n.collision_mask = _npc_layers[1]
+	var side := global_transform.basis.x
+	var p := global_position + side * 1.1
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.8, p + Vector3.UP * 0.8, 1, [get_rid()])
+	if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+		p = global_position - side * 1.1
+	p.y = maxf(_h(p.x, p.z), global_position.y) + 0.1
+	n.global_position = p
+	n.velocity = Vector3.ZERO
+	var m: Node3D = n.model
+	if m != null:
+		var sc := m.scale
+		var f := m.global_transform.basis.z
+		f.y = 0.0
+		m.global_basis = Basis(Vector3.UP, atan2(f.x, f.z) if f.length() > 0.05 else 0.0)
+		m.scale = sc
+		ModelUtil.play(m, "Idle")
+	npc = null
+	top = SPEED
+	speed = 0.0
+	_pull = 0.0
+	_stop_audio()
 	_prompt.add_to_group("interactable")
+
+func ai_reset() -> void:
+	_ai_id = -1
+	_ai_stuck_t = 0.0
+	ai_stuck = false
+
+func _move_npc() -> void:
+	if _seat == null or npc == null:
+		return
+	var bq := _tilt.global_transform.basis.orthonormalized()
+	npc.global_position = _seat.global_transform * Vector3(0.0, 0.1, 0.02) - bq * Vector3(0.0, 0.94, 0.0)
+	var m: Node3D = npc.model
+	if m != null:
+		var sc := m.scale
+		m.global_basis = bq
+		m.scale = sc
+	npc.velocity = Vector3.ZERO
+
+# The AI rider: follows the player's trail (where the player already got through, so walls and rocks are cleared), keeps pace with the
+# player's speed and gains on a gap, slows for sharp turns, and stops short of the player. Returns (throttle, turn).
+func _ai(delta: float) -> Vector2:
+	var tp := player.global_position
+	lead_v = lerpf(lead_v, Vector2(tp.x - _lead_p.x, tp.z - _lead_p.z).length() / maxf(delta, 0.001), 1.0 - exp(-4.0 * delta))
+	_lead_p = tp
+	var gap := Vector2(tp.x - global_position.x, tp.z - global_position.z).length()
+	var aim := tp
+	var pts: Array = ai_trail.get("pts", [])
+	if gap > 8.0 and not pts.is_empty():
+		var first := int(ai_trail.get("first", 0))
+		if _ai_id < first or _ai_id >= first + pts.size():
+			var bi := 0
+			var bd := INF
+			for i in pts.size():
+				var c: Vector3 = pts[i]
+				var dd := Vector2(c.x - global_position.x, c.z - global_position.z).length_squared()
+				if dd < bd:
+					bd = dd
+					bi = i
+			_ai_id = first + bi
+		var guard := 0
+		while guard < 12 and _ai_id - first < pts.size() - 1:
+			var cc: Vector3 = pts[_ai_id - first]
+			if Vector2(cc.x - global_position.x, cc.z - global_position.z).length() >= 3.0:
+				break
+			_ai_id += 1
+			guard += 1
+		aim = pts[_ai_id - first]
+	var dv := aim - global_position
+	dv.y = 0.0
+	var dyaw := wrapf(atan2(dv.x, dv.z) - rotation.y, -PI, PI) if dv.length() > 0.3 else 0.0
+	var want := 0.0
+	if gap > 4.5:
+		want = clampf(lead_v + (gap - 6.0) * 0.9, 1.6, top)
+		want *= clampf(1.0 - absf(dyaw) / 1.6, 0.3, 1.0)
+	var throttle := want / top
+	if gap <= 4.5 and speed > 1.0:
+		throttle = -0.6
+	if throttle > 0.3 and absf(speed) < 0.4:
+		_ai_stuck_t += delta
+	else:
+		_ai_stuck_t = maxf(_ai_stuck_t - delta, 0.0)
+	ai_stuck = _ai_stuck_t > 2.5
+	return Vector2(throttle, clampf(-dyaw * 1.8, -1.0, 1.0))
 
 func _physics_process(delta: float) -> void:
 	if _model == null:
@@ -332,20 +475,24 @@ func _physics_process(delta: float) -> void:
 		else:
 			throttle = Input.get_axis("move_back", "move_forward")
 			turn = Input.get_axis("move_left", "move_right")
+	elif npc != null and driver == null:
+		var ai := _ai(delta)
+		throttle = ai.x
+		turn = ai.y
 	var was := speed
 	_brake_cd = maxf(_brake_cd - delta, 0.0)
 	_hit_cd = maxf(_hit_cd - delta, 0.0)
-	var braking := driver != null and throttle < -0.05 and speed > 0.5
+	var braking := (driver != null or npc != null) and throttle < -0.05 and speed > 0.5
 	if braking and not _braking and speed > 2.0 and is_on_floor() and _brake_cd <= 0.0:
 		_shot("brake")
 		_brake_cd = 1.0
 	_braking = braking
 	if throttle > 0.05:
-		speed = move_toward(speed, SPEED * throttle, (ACCEL if speed >= 0.0 else BRAKE) * delta)
+		speed = move_toward(speed, top * throttle, (ACCEL if speed >= 0.0 else BRAKE) * delta)
 	elif throttle < -0.05:
 		speed = move_toward(speed, 0.0, BRAKE * delta) if speed > 0.05 else move_toward(speed, -BACK, ACCEL * delta)
 	else:
-		speed = move_toward(speed, 0.0, (COAST if driver != null else BRAKE) * delta)
+		speed = move_toward(speed, 0.0, (COAST if (driver != null or npc != null) else BRAKE) * delta)
 	var fast := clampf(absf(speed) / SPEED, 0.0, 1.0)
 	_steer = move_toward(_steer, turn * lerpf(MAX_STEER, 0.26, fast), 3.0 * delta)
 	var yaw_rate := speed * tan(_steer) / WHEELBASE         # positive = turning right
@@ -368,7 +515,7 @@ func _physics_process(delta: float) -> void:
 		if is_on_wall():                                     # ran into something: keep only the part that still goes forward
 			var real := get_real_velocity()
 			var before := speed
-			speed = clampf(real.x * fwd.x + real.z * fwd.z, -BACK, SPEED)
+			speed = clampf(real.x * fwd.x + real.z * fwd.z, -BACK, top)
 			var lost := absf(before) - absf(speed)
 			if driver != null and lost > 1.5 and _hit_cd <= 0.0:
 				_shot("impact_medium" if lost > 4.0 else "impact_minor")
@@ -378,6 +525,9 @@ func _physics_process(delta: float) -> void:
 	_pose(delta, yaw_rate)
 	if driver != null:
 		_move_rider()
+	elif npc != null:
+		_move_npc()
+	if driver != null or npc != null:
 		_sound(delta)
 		_lamps(true, _braking)
 		if _hl != null:
@@ -389,7 +539,7 @@ func _physics_process(delta: float) -> void:
 # Pitch to the ground under the two wheels, lean into turns, turn the bars and roll the wheels.
 func _pose(delta: float, yaw_rate: float) -> void:
 	var want := PARK_LEAN
-	if driver != null:
+	if driver != null or npc != null:
 		want = clampf(atan(speed * yaw_rate / 9.81), -0.42, 0.42) if absf(speed) > 0.6 else 0.0
 	_lean = lerpf(_lean, want, 1.0 - exp(-7.0 * delta))
 	var pitch := 0.0

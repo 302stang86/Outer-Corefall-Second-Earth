@@ -407,7 +407,7 @@ func _physics_process(delta: float) -> void:
 			global_position = follow_target.global_position + Vector3(-2.0, 0.3, 0.0)
 		elif tf.length() > 3.4:
 			move = _steer(tf, delta)
-			speed = 4.6 if tf.length() > 9.0 else 3.4
+			speed = (5.8 if tf.length() > 14.0 else 4.6) if tf.length() > 9.0 else 3.4      # faster than the player's run when she has fallen behind
 	elif life_on and target == null and not hostile and not in_talk and ride_to == null:
 		var tl := life_goal - global_position
 		tl.y = 0.0
