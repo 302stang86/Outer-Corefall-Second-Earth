@@ -7,6 +7,7 @@ extends Node3D
 # stylize handoff (docs/HANDOFF_STYLIZE_ORRERY_PIT.md) lists what ChatGPT paints next.
 
 const FT := 0.3048
+const _Arch = preload("res://scripts/tw_orrery_arch.gd")
 const ORIGIN := Vector3(20000.0, 0.0, 0.0)
 const S := 5.5
 const CX := 473.0
@@ -50,6 +51,39 @@ static func _fp(pts: Array) -> Array:
 		out.append(_f(q.x, q.y))
 	return out
 
+const ARCH_POS := {
+	"01": Vector2(680.0, -500.0),
+	"02": Vector2(420.0, -220.0),
+	"03": Vector2(920.0, -220.0),
+	"04": Vector2(210.0, -25.0),
+	"05": Vector2(400.0, 0.0),
+	"06": Vector2(905.0, 40.0),
+	"07": Vector2(580.0, 330.0),
+	"08": Vector2(15.0, -900.0),
+	"09": Vector2(500.0, -900.0),
+	"10": Vector2(-840.0, -1140.0),
+	"11": Vector2(445.0, 735.0),
+	"13": Vector2(-650.0, -385.0),
+	"14": Vector2(-625.0, 185.0),
+	"A1": Vector2(65.0, -440.0),
+	"A2": Vector2(190.0, -425.0),
+	"A3": Vector2(60.0, 500.0),
+	"A4": Vector2(100.0, 580.0),
+	"A5": Vector2(1030.0, 375.0),
+	"M1": Vector2(490.0, -210.0),
+	"M2": Vector2(1035.0, -220.0),
+	"D1": Vector2(-90.0, -432.0),
+	"D2": Vector2(-90.0, 590.0),
+	"D3": Vector2(190.0, 585.0),
+	"D4": Vector2(1030.0, 512.0),
+	"C1": Vector2(-25.0, -160.0),
+	"C2": Vector2(680.0, -220.0),
+	"C3": Vector2(1150.0, -220.0),
+	"C4": Vector2(500.0, 60.0),
+	"I1": Vector2(1040.0, 125.0),
+	"I2": Vector2(415.0, 480.0),
+	"C5": Vector2(-65.0, 35.0),
+}
 # ---- V10 city plan data (feet, X east, Z south; buildings: min corner, width along X, depth along Z)
 const NEW_BLDGS := [
 	["A1", "Walk-up apartments", 65, -440, 74, 56, 2, "res", "gable", "N"],
@@ -665,21 +699,12 @@ func _facing_yaw(f: String) -> float:
 func _build_city() -> void:
 	var cs := "roof_charcoal_standing_seam"
 	var bz := "roof_bronze_corrugated"
-	# the existing named destinations, V10 footprints:  name, x, z, w, d, stories, wall, roof, facing, sign, roof shape
-	var named := [
-		["Market", 680, -500, 120, 80, 1, "wall_cream_stucco", cs, "W", "market", "gable"],
-		["Weapons shop", 420, -220, 55, 45, 1, "wall_slate_siding", cs, "N", "weapons_shop", "shed"],
-		["Pawn shop", 920, -220, 45, 40, 1, "wall_russet_brick", cs, "N", "pawn_shop", "flat parapet"],
-		["Inn", 210, -25, 90, 65, 2, "wall_russet_brick", cs, "E", "inn", "gable"],
-		["Diner", 400, 0, 70, 45, 1, "wall_cream_stucco", cs, "N", "diner", "flat parapet"],
-		["Jakes repairs", 905, 40, 90, 65, 1, "wall_rust_corrugated", cs, "N", "jakes_repairs", "shed"],
-		["Refinery", 580, 330, 150, 100, 2, "wall_rust_corrugated", bz, "N", "refinery", "shed"],
-		["Clinic", 15, -900, 90, 65, 2, "wall_cream_stucco", cs, "S", "clinic", "hip"],
-		["Verdant office", 500, -900, 100, 75, 2, "wall_verdant_sage", cs, "S", "verdant_office", "flat parapet"],
-		["Farm gate house", -840, -1140, 30, 25, 1, "wall_precast_blocks", cs, "S", "farm_gate_house", "gable"],
-	]
-	for n in named:
-		_building_ft(String(n[0]), float(n[1]), float(n[2]), float(n[3]), float(n[4]), int(n[5]), String(n[6]), String(n[7]), String(n[8]), String(n[9]), String(n[10]))
+	# named destinations and the new scenery buildings: V3 building designs (walls with real openings, roofs, details)
+	for aid in ARCH_POS:
+		if aid in ["11", "13", "14"]:
+			continue          # built with the station, farm and cemetery
+		var ap: Vector2 = ARCH_POS[aid]
+		_Arch.build(self, String(aid), ap.x, ap.y)
 	# the 18 existing houses (existing models, original look)
 	var kinds := ["a", "b", "c"]
 	var i := 0
@@ -688,20 +713,6 @@ func _build_city() -> void:
 		var hz: float = float(h[1]) + float(h[3]) * 0.5
 		_house(kinds[i % 3], Vector2(hx, hz), _facing_yaw(String(h[4])))
 		i += 1
-	# 18 new scenery buildings (decorative only: no people, shops or inventory)
-	var walls := ["wall_cream_stucco", "wall_slate_siding", "wall_russet_brick", "wall_precast_blocks"]
-	var k := 0
-	for nb in NEW_BLDGS:
-		var cat: String = nb[7]
-		var wall: String = walls[k % 4]
-		var roof: String = cs if k % 2 == 0 else bz
-		if cat == "industrial":
-			wall = "wall_rust_corrugated"
-			roof = bz
-		elif cat == "civic":
-			wall = "wall_cream_stucco"
-		_building_ft(String(nb[1]), float(nb[2]), float(nb[3]), float(nb[4]), float(nb[5]), int(nb[6]), wall, roof, String(nb[9]), "", String(nb[8]))
-		k += 1
 
 # Parcel yards from the V10 plan: gravel parking and loading areas, grass parks and gardens.
 func _build_yards(parent: Node3D) -> void:
@@ -765,7 +776,7 @@ func _build_station() -> void:
 		pad.add_child(dm)
 	_label(pad, "SHIP & SHUTTLE STATION", Vector3(0.0, 4.6, -d * 0.5 - 1.0), 1.5, PI)
 	# terminal office on the north edge of the pad (2 stories max)
-	_building_ft("Station terminal", 445.0, 735.0, 120.0, 46.0, 1, "wall_slate_siding", "roof_charcoal_standing_seam", "S", "station_terminal", "shed")
+	_Arch.build(self, "11", 445.0, 735.0)
 	# shuttle stop shelter
 	var sh := Node3D.new()
 	sh.position = Vector3(w * 0.38, 0.0, d * 0.22)
@@ -810,7 +821,7 @@ func _build_farm() -> void:
 	_box(farm, local_ground(pp) + Vector3(0.0, 0.7, 0.0), Vector3(1.2, 1.4, 1.2), "painted_dark_steel")
 	_label(farm, "PUMP", local_ground(pp) + Vector3(0.0, 2.1, 0.0), 0.5)
 	# farm store: where the quad is parked. The quad is for sale here (buying it comes in the next stage).
-	var store := _building_ft("Farm store", -650.0, -385.0, 65.0, 45.0, 1, "wall_cream_stucco", "roof_bronze_corrugated", "S", "farm_store", "gable")
+	var store: Node3D = _Arch.build(self, "13", -650.0, -385.0)
 	var qp := Vector2(-525.0, -361.0)
 	_box(self, local_ground(qp) + Vector3(0.0, 0.05, 0.0), Vector3(90.0 * FT, 0.1, 48.0 * FT), "landing_pad_concrete")
 	var holder := Node3D.new()
@@ -864,7 +875,7 @@ func _build_cemetery() -> void:
 				_gravestone(cem, local_ground(p), int(gx / 12.0 + gy / 14.0) % 3, _rng.randf_range(-0.12, 0.12))
 			gy += 14.0
 		gx += 12.0
-	_building_ft("Chapel", -625.0, 185.0, 40.0, 60.0, 1, "wall_cream_stucco", "roof_charcoal_standing_seam", "E", "", "gable")
+	_Arch.build(self, "14", -625.0, 185.0)
 	# low stone border so the plot reads as a cemetery
 	var corners := [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y), a]
 	for i in 4:
