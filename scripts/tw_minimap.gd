@@ -214,7 +214,8 @@ func _fill() -> void:
 			if kind == "walk":
 				continue                                            # streets and alleys only
 			mv.lines.append([pts, float(r[0]) * 1.4, Color(0.5, 0.5, 0.55) if kind == "street" else Color(0.4, 0.4, 0.45)])
-		for k in _Interior.ENTER:                                  # only buildings with a person inside
+		var staffed: Array = _Interior.ENTER.keys() + ["07", "08", "09"]      # shops and offices, plus the refinery, clinic and Verdant office
+		for k in staffed:
 			var ap: Vector2 = _Pit.ARCH_POS[k]
 			var b: Dictionary = _Dat.BLD[k] if _Dat.BLD.has(k) else _Ext.BLD[k]
 			var sz := Vector2(float(b["w"]), float(b["d"]))

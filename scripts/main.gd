@@ -1402,7 +1402,7 @@ func map_spots() -> Array:
 		if _ship != null and _ship._pit != null:
 			out.append(["Landing pad", _ship._pit.ship_spot_ft()])
 			out.append(["Quad for sale", Vector2(-525.0, -361.0)])
-			for k in ["01", "02", "03", "04", "05", "06", "13", "V1", "T1", "T2", "H1", "B1", "B2", "R1"]:
+			for k in ["01", "02", "03", "04", "05", "06", "07", "08", "09", "13", "V1", "T1", "T2", "H1", "B1", "B2", "R1"]:
 				var ap: Vector2 = _ship._pit.ARCH_POS[k]
 				var b: Dictionary = _ArchData.BLD[k] if _ArchData.BLD.has(k) else _ArchExtra.BLD[k]
 				out.append([String(b["name"]), ap + Vector2(float(b["w"]), float(b["d"])) * 0.5])
