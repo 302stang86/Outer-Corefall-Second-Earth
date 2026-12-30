@@ -363,7 +363,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		if _painted != null and not _painted.missing.is_empty():
 			hud.toast("Painted pictures not found (%d). Close and reopen the Godot project so it imports them. L swaps looks." % _painted.missing.size(), 12.0)
 		else:
-			hud.toast("Test world: the real crater in the Painted Frontier look. L swaps painted / realistic, T changes the time of day, K tries shadow looks, F3 numbers, F4 speed test, F8 goes to the Patrol (E to fly), Esc menu.", 9.0)
+			hud.toast("Test world: the real crater in the Painted Frontier look. L swaps painted / realistic, T changes the time of day, K tries shadow looks, F3 numbers, F4 speed test, Esc menu.", 9.0)
 		return
 	hud.toast("Test pad: houses A, B, C, a shed and the repair shop on flat ground. F3 numbers, F4 speed test, Esc menu.", 8.0)
 
@@ -827,8 +827,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			var qr: bool = not bool(GameState.get_flag("quad_repaired"))
 			GameState.set_flag("quad_repaired", qr)
 			hud.toast("Test: quad " + ("repaired" if qr else "broken again"), 3.0)
-		elif event.keycode == KEY_F8 and GameState.test_play and _ship != null and not hud.dialogue_open and not _ship.busy:
-			_f8_to_patrol()
 		elif event.keycode == KEY_F6:
 			_on_test_jump("wreck")
 		elif event.keycode == KEY_F7:
@@ -1499,70 +1497,6 @@ func _on_test_jump(where: String) -> void:
 				_refresh_slots()
 				_update_objective()
 			_teleport(crater.shed_center + Vector3(0, 0, -6.5))
-
-# F8 (Test World): stand beside the Patrol. Each step is written straight to user://f8_debug.txt (opened and closed every time), so if the
-# game ever closes here the file shows the last step that ran.
-func _f8_dbg(t: String) -> void:
-	var path := "user://f8_debug.txt"
-	var f := FileAccess.open(path, FileAccess.READ_WRITE) if FileAccess.file_exists(path) else FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		return
-	f.seek_end()
-	f.store_line(t)
-	f.close()
-
-func _f8_to_patrol() -> void:
-	var sp: Node3D = _ship._ship
-	var base: Vector3 = sp.global_position
-	var yaw: float = sp.rotation.y
-	_f8_dbg("F8: ship at %s yaw %.2f, player at %s, ship is in %s" % [str(base), yaw, str(player.global_position), str(_ship.current)])
-	var target: Vector3 = base + Basis(Vector3.UP, yaw) * Vector3(3.4, 0.0, 0.6)
-	_f8_dbg("F8: target %s" % str(target))
-	if not (is_finite(target.x) and is_finite(target.y) and is_finite(target.z)):
-		hud.toast("The Patrol has no position yet.", 3.0)
-		return
-	# Load screen: fade to black, stop drawing the 3D world, move in short hops, let the area settle, then draw it again and fade back.
-	var layer := CanvasLayer.new()
-	layer.layer = 120
-	var veil := ColorRect.new()
-	veil.color = Color(0.02, 0.03, 0.05, 1.0)
-	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
-	veil.modulate.a = 0.0
-	layer.add_child(veil)
-	var lab := Label.new()
-	lab.text = "Traveling to the Patrol..."
-	lab.set_anchors_preset(Control.PRESET_CENTER)
-	lab.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	lab.grow_vertical = Control.GROW_DIRECTION_BOTH
-	lab.add_theme_font_size_override("font_size", 28)
-	veil.add_child(lab)
-	add_child(layer)
-	var tw := create_tween()
-	tw.tween_property(veil, "modulate:a", 1.0, 0.3)
-	await tw.finished
-	_f8_dbg("F8: screen is black")
-	get_viewport().disable_3d = true
-	await get_tree().create_timer(0.3).timeout
-	var start: Vector3 = player.global_position
-	var hops := 8
-	for i in range(1, hops + 1):
-		var step: Vector3 = start.lerp(target, float(i) / float(hops))
-		if i < hops:
-			step.y = maxf(start.y, target.y) + 6.0   # let gravity set it down on the real ground
-		_f8_dbg("F8: hop %d of %d to %s" % [i, hops, str(step)])
-		_teleport(step)
-		await get_tree().create_timer(0.35).timeout
-	_f8_dbg("F8: arrived at %s, settling" % str(player.global_position))
-	await get_tree().create_timer(1.0).timeout
-	_f8_dbg("F8: drawing the 3D world again")
-	get_viewport().disable_3d = false
-	await get_tree().create_timer(1.2).timeout
-	_f8_dbg("F8: first pictures drawn, fading back | draw calls %d, triangles %d, video mem %d MB" % [int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)])
-	var tw2 := create_tween()
-	tw2.tween_property(veil, "modulate:a", 0.0, 0.5)
-	await tw2.finished
-	layer.queue_free()
-	hud.toast("At the Patrol. Press E beside the cockpit.", 4.0)
 
 func _teleport(p: Vector3) -> void:
 	player.global_position = p + Vector3(0, 0.6, 0)
