@@ -180,4 +180,4 @@ static func controls_text() -> String:
 		return "Left stick  walk      Right stick  look      %s  run      %s  crouch      %s  jump\n%s  talk, search, open      %s  attack      %s  block\n%s and %s  change item      Start  pause menu      D-pad and A in menus" % [
 			pad_label("run"), pad_label("crouch"), pad_label("jump"), pad_label("pad_interact"), pad_label("pad_attack"),
 			pad_label("block"), pad_label("pad_prev"), pad_label("pad_next")]
-	return "W A S D  walk      Shift  run      Ctrl or C  crouch      Space  jump\nE (or click when a prompt shows)  talk, search, open\nLeft click  attack      Right click or Q  block\n1 to 6  quick slots      Esc  pause menu"
+	return "W A S D  walk      Shift  run      Ctrl or C  crouch      Space  jump\nE (or click when a prompt shows)  talk, search, open\nLeft click  attack      Right click or Q  block\n1 to 6  quick slots      Tab or I  inventory      Esc  pause menu"

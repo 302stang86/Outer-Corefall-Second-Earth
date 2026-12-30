@@ -394,10 +394,10 @@ func _closed() -> void:
 		main.call_deferred("_update_objective")      # "Get dressed" is done once the clothes are on
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_I or (event.keycode == KEY_TAB and not GameState.test_play)) and not get_tree().paused and main.inventory_test == null and _tutorial_done:
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_I or (event.keycode == KEY_TAB and not GameState.test_play)) and not get_tree().paused and main.inventory_test == null and _built:
 		get_viewport().set_input_as_handled()
 		open_screen(0)
-	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK and GameSettings.pad_mode and not get_tree().paused and main.inventory_test == null and _tutorial_done:
+	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK and GameSettings.pad_mode and not get_tree().paused and main.inventory_test == null and _built:
 		get_viewport().set_input_as_handled()
 		open_screen(0)
 
