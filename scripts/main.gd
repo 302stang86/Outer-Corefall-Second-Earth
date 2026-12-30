@@ -291,7 +291,6 @@ var _painted = null   # painted-look preview (Test World only); L swaps it on an
 var _gear = null
 var _guns = null
 const _Ship = preload("res://scripts/tw_ship.gd")
-const _Ebike = preload("res://scripts/tw_ebike.gd")
 const _WreckGraves = preload("res://scripts/tw_wreck_graves.gd")
 const _Side = preload("res://scripts/tw_side_quests.gd")
 const _Vendor = preload("res://scripts/tw_vendor.gd")
@@ -438,7 +437,6 @@ func _apply_world_upgrades() -> void:
 	_painted.fix_hull_overlaps(crater)
 	_ship_engine_colliders()
 	TwQuad.spawn(self, crater, player, crater.shela)   # Test World only: the drivable quad beside the shed
-	_Ebike.spawn_row(self, crater, player)             # six e-bikes near the quad, real game and Test World (stylized Dec 30)
 	TwWildlife.spawn(self, crater, player)             # Test World only: rabbits, deer, stray dogs and cats
 	TwNpcLife.spawn(self, crater, player)              # the survivors have chores, meet to talk, go home at night
 	if _ragdoll == null:
