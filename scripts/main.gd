@@ -1475,6 +1475,8 @@ func _process(delta: float) -> void:
 	if player.dead:
 		_death_timer -= delta
 		if _death_timer <= 0.0:
+			if _ship != null:
+				_ship.home()          # back to Vespera (also when the Patrol had flown to another crater)
 			player.respawn(crater.spawn_point)
 			hud.show_defeat(false)
 			_freeze(false)

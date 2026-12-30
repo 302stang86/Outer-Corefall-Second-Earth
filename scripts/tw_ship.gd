@@ -5,8 +5,8 @@ extends Node3D
 #
 # Which ship shows: the government Patrol until the flag "patrol_markings_removed" is set (that step of the story is not built yet; in the
 # Test World the map screen has a checkbox for it), then the player-modified civilian Patrol (Dusk Plum, markings removed).
-# Only Vespera Basin is built. A destination without a crater lands at a stand-in spot in this crater (see DESTS "standin").
-# When a crater is built, add "built": true and call main.load_crater(id) in _arrive().
+# Vespera Basin and the Orrery Pit are built. The Pit (tw_orrery_pit.gd) is a second world 20 km east of Vespera, made on first arrival (_enter);
+# the player's centre and limits switch with it. A destination with "standin": true and no crater lands at a stand-in spot in Vespera.
 
 const FT := 0.3048
 const _Map = preload("res://scripts/tw_ship_map.gd")
@@ -18,7 +18,7 @@ const ENTRY := Vector3(1.75, 1.0, 0.5)          # where the E prompt sits: starb
 # map: position on the map screen (0..1). land: where the ship parks, in feet, and its yaw (the nose points that way).
 const DESTS := [
 	{"id": "vespera", "name": "Vespera Basin", "act": "Act 1", "built": true, "map": Vector2(0.28, 0.58), "land_ft": Vector2(-738.0, -228.0), "yaw": -1.77},
-	{"id": "orrery", "name": "Orrery Pit", "act": "Act 2", "built": false, "standin": true, "map": Vector2(0.70, 0.36), "land_ft": Vector2(250.0, -250.0), "yaw": 0.6},
+	{"id": "orrery", "name": "Orrery Pit", "act": "Act 2", "built": true, "map": Vector2(0.70, 0.36), "land_ft": Vector2(0.0, 0.0), "yaw": 1.57},
 ]
 
 var main: Node
@@ -32,6 +32,7 @@ var _model: Node3D
 var _pivot: Node3D
 var _spot: Interactable
 var _civ := false
+var _pit: Node3D                # the Orrery Pit (tw_orrery_pit.gd), built the first time the Patrol lands there
 var _fade_layer: CanvasLayer
 var preview := false            # title-screen cutscene viewer: no map, no fade, no story flags, nothing kept
 signal preview_done
@@ -112,8 +113,43 @@ func _collision() -> void:
 func _park(id: String) -> void:
 	var d := _dest(id)
 	var ft: Vector2 = d["land_ft"]
-	_ship.global_position = crater.ground(ft)
+	if id == "orrery" and _pit != null:
+		ft = _pit.ship_spot_ft()
+	_ship.global_position = _ground(id, ft)
 	_ship.rotation = Vector3(0.0, float(d["yaw"]), 0.0)
+
+# Ground point (metres) for a spot in feet, in whichever crater the id names.
+func _ground(id: String, ft: Vector2) -> Vector3:
+	if id == "orrery" and _pit != null:
+		return _pit.ground(ft)
+	return crater.ground(ft)
+
+# After a defeat the player wakes up in Vespera: the Patrol goes back there too.
+func home() -> void:
+	if current == "vespera":
+		return
+	_enter("vespera")
+	current = "vespera"
+	_park("vespera")
+
+# Sets up the crater the Patrol is landing in: the Orrery Pit is built on first use; the player's centre and limits follow it.
+func _enter(id: String) -> void:
+	if id == "orrery":
+		if _pit == null:
+			_pit = load("res://scripts/tw_orrery_pit.gd").new()
+			main.add_child(_pit)
+			_pit.build(main)
+		player.origin_m = _pit.ORIGIN
+		player.wall_r_ft = _pit.RIM_R
+		player.floor_r_ft = _pit.FLOOR_R
+		player.oxy_r_ft = _pit.OXY_R
+		player.pocket_on = false
+	else:
+		player.origin_m = Vector3.ZERO
+		player.wall_r_ft = WorldData.WALL_RADIUS_FT
+		player.floor_r_ft = WorldData.FLOOR_RADIUS_FT
+		player.oxy_r_ft = WorldData.OXYGEN_LINE_FT
+		player.pocket_on = true
 
 func _dest(id: String) -> Dictionary:
 	for d in DESTS:
@@ -187,7 +223,7 @@ func play_preview(with_shela: bool, civ: bool) -> void:
 
 func _arrive(id: String, with_shela := true, force_civ := -1) -> void:
 	var d := _dest(id)
-	# a real crater would load here: main.load_crater(id) once more than one crater is built
+	_enter(id)
 	current = id
 	var want_civ := bool(GameState.get_flag("patrol_markings_removed")) if force_civ < 0 else bool(force_civ)
 	if want_civ != _civ or _model == null:
@@ -199,8 +235,8 @@ func _arrive(id: String, with_shela := true, force_civ := -1) -> void:
 	var side := Basis(Vector3.UP, ship_yaw)
 	var mc_pos: Vector3 = _ship.global_position + side * Vector3(3.2, 0.0, 0.9)
 	var sh_pos: Vector3 = _ship.global_position + side * Vector3(3.2, 0.0, -0.5)
-	mc_pos.y = crater.ground(Vector2(mc_pos.x, mc_pos.z) / FT).y + 0.3
-	sh_pos.y = crater.ground(Vector2(sh_pos.x, sh_pos.z) / FT).y + 0.3
+	mc_pos.y = _ground(id, (Vector2(mc_pos.x, mc_pos.z) - Vector2(player.origin_m.x, player.origin_m.z)) / FT).y + 0.3
+	sh_pos.y = _ground(id, (Vector2(sh_pos.x, sh_pos.z) - Vector2(player.origin_m.x, player.origin_m.z)) / FT).y + 0.3
 	player.global_position = mc_pos
 	player.velocity = Vector3.ZERO
 	player.yaw = ship_yaw                      # facing the way the nose points: the ship is on the player's left when the scene ends

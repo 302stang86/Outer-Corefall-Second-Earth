@@ -23,6 +23,12 @@ var stamina := WorldData.BASE_STAMINA
 var max_stamina := WorldData.BASE_STAMINA
 var oxygen := 1.0                      # 1.0 full, 0.0 empty
 var in_thin_air := false
+# Where the crater's centre is and how big it is. Vespera: the world origin. The Orrery Pit sets these when the Patrol lands there.
+var origin_m := Vector3.ZERO
+var wall_r_ft: float = WorldData.WALL_RADIUS_FT
+var floor_r_ft: float = WorldData.FLOOR_RADIUS_FT
+var oxy_r_ft: float = WorldData.OXYGEN_LINE_FT
+var pocket_on := true
 var in_pocket := false                 # the wreck's local thin-air pocket (never deadly)
 var crouching := false
 var riding: Node3D = null              # the Test World quad while the player is on it
@@ -214,8 +220,8 @@ func _climbable_wall() -> bool:
 			continue
 		# The crater wall itself cannot be climbed (design decision 2026-12-24); buildings and ordinary rock still can.
 		if col is Node and (col as Node).is_in_group("terrain"):
-			var flat := Vector2(global_position.x, global_position.z) / WorldData.FT
-			if flat.length() > WorldData.FLOOR_RADIUS_FT - 60.0:
+			var flat := Vector2(global_position.x - origin_m.x, global_position.z - origin_m.z) / WorldData.FT
+			if flat.length() > floor_r_ft - 60.0:
 				continue
 		_wall_normal = n
 		return true
@@ -347,11 +353,11 @@ func _physics_process(delta: float) -> void:
 	_shove_people()
 
 	# Rim limit: the top of the wall cannot be crossed.
-	var flat := Vector2(global_position.x, global_position.z) / WorldData.FT
-	if flat.length() > WorldData.WALL_RADIUS_FT - 4.0:
-		var back := flat.normalized() * (WorldData.WALL_RADIUS_FT - 4.0) * WorldData.FT
-		global_position.x = back.x
-		global_position.z = back.y
+	var flat := Vector2(global_position.x - origin_m.x, global_position.z - origin_m.z) / WorldData.FT
+	if flat.length() > wall_r_ft - 4.0:
+		var back := flat.normalized() * (wall_r_ft - 4.0) * WorldData.FT
+		global_position.x = origin_m.x + back.x
+		global_position.z = origin_m.z + back.y
 
 	# Face the way we move, or the aim while a gun is up.
 	if gun != null and gun.raised():
@@ -389,9 +395,9 @@ func _physics_process(delta: float) -> void:
 		gun.after_clips()
 
 func _update_oxygen(delta: float) -> void:
-	var flat := Vector2(global_position.x, global_position.z) / WorldData.FT
-	var rim_thin := flat.length() > WorldData.OXYGEN_LINE_FT
-	in_pocket = flat.distance_to(WorldData.WRECK_FT) < WorldData.WRECK_POCKET_RADIUS_FT
+	var flat := Vector2(global_position.x - origin_m.x, global_position.z - origin_m.z) / WorldData.FT
+	var rim_thin := flat.length() > oxy_r_ft
+	in_pocket = pocket_on and flat.distance_to(WorldData.WRECK_FT) < WorldData.WRECK_POCKET_RADIUS_FT
 	in_thin_air = rim_thin or in_pocket
 	if rim_thin:
 		oxygen = max(oxygen - delta / WorldData.OXYGEN_SECONDS, 0.0)
