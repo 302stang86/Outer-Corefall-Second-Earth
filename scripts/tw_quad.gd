@@ -206,10 +206,6 @@ func _ready() -> void:
 	_prompt.position = Vector3(0, 0.9, 0)
 	_prompt.on_interact = func(_p): board()
 	add_child(_prompt)
-	if GameState.test_play:
-		_audio = _QAudio.new()
-		add_child(_audio)
-		_audio.setup(self)
 
 # One headlight (night only, driver aboard), two tail lenses that brighten under braking, and a faint exhaust wisp.
 func _glow(n: Node, color: Color, energy: float) -> StandardMaterial3D:
@@ -715,6 +711,10 @@ func _physics_process(delta: float) -> void:
 		_bar.rotation.y = -_steer
 	for k in 2:
 		_dirt[k].emitting = _launch_t > 0.0 and _wg[2 + k]
+	if _audio == null and GameState.test_play:      # made here, not in _ready: the quad is built before the Test World flag is set
+		_audio = _QAudio.new()
+		add_child(_audio)
+		_audio.setup(self)
 	if _audio != null:
 		_audio.tick(delta, driver != null, throttle, lng, gspeed, 4 - lifted, a_slip, brake_amt > 0.3, _launch_t > 0.0, a_crate, lin.y, fwd.y)
 	# solid hits (read in _integrate_forces)
