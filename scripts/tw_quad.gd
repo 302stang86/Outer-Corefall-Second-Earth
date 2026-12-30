@@ -122,6 +122,8 @@ var _audio: Node3D = null
 static func is_locked() -> bool:
 	# Dec 29: the quad starts broken. The parts come from a quest in crater 2, which sets the flag quad_repaired.
 	# (Test World: F9 flips the flag so driving can still be tried.)
+	if GameState.test_play:
+		return false              # the Test World quad is always rideable: the parts quest does not apply there (Mitchell, Dec 29)
 	return not bool(GameState.get_flag("quad_repaired"))
 
 static func spawn(parent: Node, c: Crater, p: Player, s: Npc) -> TwQuad:
