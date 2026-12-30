@@ -6,6 +6,8 @@ extends RefCounted
 const FT := 0.3048
 const SPOTS := [Vector2(-34.0, 30.0), Vector2(-27.5, 31.5), Vector2(-21.0, 33.0)]
 const YAWS := [0.12, -0.05, 0.08]
+const _Paint = preload("res://scripts/tw_burn_paint.gd")
+const OFFSETS := [Vector3(0.0, 0.0, 0.0), Vector3(0.37, 0.61, 0.0), Vector3(0.72, 0.19, 0.0)]      # slides the soil picture so the three mounds do not look cloned
 
 static func build(crater: Crater) -> void:
 	for b in crater.covered_bodies:
@@ -23,4 +25,5 @@ static func build(crater: Crater) -> void:
 			m.position = crater.ground(p)
 			m.rotation.y = float(YAWS[i])
 			root.add_child(m)
+			_Paint.paint(m, {"grave_earth": "fresh_grave_soil"}, 1.0, false, Color(0.95, 0.93, 0.9), OFFSETS[i % 3])
 		i += 1

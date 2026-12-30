@@ -5,7 +5,7 @@ extends Node3D
 # Three things can be searched:
 #   the bedroom dresser (the photo, plus the Common ring), a footlocker where the living room table used to be (Common gloves),
 #   and a medical case in the back room. Container models come from the asset builder (CB-assetslow library/storage).
-# Nothing here is stylised yet: ChatGPT's handoff (docs/HANDOFF_STYLIZE_ACT1_BATCH2.md) lists what still needs the painted look.
+# Painted look: ChatGPT's burnt set (handoff/act1_painted_props, textures in assets/textures/test_world/act1_burned) via tw_burn_paint.gd. Not run in Godot yet.
 
 const FT := 0.3048
 const _RuinHomes = preload("res://scripts/tw_ruin_homes.gd")
@@ -15,6 +15,18 @@ const MEDCASE_TRY := [Vector3(-7.4, 0.0, 3.6), Vector3(-6.4, 0.0, 3.8), Vector3(
 const RING := "knotted_minimalist_rose_gold_ring"      # Common
 const GLOVES := "canvas_utility_work_gloves"           # Common
 const CHAR := Color(0.2, 0.18, 0.17)
+const _Paint = preload("res://scripts/tw_burn_paint.gd")
+# ChatGPT's painted burnt set (handoff/act1_painted_props). House material names come from the GLB; roles were matched by how each picture looks.
+const HOUSE_MAP := {"concrete": "burned_floor", "tile": "burned_floor", "brick": "burned_brick", "vinyl_a": "burned_plaster", "vinyl_b": "burned_plaster",
+	"plaster_in": "burned_plaster", "metal_gray": "burned_roof_metal", "metal_rust": "burned_rust_metal", "wood_gray": "burned_wood",
+	"fabric_a": "burned_fabric", "fabric_b": "burned_fabric",
+	"sideboard": "burned_wood", "sideboard2": "burned_wood", "cabinetHigh": "burned_wood", "cabinetLow": "burned_wood", "cabinetSink": "burned_wood",
+	"bookshelf": "burned_wood", "table3": "burned_wood", "table2": "burned_wood", "tableSmall2": "burned_wood", "tableSmall3": "burned_wood",
+	"chair4": "burned_wood", "bed3": "burned_fabric", "couchBig": "burned_fabric", "couchSmall": "burned_fabric"}
+const ROOF_MAP := {"metal_gray": "burned_roof_metal", "plaster_in": "burned_ceiling", "metal_rust": "burned_rust_metal"}
+const FOOT_MAP := {"w_brown": "burned_rust_metal", "w_dark": "burned_fabric", "darksteel": "burned_darksteel", "steel": "burned_roof_metal"}
+const CASE_MAP := {"slate": "burned_medical_slate", "trimorange": "burned_medical_trim", "ivory": "burned_medical_ivory", "darksteel": "burned_darksteel",
+	"steel": "burned_roof_metal", "gunmetal": "burned_darksteel", "black": "burned_darksteel"}
 
 var main: Node
 var crater: Crater
@@ -41,6 +53,7 @@ func build(homes: Array) -> void:
 	center = crater.ground(lot_ft)
 	_remove_old(home)
 	_shell()
+	_decals.call_deferred()
 	print("Burned house built at %.0f, %.0f ft" % [lot_ft.x, lot_ft.y])
 	_contents.call_deferred()
 
@@ -93,7 +106,7 @@ func _shell() -> void:
 		ModelUtil.soften_metal(roof)
 		roof.position = g
 		crater.add_child(roof)
-		_char(roof)
+		_char(roof, true)
 	var kd_a := 4.0
 	var kd_b := 5.5
 	var e := 10.0 * FT
@@ -119,22 +132,32 @@ func _shell() -> void:
 	crater._no_vis = prev
 	# no lights on purpose: the house is dark inside (the indoor zone keeps the daylight dimmed under the roof)
 
-# Burn look (placeholder until ChatGPT's painted burnt set is in): every surface turns charcoal, rough and dull.
-func _char(root: Node) -> void:
-	for n in root.find_children("*", "MeshInstance3D", true, false):
-		var mi := n as MeshInstance3D
-		if mi.mesh == null:
-			continue
-		for i in mi.mesh.get_surface_count():
-			var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
-			if src == null:
-				continue
-			var m := src.duplicate() as StandardMaterial3D
-			m.albedo_color = Color(m.albedo_color.r * CHAR.r * 1.8, m.albedo_color.g * CHAR.g * 1.8, m.albedo_color.b * CHAR.b * 1.8, m.albedo_color.a)
-			m.roughness = 1.0
-			m.metallic = 0.0
-			m.emission_enabled = false
-			mi.set_surface_override_material(i, m)
+# Burn look: ChatGPT's painted burnt maps by material name; anything not in the map (appliances, TV, lamp) keeps its own look, charred.
+func _char(root: Node, is_roof := false) -> void:
+	_Paint.paint(root, ROOF_MAP if is_roof else HOUSE_MAP, 0.0, true)
+
+# Ash, scorch halos, soot plumes and the charred door frame (projected decals, no new geometry). Positions are in metres from the house centre.
+func _decals() -> void:
+	var g := center
+	var w := 50.0 * FT
+	var d := 38.0 * FT
+	var ash := [Vector3(-3.0, 1.5, 0.0), Vector3(2.5, -1.0, 1.0), Vector3(-1.0, -3.0, 2.0), Vector3(5.5, 2.5, 3.0), Vector3(-5.5, 3.0, 4.0)]
+	for i in ash.size():
+		var a: Vector3 = ash[i]
+		_Paint.decal(self, "floor_ash", g + Vector3(a.x, 0.5, a.y), "down", Vector3(1.5 + 0.2 * (i % 3), 1.0, 1.5 + 0.2 * (i % 3)), float(a.z))
+	_Paint.decal(self, "scorch_halo", g + Vector3(0.5, 0.5, 2.5), "down", Vector3(1.2, 1.0, 1.2), 0.6)
+	_Paint.decal(self, "scorch_halo", g + DRESSER_AT + Vector3(0.6, -0.5, 0.0), "down", Vector3(1.1, 1.0, 1.1), 2.0)
+	var y := 1.5
+	var in_n := -d * 0.5 + 0.35
+	var in_s := d * 0.5 - 0.35
+	for x in [-4.0, 3.2]:
+		_Paint.decal(self, "wall_soot", g + Vector3(x, y, in_n), "n", Vector3(1.0, 0.7, 2.4))
+	for x in [-4.5, 4.0]:
+		_Paint.decal(self, "wall_soot", g + Vector3(x, y, in_s), "s", Vector3(1.0, 0.7, 2.4))
+	_Paint.decal(self, "wall_soot", g + Vector3(-w * 0.5 + 0.35, y, 1.5), "w", Vector3(1.0, 0.7, 2.4))
+	# charred frame around the open front doorway, outside and inside
+	_Paint.decal(self, "charred_doorframe", g + Vector3(0.0, 1.2, d * 0.5 + 0.3), "n", Vector3(2.0, 0.8, 2.5))
+	_Paint.decal(self, "charred_doorframe", g + Vector3(0.0, 1.2, d * 0.5 - 0.3), "s", Vector3(2.0, 0.8, 2.5))
 
 # ------------------------------------------------------------------ the three searchable containers
 func _contents() -> void:
@@ -146,10 +169,14 @@ func _contents() -> void:
 	gear.add_world_chest("Burned dresser", [RING], 6, "", center + DRESSER_AT + Vector3(0, 1.0, 0), 0.0, "Search the dresser", _dresser_opened)
 	# 2. a footlocker where the living room table used to stand: the gloves
 	var a := _free_spot(FOOTLOCKER_TRY)
-	gear.add_world_chest("Burned footlocker", [GLOVES], 6, "tw_storage_footlocker", a, 0.4, "Search the footlocker", _foot_opened)
+	var fl: Node3D = gear.add_world_chest("Burned footlocker", [GLOVES], 6, "tw_storage_footlocker", a, 0.4, "Search the footlocker", _foot_opened)
+	_Paint.paint(fl, FOOT_MAP, 2.5)
 	# 3. a medical case in the back room: supplies
 	var b := _free_spot(MEDCASE_TRY)
-	gear.add_world_chest("Burned medical case", [], 6, "tw_storage_medical_case", b, -0.3, "Search the medical case", _case_opened)
+	var mc: Node3D = gear.add_world_chest("Burned medical case", [], 6, "tw_storage_medical_case", b, -0.3, "Search the medical case", _case_opened)
+	_Paint.paint(mc, CASE_MAP, 3.0)
+	# faded red cross on the front face (+Z of the model), small and clear of the handles
+	_Paint.decal(mc, "medical_cross", mc.global_position + mc.global_transform.basis * Vector3(0.0, 0.2, 0.55), "n", Vector3(0.22, 0.3, 0.22))
 
 func _dresser_opened(_p) -> void:
 	if photo_taken:

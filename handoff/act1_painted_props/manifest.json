@@ -1,0 +1,307 @@
+{
+  "project": "Outer Corefall: Second Earth",
+  "scope": "Test World only",
+  "date": "2026-12-29",
+  "status": "art delivered; house material mapping provisional; model and in-engine install pending",
+  "files": [
+    {
+      "file": "MATERIAL_MAPPING.csv",
+      "bytes": 3341
+    },
+    {
+      "file": "READ_ME_FIRST.md",
+      "bytes": 8682
+    },
+    {
+      "file": "decals/act1_painted_charred_doorframe_v1.webp",
+      "bytes": 383334,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "repeat": false,
+      "alpha": "verified"
+    },
+    {
+      "file": "decals/act1_painted_floor_ash_v1.webp",
+      "bytes": 490598,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "repeat": false,
+      "alpha": "verified"
+    },
+    {
+      "file": "decals/act1_painted_medical_cross_v1.webp",
+      "bytes": 460404,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "repeat": false,
+      "alpha": "verified"
+    },
+    {
+      "file": "decals/act1_painted_scorch_halo_v1.webp",
+      "bytes": 697046,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "repeat": false,
+      "alpha": "verified"
+    },
+    {
+      "file": "decals/act1_painted_wall_soot_v1.webp",
+      "bytes": 604914,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "repeat": false,
+      "alpha": "verified"
+    },
+    {
+      "file": "icons/act1_painted_family_photo_icon_v1.webp",
+      "bytes": 244210,
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "repeat": false,
+      "alpha": "verified"
+    },
+    {
+      "file": "icons/act1_painted_rook_package_icon_v1.webp",
+      "bytes": 170568,
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "repeat": false,
+      "alpha": "verified"
+    },
+    {
+      "file": "reference/act1_painted_burned_decal_sheet_v1.webp",
+      "bytes": 2518550,
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "mode": "RGBA",
+      "repeat": false,
+      "alpha": "verified"
+    },
+    {
+      "file": "textures/act1_painted_burned_brick_v1.webp",
+      "bytes": 1522718,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_burned_ceiling_v1.webp",
+      "bytes": 1261374,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_burned_darksteel_v1.webp",
+      "bytes": 1204086,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_burned_fabric_v1.webp",
+      "bytes": 1487302,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_burned_floor_v1.webp",
+      "bytes": 1441596,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_burned_medical_ivory_v1.webp",
+      "bytes": 1370172,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_burned_medical_slate_v1.webp",
+      "bytes": 1424352,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_burned_medical_trim_v1.webp",
+      "bytes": 1346812,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_burned_plaster_v1.webp",
+      "bytes": 1270676,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_burned_roof_metal_v1.webp",
+      "bytes": 1265278,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_burned_rust_metal_v1.webp",
+      "bytes": 1208024,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_burned_wood_v1.webp",
+      "bytes": 1217756,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_family_photo_world_v1.webp",
+      "bytes": 980172,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "repeat": false,
+      "alpha": "verified"
+    },
+    {
+      "file": "textures/act1_painted_fresh_grave_soil_v1.webp",
+      "bytes": 1259078,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_scrap_rust_v1.webp",
+      "bytes": 1393722,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_shop_door_locked_v1.webp",
+      "bytes": 1379028,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    },
+    {
+      "file": "textures/act1_painted_shop_door_repaired_v1.webp",
+      "bytes": 1077800,
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "repeat": true,
+      "edge_match": "exact both axes",
+      "method": "mirrored source atlas crop"
+    }
+  ]
+}

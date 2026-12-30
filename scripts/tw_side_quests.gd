@@ -11,6 +11,7 @@ extends Node
 
 const FT := 0.3048
 const _BurnedHouse = preload("res://scripts/tw_burned_house.gd")
+const _BurnPaint = preload("res://scripts/tw_burn_paint.gd")
 const KEEPER_PATH := [Vector2(-285.0, -162.0), Vector2(-285.0, -205.0), Vector2(-285.0, -255.0), Vector2(-283.0, -300.0), Vector2(-270.0, -322.0)]
 const SCRAP_SPOTS := [Vector3(-8.0, 0.0, 6.5), Vector3(8.5, 0.0, 7.5), Vector3(0.5, 0.0, -9.5)]
 const SCRAP_NEEDED := 3
@@ -90,6 +91,7 @@ func _build_scrap() -> void:
 		var m := ModelUtil.spawn("fence_pile")
 		if m != null:
 			holder.add_child(m)
+			_BurnPaint.paint(m, {"low_wooden_wall": "scrap_rust"}, 1.0)
 		var spot := Interactable.new()
 		spot.prompt = "Pick through the scrap"
 		spot.one_shot = false

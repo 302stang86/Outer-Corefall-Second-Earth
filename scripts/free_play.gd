@@ -171,6 +171,9 @@ func _salvage(_p: Player, id: String) -> void:
 const SHOP_DOOR_X := 4.359      # front door center from the shop center, meters
 const SHOP_FRONT_Z := 5.029     # south wall plane from the shop center, meters
 const SHOP_DOOR_W := 1.1
+const _BurnPaint = preload("res://scripts/tw_burn_paint.gd")      # Test World only: ChatGPT's painted door (handoff/act1_painted_props)
+const SHOP_DOOR_LOCKED := {"metal_gray": "shop_door_locked", "metal_rust": "scrap_rust", "chrome": "burned_roof_metal", "steel_dark": "burned_darksteel"}
+const SHOP_DOOR_REPAIRED := {"metal_gray": "shop_door_repaired"}
 var _shop_hinge: Node3D
 var _shop_door_body: StaticBody3D
 var _shop_lights: Array = []
@@ -191,6 +194,8 @@ func _build_repair_shop() -> void:
 	var leaf := ModelUtil.spawn("bld_shop_door")
 	if leaf != null:
 		_shop_hinge.add_child(leaf)
+		if GameState.test_play:      # ChatGPT's painted door (locked state; unlock_shop swaps in the repaired one)
+			_BurnPaint.paint(leaf, SHOP_DOOR_LOCKED)
 	else:
 		_blk(_shop_hinge, Vector3(SHOP_DOOR_W * 0.5, 1.1, 0.0), Vector3(SHOP_DOOR_W, 2.15, 0.05), Color(0.3, 0.32, 0.34), false)
 	_shop_door_body = StaticBody3D.new()
@@ -223,6 +228,8 @@ func unlock_shop() -> void:
 	if shop_unlocked:
 		return
 	shop_unlocked = true
+	if GameState.test_play and _shop_hinge != null and _shop_hinge.get_child_count() > 0:
+		_BurnPaint.paint(_shop_hinge.get_child(0), SHOP_DOOR_REPAIRED)
 	for l in _shop_lights:
 		if is_instance_valid(l):
 			(l as OmniLight3D).visible = true

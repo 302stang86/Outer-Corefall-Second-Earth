@@ -771,3 +771,13 @@ In-game jumps (E at the Patrol) still bring Shela along; an MC-alone in-game jum
 
 ## 2026-12-29 - Claude: the updated opening is the real opening
 - Mitchell: put the updated intro scene in the real game. main.gd `_start_opening()` now sets ShuttleInterior.new_look = true, so a real New Game plays the same opening as the Test World preview (Stage 2 shuttle textures, Batch B outside pictures, Batch C grade and fonts, Batch D sound and music, fire, crew in game clothes, mouths following the subtitles). `_opening_done()` turns new_look off again. Voices are still off (VOICES_ON false in opening_scene.gd). The Shela dialogue changes were already in the real game (dialogue files are shared). NOT run in Godot; the real game now depends on files that were preview-only (assets/textures/shuttle, assets/audio/opening, assets/fonts/opening_batch_c, handoff batches), which are in GitHub but unconfirmed on the PC.
+
+## 2026-12-29 - Claude: ChatGPT's painted Act 1 props installed (TEST WORLD ONLY)
+- Package Outer_Corefall_Act1_Painted_Props_Claude_Handoff_v1.zip: SHA256 all OK, copied to handoff/act1_painted_props/. 16 repeating maps, 5 decals, 2 icons, 1 photo world texture, in assets/textures/test_world/act1_burned/.
+- New scripts/tw_burn_paint.gd: swaps the picture on a model's materials by material name (duplicates onto the mesh instance, originals untouched) and places projected Decal nodes.
+- Burned house (tw_burned_house.gd): walls/floor/roof/furniture painted by role (HOUSE_MAP, ROOF_MAP; roles matched by how each house texture looks, NOT verified in engine); unmapped appliances stay charcoal. 14 decals: 5 floor ash, 2 scorch halos, 5 wall soot, charred door frame outside and inside. Decal positions are guesses (window positions unknown); tune in engine.
+- Footlocker and medical case painted (FOOT_MAP, CASE_MAP, triplanar); faded red cross decal on the case's +Z face.
+- Fresh graves (tw_wreck_graves.gd): fresh soil, triplanar (mounds have no UVs), shifted per mound.
+- Shop door (free_play.gd): locked texture at build, repaired texture in unlock_shop(). The model has no chain/padlock mesh, so none was painted. Scrap piles (tw_side_quests.gd): rust texture, triplanar; the mesh is wood-shaped, may need a metal pile.
+- Not installed: family photo / Rook package icons (the Test World inventory screen has no key item display) and the photo world texture (the photo is a key item, no world pickup). Files are in the texture folder.
+- NOT run in Godot. Mitchell has not approved the look yet: nothing goes to the real game.

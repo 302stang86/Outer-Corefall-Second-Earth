@@ -1,0 +1,34 @@
+asset,material_or_role,texture,verified_material,notes
+bld_shela_house.glb,exterior wall,act1_painted_burned_brick_v1.webp,no,Provisional use on masonry exterior
+bld_shela_house.glb,interior wall,act1_painted_burned_plaster_v1.webp,no,Provisional map by surface role
+bld_shela_house.glb,floor,act1_painted_burned_floor_v1.webp,no,Provisional verify existing floor type
+bld_shela_house.glb,ceiling,act1_painted_burned_ceiling_v1.webp,no,Provisional map by role
+bld_shela_house.glb,roof and metal siding,act1_painted_burned_roof_metal_v1.webp,no,Only metal surfaces
+bld_shela_house.glb,trim metal,act1_painted_burned_darksteel_v1.webp,no,Map by original material
+bld_shela_house.glb,furniture and dresser wood,act1_painted_burned_wood_v1.webp,no,Retain furniture geometry
+bld_shela_house.glb,furniture fabric,act1_painted_burned_fabric_v1.webp,no,Retain furniture geometry
+bld_shela_roof.glb,metal_gray,act1_painted_burned_roof_metal_v1.webp,yes,Roof shell
+bld_shela_roof.glb,plaster_in,act1_painted_burned_ceiling_v1.webp,yes,Ceiling underside
+bld_shela_roof.glb,metal_rust,act1_painted_burned_rust_metal_v1.webp,yes,Existing metal details
+tw_storage_footlocker.glb,w_brown,act1_painted_burned_rust_metal_v1.webp,yes,Body and lid look scorched metal
+tw_storage_footlocker.glb,w_dark,act1_painted_burned_fabric_v1.webp,yes,Body and lid trim verify in scene
+tw_storage_footlocker.glb,darksteel,act1_painted_burned_darksteel_v1.webp,yes,Corners handles and latches
+tw_storage_footlocker.glb,steel,act1_painted_burned_roof_metal_v1.webp,yes,Hardware
+tw_storage_footlocker.glb,hole,existing unchanged,yes,Keep black recess
+tw_storage_medical_case.glb,slate,act1_painted_burned_medical_slate_v1.webp,yes,Badge slate
+tw_storage_medical_case.glb,trimorange,act1_painted_burned_medical_trim_v1.webp,yes,Scorched orange trim
+tw_storage_medical_case.glb,ivory,act1_painted_burned_medical_ivory_v1.webp,yes,Body feet lid
+tw_storage_medical_case.glb,darksteel,act1_painted_burned_darksteel_v1.webp,yes,Metal fittings
+tw_storage_medical_case.glb,steel,act1_painted_burned_roof_metal_v1.webp,yes,Metal fittings
+tw_storage_medical_case.glb,gunmetal,act1_painted_burned_darksteel_v1.webp,yes,Latch
+tw_storage_medical_case.glb,black,act1_painted_burned_darksteel_v1.webp,yes,Black lid area tint darker if needed
+tw_storage_medical_case.glb,hole,existing unchanged,yes,Keep black recess
+tw_storage_medical_case.glb,badge face,act1_painted_medical_cross_v1.webp,yes,Overlay on existing badge as appropriate
+tw_grave_mound_a/b/c_v1.glb,turned soil,act1_painted_fresh_grave_soil_v1.webp,no,Map surface by local GLB and vary UV
+bld_shop_door.glb,metal_gray locked,act1_painted_shop_door_locked_v1.webp,yes,Instance state
+bld_shop_door.glb,metal_gray repaired,act1_painted_shop_door_repaired_v1.webp,yes,Instance state
+bld_shop_door.glb,metal_rust,act1_painted_scrap_rust_v1.webp,yes,Rust in locked state and reduce after repair
+bld_shop_door.glb,chrome,act1_painted_burned_roof_metal_v1.webp,yes,Hardware tune finish
+bld_shop_door.glb,steel_dark,act1_painted_burned_darksteel_v1.webp,yes,Hardware
+chain and padlock,metal,act1_painted_scrap_rust_v1.webp,no,Existing mesh only; cut removal via Claude quest logic
+fence_pile.glb,low_wooden_wall,act1_painted_scrap_rust_v1.webp,yes,Existing pile is wood-shaped; verify plausible metal or report replacement mesh needed
