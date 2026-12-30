@@ -711,7 +711,7 @@ func _physics_process(delta: float) -> void:
 		_bar.rotation.y = -_steer
 	for k in 2:
 		_dirt[k].emitting = _launch_t > 0.0 and _wg[2 + k]
-	if _audio == null and GameState.test_play:      # made here, not in _ready: the quad is built before the Test World flag is set
+	if _audio == null:      # made here, not in _ready (the quad is built before the Test World flag is set); same sounds in the real game
 		_audio = _QAudio.new()
 		add_child(_audio)
 		_audio.setup(self)
