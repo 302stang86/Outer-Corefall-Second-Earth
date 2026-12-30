@@ -108,6 +108,25 @@
   }
  ],
  "scenes": {
+  "orrery_rental": [
+   {
+    "s": "Shela",
+    "t": "We might want to rent a ride while we're here."
+   },
+   {
+    "s": "You",
+    "t": "I don't have any GP2..."
+   },
+   {
+    "s": "Shela",
+    "t": "I got you this time.",
+    "action": "ORRERY_GP2"
+   },
+   {
+    "s": "Shela",
+    "t": "Follow me."
+   }
+  ],
   "intro": [
    {
     "s": "Shela",

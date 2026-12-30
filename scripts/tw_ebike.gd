@@ -61,13 +61,19 @@ var _tail_mat: StandardMaterial3D
 var _hl: SpotLight3D
 var _layers := [2, 1]
 var _boarded_at := 0
+var ground_fn := Callable()     # (x, z in world metres) -> ground height; empty in Vespera (the crater's own terrain)
+var surface_fn := Callable()    # (x, z) -> "gravel" | "grass" | "dirt" for the tyre sound; empty in Vespera
+var gate_fn := Callable()       # returns true when this bike may be ridden (Orrery rental); empty = always
 
-static func spawn(parent: Node, c: Crater, p: Player, color: String, at: Vector3, yaw: float) -> TwEbike:
+static func spawn(parent: Node, c: Crater, p: Player, color: String, at: Vector3, yaw: float, ground := Callable(), surface := Callable(), gate := Callable()) -> TwEbike:
 	var b := TwEbike.new()
 	b.crater = c
 	b.player = p
 	b.color_name = color
-	at.y = c.terrain.height_at(at.x, at.z) + 0.05
+	b.ground_fn = ground
+	b.surface_fn = surface
+	b.gate_fn = gate
+	at.y = b._h(at.x, at.z) + 0.05
 	b.position = at
 	b.rotation.y = yaw
 	parent.add_child(b)
@@ -81,6 +87,18 @@ static func spawn_row(parent: Node, c: Crater, p: Player) -> Array[TwEbike]:
 		out.append(spawn(parent, c, p, n, c.shed_center + Vector3(7.0 + 1.3 * i, 0.0, 9.5), 0.0))
 		i += 1
 	return out
+
+func _h(x: float, z: float) -> float:
+	if ground_fn.is_valid():
+		return float(ground_fn.call(x, z))
+	return crater.terrain.height_at(x, z)
+
+func _surface(x: float, z: float) -> String:
+	if surface_fn.is_valid():
+		return String(surface_fn.call(x, z))
+	if crater.terrain.on_path(Vector2(x, z) / WorldData.FT):
+		return "gravel"
+	return "grass" if crater.terrain.grass_ok(x, z) else "dirt"
 
 func _ready() -> void:
 	collision_layer = 1
@@ -217,6 +235,11 @@ func _skeleton(model: Node) -> Skeleton3D:
 func board() -> void:
 	if driver != null or player == null or player.dead or player.riding != null or _seat == null:
 		return
+	if gate_fn.is_valid() and not bool(gate_fn.call()):
+		var sc0 := get_tree().current_scene
+		if sc0 != null and sc0.has_method("_say"):
+			sc0._say("These e-bikes are for rent. Ask Rhett at the vehicle rental.", 4.0)
+		return
 	driver = player
 	player.riding = self
 	_boarded_at = Engine.get_physics_frames()
@@ -270,7 +293,7 @@ func dismount() -> void:
 	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.8, p + Vector3.UP * 0.8, 1, [get_rid()])
 	if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
 		p = global_position - side * 1.0
-	p.y = maxf(crater.terrain.height_at(p.x, p.z), global_position.y) + 0.1
+	p.y = maxf(_h(p.x, p.z), global_position.y) + 0.1
 	player.global_position = p
 	player.velocity = Vector3.ZERO
 	var h: Node3D = player.model_holder
@@ -359,8 +382,8 @@ func _physics_process(delta: float) -> void:
 		_lamps(true, _braking)
 		if _hl != null:
 			_hl.visible = _is_dark()
-	if global_position.y < crater.terrain.height_at(global_position.x, global_position.z) - 3.0:
-		global_position.y = crater.terrain.height_at(global_position.x, global_position.z) + 0.3
+	if global_position.y < _h(global_position.x, global_position.z) - 3.0:
+		global_position.y = _h(global_position.x, global_position.z) + 0.3
 		velocity = Vector3.ZERO
 
 # Pitch to the ground under the two wheels, lean into turns, turn the bars and roll the wheels.
@@ -412,10 +435,7 @@ func _sound(delta: float) -> void:
 		_ground_t = 0.25
 		var x := global_position.x
 		var z := global_position.z
-		if crater.terrain.on_path(Vector2(x, z) / WorldData.FT):
-			_ground = "gravel"
-		else:
-			_ground = "grass" if crater.terrain.grass_ok(x, z) else "dirt"
+		_ground = _surface(x, z)
 	var roll := clampf((v - STILL) / 4.0, 0.0, 1.0) if is_on_floor() else 0.0
 	for n in _tires:
 		_surf[n] = move_toward(float(_surf[n]), 1.0 if n == _ground else 0.0, delta * 4.0)

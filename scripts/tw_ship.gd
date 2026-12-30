@@ -33,6 +33,7 @@ var _pivot: Node3D
 var _spot: Interactable
 var _civ := false
 var _pit: Node3D                # the Orrery Pit (tw_orrery_pit.gd), built the first time the Patrol lands there
+var _rental = null              # the Pit's e-bike rental and first-visit scene (tw_orrery_rental.gd)
 var _fade_layer: CanvasLayer
 var preview := false            # title-screen cutscene viewer: no map, no fade, no story flags, nothing kept
 signal preview_done
@@ -135,11 +136,17 @@ func home() -> void:
 # Sets up the crater the Patrol is landing in: the Orrery Pit is built on first use; the player's centre and limits follow it.
 func _enter(id: String) -> void:
 	main.clear_dest_mark()          # the map mark belongs to the crater it was set in
+	if _rental != null:
+		_rental.reset()             # a rental ends when the player leaves, and starts over on return
 	if id == "orrery":
 		if _pit == null:
 			_pit = load("res://scripts/tw_orrery_pit.gd").new()
 			main.add_child(_pit)
 			_pit.build(main)
+			_rental = load("res://scripts/tw_orrery_rental.gd").new()
+			_rental.name = "Rental"
+			_pit.add_child(_rental)
+			_rental.setup(main, _pit)
 		player.origin_m = _pit.ORIGIN
 		player.wall_r_ft = _pit.RIM_R
 		player.floor_r_ft = _pit.FLOOR_R
@@ -279,3 +286,5 @@ func _arrive(id: String, with_shela := true, force_civ := -1) -> void:
 	main.hud.game_hud.visible = true
 	player.frozen = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if id == "orrery" and _rental != null:
+		_rental.call_deferred("on_landed")      # first visit only: Shela suggests renting a ride

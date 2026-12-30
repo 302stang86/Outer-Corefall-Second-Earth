@@ -22,8 +22,8 @@ const ENTER := {
 	"05": {"who": "Cal Dunmore", "file": "hollis", "kind": "diner", "profile": "diner", "pal": "food", "islands": false, "line": ""},
 	"06": {"who": "Owen", "file": "tobias", "kind": "shop", "profile": "jake", "pal": "tools", "islands": true, "line": ""},
 	"13": {"who": "Nell Harker", "file": "wren", "kind": "shop", "profile": "farm", "pal": "farm", "islands": false, "line": ""},
-	"V1": {"who": "Rhett Okafor", "file": "cade", "kind": "lobby", "profile": "", "pal": "keys", "islands": false,
-		"line": "Vehicle rental opens soon. The fleet is still on its way out here."},
+	"V1": {"who": "Rhett Okafor", "file": "cade", "kind": "lobby", "profile": "", "pal": "keys", "islands": false, "rental": true,
+		"line": "Vehicle rental. Ask me about an e-bike."},
 	"T1": {"who": "Winnie Park", "file": "brenna", "kind": "lobby", "profile": "", "pal": "docs", "islands": false,
 		"line": "Town hall. Records, permits and notices. Nothing needs filing today."},
 	"T2": {"who": "Eli Voss", "file": "hollis", "kind": "lobby", "profile": "", "pal": "mail", "islands": false,
@@ -82,6 +82,43 @@ func _process(delta: float) -> void:
 			s["room"] = null
 
 # ------------------------------------------------------------------ helpers
+# A spot inside or outside a registered building, in world metres. a_off: feet along the front wall from the middle of the wall
+# (positive = toward the viewer's right); d: feet inward from the front wall (negative = outside). Zero vector when the id is unknown.
+func spot_world(id: String, a_off: float, d: float) -> Vector3:
+	for s in specs:
+		if String(s["id"]) != id:
+			continue
+		var b: Dictionary = s["b"]
+		var holder: Node3D = s["holder"]
+		var side := String(b["front"])
+		var w := float(b["w"])
+		var dp := float(b["d"])
+		var c := {"side": side, "hw": w * 0.5, "hd": dp * 0.5}
+		var lf := w if (side == "N" or side == "S") else dp
+		return holder.to_global(_bpos(c, lf * 0.5 + a_off, d, 0.0))
+	return Vector3.ZERO
+
+# The middle of the doorway, d feet in from the front wall (negative = outside). Zero vector when the id is unknown.
+func door_world(id: String, d: float) -> Vector3:
+	for s in specs:
+		if String(s["id"]) != id:
+			continue
+		var b: Dictionary = s["b"]
+		var holder: Node3D = s["holder"]
+		var door: Array = s["door"]
+		var c := {"side": String(b["front"]), "hw": float(b["w"]) * 0.5, "hd": float(b["d"]) * 0.5}
+		return holder.to_global(_bpos(c, float(door[3]) + float(door[5]) * 0.5, d, 0.0))
+	return Vector3.ZERO
+
+# Depth of a registered building's room in feet, front wall to back wall (0 when unknown).
+func depth_ft(id: String) -> float:
+	for s in specs:
+		if String(s["id"]) == id:
+			var b: Dictionary = s["b"]
+			var side := String(b["front"])
+			return float(b["d"]) if (side == "N" or side == "S") else float(b["w"])
+	return 0.0
+
 func _bpos(c: Dictionary, a: float, d: float, y: float) -> Vector3:
 	var hw: float = c["hw"]
 	var hd: float = c["hd"]
@@ -217,7 +254,12 @@ func _keeper(c: Dictionary, spec: Dictionary, a: float, d: float, talk_a: float,
 	var main = pit.get("main")
 	var prof := String(spec["profile"])
 	var line := String(spec["line"])
-	if prof != "":
+	if bool(spec.get("rental", false)):
+		var rn = pit.get_node_or_null("Rental")
+		it.on_interact = func(_p):
+			if rn != null:
+				rn.call("talk", who)
+	elif prof != "":
 		it.on_interact = func(_p): _Vendor.open(main, main.get("player"), who, prof)
 	else:
 		it.on_interact = func(_p): main.call("_say", "%s: %s" % [who, line], 6.0)

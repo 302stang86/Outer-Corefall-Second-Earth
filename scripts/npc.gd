@@ -48,6 +48,7 @@ var _ride_stuck := 0.0
 var _ride_replans := 0
 var _ride_bad: Array[Vector3] = []
 var follow_target: Player             # companion mode: walks after this player
+var route_speed := 0.0               # when above 0, a one-time route (walk_route) is walked at this speed (m/s) instead of the stroll
 var in_talk := false                 # true during a conversation: stops walking
 var face_rig: Node = null                # FaceRig, only when the character was exported from Character Studio with expressions
 var _talk_t := 0.0                   # seconds of speech left for the line on screen
@@ -418,7 +419,7 @@ func _physics_process(delta: float) -> void:
 			life_arrived = true
 	elif target == null and (not wander_points.is_empty() or not route.is_empty()) and not hostile:
 		move = _wander_step(delta)
-		speed = WANDER_SPEED
+		speed = route_speed if (route_speed > 0.0 and not route.is_empty()) else WANDER_SPEED
 	velocity.x = move.x * speed
 	velocity.z = move.z * speed
 	if speed > 0.1:
