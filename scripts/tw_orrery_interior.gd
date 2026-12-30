@@ -14,13 +14,13 @@ const FREE_M := 135.0
 
 # who (display name), file (character model), kind, profile (shop stock, "" for talk only), line (what they say when there is nothing to sell), goods palette
 const ENTER := {
-	"01": {"who": "Marla Quinn", "file": "wren", "kind": "shop", "profile": "market", "pal": "food", "islands": true, "line": ""},
+	"01": {"who": "Gideon Pell", "file": "wren", "kind": "shop", "profile": "market", "pal": "food", "islands": true, "line": ""},
 	"02": {"who": "Dag Holloway", "file": "cade", "kind": "shop", "profile": "weapons", "pal": "metal", "islands": false, "line": ""},
-	"03": {"who": "Ozzie Pratt", "file": "tobias", "kind": "shop", "profile": "pawn", "pal": "junk", "islands": false, "line": ""},
+	"03": {"who": "Tamsin Vale", "file": "tobias", "kind": "shop", "profile": "pawn", "pal": "junk", "islands": false, "line": ""},
 	"04": {"who": "Lenora Hask", "file": "brenna", "kind": "lobby", "profile": "", "pal": "keys", "islands": false,
 		"line": "Welcome to the Inn. The rooms upstairs are not ready for guests yet. Come back soon."},
 	"05": {"who": "Cal Dunmore", "file": "hollis", "kind": "diner", "profile": "diner", "pal": "food", "islands": false, "line": ""},
-	"06": {"who": "Jake Morrow", "file": "tobias", "kind": "shop", "profile": "jake", "pal": "tools", "islands": true, "line": ""},
+	"06": {"who": "Owen", "file": "tobias", "kind": "shop", "profile": "jake", "pal": "tools", "islands": true, "line": ""},
 	"13": {"who": "Nell Harker", "file": "wren", "kind": "shop", "profile": "farm", "pal": "farm", "islands": false, "line": ""},
 	"V1": {"who": "Rhett Okafor", "file": "cade", "kind": "lobby", "profile": "", "pal": "keys", "islands": false,
 		"line": "Vehicle rental opens soon. The fleet is still on its way out here."},
@@ -28,7 +28,7 @@ const ENTER := {
 		"line": "Town hall. Records, permits and notices. Nothing needs filing today."},
 	"T2": {"who": "Eli Voss", "file": "hollis", "kind": "lobby", "profile": "", "pal": "mail", "islands": false,
 		"line": "Post office. No mail has come through the shuttle yet, but I will hold anything with your name on it."},
-	"H1": {"who": "Gus Brandt", "file": "tobias", "kind": "shop", "profile": "hardware", "pal": "hardware", "islands": true, "line": ""},
+	"H1": {"who": "Ilya Brandt", "file": "tobias", "kind": "shop", "profile": "hardware", "pal": "hardware", "islands": true, "line": ""},
 	"B1": {"who": "Iris Calder", "file": "wren", "kind": "diner", "profile": "", "pal": "bottles", "islands": false,
 		"line": "The bar is not open for business yet. Pull up a stool anyway."},
 	"B2": {"who": "Tess Larkin", "file": "brenna", "kind": "shop", "profile": "bakery", "pal": "bread", "islands": false, "line": ""},
