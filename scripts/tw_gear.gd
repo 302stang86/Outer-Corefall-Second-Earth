@@ -435,13 +435,14 @@ func dress() -> void:
 		for m in n.find_children("*", "MeshInstance3D", true, false):
 			if not m.visible or m.mesh == null or m.mesh.get_surface_count() == 0:
 				continue
-			if m.skin != null:
-				var too_big := m.skin.get_bind_count() > sk.get_bone_count()
-				for bi in m.skin.get_bind_count():
-					if m.skin.get_bind_bone(bi) >= sk.get_bone_count():
+			var msk: Skin = m.skin
+			if msk != null:
+				var too_big: bool = msk.get_bind_count() > sk.get_bone_count()
+				for bi in msk.get_bind_count():
+					if msk.get_bind_bone(bi) >= sk.get_bone_count():
 						too_big = true
 				if too_big:
-					print("dress: skipped %s, its skin has %d binds but the body has %d bones" % [m.name, m.skin.get_bind_count(), sk.get_bone_count()])
+					print("dress: skipped %s, its skin has %d binds but the body has %d bones" % [m.name, msk.get_bind_count(), sk.get_bone_count()])
 					continue
 			var c := MeshInstance3D.new()
 			c.set_meta("gear", true)
