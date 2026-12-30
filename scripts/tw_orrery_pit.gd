@@ -8,6 +8,9 @@ extends Node3D
 
 const FT := 0.3048
 const _Arch = preload("res://scripts/tw_orrery_arch.gd")
+const _Ground = preload("res://scripts/tw_orrery_ground.gd")
+const _Dat = preload("res://scripts/tw_orrery_arch_data.gd")
+const _Ext = preload("res://scripts/tw_orrery_arch_data_extra.gd")
 const ORIGIN := Vector3(20000.0, 0.0, 0.0)
 const S := 5.5
 const CX := 473.0
@@ -40,6 +43,9 @@ var _mats := {}
 var _rng := RandomNumberGenerator.new()
 var _house_scenes := {}
 var quad_spot: Interactable
+var _ground: RefCounted           # painted ground masks (tw_orrery_ground.gd)
+var _ground_mi: MeshInstance3D
+var _wall_terrain: Node
 
 static func _f(x: float, y: float) -> Vector2:
 	return Vector2((x - CX) * S, (y - CY) * S)
@@ -83,6 +89,13 @@ const ARCH_POS := {
 	"I1": Vector2(1040.0, 125.0),
 	"I2": Vector2(415.0, 480.0),
 	"C5": Vector2(-65.0, 35.0),
+	"V1": Vector2(600.0, 733.0),
+	"T1": Vector2(625.0, -350.0),
+	"T2": Vector2(480.0, -338.0),
+	"H1": Vector2(735.0, -343.0),
+	"B1": Vector2(830.0, -338.0),
+	"B2": Vector2(-380.0, -236.0),
+	"R1": Vector2(-300.0, -236.0),
 }
 # ---- V10 city plan data (feet, X east, Z south; buildings: min corner, width along X, depth along Z)
 const NEW_BLDGS := [
@@ -175,7 +188,7 @@ func _h_ft(x: float, z: float) -> float:
 	var r := Vector2(x, z).length()
 	var k := smoothstep(FLOOR_R, RIM_R, r)
 	var rise := k * 300.0 + maxf(r - RIM_R, 0.0) * 0.8
-	var amp := 1.4 * smoothstep(1700.0, 2100.0, r) + 0.35
+	var amp := 1.4 * smoothstep(1500.0, 2100.0, r)      # flat floor: the city, pad and farm sit on level ground
 	return rise + _noise.get_noise_2d(x * 0.9, z * 0.9) * amp
 
 func height_at(x_m: float, z_m: float) -> float:
@@ -210,6 +223,9 @@ func build(m: Node) -> void:
 	_noise.frequency = 0.01
 	_rng.seed = 4412
 	_build_terrain()
+	_ground = _Ground.new(HALF)
+	_ground.clip_c = _f(CITY_C.x, CITY_C.y)
+	_ground.clip_r = Vector2(CITY_A * S, CITY_B * S)
 	_build_roads()
 	_build_city_wall()
 	_build_city()
@@ -219,6 +235,8 @@ func build(m: Node) -> void:
 	_build_mine()
 	_build_outside()
 	_build_rings()
+	_build_wall()
+	_finish_ground()
 
 func _build_terrain() -> void:
 	heights.resize(GRID * GRID)
@@ -273,6 +291,7 @@ func _build_terrain() -> void:
 	mesh.surface_set_material(0, mat)
 	var mi := MeshInstance3D.new()
 	mi.name = "Ground"
+	_ground_mi = mi
 	mi.mesh = mesh
 	add_child(mi)
 	var body := StaticBody3D.new()
@@ -401,6 +420,18 @@ func _label(parent: Node3D, text: String, pos: Vector3, size := 0.9, yaw := 0.0)
 
 # A flat ribbon laid on the ground along a line of sketch points.
 func _ribbon(pts: Array, width_ft: float, mat_id: String, lift: float, parent: Node3D = null) -> void:
+	var layer := -1
+	match mat_id:
+		"city_asphalt": layer = _Ground.ASPHALT
+		"sidewalk": layer = _Ground.SIDEWALK
+		"gravel_path": layer = _Ground.GRAVEL
+		"landing_pad_concrete": layer = _Ground.CONCRETE
+		"dirt_track": layer = _Ground.DIRT
+		"tilled_crops": layer = _Ground.TILLED
+		"cemetery_grass_stone": layer = _Ground.LAWN
+	if layer >= 0 and _ground != null:
+		_ground.capsule(pts, width_ft, layer)      # painted into the ground, not laid on top of it
+		return
 	var verts := PackedVector3Array()
 	var idx := PackedInt32Array()
 	var hw := width_ft * 0.5 * FT
@@ -466,24 +497,19 @@ func _build_roads() -> void:
 	_ribbon(_fp([Vector2(300, 313), Vector2(230, 330), Vector2(168, 352)]), 22.0, GRAVEL, 0.05, roads)                          # west gate road
 	_ribbon(_fp([Vector2(756, 352), Vector2(835, 352), Vector2(870, 350)]), 16.0, DIRT, 0.05, roads)                             # east road
 	_ribbon(_fp([Vector2(535, 572), Vector2(528, 640), Vector2(520, 690)]), 22.0, GRAVEL, 0.05, roads)                          # south road
-	# city streets from the V10 plan (centrelines in feet)
+	# city streets from the V10 plan (centrelines in feet): sidewalks first, then the roadway over them
+	for rd in ROADS:
+		if String(rd[2]) == "street":
+			_ground.capsule(rd[1], float(rd[0]) + 12.0, _Ground.SIDEWALK, true)
 	for rd in ROADS:
 		var wd: float = float(rd[0])
 		var line: Array = rd[1]
 		var kind: String = rd[2]
-		var mid := PAVED if kind == "street" else GRAVEL
+		var mid := PAVED if kind == "street" else ("sidewalk" if kind == "walk" else GRAVEL)
 		_ribbon(line, wd, mid, 0.07 if kind == "street" else 0.06, roads)
-	# central square
-	var sq := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 32.0 * FT
-	cyl.bottom_radius = cyl.top_radius
-	cyl.height = 0.2
-	cyl.material = _tmat("landing_pad_concrete")
-	sq.mesh = cyl
+	# central square (painted)
 	var sp := _f(583.0, 311.0)
-	sq.position = Vector3(sp.x * FT, height_at(sp.x * FT, sp.y * FT) + 0.04, sp.y * FT)
-	roads.add_child(sq)
+	_ground.disc(sp, 32.0, _Ground.CONCRETE)
 	_build_yards(roads)
 	# mine road gravel + path to the depot
 	_ribbon(_fp([Vector2(240, 555), Vector2(235, 590)]), 22.0, GRAVEL, 0.05, roads)
@@ -721,15 +747,18 @@ func _build_yards(parent: Node3D) -> void:
 		var kind: String = yd[5]
 		if kind == "reserved" or kind == "pad" or nm == "Quad display":
 			continue
-		var mid := "cemetery_grass_stone" if kind == "park" else "gravel_path"
 		var x0: float = float(yd[1])
 		var z0: float = float(yd[2])
 		var w: float = float(yd[3])
 		var d: float = float(yd[4])
-		var z := z0 + 6.0
-		while z < z0 + d:
-			_ribbon([Vector2(x0, z), Vector2(x0 + w, z)], 12.0, mid, 0.05, parent)
-			z += 11.0
+		# parks stay lawn (the city's base ground); the working yards are painted
+		var layer := _Ground.GRAVEL
+		if nm in ["Clinic parking", "Diner parking", "Repair apron"]:
+			layer = _Ground.ASPHALT
+		elif nm == "Office courtyard":
+			layer = _Ground.SIDEWALK
+		if kind != "park":
+			_ground.rect(x0, z0, w, d, layer)
 		if nm == "Community park":
 			var pc := Vector2(x0 + w * 0.5, z0 + d * 0.5)
 			var pg := local_ground(pc)
@@ -757,7 +786,7 @@ func _build_station() -> void:
 	add_child(pad)
 	var w := absf(b.x - a.x) * FT
 	var d := absf(b.y - a.y) * FT
-	_box(pad, Vector3(0.0, 0.05, 0.0), Vector3(w, 0.2, d), "landing_pad_concrete")
+	_ground.rect(a.x, a.y, b.x - a.x, b.y - a.y, _Ground.CONCRETE)      # the pad is painted ground, level with the street
 	# landing pad markings: the Patrol parks in the west half, the shuttle stops in the east half
 	var decal := _tex("res://assets/textures/orrery/orrery_landing_pad_markings_v1.webp")
 	if decal != null:
@@ -772,9 +801,9 @@ func _build_station() -> void:
 		qd.material = dmat
 		dm.mesh = qd
 		dm.rotation.x = -PI * 0.5
-		dm.position = Vector3(-w * 0.25, 0.17, 0.0)
+		dm.position = Vector3(-w * 0.25, 0.04, 0.0)
 		pad.add_child(dm)
-	_label(pad, "SHIP & SHUTTLE STATION", Vector3(0.0, 4.6, -d * 0.5 - 1.0), 1.5, PI)
+	_label(pad, "SHIP & SHUTTLE STATION", Vector3(0.0, 3.4, -d * 0.5 + 0.5), 1.0, 0.0)    # Test World stand-in until the painted sign exists
 	# terminal office on the north edge of the pad (2 stories max)
 	_Arch.build(self, "11", 445.0, 735.0)
 	# shuttle stop shelter
@@ -801,11 +830,7 @@ func _build_farm() -> void:
 	farm.name = "Farm"
 	add_child(farm)
 	_rng.seed = 7
-	var z := a.y + 14.0
-	while z < b.y - 10.0:
-		var row: Array = [Vector2(a.x + 12.0, z), Vector2(b.x - 12.0, z)]
-		_ribbon(row, 15.0, "tilled_crops", 0.05, farm)
-		z += 16.0
+	_ground.rect(a.x + 8.0, a.y + 8.0, b.x - a.x - 16.0, b.y - a.y - 16.0, _Ground.TILLED)
 	# fence around the plot (posts and rails from the existing fence pieces would come with the stylize pass)
 	var corners := [Vector2(a.x, a.y), Vector2(b.x, a.y), Vector2(b.x, b.y), Vector2(a.x, b.y), Vector2(a.x, a.y)]
 	for i in 4:
@@ -823,7 +848,7 @@ func _build_farm() -> void:
 	# farm store: where the quad is parked. The quad is for sale here (buying it comes in the next stage).
 	var store: Node3D = _Arch.build(self, "13", -650.0, -385.0)
 	var qp := Vector2(-525.0, -361.0)
-	_box(self, local_ground(qp) + Vector3(0.0, 0.05, 0.0), Vector3(90.0 * FT, 0.1, 48.0 * FT), "landing_pad_concrete")
+	_ground.rect(qp.x - 45.0, qp.y - 24.0, 90.0, 48.0, _Ground.CONCRETE)
 	var holder := Node3D.new()
 	holder.name = "QuadForSale"
 	holder.position = local_ground(qp)
@@ -832,7 +857,6 @@ func _build_farm() -> void:
 	var quad := ModelUtil.spawn("tw_quad_bike")
 	if quad != null:
 		holder.add_child(quad)
-	_box(holder, Vector3(0.0, 0.06, 0.0), Vector3(3.2, 0.12, 2.2), "landing_pad_concrete")
 	_label(store, "QUAD FOR SALE", Vector3(0.0, 2.2, (45.0 * 0.5 * FT) + 1.6), 0.6)
 	quad_spot = Interactable.new()
 	quad_spot.prompt = "Look at the quad"
@@ -864,6 +888,7 @@ func _build_cemetery() -> void:
 	var cem := Node3D.new()
 	cem.name = "Cemetery"
 	add_child(cem)
+	_ground.rect(a.x, a.y, b.x - a.x, b.y - a.y, _Ground.CEMETERY)
 	_ribbon(_fp([Vector2(392, 341), Vector2(392, 437)]), 12.0, GRAVEL, 0.05, cem)
 	_ribbon(_fp([Vector2(350, 400), Vector2(422, 400)]), 10.0, GRAVEL, 0.05, cem)
 	var gx := 354.0
@@ -895,15 +920,7 @@ func _build_mine() -> void:
 	mine.position = local_ground(c)
 	add_child(mine)
 	var rr := 38.0 * S * 0.55 * FT
-	var disc := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = rr
-	cyl.bottom_radius = rr
-	cyl.height = 0.12
-	cyl.material = _tmat("mine_rock")
-	disc.mesh = cyl
-	disc.position = Vector3(0.0, 0.05, 0.0)
-	mine.add_child(disc)
+	_ground.disc(c, rr / FT, _Ground.DIRT)
 	# rocky mound with a dark mouth
 	for i in 14:
 		var t := TAU * float(i) / 14.0
@@ -973,7 +990,7 @@ func _build_outside() -> void:
 			n += 1
 	# research plot (north-west, outside the wall) and sample fields (south-east)
 	var rp := (_f(172.0, 198.0) + _f(218.0, 232.0)) * 0.5
-	_box(self, local_ground(rp) + Vector3(0.0, 0.08, 0.0), Vector3(46.0 * S * FT, 0.16, 34.0 * S * FT), "tilled_crops")
+	_ground.rect(rp.x - 23.0 * S, rp.y - 17.0 * S, 46.0 * S, 34.0 * S, _Ground.TILLED)
 	_sign(self, "research_plot_a", local_ground(rp) + Vector3(0.0, 2.0, 0.0), 2.6)
 	var sf := (_f(585.0, 560.0) + _f(695.0, 625.0)) * 0.5
 	_sign(self, "sample_a1", local_ground(sf) + Vector3(0.0, 2.0, 0.0), 2.6)
@@ -1027,22 +1044,7 @@ func _build_props() -> void:
 	var props := Node3D.new()
 	props.name = "Props"
 	add_child(props)
-	# lamp posts along Main Street (north kerb) and the two long north-south streets (scenery; the post heads only glow faintly)
-	var lamp_pts: Array = []
-	var x := -820.0
-	while x < 1360.0:
-		lamp_pts.append(Vector2(x, -290.0))
-		x += 140.0
-	var z := -980.0
-	while z < 700.0:
-		lamp_pts.append(Vector2(-172.0, z))
-		lamp_pts.append(Vector2(362.0, z))
-		z += 200.0
-	for lp in lamp_pts:
-		var g := local_ground(lp as Vector2)
-		_cyl(props, g + Vector3(0.0, 1.7, 0.0), 0.07, 3.4, "painted_dark_steel")
-		_box(props, g + Vector3(0.35, 3.4, 0.0), Vector3(0.8, 0.07, 0.07), "painted_dark_steel")
-		_box(props, g + Vector3(0.7, 3.33, 0.0), Vector3(0.3, 0.2, 0.3), Color(0.9, 0.7, 0.35), 0.0, 0.4, 0.5)
+	_build_streetlights(props)
 	# benches around the central square and the station
 	for bp in [Vector2(560, -300), Vector2(650, -300), Vector2(560, -232), Vector2(650, -232), Vector2(470, 700), Vector2(560, 730)]:
 		var bg := local_ground(bp as Vector2)
@@ -1075,3 +1077,140 @@ func _build_props() -> void:
 	_cyl(props, fg + Vector3(0.0, 1.6, 0.0), 0.55, 2.6, "city_wall_stone_steel")
 	_cyl(props, fg + Vector3(0.0, 3.1, 0.0), 0.85, 0.4, "orrery_tarnished_steel")
 
+
+# ------------------------------------------------------------------ street lights (city streets only, on the sidewalk, MultiMesh)
+func _footprints() -> Array:
+	var out: Array = []
+	for k in ARCH_POS:
+		var ap: Vector2 = ARCH_POS[k]
+		var bd: Dictionary = _Dat.BLD[k] if _Dat.BLD.has(k) else _Ext.BLD[k]
+		out.append(Rect2(ap, Vector2(float(bd["w"]), float(bd["d"]))))
+	for h in HOUSES:
+		out.append(Rect2(Vector2(float(h[0]), float(h[1])), Vector2(float(h[2]), float(h[3]))))
+	for y in YARDS:
+		if String(y[5]) == "pad":
+			out.append(Rect2(Vector2(float(y[1]), float(y[2])), Vector2(float(y[3]), float(y[4]))))
+	return out
+
+func _build_streetlights(parent: Node3D) -> void:
+	var feet := _footprints()
+	var cc := _f(CITY_C.x, CITY_C.y)
+	var cr := Vector2(CITY_A * S, CITY_B * S)
+	var spots: Array = []      # [pos ft, unit direction toward the street]
+	for rd in ROADS:
+		if String(rd[2]) != "street":
+			continue
+		var wd: float = float(rd[0])
+		var pts: Array = rd[1]
+		var side := 1.0
+		for i in pts.size() - 1:
+			var a: Vector2 = pts[i]
+			var b: Vector2 = pts[i + 1]
+			var seg := a.distance_to(b)
+			var dir := (b - a) / maxf(seg, 0.01)
+			var nrm := Vector2(-dir.y, dir.x)
+			var t := 24.0
+			while t < seg - 20.0:
+				var c := a + dir * t
+				var lp_ft := c + nrm * side * (wd * 0.5 + 3.0)
+				side = -side
+				t += 75.0
+				if ((lp_ft - cc) / cr).length() > 0.93:
+					continue
+				var ok := true
+				for fr in feet:
+					if (fr as Rect2).grow(3.0).has_point(lp_ft):
+						ok = false
+						break
+				if not ok:
+					continue
+				for sp in spots:
+					if (sp[0] as Vector2).distance_to(lp_ft) < 30.0:
+						ok = false
+						break
+				if ok:
+					spots.append([lp_ft, -nrm * (side * -1.0)])
+	if spots.is_empty():
+		return
+	var steel := _tmat("painted_dark_steel")
+	var glow := _mat(Color(1.0, 0.86, 0.5), 0.4, 1.4)
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.06
+	pole.bottom_radius = 0.1
+	pole.height = 4.8
+	pole.material = steel
+	var arm := BoxMesh.new()
+	arm.size = Vector3(1.1, 0.07, 0.07)
+	arm.material = steel
+	var head := BoxMesh.new()
+	head.size = Vector3(0.5, 0.14, 0.3)
+	head.material = glow
+	var parts := [[pole, Vector3(0.0, 2.4, 0.0)], [arm, Vector3(0.55, 4.76, 0.0)], [head, Vector3(1.0, 4.66, 0.0)]]
+	for pr in parts:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = pr[0]
+		mm.instance_count = spots.size()
+		for i in spots.size():
+			var v: Vector2 = spots[i][1]
+			var g := local_ground(spots[i][0])
+			var bs := Basis(Vector3.UP, atan2(-v.y, v.x))
+			mm.set_instance_transform(i, Transform3D(bs, g) * Transform3D(Basis(), pr[1]))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		parent.add_child(mmi)
+
+# ------------------------------------------------------------------ crater wall (the same painted wall as Vespera) and the finished ground
+func _build_wall() -> void:
+	if main == null:
+		return
+	var tt: Node = load("res://scripts/tw_pit_terrain.gd").new()
+	tt.set("pit", self)
+	add_child(tt)
+	_wall_terrain = tt
+	var saved_c: Vector2 = CraterWall.foot_centre_m
+	var saved_r: float = CraterWall.foot_r_m
+	var saved_mats: Array = CraterWall._mats.duplicate()
+	var wall := CraterWall.new()
+	wall.name = "PitCraterWall"
+	main.add_child(wall)       # world coordinates: the wall shader measures from the crater centre
+	wall.build(tt as Terrain, Vector2(ORIGIN.x, ORIGIN.z) / FT, FLOOR_R - 20.0, RIM_R, 9302)
+	var fresh: Array = CraterWall._mats.duplicate()
+	CraterWall.foot_centre_m = saved_c          # Vespera's wall-foot blend and night glow stay as they were
+	CraterWall.foot_r_m = saved_r
+	CraterWall._mats = saved_mats + fresh
+	var pl = main.get("_painted")
+	if pl != null and pl.painted_on:
+		for m in fresh:
+			pl._paint_wall(m)
+
+func _ground_tex(ids: Array) -> Texture2D:
+	for id in ids:
+		var t := _tex("res://assets/textures/orrery/orrery_painted_%s_basecolor_v1.webp" % String(id))
+		if t != null:
+			return t
+	return null
+
+func _finish_ground() -> void:
+	if _ground_mi == null or _ground == null:
+		return
+	var tx: Array = _ground.textures()
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/orrery_ground.gdshader")
+	sm.set_shader_parameter("mask_a", tx[0])
+	sm.set_shader_parameter("mask_b", tx[1])
+	# ChatGPT's new tiles (sidewalk_paving, lawn_wellkept) are used when they exist; otherwise the closest existing tile stands in
+	var map := {
+		"t_soil": ["crater_floor_soil"], "t_asph": ["city_asphalt"], "t_walk": ["sidewalk_paving", "landing_pad_concrete"],
+		"t_gravel": ["gravel_path"], "t_pad": ["landing_pad_concrete"], "t_dirt": ["dirt_track"], "t_till": ["tilled_crops"],
+		"t_cem": ["cemetery_grass_stone"], "t_lawn": ["lawn_wellkept", "cemetery_grass_stone"]}
+	for k in map:
+		var t := _ground_tex(map[k])
+		if t != null:
+			sm.set_shader_parameter(k, t)
+	sm.set_shader_parameter("half_m", HALF * FT)
+	var cc := _f(CITY_C.x, CITY_C.y) * FT
+	sm.set_shader_parameter("city_c_m", cc)
+	sm.set_shader_parameter("city_r_m", Vector2(CITY_A * S, CITY_B * S) * FT)
+	_ground_mi.mesh.surface_set_material(0, sm)
+	_ground = null

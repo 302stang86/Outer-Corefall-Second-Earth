@@ -275,6 +275,7 @@ const _Levels = preload("res://scripts/tw_levels.gd")
 const _QuestLog = preload("res://scripts/tw_quest_log.gd")
 const _MiniMap = preload("res://scripts/tw_minimap.gd")
 const _ArchData = preload("res://scripts/tw_orrery_arch_data.gd")
+const _ArchExtra = preload("res://scripts/tw_orrery_arch_data_extra.gd")
 const QUEST_XP := {"black_box": 150, "making_do": 250, "photo": 60, "package": 60, "package_fight": 30, "shop": 120}      # experience for finishing a quest (placeholders)
 const _Gear = preload("res://scripts/tw_gear.gd")
 const _Guns = preload("res://scripts/tw_guns.gd")
@@ -1398,9 +1399,9 @@ func map_spots() -> Array:
 	if player.origin_m.x > 1000.0:
 		if _ship != null and _ship._pit != null:
 			out.append(["Landing pad", _ship._pit.ship_spot_ft()])
-			for k in ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "13", "14"]:
+			for k in ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "13", "14", "V1", "T1", "T2", "H1", "B1", "B2", "R1"]:
 				var ap: Vector2 = _ship._pit.ARCH_POS[k]
-				var b: Dictionary = _ArchData.BLD[k]
+				var b: Dictionary = _ArchData.BLD[k] if _ArchData.BLD.has(k) else _ArchExtra.BLD[k]
 				out.append([String(b["name"]), ap + Vector2(float(b["w"]), float(b["d"])) * 0.5])
 	else:
 		out.append(["Shela's house", WorldData.SHELA_HOUSE_FT])

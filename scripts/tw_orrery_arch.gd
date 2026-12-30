@@ -5,10 +5,12 @@ extends RefCounted
 # Everything is feet in the data (X east, Z south, Y up) and metres in the engine. One mesh per material per building keeps draw calls low.
 
 const _D = preload("res://scripts/tw_orrery_arch_data.gd")
+const _X = preload("res://scripts/tw_orrery_arch_data_extra.gd")
 const FT := 0.3048
 const T_WALL := 0.6
 const SIGNS := {"01": "market", "02": "weapons_shop", "03": "pawn_shop", "04": "inn", "05": "diner", "06": "jakes_repairs", "07": "refinery",
-	"08": "clinic", "09": "verdant_office", "10": "farm_gate_house", "11": "station_terminal", "13": "farm_store"}
+	"08": "clinic", "09": "verdant_office", "10": "farm_gate_house", "11": "station_terminal", "13": "farm_store",
+	"V1": "vehicle_rental", "T1": "town_hall", "T2": "post_office", "H1": "hardware_store", "B1": "bar", "B2": "bakery", "R1": "diner_two"}
 
 class Buf:
 	var v := PackedVector3Array()
@@ -112,9 +114,13 @@ static func _roof_h(b: Dictionary, hw: float, hd: float, x: float, z: float) -> 
 	return h + 2.0
 
 static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
-	if not _D.BLD.has(id):
+	var b: Dictionary
+	if _D.BLD.has(id):
+		b = _D.BLD[id]
+	elif _X.BLD.has(id):
+		b = _X.BLD[id]
+	else:
 		return null
-	var b: Dictionary = _D.BLD[id]
 	var W: float = float(b["w"])
 	var Dp: float = float(b["d"])
 	var hw := W * 0.5
@@ -140,6 +146,9 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 		var L: float = W if (side == "N" or side == "S") else Dp
 		var ops: Array = []
 		for o in _D.OPENINGS:
+			if o[0] == id and o[1] == side:
+				ops.append(o)
+		for o in _X.OPENINGS:
 			if o[0] == id and o[1] == side:
 				ops.append(o)
 		var cuts: Array = [0.0, L]
@@ -268,7 +277,8 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 		hc.shape = hull
 		body.add_child(hc)
 	# --- details
-	for d in _D.DETAILS:
+	var all_details: Array = _D.DETAILS + _X.DETAILS
+	for d in all_details:
 		if d[0] != id:
 			continue
 		var side: String = d[1]
@@ -292,7 +302,12 @@ static func build(pit, id: String, min_x: float, min_z: float) -> Node3D:
 				if SIGNS.has(id):
 					var um := x0 + w * 0.5
 					var pos := _sb_pos(side, hw, hd, um, base + hh * 0.5, -0.2)
-					pit.call("_sign", holder, String(SIGNS[id]), pos * FT, w * FT, _yaw_out(side))
+					var sid := String(SIGNS[id])
+					if ResourceLoader.exists("res://assets/textures/orrery/signs/orrery_%s_sign_v1.webp" % sid):
+						pit.call("_sign", holder, sid, pos * FT, w * FT, _yaw_out(side))
+					else:
+						# no painted sign yet (ChatGPT handoff): a floating Test World label stands in
+						pit.call("_label", holder, String(b["name"]), pos * FT + Vector3(0.0, 0.0, 0.0), 0.5, _yaw_out(side))
 			"awning", "steel canopy", "porch canopy", "balcony deck":
 				_sb(bufs, frame if typ != "awning" else accent, side, hw, hd, x0, x0 + w, base, base + maxf(hh, 0.3), -pr, 0.0)
 				if typ == "steel canopy" or typ == "porch canopy":

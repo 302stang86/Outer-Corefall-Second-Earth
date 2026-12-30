@@ -7,6 +7,7 @@ const FT := 0.3048
 const GREEN := Color(0.3, 1.0, 0.45)
 const _Pit = preload("res://scripts/tw_orrery_pit.gd")
 const _Dat = preload("res://scripts/tw_orrery_arch_data.gd")
+const _Ext = preload("res://scripts/tw_orrery_arch_data_extra.gd")
 
 var main: Node
 var player: Player
@@ -165,7 +166,7 @@ func _fill() -> void:
 			mv.lines.append([pts, float(r[0]) * 1.4, Color(0.5, 0.5, 0.55) if kind == "street" else Color(0.42, 0.36, 0.28)])
 		for k in _Pit.ARCH_POS:
 			var ap: Vector2 = _Pit.ARCH_POS[k]
-			var b: Dictionary = _Dat.BLD[k]
+			var b: Dictionary = _Dat.BLD[k] if _Dat.BLD.has(k) else _Ext.BLD[k]
 			var sz := Vector2(float(b["w"]), float(b["d"]))
 			mv.rects.append([ap + sz * 0.5, sz * 1.5, Color(0.65, 0.5, 0.35)])
 		for h in _Pit.HOUSES:
