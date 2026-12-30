@@ -819,3 +819,6 @@ In-game jumps (E at the Patrol) still bring Shela along; an MC-alone in-game jum
 - NOT done, waiting for Mitchell: the handling and crash rework in CLAUDE_HANDOFF_EBIKE_v1.md (suspension, wheelies, ejection and ragdoll, righting a fallen bike, speedometer, level-of-detail models).
 - Decisions made and why: ChatGPT's note says "Test World only"; Mitchell's standing rule (Dec 29) is that stylized props go into the real game, so the bikes are in it. To undo: remove the _Ebike.spawn_row line from _apply_world_upgrades.
 - Anything the next AI must not change: material name "Accent" and the bike node names.
+
+## 2026-12-30 - Claude: e-bike rental rules written down (nothing built)
+- Rules and open questions: docs/HANDOFF_EBIKE_RENTAL.md. Waiting for Mitchell to answer before building.
