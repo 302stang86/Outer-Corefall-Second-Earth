@@ -317,7 +317,7 @@ func _melee_step() -> void:
 			_mpose = null
 	if _mpose != null and is_instance_valid(_mpose):
 		_mpose.held = node
-		_mpose.active = node != null and not out
+		_mpose.active = node != null and not out and not stowed
 		_mpose.both = MELEE.has(player.weapon_name) and MELEE[player.weapon_name][2]
 		_mpose.swinging = player.attack_cooldown > 0.12
 	if player.attack_cooldown > _swing_was + 0.2 and node != null:
@@ -448,12 +448,18 @@ static func _tidy(m: Node3D) -> void:
 			if mat.emission_enabled:
 				mat.emission_energy_multiplier = 1.0
 
+var stowed := false                    # true while the player rides: the gun stays "out" in the data but is not drawn and does not pose the arms
+
+func set_stowed(b: bool) -> void:
+	stowed = b
+	_apply_show()
+
 func _apply_show() -> void:
 	for g in _models:
 		if is_instance_valid(_models[g]):
-			_models[g].visible = g == cur and out and not scoped
+			_models[g].visible = g == cur and out and not scoped and not stowed
 	if is_instance_valid(_pose):
-		_pose.active = out
+		_pose.active = out and not stowed
 
 func _part(n: String) -> Node3D:
 	return _models[cur].find_child(n, true, false) as Node3D if _models.has(cur) else null

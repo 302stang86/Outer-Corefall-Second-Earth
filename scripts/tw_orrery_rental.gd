@@ -38,6 +38,8 @@ var _sb = null                           # the bike Shela is riding or walking t
 var _rt := 0.0
 var _rpl := 0
 var _last_pb = null
+var _last_ridden = null                  # the last bike the player rode before the current one
+var _pref = null                         # a bike the player just left: Shela takes it, she does not go looking for another
 
 # Lets TwPath ask the Pit for ground height in world metres.
 class _PitGround:
@@ -94,6 +96,8 @@ func reset() -> void:
 	_rs = "foot"
 	_sb = null
 	_last_pb = null
+	_last_ridden = null
+	_pref = null
 	var pts: Array = trail["pts"]
 	trail["first"] = int(trail["first"]) + pts.size()
 	pts.clear()
@@ -223,6 +227,9 @@ func _ride_tick() -> void:
 	var pb = pr if (pr != null and bikes.has(pr)) else null
 	if pb != _last_pb:
 		if pb != null:
+			if _last_ridden != null and _last_ridden != pb and is_instance_valid(_last_ridden):
+				_pref = _last_ridden     # the player swapped bikes: the one they left is Shela's
+			_last_ridden = pb
 			_tidy(pb)                    # the player took a different bike: the others go back to the shop
 		if _rs == "toBike":
 			_cancel_walk(shela)
@@ -232,12 +239,19 @@ func _ride_tick() -> void:
 		"foot":
 			if pb == null:
 				return
-			var nb = _nearest_free(shela.global_position, pb)
+			var nb = _pref if (_pref != null and is_instance_valid(_pref) and _pref != pb and _pref.npc == null and _pref.driver == null) else _nearest_free(shela.global_position, pb)
 			if nb == null:
 				return
 			_sb = nb
 			_rpl = 0
-			if _flat(shela.global_position, pp) > CATCH_M:
+			if nb == _pref:
+				# the bike the player just stepped off: she hops straight on, no running about
+				_pref = null
+				if _flat(shela.global_position, nb.global_position) > 6.0:
+					shela.global_position = nb.global_position - nb.global_transform.basis.x * 1.0 + Vector3(0.0, 0.3, 0.0)
+				nb.board_npc(shela)
+				_rs = "riding"
+			elif _flat(shela.global_position, pp) > CATCH_M:
 				_place_behind(nb, pb)
 				nb.board_npc(shela)
 				_rs = "riding"
@@ -301,7 +315,7 @@ func _nearest_free(from: Vector3, skip):
 func _tidy(pb) -> void:
 	for i in bikes.size():
 		var b = bikes[i]
-		if b == pb or not is_instance_valid(b) or b.npc != null or b.driver != null:
+		if b == pb or b == _pref or not is_instance_valid(b) or b.npc != null or b.driver != null:
 			continue
 		_return_home(i)
 

@@ -12,7 +12,8 @@ var foot_r: Callable
 var lean := 0.3           # forward lean of the spine, radians
 var knee_out := 0.45      # how far the knees point outward
 var elbow_out := 0.5
-const NECK_SHORT := 0.6
+const NECK_SHORT := 0.45
+const SHOULDER_FWD := 0.22        # radians: each collar bone swings forward so the shoulders sit over the chest, not back behind it
 var _bones := {}
 
 func _bone(n: String) -> int:
@@ -98,13 +99,15 @@ func _process_modification() -> void:
 	_rotate_bone("Spine", Basis(Vector3.RIGHT, lean * 0.10))
 	_rotate_bone("Chest", Basis(Vector3.RIGHT, lean * 0.06))
 	if _bone("Neck") >= 0:
-		_rotate_bone("Neck", Basis(Vector3.RIGHT, -lean * 0.85))
+		_rotate_bone("Neck", Basis(Vector3.RIGHT, -lean * 0.95))
 		# The model's neck is long, so seated forward it still looks stretched: shorten it while riding (the head is scaled back up by the
 		# same amount so it keeps its size). Reset when the pose is removed.
 		_set_neck_scale(NECK_SHORT)
 	for side in [["L", 1.0, foot_l, hand_l], ["R", -1.0, foot_r, hand_r]]:
 		var s: String = side[0]
 		var sg: float = side[1]
+		if _bone("Clavicle_" + s) >= 0:
+			_rotate_bone("Clavicle_" + s, Basis(Vector3.UP, -sg * SHOULDER_FWD))
 		var th := _g("Thigh_" + s)
 		if (side[2] as Callable).is_valid():
 			_ik("Thigh_" + s, "Shin_" + s, "Foot_" + s, inv * ((side[2] as Callable).call() as Vector3), th.origin + Vector3(sg * knee_out, 0.15, 1.0))

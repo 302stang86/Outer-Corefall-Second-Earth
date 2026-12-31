@@ -133,6 +133,7 @@ func put_down_melee() -> void:
 # with the grip at the origin. In the body's rest pose the right hand points along -X with the thumb toward +Z,
 # so the weapon is turned to lie across the fist with its business end past the thumb.
 var _weapon_node: BoneAttachment3D
+var _arms_away := false
 const WEAPON_POS := Vector3(-0.05, 0.0, 0.0)
 const WEAPON_ROT_DEG := Vector3(90.0, 0.0, 0.0)
 
@@ -155,6 +156,7 @@ func _attach_weapon() -> void:
 	item.rotation_degrees = WEAPON_ROT_DEG
 	att.add_child(item)
 	_weapon_node = att
+	att.visible = riding == null
 
 func take_damage(amount: float, from: Vector3) -> void:
 	if dead:
@@ -286,6 +288,14 @@ func _physics_process(delta: float) -> void:
 		var room := ceiling_y - (global_position.y + cam_pivot.position.y)
 		arm_len = clampf(room / sin(-pitch), 0.4, 3.4)
 	arm.spring_length = arm_len
+	# On a quad or e-bike nothing is held in view: the bat, knife or gun disappears while riding and is back in hand on getting off.
+	var arms_away: bool = riding != null
+	if arms_away != _arms_away:
+		_arms_away = arms_away
+		if _weapon_node != null and is_instance_valid(_weapon_node):
+			_weapon_node.visible = not arms_away
+		if gun != null:
+			gun.set_stowed(arms_away)
 	if gun != null:
 		gun.step(delta)
 	if riding != null:
