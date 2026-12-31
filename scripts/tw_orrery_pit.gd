@@ -426,6 +426,8 @@ func _solid(parent: Node3D, pos: Vector3, size: Vector3, yaw := 0.0) -> void:
 	parent.add_child(b)
 
 func _label(parent: Node3D, text: String, pos: Vector3, size := 0.9, yaw := 0.0) -> void:
+	if not GameState.test_play:
+		return                        # floating text stand-ins for missing sign pictures are Test World only
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 64
@@ -878,12 +880,13 @@ func _build_farm() -> void:
 	if quad != null:
 		holder.add_child(quad)
 	_post_sign(self, "quad_for_sale", "QUAD FOR SALE", local_ground(qp + Vector2(0.0, 30.0)), 3.0, 0.0)
-	quad_spot = Interactable.new()
-	quad_spot.prompt = "Look at the quad"
-	quad_spot.one_shot = false
-	quad_spot.position = Vector3(0.0, 1.0, 0.0)
-	quad_spot.on_interact = Callable(self, "_look_quad")
-	holder.add_child(quad_spot)
+	if GameState.test_play:           # the buying step is not built: the real game shows the quad and its sign only
+		quad_spot = Interactable.new()
+		quad_spot.prompt = "Look at the quad"
+		quad_spot.one_shot = false
+		quad_spot.position = Vector3(0.0, 1.0, 0.0)
+		quad_spot.on_interact = Callable(self, "_look_quad")
+		holder.add_child(quad_spot)
 
 # A painted sign on two steel posts (so it never floats). Falls back to a Test World text label if the sign picture is missing.
 func _post_sign(parent: Node3D, id: String, text: String, base: Vector3, width_m: float, yaw: float) -> void:

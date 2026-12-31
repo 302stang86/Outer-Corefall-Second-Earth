@@ -493,6 +493,8 @@ func _keeper(c: Dictionary, spec: Dictionary, a: float, d: float, talk_a: float,
 	var pos := _bpos(c, a, d, c["floor"])
 	var m: Node3D = ModelUtil.spawn(String(spec["file"]))
 	if m == null:
+		if not GameState.test_play:
+			return                               # no stand-in figures in the real game: the keeper appears once the model exists
 		m = ModelUtil.placeholder(Color(0.55, 0.5, 0.45))
 	var f := -_inward(c)                         # toward the front wall, so the keeper faces the customer
 	m.position = pos

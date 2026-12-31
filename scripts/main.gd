@@ -318,6 +318,8 @@ func _add_act1_extras() -> void:
 		return
 	_WreckGraves.build(crater)
 	_side = _Side.spawn(self, crater, player, _ruin_homes, _gear)
+	if _ship == null:
+		_ship = _Ship.spawn(self, crater, player)     # the Patrol at the repair shop: E opens the world map (Orrery Pit is built)
 
 func _on_start_test_world(g: String, full: bool = false) -> void:
 	GameState.gender = g
@@ -1645,14 +1647,21 @@ func _snapshot() -> Dictionary:
 		"fp": free_play.save_state(),
 		"fog": map_fog.save(),
 		"shela_at_shed": _shela_at_shed, "been_at_wreck": _been_at_wreck, "hint_device": _hint_device,
-		"player": {"pos": [player.global_position.x, player.global_position.y, player.global_position.z],
+		"player": {"pos": _save_pos(player.global_position),
 			"yaw": player.yaw, "pitch": player.pitch, "health": player.health, "stamina": player.stamina,
 			"oxygen": player.oxygen, "weapon": player.weapon_name, "dmg": player.weapon_damage},
 		"rook": {"gone": rook.gone, "hostile": rook.hostile, "health": rook.health,
 			"pos": [rook.global_position.x, rook.global_position.y, rook.global_position.z]},
-		"shela": {"pos": [shela.global_position.x, shela.global_position.y, shela.global_position.z]},
+		"shela": {"pos": _save_pos(shela.global_position, 1.5)},
 		"gear": _gear.state() if _gear != null else {}, "guns": _guns.state() if _guns != null else {},
 	}
+
+# A save made in another crater (the Orrery Pit) loads back in Vespera, beside the Patrol's landing spot there.
+func _save_pos(p: Vector3, side := 0.0) -> Array:
+	if _ship != null and str(_ship.current) != "vespera":
+		var ft: Vector2 = _ship.DESTS[0]["land_ft"]
+		p = crater.ground(ft) + Vector3(4.0 + side, 0.5, 0.0)
+	return [p.x, p.y, p.z]
 
 func save_to_slot(slot: int) -> void:
 	if not _can_save():
