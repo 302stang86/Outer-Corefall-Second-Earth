@@ -807,19 +807,19 @@ func _cart(pos: Vector3, yaw: float) -> void:
 	holder.add_child(sb)
 
 # ------------------------------------------------------------------ lights
-func _fixture(pos: Vector3, flick: bool, key: bool) -> void:
+func _fixture(pos: Vector3, flick: bool, key: bool, big := false) -> void:
 	var mat := _mat(Color(0.85, 0.93, 1.0), 0.4, 0.0, 2.4)
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(1.4, 0.08, 0.22)
+	bm.size = Vector3(2.6, 0.12, 0.6) if big else Vector3(1.4, 0.08, 0.22)
 	mi.mesh = bm
 	mi.material_override = mat
 	mi.position = pos
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	var housing := _mat(Color(0.16, 0.17, 0.19), 0.6, 0.5)
-	var hb := _b(self, pos + Vector3(0, 0.07, 0), Vector3(1.5, 0.08, 0.3), housing)
-	_fixtures.append({"pos": pos, "flick": flick, "phase": _rng.randf() * 100.0, "mat": mat, "key": key, "on": false})
+	var hb := _b(self, pos + Vector3(0, 0.07, 0), Vector3(2.8, 0.14, 0.8) if big else Vector3(1.5, 0.08, 0.3), housing)
+	_fixtures.append({"pos": pos, "flick": flick, "phase": _rng.randf() * 100.0, "mat": mat, "key": key, "on": false, "big": big})
 
 func _build_lights() -> void:
 	# fixtures on a loose grid over open ground: prep room, shack (added above), then the tunnels about every 15 m
@@ -858,6 +858,12 @@ func _build_lights() -> void:
 	var rc := px_to_local(r.get_center())
 	for dx in [-5.0, 0.0, 5.0]:
 		_fixture(Vector3(rc.x + dx, ROOM_H - 0.2, rc.z), false, true)
+	# the water cavern: large floodlights high in the dome so the whole lake and its far walls can be seen
+	var wc := Vector2(_D.WATER.x, _D.WATER.y)
+	for off in [Vector2(0, 0), Vector2(-42, -6), Vector2(42, 10), Vector2(0, -46), Vector2(0, 50), Vector2(-28, 34), Vector2(30, -34)]:
+		var wp := wc + (off as Vector2)
+		var wl := px_to_local(wp)
+		_fixture(Vector3(wl.x, ceil_at(wl.x + CENTER_PX.x * S, wl.z + CENTER_PX.y * S) - 0.5, wl.z), false, true, true)
 	# about 12 percent of the tunnel fixtures flicker slowly (never the room, the overlook or the elevator)
 	var candidates: Array = []
 	for i in _fixtures.size():
@@ -900,14 +906,16 @@ func _process(delta: float) -> void:
 		var near: Array = []
 		for i in _fixtures.size():
 			var d := ((_fixtures[i]["pos"] as Vector3) - pp).length()
-			if d < 26.0:
-				near.append([d, i])
+			var big: bool = bool(_fixtures[i].get("big", false))
+			if d < (70.0 if big else 26.0):
+				near.append([d - (30.0 if big else 0.0), i])
 		near.sort_custom(func(a, b): return a[0] < b[0])
 		for k in LIGHT_POOL:
 			var l := _pool[k]
 			if k < near.size():
 				l.visible = true
 				l.position = (_fixtures[near[k][1]]["pos"] as Vector3) - Vector3(0, 0.3, 0)
+				l.omni_range = 42.0 if bool(_fixtures[near[k][1]].get("big", false)) else 18.0
 				l.set_meta("fx", near[k][1])
 			else:
 				l.visible = false
@@ -915,7 +923,7 @@ func _process(delta: float) -> void:
 	for l in _pool:
 		var fx := int(l.get_meta("fx", -1))
 		if l.visible and fx >= 0:
-			l.light_energy = 3.2 * _flicker(_fixtures[fx], t)
+			l.light_energy = (6.0 if bool(_fixtures[fx].get("big", false)) else 3.2) * _flicker(_fixtures[fx], t)
 	# the camera stays under the rock above the player
 	var lp := player.global_position - global_position
 	player.ceiling_y = global_position.y + ceil_at(lp.x + CENTER_PX.x * S, lp.z + CENTER_PX.y * S) - 0.25
