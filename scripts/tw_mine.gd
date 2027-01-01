@@ -1191,6 +1191,10 @@ vec4 tril(sampler2D t, vec3 p, vec3 w, float sc){
 	p /= sc;
 	return texture(t, p.zy) * w.x + texture(t, p.xz) * w.y + texture(t, p.xy) * w.z;
 }
+vec4 tril_lod(sampler2D t, vec3 p, vec3 w, float sc, float lod){
+	p /= sc;
+	return textureLod(t, p.zy, lod) * w.x + textureLod(t, p.xz, lod) * w.y + textureLod(t, p.xy, lod) * w.z;
+}
 vec3 tri_n(sampler2D t, vec3 p, vec3 nrm, vec3 w, float sc){
 	p /= sc;
 	vec3 tx = texture(t, p.zy).xyz * 2.0 - 1.0;
@@ -1247,15 +1251,31 @@ void fragment(){
 			ao = o.r; rough = o.g; metal = o.b;
 		}
 	} else {
-		// Astrinium: silver host rock, about 8 ft per tile
-		col = tri(rock_a, p, w, 2.44).rgb * (0.7 + 0.5 * shade);
-		nm = tri_n(rock_n, p, nrm, w, 2.44);
-		vec4 o = tril(rock_orm, p, w, 2.44);
-		ao = o.r; rough = o.g; metal = o.b * 0.5;
-		// sparse yellow-lime E2-Bio-1203 seams; dark areas stay unlit
-		float sm = smoothstep(0.55, 0.85, tril(seam, p, w, 2.44).r);
-		em = vec3(0.78, 0.92, 0.18) * sm * 1.3;
-		col = mix(col, vec3(0.16, 0.2, 0.05), sm * 0.6);
+		// Astrinium: smooth silver host rock. Big tiles (about 46 ft), two scales blended with a turn
+		// and offset, detail softened toward the average tone, flattened normals, slow macro variation.
+		vec3 p2 = vec3(p.z * 0.8 + p.x * 0.6, p.y + 13.7, p.x * 0.8 - p.z * 0.6) + vec3(31.0, 5.0, 77.0);
+		vec3 d1 = tri(rock_a, p, w, 14.0).rgb;
+		vec3 d2 = tri(rock_a, p2, w, 5.3).rgb;
+		vec3 avg = tril_lod(rock_a, p, w, 14.0, 7.0).rgb;
+		float macro = fbm(p * 0.045 + vec3(3.0, 1.0, 9.0));
+		vec3 detail = mix(d1, d2, 0.3);
+		col = mix(avg, detail, 0.22) * (0.5 + 0.45 * macro) * (0.75 + 0.45 * shade);
+		vec3 n1 = tri_n(rock_n, p, nrm, w, 14.0);
+		nm = normalize(mix(nrm, n1, 0.18));
+		vec4 o = tril(rock_orm, p, w, 14.0);
+		ao = mix(1.0, o.r, 0.5); rough = mix(0.55, o.g, 0.4) + (macro - 0.5) * 0.25; metal = o.b * 0.4;
+		// long veins of E2-Bio-1203: contour lines of warped low-frequency noise run for many feet
+		vec3 q = p * 0.05 + (vec3(fbm(p * 0.03 + 5.0), fbm(p * 0.03 + 11.0), fbm(p * 0.03 + 17.0)) - 0.5) * 1.6;
+		float r1 = abs(fbm(q) - 0.5);
+		float r2 = abs(fbm(q * 0.6 + 40.0) - 0.5);
+		float band = max(1.0 - smoothstep(0.003, 0.012, r1), 0.7 * (1.0 - smoothstep(0.0015, 0.006, r2)));
+		// large deposits: broad glowing patches with ragged edges
+		float blob = smoothstep(0.72, 0.78, fbm(p * 0.07 + vec3(21.0, 3.0, 8.0)) + 0.12 * fbm(p * 0.4));
+		float sm = clamp(max(band, blob), 0.0, 1.0);
+		vec3 vt = mix(tri(vein_a, p, w, 6.0).rgb, tri(vein_b, p, w, 6.0).rgb, smoothstep(0.35, 0.65, fbm(p * 0.1 + 2.0)));
+		col = mix(col, vt * 0.9, sm * 0.85);
+		em = vt * sm * (0.55 + 0.6 * blob);
+		rough = mix(rough, 0.45, sm);
 		// five solid veins: faces A, B, C, A, B
 		for (int i = 0; i < 5; i++){
 			vec4 d = deposits[i];
