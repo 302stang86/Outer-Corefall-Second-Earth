@@ -96,11 +96,12 @@ static func sign_quad(parent: Node3D, pos: Vector3, width: float, tex: Texture2D
 		m.emission_texture = tex
 		m.emission = Color.WHITE
 		m.emission_energy_multiplier = glow
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.cull_mode = BaseMaterial3D.CULL_BACK   # one face per quad, so two-sided signs never fight over the same pixels
 		qm.material = m
 		mi.mesh = qm
-		mi.position = pos
-		mi.rotation.y = yaw + (PI if k == 1 else 0.0)
+		var fy := yaw + (PI if k == 1 else 0.0)
+		mi.position = pos + Vector3(sin(fy), 0.0, cos(fy)) * 0.012
+		mi.rotation.y = fy
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 
