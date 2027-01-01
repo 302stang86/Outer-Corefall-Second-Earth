@@ -350,7 +350,8 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		# with the story items already found (same as the F7 shortcut).
 		_on_test_jump("shed")
 		_apply_world_upgrades()
-		crater.apply_test_house()                     # Test World only: redesigned Shela's house (lounge bay, kit roof and lantern)
+		crater.apply_test_house()
+		crater.apply_test_shed()                      # Test World only: octagonal tool-pod skin on the shed                     # Test World only: redesigned Shela's house (lounge bay, kit roof and lantern)
 		_Natives.spawn(self, crater, player)      # one Dromak and one Vaelith to look at, Test World start only
 		_Monsters.spawn(self, crater, player, true)   # a small Minsect horde to walk up to, Test World start only
 		_gear = _Gear.spawn(self, crater, player)         # test chests near Shela's house and the backpack in the shed

@@ -1,6 +1,7 @@
 class_name Crater
 extends Node3D
 const _TwHouse = preload("res://scripts/tw_house.gd")
+const _TwShed = preload("res://scripts/tw_shed.gd")
 # Vespera Basin (Act 1). Only the crater the player is in is loaded. Call unload() when jumping away.
 # Everything is placed from Map Vespera Basin v3 positions (feet).
 
@@ -15,6 +16,8 @@ var wreck_items: Dictionary = {}       # key -> Interactable
 var spawn_point := Vector3.ZERO
 var house_center := Vector3.ZERO
 var house_roof: Node3D
+var shed_model: Node3D = null
+var _shed_kit: Node3D = null
 var house_model: Node3D
 var _south_right: Node3D
 var _house_kit: Node3D
@@ -380,6 +383,12 @@ func _build_house() -> void:
 	_build_house_door(g, d, h)
 
 # Test World only: swaps in the redesigned Shela's house shell (lounge bay, kit roof and lantern; Building Handoff v3.1). Called once.
+# Test World only: the octagonal tool-pod skin round Hurley's shed (Building Handoff v3.1). Called once.
+func apply_test_shed() -> void:
+	if _shed_kit != null or shed_model == null:
+		return
+	_shed_kit = _TwShed.build(self, shed_center, shed_model)
+
 func apply_test_house() -> void:
 	if _house_kit != null or house_model == null or house_roof == null:
 		return
@@ -534,7 +543,8 @@ func _build_shed() -> void:
 	var c := WorldData.SHELA_HOUSE_FT + Vector2(70.0, 50.0)
 	var g := ground(c)
 	shed_center = g
-	build_model_building("bld_shed", g, ShedLayout.BOXES, ShedLayout.LIGHTS)
+	var sb := build_model_building("bld_shed", g, ShedLayout.BOXES, ShedLayout.LIGHTS)
+	shed_model = sb["model"]
 	bench_pos = g + Vector3(-1.5, 0.0, -0.2)
 	# Shela's route: out of her door, along to the shed door (north wall, x +1.49 m), then to the workbench.
 	var hc := house_center
