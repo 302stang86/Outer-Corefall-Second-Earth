@@ -6,10 +6,10 @@ extends RefCounted
 const _Mine = preload("res://scripts/tw_mine.gd")
 const KIT := "building_kit_v1"
 const SOUTH_Z := 5.79            # centre of the south wall
-const BAY_C := Vector2(5.25, 5.8)  # bay centre (x, z)
-const BAY_A := 1.75              # half width
+const BAY_C := Vector2(5.425, 5.8)  # bay centre (x, z)
+const BAY_A := 1.575              # half width
 const BAY_B := 2.35              # depth of the bay out from the wall
-const BAY_X0 := 3.5              # the opening in the south wall
+const BAY_X0 := 3.85             # the opening in the south wall
 const BAY_X1 := 7.0
 const WALL_H := 3.0
 
@@ -132,6 +132,12 @@ static func _slab(st: SurfaceTool, p: Array, thick: float) -> void:
 # ---------------------------------------------------------------- carving the wall opening out of the model
 # removes the part of every shell triangle that lies inside the box (clips triangles against the box planes)
 static func carve(model: Node3D, box: AABB) -> void:
+	# loose window panes that the painted-look pass added (unnamed meshes) go with the wall
+	for n in model.get_children():
+		if n is MeshInstance3D and String(n.name).begins_with("@") and true and (n as MeshInstance3D).mesh != null:
+			var c: Vector3 = (n as Node3D).transform * (n as MeshInstance3D).get_aabb().get_center()
+			if box.has_point(c):
+				n.queue_free()
 	for n in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		var nm := String(mi.name)
@@ -230,16 +236,14 @@ static func _subtract(polys: Array, box: AABB) -> Array:
 static func _tint_siding(model: Node3D) -> void:
 	if model == null:
 		return
+	var walls := _kit_mat("kit_pvc_cream", 2.4)
+	var trim := _kit_mat("kit_pvc_slate", 1.6)
 	for n in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		var nm := String(mi.name)
 		if (nm == "vinyl_a" or nm == "vinyl_b") and mi.mesh != null:
 			for si in mi.mesh.get_surface_count():
-				var mat := mi.mesh.surface_get_material(si)
-				if mat is StandardMaterial3D:
-					var m2: StandardMaterial3D = (mat as StandardMaterial3D).duplicate()
-					m2.albedo_color = Color(1.0, 0.9, 0.7) if nm == "vinyl_a" else Color(0.85, 0.78, 0.66)
-					mi.set_surface_override_material(si, m2)
+				mi.set_surface_override_material(si, walls if nm == "vinyl_a" else trim)
 
 # ---------------------------------------------------------------- the build
 static func bay_pt(th: float, grow := 0.0) -> Vector3:
@@ -252,7 +256,7 @@ static func build(crater: Node3D, g: Vector3, model: Node3D, roof_model: Node3D)
 	crater.add_child(root)
 	# open the south wall for the lounge bay (the model and its colliders)
 	if model != null:
-		carve(model, AABB(Vector3(BAY_X0, -0.5, SOUTH_Z - 0.5), Vector3(BAY_X1 - BAY_X0, 4.6, 1.2)))
+		carve(model, AABB(Vector3(BAY_X0, -0.5, SOUTH_Z - 0.5), Vector3(BAY_X1 - BAY_X0, 4.6, 2.4)))
 	if roof_model != null:
 		# keep only the ceiling panel of the old roof; the new kit roof replaces the rest
 		for n in roof_model.find_children("*", "MeshInstance3D", true, false):
@@ -449,7 +453,7 @@ static func _build_trim(root: Node3D, rib: Material, foot: Material) -> void:
 	var fy := -0.15
 	var fh := 0.62
 	_box(root, Vector3(-4.3, fy, zs), Vector3(7.2, fh, 0.2), foot)      # south, west of the door
-	_box(root, Vector3(1.85, fy, zs), Vector3(2.1, fh, 0.2), foot)      # south, between the door and the bay
+	_box(root, Vector3(2.35, fy, zs), Vector3(3.1, fh, 0.2), foot)      # south, between the door and the bay
 	_box(root, Vector3(7.5, fy, zs), Vector3(0.95, fh, 0.2), foot)
 	_box(root, Vector3(-xo, fy, (zs + zn_main) * 0.5), Vector3(0.2, fh, zs - zn_main), foot)
 	_box(root, Vector3(xo, fy, (zs + zn_k) * 0.5), Vector3(0.2, fh, zs - zn_k), foot)

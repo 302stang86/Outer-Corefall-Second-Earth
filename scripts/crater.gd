@@ -394,7 +394,7 @@ func apply_test_house() -> void:
 		_south_right.queue_free()
 	var was := _no_vis
 	_no_vis = true
-	_box(g + Vector3((door * 0.5 + 3.5) * 0.5, 0, d * 0.5), Vector3(3.5 - door * 0.5, h, t), wall)   # south right, up to the lounge bay opening
+	_box(g + Vector3((door * 0.5 + _TwHouse.BAY_X0) * 0.5, 0, d * 0.5), Vector3(_TwHouse.BAY_X0 - door * 0.5, h, t), wall)   # south right, up to the lounge bay opening
 	_box(g + Vector3((7.0 + w * 0.5) * 0.5, 0, d * 0.5), Vector3(w * 0.5 - 7.0, h, t), wall)          # and the short piece beyond it
 	_no_vis = was
 	_house_kit = _TwHouse.build(self, g, house_model, house_roof)
