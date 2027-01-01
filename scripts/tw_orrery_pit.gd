@@ -991,24 +991,30 @@ func _build_mine() -> void:
 	_sign(mine, "abandoned_mine", Vector3(0.0, 4.7, -rr * 0.5 + 1.7), 3.6, 0.0)
 	_sign(mine, "abandoned_mine", Vector3(0.0, 4.7, -rr * 0.5 + 1.1), 3.6, PI)
 	if GameState.test_play:
-		_mine_entrance(mine, rr)
+		_mine_site()
 
-# Test World only: the elevator headhouse beside the old portal. E takes the player down to the underground vein mine (tw_mine.gd).
+# Test World only: the active mine's elevator headhouse. It has its own site beside the mine road, apart from the old sealed portal and depot
+# (Building Handoff v3.1). E takes the player down to the underground vein mine (tw_mine.gd).
 var mine = null
-func _mine_entrance(parent: Node3D, rr: float) -> void:
-	var hx := 9.0
-	var hz := -rr * 0.5 + 5.0
-	_box(parent, Vector3(hx, 1.75, hz), Vector3(4.4, 3.5, 4.4), "wall_slate_siding")
-	_box(parent, Vector3(hx, 3.62, hz), Vector3(4.9, 0.25, 4.9), "painted_dark_steel")
-	_box(parent, Vector3(hx, 1.2, hz + 2.23), Vector3(1.9, 2.4, 0.06), Color(0.55, 0.58, 0.62), 0.0, 0.4)
-	_box(parent, Vector3(hx, 2.75, hz + 2.24), Vector3(1.0, 0.16, 0.04), Color(1.0, 0.62, 0.15), 0.0, 0.5, 2.0)
-	_solid(parent, Vector3(hx, 1.75, hz), Vector3(4.4, 3.5, 4.4), 0.0)
+func _mine_site() -> void:
+	var c := _f(252.0, 440.0)
+	var site := Node3D.new()
+	site.name = "MineElevatorSite"
+	site.position = local_ground(c)
+	add_child(site)
+	_ground.disc(c, 16.0, _Ground.GRAVEL)
+	_box(site, Vector3(0, 1.75, 0), Vector3(4.4, 3.5, 4.4), "wall_slate_siding")
+	_box(site, Vector3(0, 3.62, 0), Vector3(4.9, 0.25, 4.9), "painted_dark_steel")
+	_box(site, Vector3(-2.23, 1.2, 0), Vector3(0.06, 2.4, 1.9), Color(0.55, 0.58, 0.62), 0.0, 0.4)
+	_box(site, Vector3(-2.24, 2.75, 0), Vector3(0.04, 0.16, 1.0), Color(1.0, 0.62, 0.15), 0.0, 0.5, 2.0)
+	_solid(site, Vector3(0, 1.75, 0), Vector3(4.4, 3.5, 4.4), 0.0)
+	_box(site, Vector3(-4.5, 0.5, 2.6), Vector3(0.2, 1.0, 0.2), "painted_dark_steel")      # post for a future sign
 	var it := Interactable.new()
 	it.prompt = "Take the elevator down"
 	it.one_shot = false
-	it.position = Vector3(hx, 1.2, hz + 2.7)
+	it.position = Vector3(-3.0, 1.2, 0.0)
 	it.on_interact = func(_p): _mine_go()
-	parent.add_child(it)
+	site.add_child(it)
 
 func _mine_go() -> void:
 	if mine == null:
