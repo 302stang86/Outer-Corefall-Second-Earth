@@ -829,9 +829,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			var qr: bool = not bool(GameState.get_flag("quad_repaired"))
 			GameState.set_flag("quad_repaired", qr)
 			hud.toast("Test: quad " + ("repaired" if qr else "broken again"), 3.0)
-		elif event.keycode == KEY_F6:
+		elif event.keycode == KEY_F6 and GameState.test_play:
 			_on_test_jump("wreck")
-		elif event.keycode == KEY_F7:
+		elif event.keycode == KEY_F7 and GameState.test_play:
 			_on_test_jump("shed")
 		elif event.keycode == KEY_F3:
 			hud.debug_label.visible = not hud.debug_label.visible

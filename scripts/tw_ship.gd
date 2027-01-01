@@ -25,7 +25,10 @@ var main: Node
 var crater: Crater
 var player: Player
 var current := "vespera"
-var repaired := true            # the repair quest is not built; the Patrol is ready in the Test World
+var repaired := true            # Test World: always ready. The real game uses the flag patrol_repaired (the quest "The Way Out").
+const NEED_PARTS := 5
+const NEED_KIT := 1
+const NEED_CLOTH := 1
 var busy := false
 var _ship: Node3D               # holds the model, collision and the E spot
 var _model: Node3D
@@ -53,7 +56,7 @@ func _ready() -> void:
 	_build_model(false)
 	_collision()
 	_spot = Interactable.new()
-	_spot.prompt = "Fly the Patrol"
+	_spot.prompt = "Fly the Patrol" if (GameState.test_play or GameState.get_flag("patrol_repaired") == true) else "Look over the Patrol"
 	_spot.one_shot = false
 	_spot.position = ENTRY
 	_spot.on_interact = Callable(self, "_board")
@@ -169,6 +172,9 @@ func _dest(id: String) -> Dictionary:
 func _board(_p: Player) -> void:
 	if busy or player.dead:
 		return
+	if not GameState.test_play and GameState.get_flag("patrol_repaired") != true:
+		_try_repair()
+		return
 	if not repaired:
 		main.hud.toast("The Patrol still needs repairs.", 4.0)
 		return
@@ -186,6 +192,29 @@ func _board(_p: Player) -> void:
 		return
 	await _fly(id)
 	busy = false
+
+# Real game: Quest "The Way Out". The Patrol's drive is damaged. The repair shop door has to be free first (Hollis), then spare parts (5),
+# a small repair kit and cloth are spent to fix it.
+func _try_repair() -> void:
+	if str(GameState.get_flag("shop_quest")) != "open":
+		main._say("The Patrol's drive is damaged. The shop it sits beside is chained shut. Hollis might know how to free the door.", 6.0)
+		return
+	var inv: Dictionary = main.inventory
+	var parts := int(inv.get("parts", 0))
+	var kit := int(inv.get("repair_kit", 0))
+	var cloth := int(inv.get("cloth", 0))
+	if parts < NEED_PARTS or kit < NEED_KIT or cloth < NEED_CLOTH:
+		main._say("The drive needs spare parts (%d of %d), a small repair kit (%d of %d) and cloth (%d of %d). Hollis sells them, and scrap piles and caches give parts." % [mini(parts, NEED_PARTS), NEED_PARTS, mini(kit, NEED_KIT), NEED_KIT, mini(cloth, NEED_CLOTH), NEED_CLOTH], 8.0)
+		return
+	inv["parts"] = parts - NEED_PARTS
+	inv["repair_kit"] = kit - NEED_KIT
+	inv["cloth"] = cloth - NEED_CLOTH
+	GameState.set_flag("patrol_repaired", true)
+	_spot.prompt = "Fly the Patrol"
+	main._sync_flags()
+	main._refresh_slots()
+	main._say("The drive hums. The Patrol is flying again. Press E to pick a crater.", 6.0)
+	main.add_xp(150)
 
 func _fade(a: float, secs: float, text := "") -> void:
 	if _fade_layer == null:

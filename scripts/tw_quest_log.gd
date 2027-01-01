@@ -68,6 +68,14 @@ func _collect(active: Array, done: Array) -> void:
 		active.append([true, "Making Do", main.quest2.objective_text().replace("Quest 2: Making Do\n", "")])
 	elif st >= int(S.Q2_DONE):
 		done.append([true, "Making Do", ""])
+	if st >= int(S.Q2_DONE) and not GameState.test_play:
+		if GameState.get_flag("patrol_repaired") == true:
+			done.append([true, "The Way Out", ""])
+		else:
+			var sq := str(GameState.get_flag("shop_quest"))
+			var inv: Dictionary = main.inventory
+			var want := "Free the repair shop door (Hollis wants scrap), then repair the Patrol." if sq != "open" else "Repair the Patrol: spare parts (%d of 5), small repair kit (%d of 1), cloth (%d of 1)." % [mini(int(inv.get("parts", 0)), 5), mini(int(inv.get("repair_kit", 0)), 1), mini(int(inv.get("cloth", 0)), 1)]
+			active.append([true, "The Way Out", want])
 	var f := func(k: String) -> String: return str(GameState.get_flag(k))
 	match f.call("photo_quest"):
 		"asked":
