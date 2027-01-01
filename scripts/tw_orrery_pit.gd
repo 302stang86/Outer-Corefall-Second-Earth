@@ -988,8 +988,14 @@ func _build_mine() -> void:
 		_box(mine, Vector3(0.0, 0.06, -rr * 0.5 + 1.8 + float(k) * 1.1), Vector3(1.6, 0.08, 0.18), "timber_planks")
 	var cart := _box(mine, Vector3(0.9, 0.55, -rr * 0.5 + 7.5), Vector3(1.3, 0.8, 1.9), "wall_rust_corrugated", 0.35)
 	cart.rotation.z = 0.25
-	_sign(mine, "abandoned_mine", Vector3(0.0, 4.7, -rr * 0.5 + 1.7), 3.6, 0.0)
-	_sign(mine, "abandoned_mine", Vector3(0.0, 4.7, -rr * 0.5 + 1.1), 3.6, PI)
+	if GameState.test_play:       # the new painted sign (Mine Details v1) replaces the old one at the sealed depot only
+		var tm = load("res://scripts/tw_mine.gd")
+		var sg = tm.art_tex("mine_details_v1", "sign_abandoned_mine_v2")
+		tm.sign_quad(mine, Vector3(0.0, 4.7, -rr * 0.5 + 1.7), 3.6, sg, 0.0, false, 0.0)
+		tm.sign_quad(mine, Vector3(0.0, 4.7, -rr * 0.5 + 1.1), 3.6, sg, PI, false, 0.0)
+	else:
+		_sign(mine, "abandoned_mine", Vector3(0.0, 4.7, -rr * 0.5 + 1.7), 3.6, 0.0)
+		_sign(mine, "abandoned_mine", Vector3(0.0, 4.7, -rr * 0.5 + 1.1), 3.6, PI)
 	if GameState.test_play:
 		_mine_site()
 
@@ -1008,7 +1014,9 @@ func _mine_site() -> void:
 	_box(site, Vector3(-2.23, 1.2, 0), Vector3(0.06, 2.4, 1.9), Color(0.55, 0.58, 0.62), 0.0, 0.4)
 	_box(site, Vector3(-2.24, 2.75, 0), Vector3(0.04, 0.16, 1.0), Color(1.0, 0.62, 0.15), 0.0, 0.5, 2.0)
 	_solid(site, Vector3(0, 1.75, 0), Vector3(4.4, 3.5, 4.4), 0.0)
-	_box(site, Vector3(-4.5, 0.5, 2.6), Vector3(0.2, 1.0, 0.2), "painted_dark_steel")      # post for a future sign
+	_box(site, Vector3(-4.5, 1.2, 2.6), Vector3(0.15, 2.4, 0.15), "painted_dark_steel")      # sign post
+	var tm2 = load("res://scripts/tw_mine.gd")
+	tm2.sign_quad(site, Vector3(-4.5, 2.35, 2.6), 2.4, tm2.art_tex("mine_core_v1", "sign_mine_elevator"), -PI * 0.5, true, 0.15)
 	var it := Interactable.new()
 	it.prompt = "Take the elevator down"
 	it.one_shot = false

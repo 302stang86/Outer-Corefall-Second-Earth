@@ -61,6 +61,62 @@ func _pv(flat) -> PackedVector2Array:
 		out.append(Vector2(flat[i], flat[i + 1]))
 	return out
 
+# ------------------------------------------------------------------ painted art (assets/art_v1, from ChatGPT)
+static var _art_cache := {}
+static func art_tex(set_name: String, file: String) -> Texture2D:
+	var path := "res://assets/art_v1/%s/%s.webp" % [set_name, file]
+	if _art_cache.has(path):
+		return _art_cache[path]
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	if tex == null and FileAccess.file_exists(path):           # not imported yet: read the raw file
+		var img := Image.new()
+		if img.load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) == OK:
+			img.generate_mipmaps()
+			tex = ImageTexture.create_from_image(img)
+	_art_cache[path] = tex
+	return tex
+
+# a painted sign as a flat quad (aspect from the picture); 'both' gives it a back face too
+static func sign_quad(parent: Node3D, pos: Vector3, width: float, tex: Texture2D, yaw := 0.0, both := false, glow := 0.3) -> void:
+	if tex == null:
+		return
+	var h := width * float(tex.get_height()) / float(tex.get_width())
+	for k in (2 if both else 1):
+		var mi := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(width, h)
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = tex
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.5
+		m.roughness = 0.8
+		m.emission_enabled = glow > 0.0
+		m.emission_texture = tex
+		m.emission = Color.WHITE
+		m.emission_energy_multiplier = glow
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		qm.material = m
+		mi.mesh = qm
+		mi.position = pos
+		mi.rotation.y = yaw + (PI if k == 1 else 0.0)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(mi)
+
+func _tri_mat(tex_a: String, set_name: String, scale_m: float, rough := 0.9, metal := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var t := art_tex(set_name, tex_a)
+	if t != null:
+		m.albedo_texture = t
+	m.roughness = rough
+	m.metallic = metal
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = false
+	m.uv1_scale = Vector3.ONE / scale_m
+	m.texture_repeat = true
+	return m
+
 # ------------------------------------------------------------------ coordinates
 func px_to_local(p: Vector2) -> Vector3:
 	return Vector3((p.x - CENTER_PX.x) * S, 0.0, (p.y - CENTER_PX.y) * S)
@@ -221,6 +277,17 @@ func _materials() -> void:
 	var dep := PackedVector4Array()
 	dep.resize(5)
 	_rock_mat.set_shader_parameter("deposits", dep)
+	var core := "mine_core_v1"
+	var det := "mine_details_v1"
+	for pair in [["rock_a", "mine_rock_a"], ["rock_n", "mine_rock_n"], ["rock_orm", "mine_rock_orm"], ["seam", "mine_rock_seam_mask"], ["vein_a", "mine_vein_face_a"], ["vein_b", "mine_vein_face_b_a"], ["vein_c", "mine_vein_face_c_a"], ["panel_a", "mine_panel_alu_a"], ["panel_n", "mine_panel_alu_n"], ["panel_orm", "mine_panel_alu_orm"]]:
+		_rock_mat.set_shader_parameter(pair[0], art_tex(core, pair[1]))
+	_rock_mat.set_shader_parameter("ceil_a", art_tex(det, "mine_ceiling_tile_a"))
+	_rock_mat.set_shader_parameter("ceil_n", art_tex(det, "mine_ceiling_tile_n"))
+	for pair in [["dirt_a", "mine_floor_dirt_a"], ["dirt_n", "mine_floor_dirt_n"], ["dirt_orm", "mine_floor_dirt_orm"], ["dirt_em", "mine_floor_dirt_emission_mask"]]:
+		_floor_mat.set_shader_parameter(pair[0], art_tex(core, pair[1]))
+	for pair in [["plate_a", "mine_floor_plate_a"], ["plate_n", "mine_floor_plate_n"], ["conc_a", "mine_concrete_a"], ["conc_n", "mine_concrete_n"]]:
+		_floor_mat.set_shader_parameter(pair[0], art_tex(det, pair[1]))
+	_water_mat.set_shader_parameter("wn", art_tex(det, "mine_water_n"))
 
 func _hash(a: int) -> float:
 	a = (a ^ 61) ^ (a >> 16)
@@ -392,6 +459,7 @@ func _build_floor_and_ceiling() -> void:
 	add_child(ci)
 	_collide(cm, "CeilingBody")
 	_build_parapet(parapet)
+	_build_overlook_sign()
 
 func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, nrm: Vector3, col: Color) -> void:
 	# a b / c d laid out on the grid (a top-left, b top-right, c bottom-left, d bottom-right)
@@ -431,14 +499,14 @@ func _cliff(st: SurfaceTool, i: int, j: int, dv: Vector2i) -> void:
 	_emit(st, b, b_lo, a_lo, -n, col)
 
 # the precast parapet (about 3.3 ft) with a metal cap and collision, along every edge where the path meets the drop
+func _build_overlook_sign() -> void:
+	var lp := px_to_local(Vector2(1196.0, 598.0))
+	_b(self, lp + Vector3(0, 0.9, 0), Vector3(0.12, 1.8, 0.12), _mat(Color(0.14, 0.15, 0.17), 0.6, 0.6))
+	sign_quad(self, lp + Vector3(0, 1.55, 0), 1.6, art_tex("mine_details_v1", "sign_overlook"), 0.0, true)
+
 func _build_parapet(edges: Array) -> void:
-	var concrete := StandardMaterial3D.new()
-	concrete.albedo_color = Color(0.5, 0.5, 0.52)
-	concrete.roughness = 0.95
-	var cap := StandardMaterial3D.new()
-	cap.albedo_color = Color(0.16, 0.17, 0.19)
-	cap.metallic = 0.6
-	cap.roughness = 0.5
+	var concrete := _tri_mat("mine_concrete_a", "mine_details_v1", 2.0, 0.95)
+	var cap := _tri_mat("mine_parapet_cap_a", "mine_details_v1", 1.5, 0.5, 0.5)
 	var body := StaticBody3D.new()
 	body.name = "ParapetBody"
 	add_child(body)
@@ -541,6 +609,9 @@ func _build_rooms() -> void:
 	_b(self, Vector3(west_x + 0.35, 1.3, doorz + 3.1), Vector3(0.12, 0.5, 0.35), steel)           # call panel
 	_b(self, Vector3(west_x + 0.42, 1.38, doorz + 3.1), Vector3(0.06, 0.08, 0.08), amber)
 	elevator_spot = Vector3(west_x + 2.2, 0.0, doorz)
+	var det := "mine_details_v1"
+	sign_quad(self, Vector3(west_x + 0.42, 2.55, doorz - 3.2), 1.3, art_tex(det, "sign_level_1"), PI * 0.5)
+	sign_quad(self, Vector3(tl.x + 8.0, 2.85, tl.z + 0.34), 2.4, art_tex(det, "sign_prep_room"), 0.0)
 	var up := Interactable.new()
 	up.prompt = "Ride the elevator up"
 	up.one_shot = false
@@ -606,6 +677,7 @@ func _build_rooms() -> void:
 	for k in 3:       # ore samples on the desk
 		_b(self, Vector3(sc.x - 1.2 + k * 0.3, 1.05, sc.z - 2.2), Vector3(0.14, 0.12, 0.14), _mat(SEAM_COLOR, 0.5, 0.0, 1.4))
 	_fixture(Vector3(sc.x, hh - 0.2, sc.z), false, true)
+	sign_quad(self, Vector3(sc.x + sw * 0.5 + 0.1, hh - 0.35, sc.z), 1.3, art_tex("mine_details_v1", "sign_shack"), PI * 0.5)
 	# shack seat at the door for the miner
 	_miner_spots = [Vector3(sc.x - 0.6, 0.0, sc.z - 0.6), Vector3(tl.x + 6.5, 0.0, rc.z + 3.5)]
 
@@ -638,7 +710,7 @@ func _build_miners() -> void:
 # ------------------------------------------------------------------ rails and carts
 func _build_rails() -> void:
 	var rail_mat := _mat(Color(0.14, 0.15, 0.17), 0.5, 0.7)
-	var sleeper_mat := _mat(Color(0.2, 0.15, 0.10), 0.9)
+	var sleeper_mat := _tri_mat("mine_rail_a", "mine_details_v1", 1.6, 0.9)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	var sm := BoxMesh.new()
@@ -1108,114 +1180,173 @@ float vn(vec3 x){
 float fbm(vec3 p){ float a = 0.5; float s = 0.0; for (int i = 0; i < 4; i++){ s += a * vn(p); p *= 2.03; a *= 0.5; } return s; }
 """
 
+func _tri_lib() -> String:
+	return """
+vec3 tri_w(vec3 n){ vec3 w = pow(abs(n), vec3(4.0)); return w / (w.x + w.y + w.z + 0.0001); }
+vec4 tri(sampler2D t, vec3 p, vec3 w, float sc){
+	p /= sc;
+	return texture(t, p.zy) * w.x + texture(t, p.xz) * w.y + texture(t, p.xy) * w.z;
+}
+vec4 tril(sampler2D t, vec3 p, vec3 w, float sc){
+	p /= sc;
+	return texture(t, p.zy) * w.x + texture(t, p.xz) * w.y + texture(t, p.xy) * w.z;
+}
+vec3 tri_n(sampler2D t, vec3 p, vec3 nrm, vec3 w, float sc){
+	p /= sc;
+	vec3 tx = texture(t, p.zy).xyz * 2.0 - 1.0;
+	vec3 ty = texture(t, p.xz).xyz * 2.0 - 1.0;
+	vec3 tz = texture(t, p.xy).xyz * 2.0 - 1.0;
+	tx = vec3(tx.xy + nrm.zy, abs(tx.z) * nrm.x);
+	ty = vec3(ty.xy + nrm.xz, abs(ty.z) * nrm.y);
+	tz = vec3(tz.xy + nrm.xy, abs(tz.z) * nrm.z);
+	return normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
+}
+"""
+
 func _rock_shader() -> Shader:
 	var sh := Shader.new()
-	sh.code = "shader_type spatial;\nrender_mode cull_disabled;\nuniform vec4 deposits[5];\nvarying vec3 lp;\n" + _noise_lib() + """
-void vertex(){ lp = VERTEX; }
+	sh.code = "shader_type spatial;\nrender_mode cull_disabled;\n" + """
+uniform sampler2D rock_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D rock_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D rock_orm : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D seam : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D vein_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D vein_b : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D vein_c : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D panel_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D panel_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D panel_orm : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D ceil_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D ceil_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform vec4 deposits[5];
+varying vec3 lp;
+varying vec3 ln;
+""" + _noise_lib() + _tri_lib() + """
+void vertex(){ lp = VERTEX; ln = NORMAL; }
 void fragment(){
 	vec3 p = lp;
+	vec3 nrm = normalize(ln);
+	vec3 w = tri_w(nrm);
 	float man = COLOR.r;
 	float shade = COLOR.g;
-	// faceted metallic rock: blue-gray silver with broad painted variation
-	float big = fbm(p * 0.35);
-	float mid = fbm(p * 1.6 + 7.0);
-	vec3 silver = mix(vec3(0.16, 0.17, 0.19), vec3(0.40, 0.41, 0.43), smoothstep(0.25, 0.75, big));
-	silver *= 0.78 + 0.4 * mid;
-	// dark cleft bands
-	float strata = smoothstep(0.66, 0.74, vn(vec3(p.x * 0.4, p.y * 3.0, p.z * 0.4)));
-	silver = mix(silver, vec3(0.07, 0.07, 0.08), strata * 0.35);
-	silver *= 0.6 + 0.5 * shade;
-	// thin irregular seams: rare, interrupted
-	float sn = abs(vn(p * 1.15 + vec3(3.0)) - 0.5);
-	float seam = smoothstep(0.022, 0.0, sn);
-	float mask = smoothstep(0.58, 0.72, fbm(p * 0.22 + vec3(11.0)));
-	seam *= mask;
-	// 3 to 5 large solid deposits
-	float dep = 0.0;
-	for (int i = 0; i < 5; i++){
-		vec4 d = deposits[i];
-		if (d.w > 0.0){
-			float dd = distance(p, d.xyz) + (fbm(p * 1.3 + float(i)) - 0.5) * 4.5;
-			dep = max(dep, smoothstep(d.w, d.w - 1.6, dd));
+	vec3 nm;
+	vec3 col;
+	vec3 em = vec3(0.0);
+	float rough = 0.85;
+	float metal = 0.0;
+	float ao = 1.0;
+	if (man > 0.5){
+		if (nrm.y < -0.6){
+			col = tri(ceil_a, p, w, 1.22).rgb;
+			nm = tri_n(ceil_n, p, nrm, w, 1.22);
+			rough = 0.8;
+		} else {
+			col = tri(panel_a, p, w, 1.22).rgb;
+			nm = tri_n(panel_n, p, nrm, w, 1.22);
+			vec4 o = tril(panel_orm, p, w, 1.22);
+			ao = o.r; rough = o.g; metal = o.b;
+		}
+	} else {
+		// Astrinium: silver host rock, about 8 ft per tile
+		col = tri(rock_a, p, w, 2.44).rgb * (0.7 + 0.5 * shade);
+		nm = tri_n(rock_n, p, nrm, w, 2.44);
+		vec4 o = tril(rock_orm, p, w, 2.44);
+		ao = o.r; rough = o.g; metal = o.b * 0.5;
+		// sparse yellow-lime E2-Bio-1203 seams; dark areas stay unlit
+		float sm = smoothstep(0.55, 0.85, tril(seam, p, w, 2.44).r);
+		em = vec3(0.78, 0.92, 0.18) * sm * 1.3;
+		col = mix(col, vec3(0.16, 0.2, 0.05), sm * 0.6);
+		// five solid veins: faces A, B, C, A, B
+		for (int i = 0; i < 5; i++){
+			vec4 d = deposits[i];
+			if (d.w > 0.0){
+				float dd = distance(p, d.xyz) + (fbm(p * 1.3 + float(i)) - 0.5) * 3.5;
+				float m = smoothstep(d.w, d.w - 1.4, dd);
+				if (m > 0.0){
+					vec3 v = (i == 1 || i == 4) ? tri(vein_b, p, w, 1.83).rgb : ((i == 2) ? tri(vein_c, p, w, 1.83).rgb : tri(vein_a, p, w, 1.83).rgb);
+					col = mix(col, v, m);
+					em += v * m * 0.85;
+					rough = mix(rough, 0.45, m);
+				}
+			}
 		}
 	}
-	vec3 vein = mix(vec3(0.30, 0.36, 0.05), vec3(0.80, 0.92, 0.16), fbm(p * 2.4));
-	vec3 col = silver;
-	vec3 em = vec3(0.0);
-	col = mix(col, vec3(0.12, 0.14, 0.04), seam);
-	em += vec3(0.78, 0.92, 0.18) * seam * 1.3;
-	col = mix(col, vein * 0.6, dep);
-	em += vein * dep * (0.55 + 0.6 * fbm(p * 3.1));
-	// manmade lining in the prep room: brushed aluminum panels with reveal joints
-	if (man > 0.5){
-		float gx = abs(fract(p.x * 0.8) - 0.5);
-		float gz = abs(fract(p.z * 0.8) - 0.5);
-		float gy = abs(fract(p.y * 0.8) - 0.5);
-		float joint = step(0.47, max(gx, max(gy, gz)));
-		vec3 panel = vec3(0.50, 0.53, 0.57) * (0.9 + 0.1 * vn(p * 8.0));
-		col = mix(panel, vec3(0.06, 0.07, 0.08), joint * 0.8);
-		em = vec3(0.0);
-	}
 	ALBEDO = col;
-	ROUGHNESS = man > 0.5 ? 0.55 : 0.85;
-	METALLIC = man > 0.5 ? 0.35 : 0.0;
+	AO = ao; AO_LIGHT_AFFECT = 0.6;
+	ROUGHNESS = clamp(rough, 0.05, 1.0);
+	METALLIC = metal;
 	EMISSION = em;
+	NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(nm, 0.0)).xyz);
 }
 """
 	return sh
 
 func _floor_shader() -> Shader:
 	var sh := Shader.new()
-	sh.code = "shader_type spatial;\nrender_mode cull_disabled;\nvarying vec3 lp;\n" + _noise_lib() + """
-void vertex(){ lp = VERTEX; }
+	sh.code = "shader_type spatial;\nrender_mode cull_disabled;\n" + """
+uniform sampler2D dirt_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D dirt_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D dirt_orm : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D dirt_em : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D plate_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D plate_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D conc_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D conc_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+varying vec3 lp;
+varying vec3 ln;
+""" + _tri_lib() + """
+void vertex(){ lp = VERTEX; ln = NORMAL; }
 void fragment(){
 	vec3 p = lp;
+	vec3 nrm = normalize(ln);
+	vec3 w = tri_w(nrm);
 	float man = COLOR.r;
 	float cliff = COLOR.g;
-	float n1 = fbm(vec3(p.x, 0.0, p.z) * 0.6);
-	float n2 = fbm(vec3(p.x, 0.0, p.z) * 3.0 + 5.0);
-	vec3 dirt = mix(vec3(0.10, 0.08, 0.065), vec3(0.20, 0.17, 0.14), n1) * (0.75 + 0.5 * n2);
-	vec3 rockc = mix(vec3(0.22, 0.24, 0.27), vec3(0.34, 0.36, 0.40), n2);
-	float patch = smoothstep(0.55, 0.62, fbm(vec3(p.x, 0.0, p.z) * 0.35 + 9.0));
-	vec3 col = mix(dirt, rockc, patch);
-	// crushed flakes that glow a little
-	vec3 cell = floor(vec3(p.x, 0.0, p.z) * 7.0);
-	float r1 = h31(cell);
-	vec2 f = fract(vec2(p.x, p.z) * 7.0) - 0.5;
-	float fleck = step(0.985, r1) * smoothstep(0.22, 0.05, length(f));
-	vec3 em = vec3(0.78, 0.92, 0.18) * fleck * 1.1;
-	if (man > 0.5){
-		float gx = abs(fract(p.x * 0.5) - 0.5);
-		float gz = abs(fract(p.z * 0.5) - 0.5);
-		float joint = step(0.47, max(gx, gz));
-		col = mix(vec3(0.26, 0.27, 0.29), vec3(0.08), joint);
-		em = vec3(0.0);
+	vec3 col;
+	vec3 nm;
+	vec3 em = vec3(0.0);
+	float rough = 0.9;
+	if (cliff > 0.25){
+		col = tri(conc_a, p, w, 2.44).rgb;
+		nm = tri_n(conc_n, p, nrm, w, 2.44);
+	} else if (man > 0.5){
+		col = tri(plate_a, p, w, 1.22).rgb;
+		nm = tri_n(plate_n, p, nrm, w, 1.22);
+		rough = 0.6;
+	} else {
+		col = tri(dirt_a, p, w, 2.44).rgb;
+		nm = tri_n(dirt_n, p, nrm, w, 2.44);
+		rough = tril(dirt_orm, p, w, 2.44).g;
+		em = vec3(0.78, 0.92, 0.18) * tril(dirt_em, p, w, 2.44).r * 1.1;
 	}
-	if (cliff > 0.25){ col = vec3(0.14, 0.15, 0.16) * (0.8 + 0.4 * n2); em = vec3(0.0); }
 	ALBEDO = col;
-	ROUGHNESS = 0.95;
+	ROUGHNESS = clamp(rough, 0.05, 1.0);
 	EMISSION = em;
+	NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(nm, 0.0)).xyz);
 }
 """
 	return sh
 
 func _water_shader() -> Shader:
 	var sh := Shader.new()
-	sh.code = "shader_type spatial;\nrender_mode cull_disabled, specular_schlick_ggx;\nvarying vec3 lp;\n" + _noise_lib() + """
+	sh.code = "shader_type spatial;\nrender_mode cull_disabled, specular_schlick_ggx;\n" + """
+uniform sampler2D wn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+varying vec3 lp;
 void vertex(){ lp = VERTEX; }
 void fragment(){
-	float t = TIME * 0.12;
-	float r1 = vn(vec3(lp.x * 0.45 + t, 0.0, lp.z * 0.45 - t * 0.7));
-	float r2 = vn(vec3(lp.x * 1.1 - t * 0.8, 1.0, lp.z * 1.1 + t));
-	vec3 n = normalize(vec3((r1 - 0.5) * 0.35, 1.0, (r2 - 0.5) * 0.35));
-	NORMAL = n;
+	float t = TIME * 0.02;
+	vec2 uv = lp.xz / 6.0;
+	vec3 a = texture(wn, uv + vec2(t, t * 0.6)).xyz * 2.0 - 1.0;
+	vec3 b = texture(wn, uv * 1.7 - vec2(t * 0.8, t)).xyz * 2.0 - 1.0;
+	vec2 xy = (a.xy + b.xy) * 0.18;
+	vec3 n = normalize(vec3(xy.x, 1.0, xy.y));
+	NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(n, 0.0)).xyz);
 	float fres = pow(1.0 - clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0), 3.0);
 	ALBEDO = vec3(0.01, 0.03, 0.02);
 	ROUGHNESS = 0.05;
 	METALLIC = 0.0;
 	SPECULAR = 0.6;
-	// faint yellow-green smear reflections of the lit seams near the shore
-	EMISSION = vec3(0.35, 0.45, 0.08) * fres * 0.10 * (0.4 + r1);
+	EMISSION = vec3(0.35, 0.45, 0.08) * fres * 0.10 * (0.4 + (a.x * 0.5 + 0.5));
 }
 """
 	return sh
