@@ -1,5 +1,6 @@
 class_name Crater
 extends Node3D
+const _TwHouse = preload("res://scripts/tw_house.gd")
 # Vespera Basin (Act 1). Only the crater the player is in is loaded. Call unload() when jumping away.
 # Everything is placed from Map Vespera Basin v3 positions (feet).
 
@@ -14,6 +15,9 @@ var wreck_items: Dictionary = {}       # key -> Interactable
 var spawn_point := Vector3.ZERO
 var house_center := Vector3.ZERO
 var house_roof: Node3D
+var house_model: Node3D
+var _south_right: Node3D
+var _house_kit: Node3D
 var indoor_zones: Array = []   # [ground point, x0, x1, z0, z1, ceiling height]: camera stays below the ceiling inside
 var shed_center := Vector3.ZERO
 var bench_pos := Vector3.ZERO           # floor point in front of Hurley's workbench
@@ -323,6 +327,7 @@ func _build_house() -> void:
 		roof_model.position = g
 		add_child(roof_model)
 		house_roof = roof_model
+	house_model = model
 	# North wall has a gap for the kitchen back door (world x 3.05 to 4.55 from the house center).
 	var kd_a := 4.0
 	var kd_b := 5.5
@@ -336,7 +341,7 @@ func _build_house() -> void:
 	var door := 1.5
 	var seg := (w - door) * 0.5
 	_box(g + Vector3(-(door * 0.5 + seg * 0.5), 0, d * 0.5), Vector3(seg, h, t), wall)   # south left
-	_box(g + Vector3((door * 0.5 + seg * 0.5), 0, d * 0.5), Vector3(seg, h, t), wall)    # south right
+	_south_right = _box(g + Vector3((door * 0.5 + seg * 0.5), 0, d * 0.5), Vector3(seg, h, t), wall)    # south right
 	_box(g + Vector3(0, h - 0.1, 0), Vector3(w + 0.6, 0.3, d + 0.6), Color(0.3, 0.26, 0.22))   # roof and ceiling (underside at 2.9 m, the sheets sit on top)
 	_box(g + Vector3(w * 0.25, h - 0.1, -d * 0.5 - e * 0.5), Vector3(w * 0.5 + 0.3, 0.3, e + 0.1), Color(0.3, 0.26, 0.22))   # bump-out roof
 	if model != null:
@@ -373,6 +378,26 @@ func _build_house() -> void:
 		spawn_point = g + Vector3(-w * 0.3 + 0.0, 0.4, -d * 0.1)
 	_no_vis = false
 	_build_house_door(g, d, h)
+
+# Test World only: swaps in the redesigned Shela's house shell (lounge bay, kit roof and lantern; Building Handoff v3.1). Called once.
+func apply_test_house() -> void:
+	if _house_kit != null or house_model == null or house_roof == null:
+		return
+	var g := house_center
+	var door := 1.5
+	var t := 0.25
+	var h := 3.0 + FT
+	var w := 50.0 * FT
+	var d := 38.0 * FT
+	var wall := Color(0.45, 0.38, 0.3)
+	if _south_right != null:
+		_south_right.queue_free()
+	var was := _no_vis
+	_no_vis = true
+	_box(g + Vector3((door * 0.5 + 3.5) * 0.5, 0, d * 0.5), Vector3(3.5 - door * 0.5, h, t), wall)   # south right, up to the lounge bay opening
+	_box(g + Vector3((7.0 + w * 0.5) * 0.5, 0, d * 0.5), Vector3(w * 0.5 - 7.0, h, t), wall)          # and the short piece beyond it
+	_no_vis = was
+	_house_kit = _TwHouse.build(self, g, house_model, house_roof)
 
 # The living room table and chairs sit east of the couch, in the south half of the house.
 func _is_living_room_set(bx: Array) -> bool:
