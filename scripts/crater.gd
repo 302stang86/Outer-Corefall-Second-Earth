@@ -2,6 +2,7 @@ class_name Crater
 extends Node3D
 const _TwHouse = preload("res://scripts/tw_house.gd")
 const _TwShed = preload("res://scripts/tw_shed.gd")
+const _TwShop = preload("res://scripts/tw_shop.gd")
 # Vespera Basin (Act 1). Only the crater the player is in is loaded. Call unload() when jumping away.
 # Everything is placed from Map Vespera Basin v3 positions (feet).
 

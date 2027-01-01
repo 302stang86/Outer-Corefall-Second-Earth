@@ -351,6 +351,7 @@ func _on_start_test_world(g: String, full: bool = false) -> void:
 		_on_test_jump("shed")
 		_apply_world_upgrades()
 		crater.apply_test_house()
+		free_play.apply_test_shop()                   # Test World only: redesigned repair shop
 		crater.apply_test_shed()                      # Test World only: octagonal tool-pod skin on the shed                     # Test World only: redesigned Shela's house (lounge bay, kit roof and lantern)
 		_Natives.spawn(self, crater, player)      # one Dromak and one Vaelith to look at, Test World start only
 		_Monsters.spawn(self, crater, player, true)   # a small Minsect horde to walk up to, Test World start only

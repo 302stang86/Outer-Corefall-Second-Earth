@@ -171,6 +171,7 @@ func _salvage(_p: Player, id: String) -> void:
 const SHOP_DOOR_X := 4.359      # front door center from the shop center, meters
 const SHOP_FRONT_Z := 5.029     # south wall plane from the shop center, meters
 const SHOP_DOOR_W := 1.1
+const _TwShop = preload("res://scripts/tw_shop.gd")
 const _BurnPaint = preload("res://scripts/tw_burn_paint.gd")      # Test World only: ChatGPT's painted door (handoff/act1_painted_props)
 const SHOP_DOOR_LOCKED := {"metal_gray": "shop_door_locked", "metal_rust": "scrap_rust", "chrome": "burned_roof_metal", "steel_dark": "burned_darksteel"}
 const SHOP_DOOR_REPAIRED := {"metal_gray": "shop_door_repaired"}
@@ -179,12 +180,15 @@ var _shop_door_body: StaticBody3D
 var _shop_lights: Array = []
 var shop_unlocked := false
 var shop_center := Vector3.ZERO
+var shop_model: Node3D = null
+var _shop_kit: Node3D = null
 
 func _build_repair_shop() -> void:
 	var g := _g(Vector2(-760.0, -260.0))
 	shop_center = g
 	var made: Dictionary = crater.build_model_building("bld_shop", g, ShopLayout.BOXES, ShopLayout.LIGHTS)
 	_shop_lights = made["lights"]
+	shop_model = made["model"]
 	for l in _shop_lights:
 		(l as OmniLight3D).visible = false          # dark inside until the shop is opened
 	# The locked steel front door hangs on a hinge at its west jamb.
@@ -221,6 +225,16 @@ func _build_repair_shop() -> void:
 	(_items["shop_door"] as Interactable).one_shot = false
 	_spot("shop_gap", "Look through the shutters", g + Vector3(-2.21, 1.45, SHOP_FRONT_Z + 1.0), _shop_gap)
 	(_items["shop_gap"] as Interactable).one_shot = false
+
+# Test World only: the redesigned shop (rust and aluminum, hexagonal truss bay, glazed west office; Building Handoff v3.1). Called once.
+func apply_test_shop() -> void:
+	if _shop_kit != null or shop_model == null:
+		return
+	_shop_kit = _TwShop.build(crater, shop_center, shop_model)
+	var bay_lamp := _shop_kit.get_node_or_null("ShopBayLamp") as OmniLight3D
+	if bay_lamp != null:
+		bay_lamp.visible = shop_unlocked
+		_shop_lights.append(bay_lamp)
 
 func unlock_shop() -> void:
 	# Called by whichever quest opens the shop: the door swings open and the lights come on.
