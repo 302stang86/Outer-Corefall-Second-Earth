@@ -1,5 +1,7 @@
 # Handoff for ChatGPT: painted textures for the Orrery Pit vein mine and the new building kit
 
+Which building document to use: Outer_Corefall_Building_Handoff_v3_1.docx (version 3.1). Do not use the older v3 or docs/HANDOFF_ORRERY_BUILDINGS_V3.md. Version 3.1 adds the confirmed decisions this handoff depends on: patrol stations at all three city gates, sage green reserved for the Verdant Compact, and the abandoned mine and depot on a separate site from the active underground mine. Mitchell attaches the v3.1 file with this handoff.
+
 Rules (same as before): ChatGPT never edits the repo or any game setting. Send finished art to Mitchell; Claude installs and tests it. Everything goes into the Test World first, and nothing goes into the real game until it is stylized. Painted style matches the Act 1 props and the Vespera Basin prefab look (docs/STYLE_MODERN_PREFAB.md). Imperial units on any printed text.
 
 Format for every material: a tileable 1024 x 1024 base color image, a matching normal map (name ending _n) and a roughness/metal map (ending _orm) where possible. Signs are single images, 1024 wide, transparent background where the sign is not a full rectangle. Name each file exactly as listed.
