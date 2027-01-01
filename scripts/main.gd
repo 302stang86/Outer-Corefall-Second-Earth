@@ -295,6 +295,7 @@ const _WreckGraves = preload("res://scripts/tw_wreck_graves.gd")
 const _Side = preload("res://scripts/tw_side_quests.gd")
 const _Vendor = preload("res://scripts/tw_vendor.gd")
 var _side = null
+var underground := false          # true while the player is in the Orrery mine (tw_mine.gd): no sun, dark ambient
 var _ship = null                 # Test World only: the crater transfer ship (Aurelian Patrol) at the repair shop
 func _add_gear(saved := {}) -> void:
 	if _gear != null:
@@ -547,6 +548,9 @@ func _update_time(delta: float) -> void:
 		_CraterWallScript.set_night(1.0 - k)
 	if opening != null and is_instance_valid(opening) and opening.running:
 		env.ambient_light_energy = 0.1      # the shuttle cabin is lit by its own lights
+		sun.light_energy = 0.0
+	if underground:
+		env.ambient_light_energy = 0.6      # the mine is lit only by its own fixtures and the seams
 		sun.light_energy = 0.0
 
 # Test World only: the ground pokes up through the shed floor along one wall. This lays a solid floor (look and collision)

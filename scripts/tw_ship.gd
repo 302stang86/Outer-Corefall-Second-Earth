@@ -130,6 +130,8 @@ func _ground(id: String, ft: Vector2) -> Vector3:
 
 # After a defeat the player wakes up in Vespera: the Patrol goes back there too.
 func home() -> void:
+	if _pit != null and _pit.get("mine") != null:
+		_pit.mine.leave_silent()
 	if current == "vespera":
 		return
 	_enter("vespera")

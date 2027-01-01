@@ -990,6 +990,32 @@ func _build_mine() -> void:
 	cart.rotation.z = 0.25
 	_sign(mine, "abandoned_mine", Vector3(0.0, 4.7, -rr * 0.5 + 1.7), 3.6, 0.0)
 	_sign(mine, "abandoned_mine", Vector3(0.0, 4.7, -rr * 0.5 + 1.1), 3.6, PI)
+	if GameState.test_play:
+		_mine_entrance(mine, rr)
+
+# Test World only: the elevator headhouse beside the old portal. E takes the player down to the underground vein mine (tw_mine.gd).
+var mine = null
+func _mine_entrance(parent: Node3D, rr: float) -> void:
+	var hx := 9.0
+	var hz := -rr * 0.5 + 5.0
+	_box(parent, Vector3(hx, 1.75, hz), Vector3(4.4, 3.5, 4.4), "wall_slate_siding")
+	_box(parent, Vector3(hx, 3.62, hz), Vector3(4.9, 0.25, 4.9), "painted_dark_steel")
+	_box(parent, Vector3(hx, 1.2, hz + 2.23), Vector3(1.9, 2.4, 0.06), Color(0.55, 0.58, 0.62), 0.0, 0.4)
+	_box(parent, Vector3(hx, 2.75, hz + 2.24), Vector3(1.0, 0.16, 0.04), Color(1.0, 0.62, 0.15), 0.0, 0.5, 2.0)
+	_solid(parent, Vector3(hx, 1.75, hz), Vector3(4.4, 3.5, 4.4), 0.0)
+	var it := Interactable.new()
+	it.prompt = "Take the elevator down"
+	it.one_shot = false
+	it.position = Vector3(hx, 1.2, hz + 2.7)
+	it.on_interact = func(_p): _mine_go()
+	parent.add_child(it)
+
+func _mine_go() -> void:
+	if mine == null:
+		mine = load("res://scripts/tw_mine.gd").new()
+		main.add_child(mine)
+		mine.setup(main, self)
+	mine.descend()
 
 func _build_outside() -> void:
 	var groups := {
