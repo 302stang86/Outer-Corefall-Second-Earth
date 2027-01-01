@@ -50,6 +50,10 @@ var _rng := RandomNumberGenerator.new()
 var elevator_spot: Vector3                # mine local: in front of the elevator doors
 var shela_in := false
 var miners: Array = []
+var fog_img: Image                        # mine map fog of war (1 cell = FOG_DIV map pixels); alpha 1 = unseen
+const FOG_DIV := 4
+var crate_px := Vector2.ZERO
+var _fog_t := 0.0
 
 func _pv(flat) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -112,6 +116,8 @@ func build() -> void:
 	_build_lights()
 	_place_deposits()
 	_build_miners()
+	_build_crate()
+	_init_fog()
 	built = true
 	visible = false
 	process_mode = Node.PROCESS_MODE_DISABLED
@@ -811,6 +817,10 @@ func _process(delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	for f in _fixtures:
 		(f["mat"] as StandardMaterial3D).emission_energy_multiplier = 2.4 * _flicker(f, t)
+	_fog_t -= delta
+	if _fog_t <= 0.0:
+		_fog_t = 0.3
+		reveal_disc(player_px(), 40.0)
 	_light_t -= delta
 	if _light_t <= 0.0:
 		_light_t = 0.25
@@ -837,6 +847,85 @@ func _process(delta: float) -> void:
 	# the camera stays under the rock above the player
 	var lp := player.global_position - global_position
 	player.ceiling_y = global_position.y + ceil_at(lp.x + CENTER_PX.x * S, lp.z + CENTER_PX.y * S) - 0.25
+
+# ------------------------------------------------------------------ quad parts crate and map fog
+func _build_crate() -> void:
+	# a supply crate of quad parts in the east production chamber: nearest open floor with clearance to the chosen spot
+	var want := Vector2(860.0, 395.0)
+	var best := want
+	var bd := 1e9
+	for dy in range(-60, 61, 6):
+		for dx in range(-60, 61, 6):
+			var q := want + Vector2(dx, dy)
+			if not _px_walk(q):
+				continue
+			var k := int(clampf(q.y * S / CELL, 0.0, _nz - 1.0)) * _nx + int(clampf(q.x * S / CELL, 0.0, _nx - 1.0))
+			if _drock[k] < 3.0:
+				continue
+			var d := q.distance_to(want)
+			if d < bd:
+				bd = d
+				best = q
+	crate_px = best
+	var lp := px_to_local(best)
+	var wood := _mat(Color(0.36, 0.27, 0.17), 0.85)
+	var steel := _mat(Color(0.14, 0.15, 0.17), 0.55, 0.6)
+	var yellow := _mat(Color(0.85, 0.66, 0.10), 0.7)
+	_b(self, lp + Vector3(0, 0.45, 0), Vector3(1.3, 0.9, 0.9), wood, true)
+	_b(self, lp + Vector3(0, 0.93, 0), Vector3(1.4, 0.06, 1.0), steel)
+	_b(self, lp + Vector3(0, 0.45, 0.46), Vector3(1.3, 0.16, 0.02), yellow)
+	var it := Interactable.new()
+	it.prompt = "Search the parts crate"
+	it.one_shot = true
+	it.position = lp + Vector3(0, 0.9, 0)
+	it.on_interact = func(_p):
+		GameState.set_flag("quad_parts_found", true)
+		main.call("_say", "Quad parts: a drive coupling, a fuel pump and a set of hoses, stenciled for the farm quad. Hurley's quad can be fixed with these.", 7.0)
+	add_child(it)
+
+func _init_fog() -> void:
+	fog_img = Image.create(int(ceil(_w / float(FOG_DIV))), int(ceil(_h / float(FOG_DIV))), false, Image.FORMAT_RGBA8)
+	fog_img.fill(Color(0, 0, 0, 1))
+	var r: Rect2 = _D.ELEVATOR_RECT
+	reveal_rect(r.grow(10.0))
+
+func reveal_rect(r: Rect2) -> void:
+	for y in range(int(r.position.y / FOG_DIV), int(r.end.y / FOG_DIV) + 1):
+		for x in range(int(r.position.x / FOG_DIV), int(r.end.x / FOG_DIV) + 1):
+			if x >= 0 and y >= 0 and x < fog_img.get_width() and y < fog_img.get_height():
+				fog_img.set_pixel(x, y, Color(0, 0, 0, 0))
+
+func reveal_disc(c: Vector2, rad: float) -> void:
+	var cx := int(c.x / FOG_DIV)
+	var cy := int(c.y / FOG_DIV)
+	var rc := int(ceil(rad / FOG_DIV))
+	for y in range(cy - rc, cy + rc + 1):
+		for x in range(cx - rc, cx + rc + 1):
+			if x < 0 or y < 0 or x >= fog_img.get_width() or y >= fog_img.get_height():
+				continue
+			if Vector2(x - cx, y - cy).length() <= rc:
+				fog_img.set_pixel(x, y, Color(0, 0, 0, 0))
+
+func seen(px: Vector2) -> bool:
+	var x := int(px.x / FOG_DIV)
+	var y := int(px.y / FOG_DIV)
+	if x < 0 or y < 0 or x >= fog_img.get_width() or y >= fog_img.get_height():
+		return false
+	return fog_img.get_pixel(x, y).a < 0.5
+
+func player_px() -> Vector2:
+	return local_to_px(player.global_position - global_position)
+
+# named places for the mine map: [name, map px]. The map only shows one once its ground has been seen.
+func map_spots() -> Array:
+	var out: Array = [["Elevator", px_to_px_center(_D.ELEVATOR_RECT)], ["Mining shack", px_to_px_center(_D.SHACK_RECT)], ["Water overlook", Vector2(1212.0, 592.0)], ["Parts crate", crate_px]]
+	for i in deposits.size():
+		var pl: Vector3 = deposits[i]["pos"]
+		out.append(["E2-Bio-1203 vein %d" % (i + 1), local_to_px(pl)])
+	return out
+
+func px_to_px_center(r: Rect2) -> Vector2:
+	return r.get_center()
 
 # ------------------------------------------------------------------ deposits (3 to 5 large solid E2-Bio-1203 veins, visual only for now)
 func _place_deposits() -> void:

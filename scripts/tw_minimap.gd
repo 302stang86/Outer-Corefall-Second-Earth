@@ -147,6 +147,9 @@ class MapView extends Control:
 		draw_colored_polygon(PackedVector2Array([pp + fwd * 12.0, pp - fwd * 8.0 + side * 7.0, pp - fwd * 4.0, pp - fwd * 8.0 - side * 7.0]), Color(1.0, 0.9, 0.3))
 
 static func open(m: Node, p: Player) -> void:
+	if bool(m.get("underground")) and m.get("_ship") != null and m._ship.get("_pit") != null and m._ship._pit.get("mine") != null:
+		load("res://scripts/tw_mine_map.gd").open(m, p, m._ship._pit.mine)
+		return
 	var v = load("res://scripts/tw_minimap.gd").new()
 	v.main = m
 	v.player = p
